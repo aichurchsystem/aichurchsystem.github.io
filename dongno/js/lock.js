@@ -106,6 +106,8 @@
    *   · 실패하면 지난번 받은 자료 → 그것도 없으면 내장 자료 순으로 쓴다.
    */
   async function withSheet(seed) {
+    // 파일 하나로 열었을 때는(배포용 파일) 시트 연동이 없다.
+    if (location.protocol === 'file:') return seed;
     let mod = null;
     try {
       mod = await import(new URL('sheet.js', SELF).href);
