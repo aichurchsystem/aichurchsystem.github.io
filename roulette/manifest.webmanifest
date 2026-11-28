@@ -1,0 +1,47 @@
+{
+  "id": "/roulette/",
+  "name": "경품 추첨기",
+  "short_name": "추첨기",
+  "description": "노회·교회 명단으로 경품을 뽑는 무대용 추첨기",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/roulette/",
+  "scope": "/roulette/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#03070c",
+  "theme_color": "#03070c",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
