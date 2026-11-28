@@ -1,0 +1,1829 @@
+/**
+ * admin.js — 관리자 화면(로그인·인명·엑셀 등록·교회·자료·설정).
+ * 노회(tenant)마다 자기 계정·세션·명단만 다룬다.
+ */
+
+import { filterMembers, sortMembers, initialOf, distinctValues } from './search.js';
+import {
+  COLUMNS, TEMPLATE_GUIDE_ROWS, templateCsv, templateSheetRows,
+  parseTable, tableToCandidates, membersToCsv, downloadText, downloadBytes
+} from './csv.js';
+import { buildXlsx, readXlsx } from './xlsx.js';
+import { buildOfflineHtml } from './offline.js';
+import {
+  $, $$, escapeHtml, debounce, toast, confirmDialog, formatDateTime, copyText, lockScroll
+} from './util.js';
+
+const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
+const TABS = ['members', 'excel', 'churches', 'texts', 'data', 'settings'];
+const DEFAULT_ADMIN_ID = 'Church';
+const DEFAULT_ADMIN_PW = '1004';
+
+export function setupAdmin(ctx) {
+  const state = ctx.state;
+  const appStorage = ctx.storage;
+
+  let adminQuery = '';
+  let adminFilters = { rank: '', church: '', position: '' };
+  let churchQuery = '';
+  let editingId = '';
+  let editingChurchId = '';
+  let pendingPhoto = null; // null = 그대로, '' = 지움, 문자열 = 새 사진
+  let pendingBackground = null;
+  let pendingChurchPhoto = null;
+  let pendingLogo = null;
+  let pendingHero = null;
+  let officersDraft = [];
+  let educationDraft = [];
+  let excelPreview = null;
+  let selectedFont = '보통';
+
+  /* ── 공통 ───────────────────────────────────────── */
+
+  function tenant() { return state.tenantId; }
+  function org() { return state.org || {}; }
+
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  }
+
+  function fileBase() {
+    return `${org().presbytery || '노회'}_인명부_`;
+  }
+
+  function monthOf(asOf) {
+    const m = String(asOf || '').match(/(\d{4})\D+(\d{1,2})/);
+    if (!m) return `2026.10`;
+    return `${m[1]}.${String(m[2]).padStart(2, '0')}`;
+  }
+
+  async function refreshSession() {
+    state.adminSession = await appStorage().getSession(tenant());
+    return state.adminSession;
+  }
+
+  /* ── 화면 전환 ──────────────────────────────────── */
+
+  function hideAuthScreens() {
+    ['#admin-login', '#admin-setup', '#admin-reset'].forEach((sel) => { const n = $(sel); if (n) n.hidden = true; });
+  }
+
+  function showLogin(message = '') {
+    hideAuthScreens();
+    $('#admin-panel').hidden = true;
+    $('#admin-login').hidden = false;
+    $('#login-pw').value = '';
+    const err = $('#login-error');
+    if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
+    updateLoginButton();
+    ($('#login-id').value ? $('#login-pw') : $('#login-id')).focus();
+  }
+
+  async function showSetup(message = '') {
+    hideAuthScreens();
+    $('#admin-panel').hidden = true;
+    $('#admin-setup').hidden = false;
+    const err = $('#setup-error');
+    if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
+    $('#setup-code').focus();
+  }
+
+  async function open() {
+    await refreshSession();
+    if (state.adminSession) {
+      await showPanel();
+      return;
+    }
+    const credential = await ensureCredential();
+    if (credential) {
+      $('#login-id').value = credential.id || DEFAULT_ADMIN_ID;
+      showLogin();
+    } else {
+      await showSetup();
+    }
+  }
+
+  /**
+   * 관리자 계정이 없으면 기본 계정(pastor / Pastor2026!)을 만들어 둔다.
+   * 비밀번호는 해시로만 저장하고, 기본값인 동안은 관리자 화면에 바꾸라는 안내를 띄운다.
+   */
+  async function ensureCredential() {
+    const existing = await appStorage().getCredential(tenant());
+    const staleDefault = existing && existing.isDefault
+      && String(existing.id || '').trim().toLowerCase() !== DEFAULT_ADMIN_ID.toLowerCase();
+    if (existing && !staleDefault) return existing;
+    try {
+      const credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
+      credential.isDefault = true;
+      await appStorage().saveCredential(tenant(), credential);
+      return credential;
+    } catch (err) {
+      console.warn('기본 관리자 계정을 만들지 못했습니다', err);
+      return null;
+    }
+  }
+
+  function closeToDirectory() {
+    ctx.showDirectory();
+  }
+
+  /* ── 로그인 ─────────────────────────────────────── */
+
+  function updateLoginButton() {
+    const filled = $('#login-id').value.trim() && $('#login-pw').value;
+    $('#login-submit').disabled = !filled;
+  }
+
+  async function submitLogin(event) {
+    event.preventDefault();
+    const id = $('#login-id').value.trim();
+    const pw = $('#login-pw').value;
+    if (!id || !pw) return;
+    let credential = await appStorage().getCredential(tenant());
+    let ok = credential && (await ctx.verifyCredential(credential, id, pw));
+    if (!ok && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
+      credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
+      credential.isDefault = true;
+      await appStorage().saveCredential(tenant(), credential);
+      ok = true;
+    }
+    if (!ok) {
+      showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
+      $('#login-pw').value = '';
+      $('#login-pw').focus();
+      return;
+    }
+    const session = ctx.newSession(id);
+    await appStorage().setSession(tenant(), session);
+    state.adminSession = session;
+    // 시트에 쓰려면 비밀번호가 필요하다 — 이 탭에만(닫으면 사라짐) 둔다.
+    try { sessionStorage.setItem('gd_admin_id', id); sessionStorage.setItem('gd_admin_pw', pw); } catch (_) { /* 무시 */ }
+    $('#login-pw').value = '';
+    await showPanel();
+    toast('관리자로 로그인했습니다.');
+    if (credential.isDefault) {
+      toast('지금은 처음 받은 기본 비밀번호입니다. [기본 설정]에서 새 비밀번호로 바꿔 주세요.', 4200);
+    }
+  }
+
+  async function submitSetup(event) {
+    event.preventDefault();
+    const code = $('#setup-code').value.trim();
+    const id = $('#setup-id').value.trim();
+    const pw = $('#setup-pw').value;
+    const pw2 = $('#setup-pw2').value;
+    const expected = (state.org && state.org.adminSetupCode) || '';
+
+    if (!expected) {
+      showSetup('이 노회에는 관리자 설정 코드가 없습니다. 자료 파일의 adminSetupCode를 확인해 주세요.');
+      return;
+    }
+    if (code !== expected) { showSetup('관리자 설정 코드가 올바르지 않습니다.'); return; }
+    if (id.length < 3) { showSetup('아이디는 3자 이상으로 정해 주세요.'); return; }
+    if (pw.length < 4) { showSetup('비밀번호는 4자 이상으로 정해 주세요.'); return; }
+    if (pw !== pw2) { showSetup('비밀번호 확인이 일치하지 않습니다.'); return; }
+
+    const credential = await ctx.makeCredential(id, pw);
+    await appStorage().saveCredential(tenant(), credential);
+    const session = ctx.newSession(id);
+    await appStorage().setSession(tenant(), session);
+    state.adminSession = session;
+    ['#setup-code', '#setup-id', '#setup-pw', '#setup-pw2'].forEach((s) => { $(s).value = ''; });
+    await showPanel();
+    toast('관리자 계정을 만들었습니다.');
+  }
+
+  /* ── 비밀번호 재설정(설정 코드) ─────────────────── */
+
+  function showReset(message = '') {
+    hideAuthScreens();
+    $('#admin-panel').hidden = true;
+    $('#admin-reset').hidden = false;
+    ['#reset-code', '#reset-pw', '#reset-pw2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
+    const err = $('#reset-error');
+    if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
+    $('#reset-code').focus();
+  }
+
+  async function submitReset(event) {
+    event.preventDefault();
+    const err = $('#reset-error');
+    const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
+    err.hidden = true;
+    const code = $('#reset-code').value.trim();
+    const pw = $('#reset-pw').value;
+    const pw2 = $('#reset-pw2').value;
+    const expected = org().adminSetupCode || '';
+    if (!expected) { showErr('이 노회에는 설정 코드가 없습니다. 자료 파일의 adminSetupCode를 확인해 주세요.'); return; }
+    if (code !== expected) { showErr('설정 코드가 올바르지 않습니다.'); return; }
+    if (pw.length < 4) { showErr('비밀번호는 4자 이상으로 정해 주세요.'); return; }
+    if (pw !== pw2) { showErr('비밀번호 확인이 일치하지 않습니다.'); return; }
+    const existing = await appStorage().getCredential(tenant());
+    const id = (existing && existing.id) || DEFAULT_ADMIN_ID;
+    const credential = await ctx.makeCredential(id, pw);
+    await appStorage().saveCredential(tenant(), credential);
+    showLogin('비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.');
+    toast('비밀번호를 바꿨습니다.');
+  }
+
+  async function logout() {    const ok = await confirmDialog({
+      title: '로그아웃',
+      message: '로그아웃하면 이 기기에 저장된 노회 코드도 함께 지워집니다. 다시 들어오려면 노회 코드를 입력해야 합니다.',
+      okLabel: '로그아웃'
+    });
+    if (!ok) return;
+    await appStorage().clearSession(tenant());
+    appStorage().forgetOrg();
+    state.adminSession = null;
+    state.tenantId = '';
+    state.code = '';
+    state.org = null;
+    state.members = [];
+    state.churches = [];
+    state.detailId = '';
+    $('#detail-layer').hidden = true;
+    $('#admin-panel').hidden = true;
+    lockScroll(false);
+    ctx.logoutToEntry();
+  }
+
+  /* ── 패널 ───────────────────────────────────────── */
+
+  async function showPanel() {
+    hideAuthScreens();
+    $('#admin-panel').hidden = false;
+    state.metaInfo = await appStorage().getMeta(tenant());
+    $('#admin-sample-note').hidden = !(state.org && state.org.sample);
+    const credential = await appStorage().getCredential(tenant());
+    const warn = $('#admin-default-pw');
+    if (warn) warn.hidden = !(credential && credential.isDefault);
+    const storeNote = $('#admin-store-note');
+    if (storeNote) {
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      storeNote.hidden = !installed;
+      storeNote.textContent = installed
+        ? '이 화면의 수정은 이 앱 안에만 저장됩니다. 사파리나 다른 기기에서 연 인명부와는 저장 공간이 따로이므로, 옮기려면 [자료 관리]에서 백업 파일을 만들어 불러오세요.'
+        : '';
+    }
+    fillSettings();
+    fillTexts();
+    renderMembers();
+    renderChurches();
+    updateAdminMeta();
+    updateMetaNote();
+  }
+
+  function updateAdminMeta() {
+    $('#admin-meta').textContent =
+      `회원 ${state.members.length}명 · 교회 ${state.churches.length}곳 · 관리자 ${state.adminSession ? state.adminSession.id : '-'}`;
+  }
+
+  function updateMetaNote() {
+    const info = state.metaInfo || null;
+    $('#meta-note').textContent = info
+      ? `최근 저장: ${formatDateTime(info.updatedAt)} · ${state.members.length}명 · 저장 위치: ${
+        info.source === 'local' ? '이 브라우저' : info.source === 'restore' ? '복원한 백업' : '노회 자료 파일'
+      }`
+      : '';
+  }
+
+  function afterDataChange() {
+    updateAdminMeta();
+    updateMetaNote();
+    renderMembers();
+    renderChurches();
+  }
+
+  /* ── 인명 관리 ──────────────────────────────────── */
+
+  function shortChurch(name) {
+    return String(name || '').replace(/(교회)$/, '');
+  }
+
+  function dupNames() {
+    const count = new Map();
+    state.members.forEach((m) => count.set(m.name, (count.get(m.name) || 0) + 1));
+    return new Set([...count.entries()].filter(([, n]) => n > 1).map(([name]) => name));
+  }
+
+  function fillAdminFilters() {
+    const rankSelect = $('#filter-rank');
+    const churchSelect = $('#filter-church');
+    const positionSelect = $('#filter-position');
+    const ranks = distinctValues(state.members, 'rank', org().ranks);
+    const churches = distinctValues(state.members, 'church');
+    const positions = distinctValues(state.members, 'position', org().positions);
+
+    const fill = (node, values, allLabel, current) => {
+      node.innerHTML = `<option value="">${allLabel}</option>` +
+        values.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      node.value = values.includes(current) ? current : '';
+    };
+    fill(rankSelect, ranks, '직분 전체', adminFilters.rank);
+    fill(churchSelect, churches, '교회 전체', adminFilters.church);
+    fill(positionSelect, positions, '노회직책 전체', adminFilters.position);
+  }
+
+  function updateQuality() {
+    const node = $('#admin-quality');
+    const noSachal = state.members.filter((m) => !m.sachal).length;
+    const noChurch = state.members.filter((m) => !m.church).length;
+    const noContact = state.members.filter((m) => !m.mobile).length;
+    const parts = [];
+    if (noSachal) parts.push(`시찰 미지정 ${noSachal}명`);
+    if (noChurch) parts.push(`교회 미기재 ${noChurch}명`);
+    if (noContact) parts.push(`연락처 없음 ${noContact}명`);
+    node.hidden = parts.length === 0;
+    node.textContent = parts.length ? `확인이 필요한 항목: ${parts.join(' · ')} · 자료 관리에서 전체 검사` : '';
+  }
+
+  function renderMembers() {
+    fillAdminFilters();
+    updateQuality();
+    const duplicates = dupNames();
+    const list = $('#admin-list');
+    const items = sortMembers(
+      filterMembers(state.members, {
+        query: adminQuery,
+        rank: adminFilters.rank,
+        sachal: '',
+        position: adminFilters.position
+      }).filter((m) => !adminFilters.church || m.church === adminFilters.church),
+      state.sort || 'name',
+      (state.org && state.org.sachals) || []
+    );
+
+    $('#admin-count').textContent = `이름순 · ${items.length}명${items.length !== state.members.length ? ` (전체 ${state.members.length}명)` : ''}`;
+    $('#admin-empty').hidden = items.length !== 0;
+    $('#admin-empty').textContent = adminQuery || adminFilters.rank || adminFilters.church || adminFilters.position
+      ? '조건에 맞는 회원이 없습니다.'
+      : '등록된 회원이 없습니다. [신규 인명 등록]으로 한 명씩 넣거나 [엑셀 등록]에서 양식을 올리세요.';
+
+    list.innerHTML = items
+      .map((m) => {
+        const meta = [m.rank, shortChurch(m.church), m.position].filter(Boolean).join(' · ');
+        const badges = [];
+        if (!m.church) badges.push('<span class="mini-badge warn">소속교회 없음</span>');
+        if (duplicates.has(m.name)) badges.push('<span class="mini-badge">동명이인</span>');
+        if (!m.consent) badges.push('<span class="mini-badge">정보동의 없음</span>');
+        const looksPastor = /목사/.test(m.rank || '') || /증경노회장/.test(m.position || '');
+        if (looksPastor && !m.ordinationDate) badges.push('<span class="mini-badge warn">안수일 미입력</span>');
+        return `
+          <div class="admin-row" data-id="${escapeHtml(m.id)}">
+            <span class="avatar">${m.photo ? `<img src="${escapeHtml(m.photo)}" alt="" loading="lazy" onerror="this.remove()">` : escapeHtml(initialOf(m.name))}</span>
+            <span class="ar-main">
+              <span class="ar-name">${escapeHtml(m.name || '이름 없음')}${badges.join('')}</span>
+              <span class="ar-meta">${escapeHtml(meta || '직분·교회 미기재')}</span>
+            </span>
+            <span class="ar-actions">
+              <button type="button" data-act="edit">수정</button>
+              <button type="button" class="del" data-act="del" aria-label="${escapeHtml(m.name)} 삭제">삭제</button>
+            </span>
+          </div>`;
+      })
+      .join('');
+  }
+
+  /* ── 사진·배경 읽기 ─────────────────────────────── */
+
+  function readImageScaled(file, { maxW, maxH, quality = 0.82, type = 'image/jpeg' } = {}) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => reject(new Error('사진을 열지 못했습니다. 다른 사진으로 해 보세요.'));
+        img.onload = () => {
+          const scale = Math.min(1, (maxW || 9999) / img.width, (maxH || 9999) / img.height);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const c = canvas.getContext('2d');
+          c.fillStyle = '#ffffff';
+          c.fillRect(0, 0, w, h);
+          c.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL(type, quality));
+        };
+        img.src = raw;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /** 사진 파일인지·너무 크지 않은지 보고, 줄여서 읽는다. 작은 원본이면 알려 준다. */
+  async function pickImage(file, { maxW, maxH, quality = 0.82, minLongSide = 0, label = '사진' } = {}) {
+    if (!file) return '';
+    if (file.type && !/^image\//.test(file.type)) {
+      throw new Error(`${label} 파일은 JPG·PNG·WEBP 같은 사진 파일만 넣을 수 있습니다.`);
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error(`${label}이 너무 큽니다(25MB 초과). 더 작은 사진으로 해 주세요.`);
+    }
+    const dataUrl = await readImageScaled(file, { maxW, maxH, quality });
+    const size = await new Promise((resolve) => {
+      const probe = new Image();
+      probe.onload = () => resolve({ w: probe.naturalWidth, h: probe.naturalHeight });
+      probe.onerror = () => resolve({ w: 0, h: 0 });
+      probe.src = dataUrl;
+    });
+    if (minLongSide && Math.max(size.w, size.h) < minLongSide) {
+      toast(`${label} 원본이 작아 흐릴 수 있습니다 (${size.w}×${size.h}). 더 큰 사진이 있으면 그것으로 바꿔 주세요.`, 3800);
+    }
+    return dataUrl;
+  }
+
+  function readLogoFile(file) {    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        if (raw.startsWith('data:image/svg')) { resolve(raw); return; }
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지를 열지 못했습니다.'));
+        img.onload = () => {
+          const max = 512;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = raw;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ── 인명 등록·수정 ─────────────────────────────── */
+
+  function normalizeMember(member) {
+    const sachalMap = { 대담시찰: '서부시찰', 대립시찰: '서부시찰' };
+    if (sachalMap[member.sachal]) member.sachal = sachalMap[member.sachal];
+    if (member.rank === '약사') member.rank = '강도사';
+    if (member.churchRole === '관리목사') member.churchRole = '담임목사';
+    return member;
+  }
+
+  function setFormPhoto(kind) {
+    const isPhoto = kind === 'photo';
+    const img = isPhoto ? $('#form-photo-img') : $('#form-bg-img');
+    const initial = isPhoto ? $('#form-photo-initial') : $('#form-bg-none');
+    const value = isPhoto ? pendingPhoto : pendingBackground;
+    const src = value === null
+      ? (editingId ? (state.members.find((m) => m.id === editingId) || {})[isPhoto ? 'photo' : 'background'] : '')
+      : value;
+    if (src) {
+      img.src = src;
+      img.hidden = false;
+      if (initial) initial.hidden = true;
+    } else {
+      img.removeAttribute('src');
+      img.hidden = true;
+      if (initial) initial.hidden = false;
+    }
+  }
+
+  function openForm(member = null) {
+    editingId = member ? member.id : '';
+    pendingPhoto = null;
+    pendingBackground = null;
+    $('#form-title').textContent = member ? '인명 수정' : '신규 인명 등록';
+    $('#form-save').textContent = member ? '저장하기' : '등록하기';
+    const form = $('#member-form');
+    form.reset();
+    $('#form-error').hidden = true;
+    $('#form-photo-file').value = '';
+    $('#form-bg-file').value = '';
+
+    if (member) {
+      COLUMNS.forEach((col) => {
+        const field = form.elements[col.key];
+        if (!field) return;
+        if (col.key === 'consent') return;
+        field.value = member[col.key] || '';
+      });
+      // 자료에만 있는 직분(선교사 등)도 선택칸에 나타나게 한다.
+      const rankSelect = form.elements.rank;
+      if (rankSelect && member.rank && ![...rankSelect.options].some((o) => o.value === member.rank)) {
+        const option = document.createElement('option');
+        option.textContent = member.rank;
+        rankSelect.appendChild(option);
+      }
+      if (rankSelect) rankSelect.value = member.rank || '';
+      form.elements.consent.checked = member.consent !== false;
+    } else {
+      form.elements.consent.checked = true;
+    }
+    setFormPhoto('photo');
+    setFormPhoto('background');
+    $('#form-photo-initial').textContent = member ? initialOf(member.name) : '·';
+    $('#form-layer').hidden = false;
+    lockScroll(true);
+    setTimeout(() => form.elements.name && form.elements.name.focus(), 60);
+  }
+
+  function closeForm() {
+    $('#form-layer').hidden = true;
+    lockScroll(false);
+    editingId = '';
+    pendingPhoto = null;
+    pendingBackground = null;
+  }
+
+  async function submitForm(event) {
+    event.preventDefault();
+    const form = $('#member-form');
+    const error = $('#form-error');
+    error.hidden = true;
+    const data = {};
+    COLUMNS.forEach((col) => {
+      const field = form.elements[col.key];
+      if (!field || col.key === 'consent') return;
+      data[col.key] = String(field.value || '').trim();
+    });
+    data.consent = !!(form.elements.consent && form.elements.consent.checked);
+    normalizeMember(data);
+
+    if (!data.name) {
+      error.textContent = '이름은 필수 항목입니다.';
+      error.hidden = false;
+      form.elements.name.focus();
+      return;
+    }
+    if (data.mobile && !/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(data.mobile.replace(/\s+/g, '-'))) {
+      error.textContent = '휴대전화번호 형식이 올바르지 않습니다. (예: 010-0000-0000) 그래도 저장할 수 있습니다.';
+      error.hidden = false;
+    }
+
+    const existing = editingId ? state.members.find((m) => m.id === editingId) : null;
+    const member = {
+      ...(existing || {}),
+      ...data,
+      id: editingId || `${tenant()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+      tenantId: tenant(),
+      photo: pendingPhoto === null ? ((existing && existing.photo) || '') : pendingPhoto,
+      background: pendingBackground === null ? ((existing && existing.background) || '') : pendingBackground,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      await appStorage().upsertMember(tenant(), member);
+      await ensureChurch(member.church, member.sachal);
+    } catch (err) {
+      error.textContent = err.message || '저장하지 못했습니다.';
+      error.hidden = false;
+      return;
+    }
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+
+    const duplicate = state.members.some((m) => m.id !== member.id && m.name === member.name);
+    closeForm();
+    toast(editingId ? '저장되었습니다.' : '등록되었습니다.');
+
+    // 관리자 기기에서 고친 내용은 구글 시트에도 쓴다(관리자만). 실패하면 화면에 분명히 알린다.
+    if (ctx.pushToSheet) ctx.pushToSheet(member);
+    if (duplicate) toast(`같은 이름(${member.name})이 이미 등록되어 있습니다. 저장은 되었습니다.`, 3200);
+
+    if (state.detailId === member.id) {
+      const fresh = state.members.find((m) => m.id === member.id);
+      if (fresh) ctx.openDetail(fresh);
+    }
+  }
+
+  async function removeMember(member) {
+    const ok = await confirmDialog({
+      title: '인명 삭제',
+      message: `${member.name} 님의 정보를 삭제할까요? 이 작업은 되돌릴 수 없습니다.`,
+      okLabel: '삭제'
+    });
+    if (!ok) return;
+    await appStorage().deleteMember(tenant(), member.id);
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+    if (state.detailId === member.id) ctx.closeDetail();
+    toast('삭제했습니다.');
+  }
+
+  /* ── 교회 ───────────────────────────────────────── */
+
+  async function ensureChurch(name, sachal) {
+    const value = String(name || '').trim();
+    if (!value) return;
+    const all = await appStorage().listChurches(tenant());
+    if (all.some((c) => c.name === value)) return;
+    await appStorage().upsertChurch(tenant(), {
+      id: `${tenant()}-church-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
+      name: value,
+      sachal: sachal || '',
+      address: '',
+      phone: '',
+      seniorPastor: '',
+      homepage: '',
+      status: '정상',
+      note: '',
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  function churchMemberCount(name) {
+    return state.members.filter((m) => m.church === name).length;
+  }
+
+  function renderChurches() {
+    const list = $('#church-list');
+    const query = churchQuery.trim();
+    const items = (state.churches || [])
+      .filter((c) => !query || [c.name, c.seniorPastor, c.sachal, c.address].filter(Boolean).join(' ').includes(query))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+    $('#church-count').textContent = query
+      ? `검색 ${items.length}곳 (전체 ${state.churches.length}곳)`
+      : `교회 ${state.churches.length}곳`;
+    $('#church-empty').hidden = items.length !== 0;
+    list.innerHTML = items
+      .map((c) => {
+        const count = churchMemberCount(c.name);
+        const meta = [c.sachal, c.seniorPastor && `담임: ${c.seniorPastor}`, c.status, count ? `${count}명` : '소속 0명']
+          .filter(Boolean)
+          .join(' · ');
+        return `
+          <div class="admin-row church-row" data-id="${escapeHtml(c.id)}">
+            <span class="church-mark${c.photo ? ' has-photo' : ''}" aria-hidden="true">${c.photo ? `<img src="${escapeHtml(c.photo)}" alt="" loading="lazy">` : escapeHtml(initialOf(c.name))}</span>
+            <span class="ar-main">
+              <span class="ar-name">${escapeHtml(c.name)}</span>
+              <span class="ar-meta">${escapeHtml(meta)}</span>
+            </span>
+            <span class="ar-actions">
+              <button type="button" data-act="edit-church">수정</button>
+              <button type="button" class="del" data-act="del-church" aria-label="${escapeHtml(c.name)} 삭제">삭제</button>
+            </span>
+          </div>`;
+      })
+      .join('');
+  }
+
+  function setChurchPhoto() {
+    const img = $('#church-photo-img');
+    const none = $('#church-photo-none');
+    if (!img) return;
+    const editing = editingChurchId ? state.churches.find((c) => c.id === editingChurchId) : null;
+    const src = pendingChurchPhoto === null ? ((editing && editing.photo) || '') : pendingChurchPhoto;
+    if (src) {
+      img.src = src;
+      img.hidden = false;
+      if (none) none.hidden = true;
+    } else {
+      img.removeAttribute('src');
+      img.hidden = true;
+      if (none) none.hidden = false;
+    }
+  }
+
+  function openChurch(church = null) {
+    editingChurchId = church ? church.id : '';
+    pendingChurchPhoto = null;
+    $('#church-title').textContent = church ? '교회 수정' : '교회 등록';
+    const form = $('#church-form');
+    form.reset();
+    $('#church-error').hidden = true;
+    if (church) {
+      ['name', 'sachal', 'address', 'phone', 'seniorPastor', 'homepage', 'status', 'note'].forEach((key) => {
+        if (form.elements[key]) form.elements[key].value = church[key] || '';
+      });
+      if (!form.elements.status.value) form.elements.status.value = '정상';
+    }
+    setChurchPhoto();
+    $('#church-layer').hidden = false;
+    lockScroll(true);
+    setTimeout(() => form.elements.name.focus(), 60);
+  }
+
+  function closeChurch() {
+    $('#church-layer').hidden = true;
+    lockScroll(false);
+    editingChurchId = '';
+    pendingChurchPhoto = null;
+  }
+
+  async function submitChurch(event) {
+    event.preventDefault();
+    const form = $('#church-form');
+    const error = $('#church-error');
+    error.hidden = true;
+    const data = {};
+    ['name', 'sachal', 'address', 'phone', 'seniorPastor', 'homepage', 'status', 'note'].forEach((key) => {
+      data[key] = String(form.elements[key].value || '').trim();
+    });
+    if (!data.name) {
+      error.textContent = '교회명은 필수 항목입니다.';
+      error.hidden = false;
+      form.elements.name.focus();
+      return;
+    }
+    const existing = editingChurchId ? state.churches.find((c) => c.id === editingChurchId) : null;
+    if (!existing && state.churches.some((c) => c.name === data.name)) {
+      error.textContent = '같은 이름의 교회가 이미 있습니다.';
+      error.hidden = false;
+      return;
+    }
+    const church = {
+      ...(existing || {}),
+      ...data,
+      photo: pendingChurchPhoto === null ? ((existing && existing.photo) || '') : pendingChurchPhoto,
+      id: editingChurchId || `${tenant()}-church-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      await appStorage().upsertChurch(tenant(), church);
+    } catch (err) {
+      error.textContent = err.message || '저장하지 못했습니다.';
+      error.hidden = false;
+      return;
+    }
+    // 교회 이름을 바꾸면 소속 인명의 교회 이름도 함께 바꾼다.
+    if (existing && existing.name !== data.name) {
+      const affected = state.members.filter((m) => m.church === existing.name);
+      for (const m of affected) {
+        await appStorage().upsertMember(tenant(), { ...m, church: data.name, updatedAt: new Date().toISOString() });
+      }
+    }
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+    closeChurch();
+    toast(existing ? '교회 정보를 저장했습니다.' : '교회를 등록했습니다.');
+  }
+
+  async function removeChurch(church) {
+    const count = churchMemberCount(church.name);
+    if (count > 0) {
+      toast(`이 교회에 소속된 인명이 ${count}명 있습니다. 먼저 소속을 변경해 주세요.`, 3200);
+      return;
+    }
+    const ok = await confirmDialog({
+      title: '교회 삭제',
+      message: `${church.name}을(를) 교회 목록에서 지웁니다. 되돌릴 수 없습니다.`,
+      okLabel: '삭제'
+    });
+    if (!ok) return;
+    await appStorage().deleteChurch(tenant(), church.id);
+    await ctx.reloadMembers();
+    afterDataChange();
+    toast('교회를 삭제했습니다.');
+  }
+
+  /* ── 엑셀 일괄 등록 ─────────────────────────────── */
+
+  function downloadTemplateXlsx() {
+    try {
+      const bytes = buildXlsx({
+        sheets: [
+          {
+            name: '인명부등록양식',
+            rows: templateSheetRows(org().presbytery || '노회'),
+            widths: [9, 11, 8, 13, 17, 15, 14, 14, 13, 13, 22, 14, 32, 16, 26, 9]
+          },
+          { name: '작성안내', rows: TEMPLATE_GUIDE_ROWS, widths: [30, 78] }
+        ]
+      });
+      downloadBytes(`${fileBase()}등록양식.xlsx`, bytes, MIME_XLSX);
+      toast('엑셀 양식을 내려받았습니다.');
+    } catch (err) {
+      toast(err.message || '양식을 만들지 못했습니다.');
+    }
+  }
+
+  function downloadTemplateCsv() {
+    downloadText(`${fileBase()}등록양식.csv`, templateCsv());
+    toast('CSV 양식을 내려받았습니다.');
+  }
+
+  function currentMemberIndex() {
+    const map = new Map();
+    state.members.forEach((m) => {
+      map.set(`${m.name}|${String(m.mobile || '').replace(/[^0-9]/g, '')}`, m);
+      if (!map.has(`${m.name}|`)) map.set(`${m.name}|`, m);
+    });
+    return map;
+  }
+
+  function buildExcelPreview(rows) {
+    const { rows: candidates, hasHeader, skipped } = tableToCandidates(rows, tenant());
+    const index = currentMemberIndex();
+    const knownChurches = new Set(state.churches.map((c) => c.name));
+    const newChurches = new Set();
+    const items = candidates.map((c) => {
+      const key = `${c.member.name}|${String(c.member.mobile || '').replace(/[^0-9]/g, '')}`;
+      const existing = index.get(key) || index.get(`${c.member.name}|`);
+      if (c.member.church && !knownChurches.has(c.member.church)) newChurches.add(c.member.church);
+      const issues = [...c.issues];
+      if (!c.member.name) issues.push('이름이 없습니다.');
+      return {
+        ...c,
+        action: existing ? 'update' : 'new',
+        existingId: existing ? existing.id : '',
+        issues
+      };
+    });
+    const problem = items.filter((i) => i.issues.length);
+    const usable = items.filter((i) => !i.issues.length);
+    return {
+      items,
+      usable,
+      problem,
+      newCount: usable.filter((i) => i.action === 'new').length,
+      updateCount: usable.filter((i) => i.action === 'update').length,
+      newChurches: [...newChurches],
+      hasHeader,
+      skipped
+    };
+  }
+
+  function renderExcelPreview() {
+    const preview = excelPreview;
+    if (!preview) return;
+    const box = $('#excel-result');
+    box.hidden = false;
+    $('#excel-summary').textContent =
+      `${preview.items.length}줄을 읽었습니다. ` +
+      `추가 ${preview.newCount}명 · 갱신 ${preview.updateCount}명` +
+      (preview.newChurches.length ? ` · 새 교회 ${preview.newChurches.length}곳` : '') +
+      (preview.problem.length ? ` · 문제 ${preview.problem.length}줄은 등록하지 않습니다.` : '') +
+      (preview.hasHeader ? '' : ' (머리글이 없어 양식 순서로 읽었습니다.)') +
+      (preview.skipped ? ` 빈 줄 ${preview.skipped}줄은 건너뜁니다.` : '');
+
+    const issues = $('#excel-issues');
+    if (preview.problem.length) {
+      issues.hidden = false;
+      issues.innerHTML = `
+        <p class="issue-title">등록하지 않는 줄</p>
+        <ul class="issue-list">${preview.problem
+          .slice(0, 12)
+          .map((p) => `<li><b>${p.line}줄</b> ${escapeHtml(p.member.name || '이름 없음')} — ${escapeHtml(p.issues.join(' '))}</li>`)
+          .join('')}</ul>
+        ${preview.problem.length > 12 ? `<p class="panel-note dim">그 밖에 ${preview.problem.length - 12}줄이 더 있습니다.</p>` : ''}`;
+    } else {
+      issues.hidden = true;
+      issues.innerHTML = '';
+    }
+
+    const cols = ['line', 'name', 'sachal', 'rank', 'church', 'mobile', 'state'];
+    const labels = ['줄', '이름', '시찰', '직분', '소속교회', '휴대전화', '상태'];
+    const head = `<thead><tr>${labels.map((l) => `<th>${l}</th>`).join('')}</tr></thead>`;
+    const rows = preview.items
+      .slice(0, 40)
+      .map((item) => {
+        const stateText = item.issues.length ? '확인 필요' : item.action === 'update' ? '갱신' : '추가';
+        const cells = {
+          line: item.line,
+          name: item.member.name || '',
+          sachal: item.member.sachal || '',
+          rank: item.member.rank || '',
+          church: item.member.church || '',
+          mobile: item.member.mobile || '',
+          state: stateText
+        };
+        return `<tr class="${item.issues.length ? 'bad-row' : ''}">${cols
+          .map((key) => `<td>${escapeHtml(cells[key])}</td>`)
+          .join('')}</tr>`;
+      })
+      .join('');
+    const more = preview.items.length > 40
+      ? `<tr><td colspan="7">… 그 밖에 ${preview.items.length - 40}줄</td></tr>`
+      : '';
+    $('#excel-table').innerHTML = head + `<tbody>${rows}${more}</tbody>`;
+    $('#excel-apply').disabled = preview.usable.length === 0;
+  }
+
+  async function handleExcelFile(file) {
+    $('#excel-error').hidden = true;
+    $('#excel-result').hidden = true;
+    const name = file.name || '';
+    try {
+      let rows;
+      if (/\.xlsx$/i.test(name)) {
+        const buffer = await file.arrayBuffer();
+        rows = await readXlsx(buffer);
+      } else {
+        const text = await file.text();
+        rows = parseTable(text).map((cells, i) => ({ cells, line: i + 1 }));
+      }
+      if (!rows.length) throw new Error('읽을 수 있는 줄이 없습니다.');
+      excelPreview = buildExcelPreview(rows);
+      if (!excelPreview.items.length) throw new Error('등록할 이름이 있는 줄이 없습니다. 양식의 머리글과 이름 칸을 확인해 주세요.');
+      renderExcelPreview();
+      $('#excel-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch (err) {
+      $('#excel-error').textContent = err.message || '파일을 읽지 못했습니다.';
+      $('#excel-error').hidden = false;
+    }
+  }
+
+  async function applyExcel() {
+    const preview = excelPreview;
+    if (!preview || !preview.usable.length) return;
+    const ok = await confirmDialog({
+      title: '일괄 등록',
+      message:
+        `${preview.newCount}명을 추가하고 ${preview.updateCount}명을 갱신합니다` +
+        (preview.newChurches.length ? ` (새 교회 ${preview.newChurches.length}곳)` : '') +
+        '. 계속할까요?',
+      okLabel: '등록'
+    });
+    if (!ok) return;
+
+    try {
+      for (const item of preview.usable) {
+        const existing = item.existingId
+          ? state.members.find((m) => m.id === item.existingId)
+          : null;
+        if (existing) {
+          const merged = { ...existing };
+          COLUMNS.forEach((col) => {
+            if (col.key === 'consent') return;
+            const value = String(item.member[col.key] || '').trim();
+            if (value) merged[col.key] = value;
+          });
+          if (item.member.consent === false) merged.consent = false;
+          merged.updatedAt = new Date().toISOString();
+          await appStorage().upsertMember(tenant(), merged);
+        } else {
+          await appStorage().upsertMember(tenant(), {
+            ...item.member,
+            normalized: undefined,
+            ...normalizeMember({ ...item.member })
+          });
+        }
+        if (item.member.church) await ensureChurch(item.member.church, item.member.sachal);
+      }
+    } catch (err) {
+      toast(err.message || '등록하지 못했습니다.');
+      return;
+    }
+
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+    excelPreview = null;
+    $('#excel-result').hidden = true;
+    $('#excel-file').value = '';
+    $('#excel-file-label').textContent = '엑셀(.xlsx) 또는 CSV 파일 고르기';
+    toast(`등록했습니다. 지금 ${state.members.length}명입니다.`);
+  }
+
+  /* ── 오류 검사 ──────────────────────────────────── */
+
+  const PHONE_PATTERN = /^0\d{1,2}-?\d{3,4}-?\d{4}$/;
+
+  function runCheck() {
+    const groups = [
+      { key: 'sachal', label: '시찰 미지정', people: state.members.filter((m) => !m.sachal) },
+      { key: 'church', label: '소속교회 미기재', people: state.members.filter((m) => !m.church) },
+      { key: 'mobile', label: '연락처 없음', people: state.members.filter((m) => !m.mobile) },
+      {
+        key: 'phone',
+        label: '전화번호 형식',
+        people: state.members.filter((m) => m.mobile && !PHONE_PATTERN.test(String(m.mobile).trim()))
+      },
+      { key: 'consent', label: '정보동의 없음', people: state.members.filter((m) => !m.consent) },
+      {
+        key: 'churchMissing',
+        label: '교회 목록에 없는 교회',
+        people: state.members.filter((m) => m.church && !state.churches.some((c) => c.name === m.church))
+      }
+    ];
+    const duplicates = dupNames();
+    groups.push({ key: 'duplicate', label: '동명이인', people: state.members.filter((m) => duplicates.has(m.name)) });
+    groups.push({ key: 'rank', label: '직분 미입력', people: state.members.filter((m) => !m.rank) });
+
+    const total = groups.reduce((n, g) => n + g.people.length, 0);
+    const result = $('#check-result');
+    result.hidden = false;
+    $('#check-summary').textContent = total
+      ? `문제 ${total}건을 찾았습니다.` + (total === 0 ? '' : '')
+      : '문제가 발견되지 않았습니다.';
+    $('#check-summary').className = `check-summary ${total ? 'has-issue' : 'is-clean'}`;
+    $('#check-groups').innerHTML = groups
+      .filter((g) => g.people.length)
+      .map(
+        (g) => `
+        <details class="check-group" ${g.people.length <= 8 ? 'open' : ''}>
+          <summary><span>${escapeHtml(g.label)}</span><b>${g.people.length}명</b></summary>
+          <p class="check-names">${g.people
+            .slice(0, 60)
+            .map((m) => escapeHtml(m.name || '이름 없음'))
+            .join(' · ')}${g.people.length > 60 ? ` … 외 ${g.people.length - 60}명` : ''}</p>
+          ${g.key === 'phone' ? `<p class="check-note">${g.people.slice(0, 10).map((m) => `${escapeHtml(m.name)} ${escapeHtml(m.mobile)}`).join(' / ')}</p>` : ''}
+        </details>`
+      )
+      .join('');
+    toast(total ? `문제 ${total}건을 찾았습니다.` : '문제가 발견되지 않았습니다.');
+    return groups;
+  }
+
+  /* ── 배포 링크 ──────────────────────────────────── */
+
+  async function makePublishLink() {
+    const input = $('#publish-code');
+    const value = input.value.trim();
+    if (!value) { toast('배포 암호를 입력해 주세요.'); return; }
+    const stored = org().publishHash;
+    const digest = await sha256(value);
+    if (stored && stored !== digest) {
+      toast('배포 암호가 맞지 않습니다.');
+      input.focus();
+      return;
+    }
+    if (!stored) {
+      state.org = await appStorage().saveOrg(tenant(), { publishHash: digest });
+    }
+    const consented = state.members.filter((m) => m.consent !== false).length;
+    const link = new URL(`get.html?org=${encodeURIComponent(state.code)}&r=${Date.now().toString(36)}`, window.location.href).href;
+    $('#publish-text').innerHTML = `<b>${consented}명</b> 배포 링크를 만들었습니다. 아래 링크를 회원에게 보내 주세요.`;
+    $('#publish-link').textContent = link;
+    $('#publish-link').dataset.href = link;
+    $('#publish-result').hidden = false;
+    toast('배포 링크를 만들었습니다.');
+  }
+
+  async function sha256(text) {
+    const data = new TextEncoder().encode(`publish:${tenant()}:${text}`);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /* ── 백업·복원 ──────────────────────────────────── */
+
+  async function buildBackup() {
+    const password = $('#backup-password').value;
+    const payload = {
+      format: 'gangdong-directory',
+      schema: 2,
+      exportedAt: new Date().toISOString(),
+      orgId: tenant(),
+      org: state.org,
+      members: state.members,
+      churches: state.churches
+    };
+    if (!password) {
+      const ok = await confirmDialog({
+        title: '암호 없이 백업',
+        message: '암호 없이 백업하면 누구나 파일 내용을 볼 수 있습니다. 계속할까요?',
+        okLabel: '계속'
+      });
+      if (!ok) return;
+      downloadText(
+        `${fileBase()}백업_${stamp()}.json`,
+        JSON.stringify({ ...payload, settings: settingsPayload(state.org) }, null, 2),
+        'application/json;charset=utf-8'
+      );
+      toast('백업 파일을 저장했습니다.');
+      return;
+    }
+    try {
+      const encrypted = await encryptPayload(payload, password);
+      downloadText(`${fileBase()}백업_${stamp()}.gdbak`, JSON.stringify(encrypted), 'application/json;charset=utf-8');
+      toast('암호로 잠근 백업 파일을 저장했습니다.');
+    } catch (err) {
+      toast(err.message || '백업 파일을 만들지 못했습니다.');
+    }
+  }
+
+  function settingsPayload(orgValue) {
+    return {
+      presbyteryName: orgValue.presbytery,
+      denominationName: orgValue.denomination,
+      term: orgValue.term,
+      publishLabel: orgValue.asOf,
+      notice: orgValue.notice || orgValue.privacyNote,
+      logo: orgValue.logo,
+      heroPhoto: orgValue.heroPhoto || orgValue.heroImage,
+      adminName: orgValue.adminLabel,
+      adminPhone: orgValue.adminPhone,
+      fontScale: orgValue.fontScale || '보통',
+      officers: orgValue.officers || []
+    };
+  }
+
+  async function encryptPayload(payload, password) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 150000 },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+    const cipher = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(payload))
+    );
+    return {
+      format: 'gangdong-directory',
+      schema: 2,
+      encrypted: true,
+      kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: 150000, salt: b64(salt) },
+      cipher: { name: 'AES-GCM', iv: b64(iv) },
+      data: b64(new Uint8Array(cipher))
+    };
+  }
+
+  async function decryptPayload(file, password) {
+    const salt = fromB64(file.kdf.salt);
+    const iv = fromB64(file.cipher.iv);
+    const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: file.kdf.iterations || 150000 },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, fromB64(file.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function b64(bytes) {
+    let s = '';
+    new Uint8Array(bytes).forEach((b) => { s += String.fromCharCode(b); });
+    return btoa(s);
+  }
+
+  function fromB64(text) {
+    return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  }
+
+  function askPassword() {
+    return new Promise((resolve) => {
+      const layer = $('#pass-layer');
+      const input = $('#pass-input');
+      const error = $('#pass-error');
+      input.value = '';
+      error.hidden = true;
+      layer.hidden = false;
+      input.focus();
+      const done = (value) => {
+        layer.hidden = true;
+        $('#pass-ok').removeEventListener('click', onOk);
+        $('#pass-cancel').removeEventListener('click', onCancel);
+        resolve(value);
+      };
+      function onOk() {
+        if (!input.value) { error.textContent = '암호를 입력해 주세요.'; error.hidden = false; return; }
+        done(input.value);
+      }
+      function onCancel() { done(null); }
+      $('#pass-ok').addEventListener('click', onOk);
+      $('#pass-cancel').addEventListener('click', onCancel);
+      input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); onOk(); } };
+    });
+  }
+
+  async function restoreFromFile(file) {
+    try {
+      const text = await file.text();
+      let data = JSON.parse(text);
+      if (data.encrypted) {
+        const password = await askPassword();
+        if (!password) return;
+        try {
+          data = await decryptPayload(data, password);
+        } catch {
+          toast('암호가 맞지 않거나 파일이 손상되었습니다.');
+          return;
+        }
+      }
+      const members = data.members || data.people || [];
+      const churches = data.churches || [];
+      if (!Array.isArray(members)) throw new Error('백업 파일에 인명 자료가 없습니다.');
+      const ok = await confirmDialog({
+        title: '백업으로 복원',
+        message: `현재 자료를 모두 지우고 백업(${members.length}명, ${churches.length}개 교회)으로 복원할까요?`,
+        okLabel: '복원'
+      });
+      if (!ok) return;
+      await appStorage().restore(tenant(), { members, churches });
+      if (data.settings || data.org) {
+        const s = data.settings || {};
+        const patch = {
+          presbytery: s.presbyteryName || (data.org && data.org.presbytery),
+          denomination: s.denominationName || (data.org && data.org.denomination),
+          term: s.term || (data.org && data.org.term),
+          asOf: s.publishLabel || (data.org && data.org.asOf),
+          notice: s.notice || (data.org && (data.org.notice || data.org.privacyNote)),
+          logo: s.logo || (data.org && data.org.logo),
+          heroPhoto: s.heroPhoto || (data.org && (data.org.heroPhoto || data.org.heroImage)),
+          adminLabel: s.adminName || (data.org && data.org.adminLabel),
+          adminPhone: s.adminPhone || (data.org && data.org.adminPhone),
+          officers: s.officers || (data.org && data.org.officers)
+        };
+        Object.keys(patch).forEach((k) => { if (!patch[k]) delete patch[k]; });
+        if (Object.keys(patch).length) state.org = await appStorage().saveOrg(tenant(), patch);
+      }
+      await ctx.reloadMembers();
+      ctx.applyOrg(state.org);
+      afterDataChange();
+      fillSettings();
+      toast('복원이 완료되었습니다.');
+    } catch (err) {
+      toast(err.message || '백업 파일을 읽지 못했습니다.');
+    } finally {
+      $('#backup-file').value = '';
+      $('#backup-file-label').textContent = '백업 파일로 복원';
+    }
+  }
+
+  /* ── 내보내기 ──────────────────────────────────── */
+
+  function exportCsv() {
+    const members = sortMembers(state.members, 'name');
+    downloadText(`${fileBase()}${stamp()}.csv`, membersToCsv(members));
+    toast('CSV를 내려받았습니다.');
+  }
+
+  function exportReleaseJson() {
+    const members = state.members
+      .filter((m) => m.consent !== false)
+      .map((m) => {
+        const copy = { ...m };
+        delete copy.adminPassword;
+        return copy;
+      });
+    const payload = {
+      format: 'gangdong-directory',
+      schema: 2,
+      exportedAt: new Date().toISOString(),
+      orgId: tenant(),
+      settings: settingsPayload(state.org),
+      people: members,
+      churches: state.churches
+    };
+    downloadText(
+      `${org().presbytery || '노회'}_인명부_${monthOf(org().asOf)}_배포본.json`,
+      JSON.stringify(payload, null, 2),
+      'application/json;charset=utf-8'
+    );
+    toast(`배포본을 만들었습니다. (동의한 ${members.length}명)`);
+  }
+
+  async function buildOffline() {
+    const button = $('#offline-build');
+    const note = $('#offline-note-text');
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = '만드는 중…';
+    note.textContent = '사진을 파일에 담는 중입니다. 잠시만 기다려 주세요.';
+    try {
+      const result = await buildOfflineHtml({
+        org: state.org,
+        members: state.members.filter((m) => m.consent !== false),
+        churches: state.churches,
+        onProgress: (done, total) => { note.textContent = `사진 ${done}/${total}장 담는 중…`; }
+      });
+      downloadBytes(`${org().presbytery || '노회'}_인명부_회원배포용.html`, result.bytes, 'text/html;charset=utf-8');
+      note.textContent = `파일을 저장했습니다 (${result.memberCount}명 · ${(result.bytes.length / 1024 / 1024).toFixed(1)}MB). 노트북의 크롬 또는 엣지에서 열어 주세요.`;
+      toast('오프라인 파일을 만들었습니다.');
+    } catch (err) {
+      note.textContent = err.message || '오프라인 파일을 만들지 못했습니다.';
+      toast(err.message || '오프라인 파일을 만들지 못했습니다.');
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }
+
+  async function resetLocal() {
+    const ok = await confirmDialog({
+      title: '자료 파일의 명단으로 되돌리기',
+      message: '이 브라우저에서 고친 인명·교회를 모두 지우고 노회 자료 파일의 명단으로 돌아갑니다.',
+      okLabel: '되돌리기'
+    });
+    if (!ok) return;
+    await appStorage().resetMembers(tenant());
+    await appStorage().replaceChurches(tenant(), (await appStorage().fileOrg(tenant()))?.churches || []);
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+    toast('자료 파일의 명단으로 되돌렸습니다.');
+  }
+
+  async function deleteAll() {
+    const word = $('#danger-word').value.trim();
+    if (word !== '삭제') return;
+    const ok = await confirmDialog({
+      title: '전체 자료 삭제',
+      message: `인명 ${state.members.length}명과 교회 ${state.churches.length}곳을 모두 삭제합니다. 이 작업은 되돌릴 수 없습니다. 정말 삭제할까요?`,
+      okLabel: '삭제'
+    });
+    if (!ok) return;
+    await appStorage().clearAll(tenant());
+    await ctx.reloadMembers();
+    ctx.afterMembersChanged();
+    afterDataChange();
+    $('#danger-word').value = '';
+    $('#delete-all').disabled = true;
+    toast('전체 자료를 삭제했습니다.');
+  }
+
+  /* ── 문구·임원·교육 ──────────────────────────────── */
+
+  function renderListEditor(selector, arr) {
+    const node = $(selector);
+    if (!node) return;
+    node.innerHTML = arr
+      .map((o, i) => `
+        <div class="list-row" data-i="${i}">
+          <input class="role" type="text" value="${escapeHtml(o.role || '')}" placeholder="직책·구분" aria-label="직책">
+          <input class="name" type="text" value="${escapeHtml(o.name || '')}" placeholder="이름" aria-label="이름">
+          <span class="moves">
+            <button type="button" data-move="up" aria-label="위로 올리기">↑</button>
+            <button type="button" data-move="down" aria-label="아래로 내리기">↓</button>
+            <button type="button" class="del" data-move="del" aria-label="이 줄 지우기">✕</button>
+          </span>
+        </div>`)
+      .join('');
+
+    Array.from(node.querySelectorAll('.list-row')).forEach((row, i) => {
+      row.querySelectorAll('input').forEach((input) => {
+        input.addEventListener('input', () => {
+          if (!arr[i]) return;
+          if (input.classList.contains('role')) arr[i].role = input.value;
+          else arr[i].name = input.value;
+        });
+      });
+      row.querySelectorAll('button[data-move]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const action = button.dataset.move;
+          if (action === 'del') arr.splice(i, 1);
+          else if (action === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+          else if (action === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+          renderListEditor(selector, arr);
+        });
+      });
+    });
+  }
+
+  function fillTexts() {
+    const value = org();
+    const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
+    set('#txt-denomination', value.denomination);
+    set('#txt-presbytery', value.presbytery);
+    set('#txt-title', value.title);
+    set('#txt-subtitle', value.subtitle);
+    set('#txt-term', value.term);
+    set('#txt-asof', value.asOf);
+    set('#txt-searchhint', value.searchHint);
+    set('#txt-coverlead', value.coverLead);
+    set('#txt-notice', value.notice || value.privacyNote);
+    set('#txt-contactnote', value.contactNote);
+    set('#txt-adminlabel', value.adminLabel);
+    set('#txt-adminphone', value.adminPhone);
+    set('#txt-copyright', value.copyright);
+    set('#txt-developer', value.developer);
+    set('#txt-edutitle', (value.education && value.education.title) || '');
+
+    const officers = (value.officers && value.officers.length)
+      ? value.officers
+      : OFFICER_ROLES.map((role) => ({ role, name: '' }));
+    officersDraft = officers.map((o) => ({ role: o.role || '', name: o.name || '' }));
+    educationDraft = ((value.education && value.education.members) || [])
+      .map((o) => ({ role: o.role || '', name: o.name || '' }));
+
+    renderListEditor('#officers-editor', officersDraft);
+    renderListEditor('#education-editor', educationDraft);
+  }
+
+  async function submitTexts(event) {
+    event.preventDefault();
+    const error = $('#texts-error');
+    error.hidden = true;
+    const value = (id) => ($(id).value || '').trim();
+    const presbytery = value('#txt-presbytery');
+    const title = value('#txt-title');
+    if (!presbytery) { error.textContent = '노회·단체 명칭을 넣어 주세요.'; error.hidden = false; return; }
+    if (!title) { error.textContent = '표지 제목을 넣어 주세요.'; error.hidden = false; return; }
+
+    const officers = officersDraft
+      .map((o) => ({ role: String(o.role || '').trim(), name: String(o.name || '').trim() }))
+      .filter((o) => o.name || o.role);
+    const educationMembers = educationDraft
+      .map((o) => ({ role: String(o.role || '').trim(), name: String(o.name || '').trim() }))
+      .filter((o) => o.name || o.role);
+
+    const patch = {
+      presbytery,
+      denomination: value('#txt-denomination'),
+      title,
+      subtitle: value('#txt-subtitle'),
+      term: value('#txt-term'),
+      asOf: value('#txt-asof'),
+      searchHint: value('#txt-searchhint'),
+      coverLead: value('#txt-coverlead'),
+      notice: value('#txt-notice'),
+      contactNote: value('#txt-contactnote'),
+      adminLabel: value('#txt-adminlabel'),
+      adminPhone: value('#txt-adminphone'),
+      copyright: value('#txt-copyright'),
+      developer: value('#txt-developer'),
+      officers,
+      education: { title: value('#txt-edutitle') || '교육 명단', members: educationMembers }
+    };
+
+    try {
+      state.org = await appStorage().saveOrg(tenant(), patch);
+    } catch (err) {
+      error.textContent = err.message || '저장하지 못했습니다.';
+      error.hidden = false;
+      return;
+    }
+    ctx.applyOrg(state.org);
+    fillSettings();
+    fillTexts();
+    toast('문구와 임원·교육 명단을 저장했습니다.');
+  }
+
+  /* ── 설정 ──────────────────────────────────────── */
+
+  function fillSettings() {
+    const value = org();
+    const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
+    set('#brand-denomination', value.denomination);
+    set('#brand-presbytery', value.presbytery);
+    set('#brand-term', value.term);
+    set('#brand-asof', value.asOf);
+    set('#brand-title', value.title);
+    set('#brand-notice', value.notice || value.privacyNote);
+    set('#brand-adminlabel', value.adminLabel);
+    set('#brand-adminphone', value.adminPhone);
+    set('#brand-developer', value.developer);
+    pendingLogo = null;
+    pendingHero = null;
+    if ($('#logo-file')) $('#logo-file').value = '';
+    if ($('#hero-file')) $('#hero-file').value = '';
+    renderLogoPreview(value.logo || '');
+    renderHeroPreview(value.heroPhoto || value.heroImage || '');
+
+    selectedFont = value.fontScale || '보통';
+    $$('#font-size button').forEach((btn) => btn.classList.toggle('is-on', btn.dataset.size === selectedFont));
+
+    $('#tenant-code').textContent = state.code || '';
+    const credId = $('#cred-id');
+    if (credId && !credId.value) credId.value = state.adminSession ? state.adminSession.id : '';
+
+    const rows = [
+      ['노회', `${value.presbytery || ''} (${value.denomination || ''})`],
+      ['회기', value.term || ''],
+      ['발행 연월', value.asOf || ''],
+      ['관리자', value.adminLabel || ''],
+      ['관리자 연락처', value.adminPhone || ''],
+      ['앱 개발', value.developer || '']
+    ];
+    const info = $('#org-info');
+    if (info) {
+      info.innerHTML = rows
+        .map(([k, v]) => `<div class="row"><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
+        .join('');
+    }
+  }
+
+  function renderLogoPreview(src) {
+    const img = $('#logo-preview-img');
+    if (!img) return;
+    if (src) { img.src = src; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  }
+
+  function renderHeroPreview(src) {
+    const img = $('#hero-preview-img');
+    if (!img) return;
+    if (src) { img.src = src; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  }
+
+  async function submitSettings(event) {
+    event.preventDefault();
+    const error = $('#brand-error');
+    error.hidden = true;
+    const value = (id) => ($(id).value || '').trim();
+    const presbytery = value('#brand-presbytery');
+    const denomination = value('#brand-denomination');
+    if (!presbytery) { error.textContent = '노회 명칭을 넣어 주세요.'; error.hidden = false; return; }
+    if (!denomination) { error.textContent = '교단 명칭을 넣어 주세요.'; error.hidden = false; return; }
+
+    const officers = $$('#officers-form input[data-role]')
+      .map((input) => ({ role: input.dataset.role, name: input.value.trim() }))
+      .filter((o) => o.name);
+
+    const patch = {
+      presbytery,
+      denomination,
+      title: value('#brand-title') || `${presbytery} 인명부`,
+      term: value('#brand-term'),
+      asOf: value('#brand-asof'),
+      notice: value('#brand-notice'),
+      adminLabel: value('#brand-adminlabel'),
+      adminPhone: value('#brand-adminphone'),
+      developer: value('#brand-developer'),
+      officers,
+      fontScale: selectedFont
+    };
+    if (pendingLogo !== null) patch.logo = pendingLogo;
+    if (pendingHero !== null) patch.heroPhoto = pendingHero;
+    try {
+      state.org = await appStorage().saveOrg(tenant(), patch);
+    } catch (err) {
+      error.textContent = err.message || '저장하지 못했습니다.';
+      error.hidden = false;
+      return;
+    }
+    ctx.applyOrg(state.org);
+    fillSettings();
+    toast('설정이 저장되었습니다.');
+  }
+
+  async function resetSettings() {
+    const ok = await confirmDialog({
+      title: '기본 설정으로 되돌리기',
+      message: '이 기기에서 바꾼 명칭·로고·임원·안내문을 지우고 자료 파일의 값으로 돌립니다.',
+      okLabel: '되돌리기'
+    });
+    if (!ok) return;
+    state.org = await appStorage().resetOrg(tenant());
+    ctx.applyOrg(state.org);
+    fillSettings();
+    toast('기본 설정으로 되돌렸습니다.');
+  }
+
+  async function changeCredential(event) {
+    event.preventDefault();
+    const err = $('#cred-error');
+    const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
+    err.hidden = true;
+
+    const nextId = $('#cred-id').value.trim();
+    const current = $('#cred-current').value;
+    const next = $('#cred-new').value;
+    const next2 = $('#cred-new2').value;
+
+    if (!nextId) return showErr('아이디를 넣어 주세요.');
+    if (!current) return showErr('현재 비밀번호를 넣어 주세요.');
+    if (next.length < 4) return showErr('새 비밀번호는 4자 이상이어야 합니다.');
+    if (next !== next2) return showErr('새 비밀번호 확인이 일치하지 않습니다.');
+
+    const credential = await appStorage().getCredential(tenant());
+    const ok = credential && (await ctx.verifyCredential(credential, credential.id, current));
+    if (!ok) return showErr('현재 비밀번호가 올바르지 않습니다.');
+
+    const updated = await ctx.makeCredential(nextId, next);
+    await appStorage().saveCredential(tenant(), updated);
+    const session = ctx.newSession(nextId);
+    await appStorage().setSession(tenant(), session);
+    state.adminSession = session;
+    // 시트의 관리자 비밀번호도 같이 바꾼다(이 기기의 옛 비밀번호로 확인).
+    if (ctx.changeSheetAdmin) ctx.changeSheetAdmin(nextId, next);
+    $('#cred-current').value = '';
+    $('#cred-new').value = '';
+    $('#cred-new2').value = '';
+    toast('관리자 계정을 바꿨습니다.');
+  }
+
+  /* ── 탭 ────────────────────────────────────────── */
+
+  function selectTab(name) {
+    $$('.tab').forEach((tab) => {
+      const on = tab.dataset.tab === name;
+      tab.classList.toggle('is-on', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    TABS.forEach((key) => { $(`#tab-${key}`).hidden = key !== name; });
+    if (name === 'data') updateMetaNote();
+    if (name === 'settings') fillSettings();
+    if (name === 'texts') fillTexts();
+    if (name === 'churches') renderChurches();
+  }
+
+  /* ── 붙이기 ─────────────────────────────────────── */
+
+  function bind() {
+    $('#login-form').addEventListener('submit', submitLogin);
+    $('#login-id').addEventListener('input', updateLoginButton);
+    $('#login-pw').addEventListener('input', updateLoginButton);
+    $('#login-back').addEventListener('click', closeToDirectory);
+    $('#login-forgot')?.addEventListener('click', () => showReset());
+    $('#reset-form')?.addEventListener('submit', submitReset);
+    $('#reset-back')?.addEventListener('click', () => showLogin());
+    $('#texts-form')?.addEventListener('submit', submitTexts);
+    $('#officers-add')?.addEventListener('click', () => {
+      officersDraft.push({ role: '', name: '' });
+      renderListEditor('#officers-editor', officersDraft);
+    });
+    $('#education-add')?.addEventListener('click', () => {
+      educationDraft.push({ role: '', name: '' });
+      renderListEditor('#education-editor', educationDraft);
+    });
+    $('#setup-form').addEventListener('submit', submitSetup);
+    $('#setup-back').addEventListener('click', closeToDirectory);
+
+    $('#admin-logout').addEventListener('click', logout);
+    $('#admin-to-directory').addEventListener('click', () => ctx.showDirectory());
+
+    $$('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+    });
+
+    const adminSearch = debounce(() => { adminQuery = $('#admin-q').value; renderMembers(); }, 120);
+    $('#admin-q').addEventListener('input', adminSearch);
+    $('#filter-rank').addEventListener('change', (e) => { adminFilters.rank = e.target.value; renderMembers(); });
+    $('#filter-church').addEventListener('change', (e) => { adminFilters.church = e.target.value; renderMembers(); });
+    $('#filter-position').addEventListener('change', (e) => { adminFilters.position = e.target.value; renderMembers(); });
+    $('#filter-reset').addEventListener('click', () => {
+      adminQuery = '';
+      adminFilters = { rank: '', church: '', position: '' };
+      $('#admin-q').value = '';
+      renderMembers();
+    });
+
+    $('#admin-add').addEventListener('click', () => openForm(null));
+
+    $('#admin-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const row = btn.closest('.admin-row');
+      const member = state.members.find((m) => m.id === row.dataset.id);
+      if (!member) return;
+      if (btn.dataset.act === 'edit') openForm(member);
+      if (btn.dataset.act === 'del') removeMember(member);
+    });
+
+    // 인명 폼
+    $('#form-close').addEventListener('click', closeForm);
+    $('#form-cancel').addEventListener('click', closeForm);
+    $('#form-layer').addEventListener('click', (e) => { if (e.target === $('#form-layer')) closeForm(); });
+    $('#member-form').addEventListener('submit', submitForm);
+    $('#form-photo-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        pendingPhoto = await pickImage(file, { maxW: 720, maxH: 720, quality: 0.82, minLongSide: 480, label: '회원 사진' });
+        setFormPhoto('photo');
+      } catch (err) { toast(err.message || '사진을 읽지 못했습니다.'); }
+      e.target.value = '';
+    });
+    $('#form-photo-clear').addEventListener('click', () => { pendingPhoto = ''; setFormPhoto('photo'); });
+    $('#form-bg-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        pendingBackground = await pickImage(file, { maxW: 1600, maxH: 1600, quality: 0.8, minLongSide: 900, label: '배경 사진' });
+        setFormPhoto('background');
+      } catch (err) { toast(err.message || '배경 사진을 읽지 못했습니다.'); }
+      e.target.value = '';
+    });
+    $('#form-bg-clear').addEventListener('click', () => { pendingBackground = ''; setFormPhoto('background'); });
+
+    // 엑셀 등록
+    $('#template-xlsx').addEventListener('click', downloadTemplateXlsx);
+    $('#template-csv').addEventListener('click', downloadTemplateCsv);
+    $('#excel-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      $('#excel-file-label').textContent = file.name;
+      handleExcelFile(file);
+    });
+    $('#excel-apply').addEventListener('click', applyExcel);
+    $('#excel-cancel').addEventListener('click', () => {
+      excelPreview = null;
+      $('#excel-result').hidden = true;
+    });
+    const pasteArea = $('#paste-area');
+    if (pasteArea) {
+      $('#paste-preview')?.addEventListener('click', () => {
+        const text = pasteArea.value;
+        if (!text.trim()) { toast('붙여넣은 내용이 없습니다.'); return; }
+        const rows = parseTable(text).map((cells, i) => ({ cells, line: i + 1 }));
+        excelPreview = buildExcelPreview(rows);
+        renderExcelPreview();
+      });
+      $('#paste-clear')?.addEventListener('click', () => { pasteArea.value = ''; });
+    }
+
+    // 교회
+    $('#church-add').addEventListener('click', () => openChurch(null));
+    $('#church-q').addEventListener('input', debounce((e) => { churchQuery = e.target.value; renderChurches(); }, 120));
+    $('#church-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const row = btn.closest('.admin-row');
+      const church = state.churches.find((c) => c.id === row.dataset.id);
+      if (!church) return;
+      if (btn.dataset.act === 'edit-church') openChurch(church);
+      if (btn.dataset.act === 'del-church') removeChurch(church);
+    });
+    $('#church-form').addEventListener('submit', submitChurch);
+    $('#church-photo-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        pendingChurchPhoto = await pickImage(file, { maxW: 1600, maxH: 1600, quality: 0.82, minLongSide: 900, label: '교회 사진' });
+        setChurchPhoto();
+      } catch (err) { toast(err.message || '교회 사진을 읽지 못했습니다.'); }
+      e.target.value = '';
+    });
+    $('#church-photo-clear')?.addEventListener('click', () => { pendingChurchPhoto = ''; setChurchPhoto(); });
+    $('#church-close').addEventListener('click', closeChurch);
+    $('#church-cancel').addEventListener('click', closeChurch);
+    $('#church-layer').addEventListener('click', (e) => { if (e.target === $('#church-layer')) closeChurch(); });
+
+    // 자료 관리
+    $('#check-run').addEventListener('click', runCheck);
+    $('#publish-build').addEventListener('click', makePublishLink);
+    $('#publish-copy').addEventListener('click', async () => {
+      const link = $('#publish-link').dataset.href || $('#publish-link').textContent;
+      const ok = await copyText(link);
+      toast(ok ? '링크를 복사했습니다. 문자나 카카오톡에 붙여넣어 보내세요.' : '복사하지 못했습니다.');
+    });
+    $('#publish-share').addEventListener('click', async () => {
+      const link = $('#publish-link').dataset.href || $('#publish-link').textContent;
+      if (navigator.share) {
+        try { await navigator.share({ title: `${org().presbytery || '노회'} 인명부`, url: link }); return; } catch { /* 취소 */ }
+      }
+      const ok = await copyText(link);
+      toast(ok ? '링크를 복사했습니다. 문자나 카카오톡에 붙여넣어 보내세요.' : '복사하지 못했습니다.');
+    });
+    $('#offline-build').addEventListener('click', buildOffline);
+    $('#release-json').addEventListener('click', exportReleaseJson);
+    $('#backup-build').addEventListener('click', buildBackup);
+    $('#backup-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      $('#backup-file-label').textContent = file.name;
+      restoreFromFile(file);
+    });
+    $('#export-csv').addEventListener('click', exportCsv);
+    $('#reset-local')?.addEventListener('click', resetLocal);
+    $('#danger-word').addEventListener('input', (e) => {
+      $('#delete-all').disabled = e.target.value.trim() !== '삭제';
+    });
+    $('#delete-all').addEventListener('click', deleteAll);
+
+    // 설정
+    $('#brand-form').addEventListener('submit', submitSettings);
+    $('#brand-reset').addEventListener('click', resetSettings);
+    $('#cred-form').addEventListener('submit', changeCredential);
+    $$('#font-size button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedFont = btn.dataset.size;
+        $$('#font-size button').forEach((b) => b.classList.toggle('is-on', b === btn));
+        ctx.applyFontScale(selectedFont);
+      });
+    });
+    $('#logo-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        if (file.type && !/^image\//.test(file.type)) throw new Error('로고는 PNG·JPG·SVG 같은 그림 파일만 넣을 수 있습니다.');
+        if (file.size > 10 * 1024 * 1024) throw new Error('로고 파일이 너무 큽니다(10MB 초과).');
+        pendingLogo = await readLogoFile(file);
+        renderLogoPreview(pendingLogo);
+      } catch (err) { toast(err.message || '로고를 읽지 못했습니다.'); }
+      e.target.value = '';
+    });
+    $('#logo-reset').addEventListener('click', () => { pendingLogo = ''; renderLogoPreview(''); toast('저장을 누르면 기본 로고로 돌아갑니다.'); });
+    $('#hero-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        pendingHero = await pickImage(file, { maxW: 1600, maxH: 1600, quality: 0.82, minLongSide: 900, label: '단체 사진' });
+        renderHeroPreview(pendingHero);
+      } catch (err) { toast(err.message || '사진을 읽지 못했습니다.'); }
+      e.target.value = '';
+    });
+    $('#hero-reset').addEventListener('click', () => { pendingHero = ''; renderHeroPreview(''); toast('저장을 누르면 단체 사진이 빠집니다.'); });
+    $('#copy-code').addEventListener('click', async () => {
+      const ok = await copyText(tenant() ? state.code : '');
+      toast(ok ? '노회 코드를 복사했습니다.' : '복사하지 못했습니다.');
+    });
+  }
+
+  return {
+    bind,
+    open,
+    showPanel,
+    openForm,
+    remove: removeMember,
+    refreshMeta(meta) { state.metaInfo = meta; updateMetaNote(); }
+  };
+}

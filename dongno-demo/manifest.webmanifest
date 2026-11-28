@@ -1,0 +1,37 @@
+{
+  "name": "노회 인명부 (데모)",
+  "short_name": "노회 인명부",
+  "description": "노회 인명부 앱 데모 — 성경 열두 제자의 가상 자료로 기능을 보여 줍니다.",
+  "lang": "ko",
+  "id": "/dongno-demo/",
+  "start_url": "/dongno-demo/",
+  "scope": "/dongno-demo/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#FBF7EE",
+  "theme_color": "#1B3556",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
