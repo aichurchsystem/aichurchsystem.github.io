@@ -1008,6 +1008,10 @@ let sheetApi = null;
 /** sheet.js 는 배포본에만 있다. 없으면(오프라인 단일 파일) 조용히 넘어간다. */
 async function sheetModule() {
   if (sheetApi !== null) return sheetApi;
+  if (location.protocol === 'file:') {
+    sheetApi = false;
+    return false;
+  }
   try {
     sheetApi = await import(new URL('sheet.js', import.meta.url).href);
   } catch (err) {
