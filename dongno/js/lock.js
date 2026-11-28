@@ -86,6 +86,17 @@
       lock.classList.add('is-done');
       setTimeout(() => { lock.hidden = true; }, 220);
     }
+    // 파일 하나로 나눔 주는 배포용은 앱 본문을 파일 안에 넣어 두고 여기서 읽어 들인다.
+    const inlineId = window.__APP_MODULE_ID__;
+    if (inlineId) {
+      const node = document.getElementById(inlineId);
+      if (!node) throw new Error('앱 본문을 찾지 못했습니다.');
+      const blob = new Blob([node.textContent], { type: 'text/javascript' });
+      const url = URL.createObjectURL(blob);
+      await import(url);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      return;
+    }
     await import(new URL('app.js', SELF).href);
   }
 
@@ -211,8 +222,8 @@
     }
   })();
 
-  // 설치·오프라인용 서비스 워커.
-  if ('serviceWorker' in navigator) {
+  // 설치·오프라인용 서비스 워커(웹 주소로 열었을 때만).
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker
       .register(new URL('../sw.js', SELF).href, { scope: new URL('../', SELF).href })
       .catch((err) => console.warn('서비스 워커 등록 실패', err));
