@@ -1,6 +1,6 @@
 /* 경품 추첨기 서비스 워커 — 이 폴더(/roulette/) 안에서만 동작한다.
    인터넷이 끊긴 상태에서도 화면·아이콘·오프라인 저장용 파일을 모두 저장본에서 즉시 돌려준다. */
-const CACHE = 'roulette-v2';
+const CACHE = 'roulette-v3';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,15 @@ const FILES = [
   './icons/apple-touch-icon.png',
   './icons/icon.svg'
 ];
+
+/* 마지막 화면 요청을 저장본에서 돌려줬는지 — 페이지가 '오프라인 실행 중' 배지를 띄우는 근거 */
+let lastNavFromCache = false;
+self.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'net-status') return;
+  const reply = { type: 'cache-status', fromCache: lastNavFromCache };
+  if (e.source && e.source.postMessage) e.source.postMessage(reply);
+  else if (e.ports && e.ports[0]) e.ports[0].postMessage(reply);
+});
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -43,13 +52,17 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
+        lastNavFromCache = false;
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true })
-        .then(hit => hit || caches.match('./index.html') || caches.match('./')))
+      }).catch(() => {
+        lastNavFromCache = true;
+        return caches.match(req, { ignoreSearch: true })
+          .then(hit => hit || caches.match('./index.html') || caches.match('./'));
+      })
     );
     return;
   }

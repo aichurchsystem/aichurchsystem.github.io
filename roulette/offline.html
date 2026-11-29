@@ -2884,12 +2884,33 @@ $('adRows').addEventListener('click', e => {
 (function () {
   var isFile = location.protocol === 'file:';
   var badge = document.getElementById('netBadge'), badgeTxt = document.getElementById('netBadgeTxt');
+  var swSaysOffline = false;
   function paintNet() {
     if (!badge || !badgeTxt) return;
-    var off = isFile || navigator.onLine === false;
+    var off = isFile || navigator.onLine === false || swSaysOffline;
     badge.hidden = !off;
     if (off) badgeTxt.textContent = isFile ? '단일 파일 실행 중' : '오프라인 실행 중';
   }
+  /* 서비스 워커가 화면을 저장본에서 돌려줬으면 확실히 오프라인이다
+     (navigator.onLine 은 브라우저에 따라 끊김을 늦게 알아챈다) */
+  function showOffline(txt) {
+    if (!badge || !badgeTxt) return;
+    swSaysOffline = true;
+    badge.hidden = false;
+    badgeTxt.textContent = txt || '오프라인 실행 중';
+  }
+  if (!isFile && navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (d.type === 'cache-status' && d.fromCache) showOffline('오프라인 실행 중 · 저장본');
+    });
+    navigator.serviceWorker.ready.then(function (reg) {
+      var c = navigator.serviceWorker.controller || (reg && reg.active);
+      if (c) c.postMessage({ type: 'net-status' });
+      addEventListener('load', function () { if (c) c.postMessage({ type: 'net-status' }); });
+    }).catch(function () {});
+  }
+
   paintNet();
   addEventListener('online', paintNet);
   addEventListener('offline', paintNet);
