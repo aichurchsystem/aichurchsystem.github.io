@@ -1,6 +1,10 @@
 /* 경품 추첨기 서비스 워커 — 이 폴더(/roulette/) 안에서만 동작한다.
    인터넷이 끊긴 상태에서도 화면·아이콘·오프라인 저장용 파일을 모두 저장본에서 즉시 돌려준다. */
-const CACHE = 'roulette-v3';
+/* 저장소는 이 앱이 놓인 폴더(scope)마다 따로 쓴다.
+   /roulette/ 와 /Church/roulette/ 처럼 옛 주소가 함께 있어도 서로 캐시를 지우지 않는다. */
+const SCOPE = new URL(self.registration.scope).pathname.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'root';
+const PREFIX = 'roul-' + SCOPE + '-';
+const CACHE = PREFIX + 'v3';
 const FILES = [
   './',
   './index.html',
@@ -33,7 +37,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('roulette-') === 0)
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf(PREFIX) === 0)
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
