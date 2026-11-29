@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>경품 추첨기</title>
 <meta name="theme-color" content="#03070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2726%27 fill=%27%230b2b36%27 stroke=%27%235ef0ec%27 stroke-width=%273%27/%3E%3Ccircle cx=%2726%27 cy=%2726%27 r=%276%27 fill=%27%23d8fffd%27/%3E%3Ccircle cx=%2739%27 cy=%2738%27 r=%274%27 fill=%27%23ffb04a%27/%3E%3C/svg%3E">
 <meta name="description" content="노회·교회 명단으로 경품을 뽑는 무대용 추첨기">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -556,6 +557,20 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
 .ad-del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
 .cdot{color:#5d7286;font-weight:700}
 
+/* ── 오프라인 실행 배지 · 단일 HTML 파일 저장 ── */
+.netbadge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;
+  font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  color:#a9fbdd;background:rgba(67,240,168,.10);border:1px solid rgba(67,240,168,.34)}
+.netbadge[hidden]{display:none}
+.netbadge i{width:6px;height:6px;border-radius:50%;background:#43f0a8;flex-shrink:0;
+  box-shadow:0 0 8px rgba(67,240,168,.9)}
+#btnOffline{border-color:rgba(255,176,74,.30);color:#ffe3b8}
+#btnOffline:hover{background:rgba(255,176,74,.12);border-color:rgba(255,176,74,.55);color:#fff3dc}
+
+@media (max-width:1240px){
+  #btnOffline .lbl{display:none}
+  #btnOffline{padding:8px 10px}
+}
 @media (max-width:940px){
   .brand-sub{display:none}
   .iconbtn{padding:7px 10px;font-size:12px}
@@ -594,6 +609,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
   .draw-btn::after,.hero-glow .ray{animation:none}
 }
 </style>
+<!--PRIZE_STATE-->
 </head>
 <body>
 
@@ -619,6 +635,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
     <span class="devtag">앱 개발자 박재용</span>
   </div>
   <div class="tools">
+    <span class="netbadge" id="netBadge" hidden><i></i><span id="netBadgeTxt">오프라인 실행</span></span>
+    <button class="iconbtn" id="btnOffline" title="인터넷 없는 컴퓨터에서 열 수 있는 단일 HTML 파일로 저장합니다">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v9.6"/><path d="M8.4 9.8 12 13.4l3.6-3.6"/><rect x="4.2" y="16.6" width="15.6" height="3.8" rx="1.3"/></svg>
+      <span class="lbl">오프라인 저장</span>
+    </button>
     <button class="iconbtn" id="btnSound" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="w1" d="M15.5 8.5a5 5 0 010 7"/><path class="w2" d="M18.5 5.8a9 9 0 010 12.4"/></svg>
       <span id="soundTxt">소리 켬</span>
@@ -2558,7 +2579,8 @@ $('btnHelp').onclick = () => {
       <li><b>3.</b> 당첨자는 <b>자동으로 빠지고 다시 뽑히지 않습니다</b>. 당첨자 목록과 남은 인원이 오른쪽에 표시됩니다.</li>
       <li><b>4.</b> <b>마지막 취소</b>는 방금 회차를 되돌리고, <b>전체 초기화</b>는 전원을 다시 대상으로 되돌립니다.</li>
       <li><b>5.</b> 명단은 <b>이 브라우저 안에만</b> 저장됩니다. 어디로도 전송하지 않습니다.</li>
-      <li><b>6.</b> 노트북·휴대폰에서 <b>앱 설치</b>로 바탕화면에 깔면 주소창 없이 앱처럼 열립니다. 인터넷 없이도 열립니다.</li>
+      <li><b>6.</b> 노트북·휴대폰에서 <b>앱 설치</b>로 바탕화면에 깔면 주소창 없이 앱처럼 열립니다. 한 번 열어 두면 <b>인터넷이 끊겨도</b> 같은 화면이 그대로 열립니다.</li>
+      <li><b>7.</b> 인터넷이 아예 없는 컴퓨터라면 <b>오프라인 저장</b>을 눌러 <b>비너스-경품추첨기-오프라인.html</b> 파일을 받아 두세요. 그 파일 하나만 있으면 인터넷도 설치도 필요 없이 <b>더블클릭</b>으로 추첨이 됩니다(지금 명단·당첨 기록도 함께 담깁니다).</li>
     </ul>
   `, '알겠습니다', null, false);
 };
@@ -2817,10 +2839,13 @@ $('adRows').addEventListener('click', e => {
 <script>
 /* 앱 설치(PWA) — 서비스 워커 등록과 설치 버튼 */
 (function () {
-  if ('serviceWorker' in navigator) {
+  /* 인터넷 주소(http/https)로 열었을 때만 등록한다.
+     내려받은 단일 HTML 파일을 file:// 로 열면 등록하지 않으므로 오류 없이 그대로 돈다. */
+  var NO_SW = location.protocol === 'file:' || window.__NO_SW__ === true;
+  if (!NO_SW && 'serviceWorker' in navigator) {
     addEventListener('load', function () {
-      navigator.serviceWorker.register('/roulette/sw.js', { scope: '/roulette/' }).catch(function (e) {
-        console.warn('서비스 워커 등록 실패', e);
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) {
+        console.warn('서비스 워커를 등록하지 못했습니다. 인터넷 주소로 열면 오프라인 저장이 켜집니다.', e);
       });
     });
   }
@@ -2854,5 +2879,98 @@ $('adRows').addEventListener('click', e => {
 })();
 </script>
 </div><!-- /#app169 -->
+<script>
+/* 오프라인 실행 — 상태 배지와 단일 HTML 파일 저장 (외부 통신 없음) */
+(function () {
+  var isFile = location.protocol === 'file:';
+  var badge = document.getElementById('netBadge'), badgeTxt = document.getElementById('netBadgeTxt');
+  function paintNet() {
+    if (!badge || !badgeTxt) return;
+    var off = isFile || navigator.onLine === false;
+    badge.hidden = !off;
+    if (off) badgeTxt.textContent = isFile ? '단일 파일 실행 중' : '오프라인 실행 중';
+  }
+  paintNet();
+  addEventListener('online', paintNet);
+  addEventListener('offline', paintNet);
+  addEventListener('load', paintNet);
+  document.addEventListener('visibilitychange', paintNet);
+  setTimeout(paintNet, 600);
+  setTimeout(paintNet, 2500);
+
+  /* 단일 파일로 열었을 때는 설치 버튼이 뜻이 없다 */
+  if (isFile) {
+    var ib = document.getElementById('btnInstall');
+    if (ib) ib.remove();
+  }
+
+  var btn = document.getElementById('btnOffline');
+  if (!btn) return;
+
+  var FILE_NAME = '비너스-경품추첨기-오프라인.html';
+  var K_POOL = 'prizeWheel2', K_TITLE = 'prizeWheelTitleV1';
+
+  function snapshot() {
+    var s = { pool: null, title: null };
+    try {
+      s.pool = localStorage.getItem(K_POOL);
+      s.title = localStorage.getItem(K_TITLE);
+    } catch (e) {}
+    return s;
+  }
+  function stateScript() {
+    var s = snapshot();
+    if (!s.pool && !s.title) return '';
+    var BS = String.fromCharCode(92);   /* 역슬래시 — 스크립트 태그로 끊기지 않게 */
+    var j = JSON.stringify(s).replace(/</g, BS + 'u003c');
+    return '<script>(function(){try{var s=' + j + ';' +
+      'if(s.pool&&!localStorage.getItem("' + K_POOL + '"))localStorage.setItem("' + K_POOL + '",s.pool);' +
+      'if(s.title&&!localStorage.getItem("' + K_TITLE + '"))localStorage.setItem("' + K_TITLE + '",s.title);' +
+      '}catch(e){}})();<' + '/script>';
+  }
+  function injectState(h) {
+    var st = stateScript();
+    if (!st) return h;
+    if (h.indexOf('<!--PRIZE_STATE-->') >= 0) return h.replace('<!--PRIZE_STATE-->', st);
+    var i = h.search(/<[/]head>/i);
+    return i >= 0 ? h.slice(0, i) + st + h.slice(i) : h.replace(/<body/i, st + '<body');
+  }
+  function selfHtml() {
+    var d = document.documentElement.cloneNode(true);
+    var drop = d.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"]');
+    for (var i = 0; i < drop.length; i++) drop[i].remove();
+    var ib2 = d.querySelector('#btnInstall');
+    if (ib2) ib2.remove();
+    return '<!DOCTYPE html>\n' + d.outerHTML;
+  }
+  function download(h) {
+    var blob = new Blob([h], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = FILE_NAME;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 5000);
+  }
+  btn.addEventListener('click', async function () {
+    var h = null;
+    if (!isFile) {
+      try {
+        var r = await fetch('./offline.html', { cache: 'no-store' });
+        if (r.ok) h = await r.text();
+      } catch (e) {}
+    }
+    h = injectState(h || selfHtml());
+    download(h);
+    if (window.toast) {
+      toast(isFile ? '이 파일을 그대로 두면 어디서든 더블클릭으로 열립니다.'
+                   : '오프라인 파일을 받았습니다. 인터넷 없는 컴퓨터에서 더블클릭하면 열립니다.');
+    }
+  });
+})();
+</script>
 </body>
 </html>
+
