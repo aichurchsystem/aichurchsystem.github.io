@@ -191,6 +191,16 @@ function fillDatalist(selector, values) {
   node.innerHTML = values.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
 }
 
+/**
+ * 화면에 보일 시찰 목록 — 관리자가 [시찰 설정]에서 정한 순서를 먼저 따르고,
+ * 자료에만 있는 시찰은 뒤에 붙인다. 회원이 아직 없는 시찰도 칩에 보인다.
+ */
+function sachalChipValues() {
+  const configured = ((state.org && state.org.sachals) || []).map((v) => String(v || '').trim()).filter(Boolean);
+  const extra = distinctValues(state.members, 'sachal').filter((v) => !configured.includes(v));
+  return Array.from(new Set(configured.concat(extra)));
+}
+
 /* ── 임원·교육 명단 ───────────────────────────────── */
 
 function listItems(list) {
@@ -244,7 +254,7 @@ function updateCoverFacts() {
   const node = $('#cover-facts');
   if (!node) return;
   const total = state.members.length;
-  const sachals = new Set(state.members.map((m) => m.sachal).filter(Boolean)).size;
+  const sachals = sachalChipValues().length;
   const churches = (state.churches || []).length;
   const parts = [];
   if (total) parts.push(`<li><b>${total}</b><span>노회원</span></li>`);
@@ -276,7 +286,7 @@ function renderChips() {
   const org = state.org || {};
   const hasUnassigned = state.members.some((m) => !m.sachal);
   // 표지에서 고른 시찰·직분은 그 권역에 사람이 없어도 결과 화면 칩에 남겨 선택 상태를 보여 준다.
-  const sachalValues = distinctValues(state.members, 'sachal', org.sachals);
+  const sachalValues = sachalChipValues();
   if (state.sachal && state.sachal !== '__none__' && !sachalValues.includes(state.sachal)) {
     sachalValues.push(state.sachal);
   }
@@ -330,9 +340,7 @@ function coverChips(container, values, current) {
 }
 
 function renderCoverFilters() {
-  const org = state.org || {};
-  let sachals = distinctValues(state.members, 'sachal', org.sachals || []);
-  if (!sachals.length) sachals = (org.sachals || []).slice();
+  const sachals = sachalChipValues();
   coverChips($('#cover-chips-sachal'), sachals, state.sachal);
   coverChips($('#cover-chips-rank'), COVER_RANKS, state.rank);
 }

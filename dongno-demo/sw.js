@@ -1,11 +1,12 @@
 /** sw.js — 노회 인명부 (데모·설치형). 앱 껍데기와 잠근 명단을 기기에 담아 둔다. */
-const VERSION = 'dongno-demo-v2';
+const VERSION = 'dongno-demo-v3';
 const BASE = '/dongno-demo/';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './dist-template.html',
   './css/style.css',
   './js/lock.js',
   './js/app.js',

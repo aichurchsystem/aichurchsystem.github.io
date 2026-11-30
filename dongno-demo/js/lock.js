@@ -78,6 +78,8 @@
   }
 
   async function startApp(seed) {
+    // 관리자가 '시찰원 배포용 파일'로 저장할 때 넣은 자료가 있으면 그것을 쓴다.
+    seed = window.__INMYEONG_STATE__ || seed;
     window.__SEED_BASE__ = seed;
     window.__DIRECTORY_SEED__ = seed;
     window.__LOCKED_DEPLOY__ = true;

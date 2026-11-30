@@ -750,7 +750,10 @@ export function setAdapter(next) {
 
 export function storage() {
   if (!adapter) {
-    const seed = typeof window !== 'undefined' ? window.__DIRECTORY_SEED__ : null;
+    // 시찰원 배포용 파일은 관리자가 저장할 때 넣은 자료(window.__INMYEONG_STATE__)를 먼저 쓴다.
+    const seed = typeof window !== 'undefined'
+      ? (window.__INMYEONG_STATE__ || window.__DIRECTORY_SEED__)
+      : null;
     adapter = seed ? new SeedStorage(seed) : new LocalStorageAdapter();
   }
   return adapter;
