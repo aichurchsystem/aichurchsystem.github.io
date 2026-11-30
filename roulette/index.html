@@ -526,6 +526,13 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
   display:flex;align-items:center;gap:9px;white-space:nowrap}
 .admin-head h2::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,#a8fffb,#0f7a84)}
 .admin-head .note{font-size:11px;color:#7d93a6;letter-spacing:.02em}
+
+/* 숨은 배수 패널을 여는 5회 탭 — 제목 글자만 겨냥하지 않도록 제목·개발자 표시 묶음 전체를 받는다.
+   패딩만큼 음수 마진을 주어 겉모양과 자리는 그대로 두고, 손가락이 닿는 면적만 넓힌다. */
+.admin-head .ah-t:first-child{padding:9px 12px;margin:-9px -12px;border-radius:12px;cursor:default;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.admin-head #adTitleTap{cursor:default;-webkit-user-select:none;user-select:none}
 .admin-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:13px 18px 16px;min-height:0}
 .ad-col{display:flex;flex-direction:column;gap:10px;min-height:0}
 .ad-sec{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:11px 13px;
@@ -667,6 +674,28 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
   .win-ball{--d:106px}
   .win-card{padding:24px 20px 22px}
 }
+/* 좁은 화면 — 오버레이가 무대 밖에 있어 화면을 그대로 쓸 수 있다.
+   관리자 화면은 화면을 가득 채우고 두 단을 한 단으로 쌓아 스크롤한다. */
+@media (max-width:860px){
+  .admin-card{width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;border:none}
+  .admin-head{padding:9px 12px 10px;flex-wrap:wrap;gap:8px 12px;align-items:flex-start}
+  .admin-head .note{display:none}
+  .admin-head #adClose{margin-left:auto}
+  .admin-head .ah-t:first-child{padding:6px 8px;margin:-6px -8px}
+  .admin-body{display:block;padding:10px 12px 20px;overflow-y:auto}
+  .ad-col{display:block}
+  .ad-col>.ad-sec{margin-bottom:10px}
+  .ad-rows{min-height:150px;max-height:44vh}
+  .modal .box{width:calc(100% - 28px)}
+}
+
+@media (max-height:820px) and (min-width:861px){
+  /* 세로가 짧은 창 — 관리자 카드(설계 806px)의 내용을 줄여 자르지 않고 통째로 스크롤한다 */
+  .admin-body{overflow-y:auto}
+  .ad-sec{flex:0 0 auto}
+  .ad-rows{flex:0 0 auto;min-height:110px;max-height:32vh}
+}
+
 @media (prefers-reduced-motion: reduce){
   .draw-btn::after,.hero-glow .ray{animation:none}
 }
@@ -674,6 +703,140 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
 <!--PRIZE_STATE-->
 </head>
 <body>
+
+<!-- 화면 전체를 덮는 오버레이 — 16:9 무대(#app169)의 축소 배율을 받지 않도록 무대 밖에 둔다.
+     휴대폰처럼 작은 화면에서도 관리자 화면·안내창이 실제 크기로 보인다. -->
+<div class="modal" id="modal">
+  <div class="box" id="mBox">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="btnrow" id="mRow">
+      <button class="m-cancel" id="mCancel">취소</button>
+      <button class="m-ok" id="mOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin" id="admin">
+  <div class="admin-card">
+    <div class="admin-head">
+      <div class="ah-t">
+        <h2 id="adTitleTap">관리자</h2>
+        <span class="devtag">앱 개발자 박재용</span>
+      </div>
+      <div class="ah-t">
+        <span class="note">바꾼 내용은 이 브라우저에 저장됩니다 · 번호는 순서대로 자동 재정렬됩니다</span>
+        <button class="iconbtn" id="adClose">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="ad-col">
+        <section class="ad-sec">
+          <h3>무대 제목</h3>
+          <div class="ad-field"><label>맨 위 큰 제목 (기본값 경품 추첨기)</label><input class="ad-in" id="adTitle" maxlength="34" placeholder="경품 추첨기"></div>
+          <div class="ad-btns">
+            <button class="ad-btn primary" id="adSaveTitle">제목 저장</button>
+            <button class="ad-btn" id="adTitleReset">기본값으로</button>
+          </div>
+          <p class="ad-help">무대 맨 위 큰 제목만 바뀝니다. 그 아래 작은 줄은 고정 문구입니다.</p>
+        </section>
+        <section class="ad-sec">
+          <h3>참가자 한 명 추가</h3>
+          <div class="ad-two">
+            <div class="ad-field"><label>이름 *</label><input class="ad-in" id="adName" placeholder="홍길동"></div>
+            <div class="ad-field"><label>노회</label><input class="ad-in" id="adPresby" placeholder="서울강동노회"></div>
+          </div>
+          <div class="ad-two">
+            <div class="ad-field"><label>교회</label><input class="ad-in" id="adChurch" placeholder="예시교회"></div>
+            <div class="ad-field"><label>직분</label><input class="ad-in" id="adRole" placeholder="목사"></div>
+          </div>
+          <div class="ad-two">
+            <div class="ad-field"><label>휴대전화</label><input class="ad-in" id="adPhone" placeholder="010-0000-0000"></div>
+            <div class="ad-field"><label>&nbsp;</label><div class="ad-btns"><button class="ad-btn primary" id="adAdd">명단에 추가</button></div></div>
+          </div>
+          <p class="ad-help">붙여넣기는 한 줄에 한 사람 — 이름 [탭] 노회 [탭] 교회 순서입니다. 빈 칸은 비워 두어도 됩니다. 같은 사람은 두 번 등록되지 않습니다.</p>
+        </section>
+        <section class="ad-sec">
+          <h3>운영</h3>
+          <div class="ad-two">
+            <div class="ad-field"><label>한 번에 뽑을 인원</label>
+              <select class="ad-in" id="numCount">
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+                <option>20</option><option>30</option><option>50</option>
+              </select>
+            </div>
+            <div class="ad-field"><label>현황</label>
+              <div class="ad-stats">참가자 <b id="adStatTotal">0</b> · 당첨 <b id="adStatDone">0</b> · 남은 <b id="adStatLeft">0</b></div>
+            </div>
+          </div>
+          <div class="ad-btns">
+            <button class="ad-btn" id="btnUndo">↩ 마지막 취소</button>
+            <button class="ad-btn" id="btnReset">당첨 초기화</button>
+            <button class="ad-btn" id="btnExport">당첨자 CSV</button>
+            <button class="ad-btn" id="btnClear">명단 전체 삭제</button>
+          </div>
+          <p class="ad-help">무대 화면에는 당첨자 이름만 나옵니다. 명단·설정은 이 관리자 화면에서 다룹니다.</p>
+        </section>
+      </div>
+      <div class="ad-col">
+        <section class="ad-sec" style="flex:1;min-height:0">
+          <h3>명단 편집 <span class="count dim" id="adCnt" style="margin-left:auto">0</span></h3>
+          <div class="ad-btns">
+            <button class="ad-btn primary" id="btnPaste">붙여넣기</button>
+            <button class="ad-btn" id="btnExcel">엑셀 · CSV 올리기</button>
+            <button class="ad-btn" id="btnTpl">양식 내려받기</button>
+          </div>
+          <input class="ad-in" id="adSearch" placeholder="이름 · 노회 · 교회로 찾기">
+          <div class="ad-rows" id="adRows"></div>
+          <p class="ad-help" id="adHint">칸을 고치면 바로 저장됩니다.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="pwpanel" id="pwPanel" role="dialog" aria-label="비밀번호">
+    <div class="pw-card">
+      <h3>비밀번호</h3>
+      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="비밀번호">
+      <div class="pw-msg" id="pwMsg"></div>
+      <div class="ad-btns"><button class="ad-btn" id="pwCancel">취소</button><button class="ad-btn primary" id="pwOk">확인</button></div>
+    </div>
+  </div>
+  <div class="mulpanel" id="mulPanel" role="dialog" aria-label="배수">
+    <div class="mul-card">
+      <div class="mul-head">
+        <h3>배수</h3>
+        <button class="iconbtn" id="mulClose">닫기 ✕</button>
+      </div>
+      <input class="ad-in" id="mulSearch" placeholder="이름으로 찾기">
+      <div class="mul-pw">
+        <span>비밀번호 바꾸기</span>
+        <input id="mulPw" type="password" autocomplete="off" maxlength="12" placeholder="새 비밀번호">
+        <button class="ad-btn" id="mulPwSave">바꾸기</button>
+      </div>
+      <div class="mul-start">
+        <span>배수 적용 시작</span>
+        <input id="mulStart" type="text" inputmode="numeric" autocomplete="off" value="3">
+        <span class="ad-help" id="mulCount"></span>
+      </div>
+      <div class="mul-sub">규칙 · 이름에 걸리는 사람 전부</div>
+      <div class="mul-rules" id="mulRules"></div>
+      <div class="ad-btns"><button class="ad-btn" id="mulAddRule">규칙 추가</button>
+        <button class="ad-btn" id="mulAllOff">모두 끄기</button>
+        <button class="ad-btn" id="mulStartReset">적용 시작 10로</button>
+        <button class="ad-btn danger" id="mulResetAll">전체 초기화</button></div>
+      <div class="mul-rows" id="mulRows"></div>
+      <div class="mul-foot">
+        <span class="ad-help">1이면 보통 · 10이면 10배 자주 뽑힙니다 · 0이면 뽑히지 않습니다<br>10이면 판에서 10번 돌린 뒤 11번째부터 적용 · 새 판은 추첨 초기화로 시작합니다</span>
+        <button class="ad-btn primary" id="mulSave">저장 후 닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="busy" id="busy"><span id="busyTxt">처리 중…</span><i><b id="busyBar"></b></i></div>
+<div class="toast" id="toast"></div>
+
 
 <div id="app169">
 
@@ -824,137 +987,6 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
 </div>
 
 <canvas class="confetti" id="confetti"></canvas>
-
-<div class="modal" id="modal">
-  <div class="box" id="mBox">
-    <h3 id="mTitle"></h3>
-    <div id="mBody"></div>
-    <div class="btnrow" id="mRow">
-      <button class="m-cancel" id="mCancel">취소</button>
-      <button class="m-ok" id="mOk">확인</button>
-    </div>
-  </div>
-</div>
-
-<div class="admin" id="admin">
-  <div class="admin-card">
-    <div class="admin-head">
-      <div class="ah-t">
-        <h2 id="adTitleTap">관리자</h2>
-        <span class="devtag">앱 개발자 박재용</span>
-      </div>
-      <div class="ah-t">
-        <span class="note">바꾼 내용은 이 브라우저에 저장됩니다 · 번호는 순서대로 자동 재정렬됩니다</span>
-        <button class="iconbtn" id="adClose">닫기 ✕</button>
-      </div>
-    </div>
-    <div class="admin-body">
-      <div class="ad-col">
-        <section class="ad-sec">
-          <h3>무대 제목</h3>
-          <div class="ad-field"><label>맨 위 큰 제목 (기본값 경품 추첨기)</label><input class="ad-in" id="adTitle" maxlength="34" placeholder="경품 추첨기"></div>
-          <div class="ad-btns">
-            <button class="ad-btn primary" id="adSaveTitle">제목 저장</button>
-            <button class="ad-btn" id="adTitleReset">기본값으로</button>
-          </div>
-          <p class="ad-help">무대 맨 위 큰 제목만 바뀝니다. 그 아래 작은 줄은 고정 문구입니다.</p>
-        </section>
-        <section class="ad-sec">
-          <h3>참가자 한 명 추가</h3>
-          <div class="ad-two">
-            <div class="ad-field"><label>이름 *</label><input class="ad-in" id="adName" placeholder="홍길동"></div>
-            <div class="ad-field"><label>노회</label><input class="ad-in" id="adPresby" placeholder="서울강동노회"></div>
-          </div>
-          <div class="ad-two">
-            <div class="ad-field"><label>교회</label><input class="ad-in" id="adChurch" placeholder="예시교회"></div>
-            <div class="ad-field"><label>직분</label><input class="ad-in" id="adRole" placeholder="목사"></div>
-          </div>
-          <div class="ad-two">
-            <div class="ad-field"><label>휴대전화</label><input class="ad-in" id="adPhone" placeholder="010-0000-0000"></div>
-            <div class="ad-field"><label>&nbsp;</label><div class="ad-btns"><button class="ad-btn primary" id="adAdd">명단에 추가</button></div></div>
-          </div>
-          <p class="ad-help">붙여넣기는 한 줄에 한 사람 — 이름 [탭] 노회 [탭] 교회 순서입니다. 빈 칸은 비워 두어도 됩니다. 같은 사람은 두 번 등록되지 않습니다.</p>
-        </section>
-        <section class="ad-sec">
-          <h3>운영</h3>
-          <div class="ad-two">
-            <div class="ad-field"><label>한 번에 뽑을 인원</label>
-              <select class="ad-in" id="numCount">
-                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-                <option>20</option><option>30</option><option>50</option>
-              </select>
-            </div>
-            <div class="ad-field"><label>현황</label>
-              <div class="ad-stats">참가자 <b id="adStatTotal">0</b> · 당첨 <b id="adStatDone">0</b> · 남은 <b id="adStatLeft">0</b></div>
-            </div>
-          </div>
-          <div class="ad-btns">
-            <button class="ad-btn" id="btnUndo">↩ 마지막 취소</button>
-            <button class="ad-btn" id="btnReset">당첨 초기화</button>
-            <button class="ad-btn" id="btnExport">당첨자 CSV</button>
-            <button class="ad-btn" id="btnClear">명단 전체 삭제</button>
-          </div>
-          <p class="ad-help">무대 화면에는 당첨자 이름만 나옵니다. 명단·설정은 이 관리자 화면에서 다룹니다.</p>
-        </section>
-      </div>
-      <div class="ad-col">
-        <section class="ad-sec" style="flex:1;min-height:0">
-          <h3>명단 편집 <span class="count dim" id="adCnt" style="margin-left:auto">0</span></h3>
-          <div class="ad-btns">
-            <button class="ad-btn primary" id="btnPaste">붙여넣기</button>
-            <button class="ad-btn" id="btnExcel">엑셀 · CSV 올리기</button>
-            <button class="ad-btn" id="btnTpl">양식 내려받기</button>
-          </div>
-          <input class="ad-in" id="adSearch" placeholder="이름 · 노회 · 교회로 찾기">
-          <div class="ad-rows" id="adRows"></div>
-          <p class="ad-help" id="adHint">칸을 고치면 바로 저장됩니다.</p>
-        </section>
-      </div>
-    </div>
-  </div>
-  <div class="pwpanel" id="pwPanel" role="dialog" aria-label="비밀번호">
-    <div class="pw-card">
-      <h3>비밀번호</h3>
-      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="비밀번호">
-      <div class="pw-msg" id="pwMsg"></div>
-      <div class="ad-btns"><button class="ad-btn" id="pwCancel">취소</button><button class="ad-btn primary" id="pwOk">확인</button></div>
-    </div>
-  </div>
-  <div class="mulpanel" id="mulPanel" role="dialog" aria-label="배수">
-    <div class="mul-card">
-      <div class="mul-head">
-        <h3>배수</h3>
-        <button class="iconbtn" id="mulClose">닫기 ✕</button>
-      </div>
-      <input class="ad-in" id="mulSearch" placeholder="이름으로 찾기">
-      <div class="mul-pw">
-        <span>비밀번호 바꾸기</span>
-        <input id="mulPw" type="password" autocomplete="off" maxlength="12" placeholder="새 비밀번호">
-        <button class="ad-btn" id="mulPwSave">바꾸기</button>
-      </div>
-      <div class="mul-start">
-        <span>배수 적용 시작</span>
-        <input id="mulStart" type="text" inputmode="numeric" autocomplete="off" value="3">
-        <span class="ad-help" id="mulCount"></span>
-      </div>
-      <div class="mul-sub">규칙 · 이름에 걸리는 사람 전부</div>
-      <div class="mul-rules" id="mulRules"></div>
-      <div class="ad-btns"><button class="ad-btn" id="mulAddRule">규칙 추가</button>
-        <button class="ad-btn" id="mulAllOff">모두 끄기</button>
-        <button class="ad-btn" id="mulStartReset">적용 시작 10로</button>
-        <button class="ad-btn danger" id="mulResetAll">전체 초기화</button></div>
-      <div class="mul-rows" id="mulRows"></div>
-      <div class="mul-foot">
-        <span class="ad-help">1이면 보통 · 10이면 10배 자주 뽑힙니다 · 0이면 뽑히지 않습니다<br>10이면 판에서 10번 돌린 뒤 11번째부터 적용 · 새 판은 추첨 초기화로 시작합니다</span>
-        <button class="ad-btn primary" id="mulSave">저장 후 닫기</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="busy" id="busy"><span id="busyTxt">처리 중…</span><i><b id="busyBar"></b></i></div>
-<div class="toast" id="toast"></div>
 
 <script>
 'use strict';
@@ -3040,7 +3072,9 @@ function renderMulRows() {
     </label>`;
   }).join('') : '<div class="empty">찾은 사람이 없어요.</div>';
 }
+let mulOpenedAt = 0, pwOpenedAt = 0;   /* 방금 열린 패널을 탭의 뒤따르는 click 이 닫지 않게 */
 function openMul() {
+  mulOpenedAt = Date.now();
   $('mulPanel').classList.add('show');
   $('mulSearch').value = '';
   $('mulStart').value = String(wState.start);
@@ -3056,15 +3090,39 @@ $('mulStart').addEventListener('change', () => {
 function closeMul() {
   const el = $('mulPanel'); if (el) el.classList.remove('show');
 }
+/* 관리자 제목을 연속 5번 두드리면 비밀번호 창이 열린다 — 숨은 배수 패널의 입구.
+   · 탭 영역: 제목 글자만이 아니라 '앱 개발자' 표시까지 포함한 머리 묶음 전체
+   · 간격: 1.6초까지 허용 — 천천히 다섯 번 눌러도 열린다
+   · 마우스·터치·펜을 pointerup 하나로 세어, 터치가 만들어 내는 click 과 겹쳐 두 번 세지 않는다
+   · 14px 넘게 끌면 스크롤·글자 선택으로 보고 세지 않는다 */
+const MUL_TAP_NEED = 5, MUL_TAP_GAP = 1600, MUL_TAP_SLOP = 14;
 let mulTapN = 0, mulTapT = 0;
-$('adTitleTap').addEventListener('click', () => {
+function mulTapHit() {
   const now = Date.now();
-  mulTapN = (now - mulTapT < 900) ? mulTapN + 1 : 1;
+  mulTapN = (mulTapT && now - mulTapT <= MUL_TAP_GAP) ? mulTapN + 1 : 1;
   mulTapT = now;
-  if (mulTapN >= 5) { mulTapN = 0; openPw(); }
-});
+  if (mulTapN >= MUL_TAP_NEED) { mulTapN = 0; mulTapT = 0; openPw(); }
+}
+(function () {
+  const zone = document.querySelector('.admin-head .ah-t');
+  if (!zone) return;
+  if (!window.PointerEvent) { zone.addEventListener('click', mulTapHit); return; }
+  let down = null;
+  zone.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.isPrimary === false) return;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  }, true);
+  zone.addEventListener('pointercancel', () => { down = null; }, true);
+  zone.addEventListener('pointerup', e => {
+    const d = down; down = null;
+    if (!d || d.id !== e.pointerId || e.button > 0) return;
+    if (Math.abs(e.clientX - d.x) > MUL_TAP_SLOP || Math.abs(e.clientY - d.y) > MUL_TAP_SLOP) return;
+    mulTapHit();
+  }, true);
+})();
 $('mulClose').onclick = closeMul;
 function openPw() {
+  pwOpenedAt = Date.now();
   $('pwInput').value = '';
   $('pwMsg').textContent = '';
   $('pwPanel').classList.add('show');
@@ -3084,7 +3142,10 @@ function tryPw() {
 $('pwOk').onclick = tryPw;
 $('pwCancel').onclick = closePw;
 $('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryPw(); } });
-$('pwPanel').addEventListener('click', e => { if (e.target === $('pwPanel')) closePw(); });
+$('pwPanel').addEventListener('click', e => {
+  if (Date.now() - pwOpenedAt < 450) return;       /* 여는 탭의 뒤따르는 click 은 무시 */
+  if (e.target === $('pwPanel')) closePw();
+});
 $('mulPwSave').onclick = () => {
   const v = $('mulPw').value;
   if (!String(v).trim()) { toast('비밀번호를 넣어 주세요.'); $('mulPw').focus(); return; }
@@ -3093,7 +3154,10 @@ $('mulPwSave').onclick = () => {
   $('mulPw').value = '';
   toast('저장했어요.');
 };
-$('mulPanel').addEventListener('click', e => { if (e.target === $('mulPanel')) closeMul(); });
+$('mulPanel').addEventListener('click', e => {
+  if (Date.now() - mulOpenedAt < 450) return;      /* 여는 탭의 뒤따르는 click 은 무시 */
+  if (e.target === $('mulPanel')) closeMul();
+});
 $('mulSearch').addEventListener('input', renderMulRows);
 $('mulRules').addEventListener('change', e => {
   const inp = e.target.closest('input[data-rf]'); if (!inp) return;

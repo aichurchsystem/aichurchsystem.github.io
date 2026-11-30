@@ -4,7 +4,7 @@
    /roulette/ 와 /Church/roulette/ 처럼 옛 주소가 함께 있어도 서로 캐시를 지우지 않는다. */
 const SCOPE = new URL(self.registration.scope).pathname.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'root';
 const PREFIX = 'roul-' + SCOPE + '-';
-const CACHE = PREFIX + 'v6';
+const CACHE = PREFIX + 'v7';
 const FILES = [
   './',
   './index.html',
