@@ -1,7 +1,7 @@
 /**
  * sw.js — 서울강동노회 인명부(설치형). 앱 껍데기와 명단(암호문)을 기기에 담아 둔다.
  */
-const VERSION = 'gangdong-inmyeongbu-v1';
+const VERSION = 'gangdong-inmyeongbu-v2';
 
 const SHELL = [
   './',
