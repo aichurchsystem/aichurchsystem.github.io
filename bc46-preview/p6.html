@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>06 행사 관리 — 다중 행사 관리자 · 자동접수</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="desktop">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c.6-3.1 3-4.8 5.8-4.8s5.2 1.7 5.8 4.8"/><path d="M16.2 5.4a3 3 0 0 1 0 5.6M17.4 14.9c2.1.5 3.4 2 3.8 4.4"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.2" y="9.4" width="17.6" height="11.4" rx="2"/><path d="M3.2 12.8h17.6M12 9.4v11.4"/><path d="M12 9.4S10.6 4 8 4a2.2 2.2 0 0 0 0 5.4zM12 9.4S13.4 4 16 4a2.2 2.2 0 0 1 0 5.4z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.6" cy="7.6" r="3.6"/><path d="M10.2 10.2 20 20M16.4 15.4l-2 2M19 18l-2 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.6l9 4.6 9-4.6z"/><path d="M3 12.4 12 17l9-4.6M3 16.8 12 21.4l9-4.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="6" height="6" rx="1.2"/><rect x="14.6" y="3.4" width="6" height="6" rx="1.2"/><rect x="3.4" y="14.6" width="6" height="6" rx="1.2"/><path d="M14.6 14.6h2.8v2.8h-2.8zM18.6 18.6h2v2h-2zM14.6 20.6h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18.5V7.5M3 12.5h18v6M21 18.5v-4.2a2.3 2.3 0 0 0-2.3-2.3H11V8.5a1.2 1.2 0 0 1 1.2-1.2h2.6"/><circle cx="7" cy="10.4" r="1.7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.4" y="5" width="17.2" height="15.4" rx="2.4"/><path d="M3.4 10.2h17.2M8 3.4v3.2M16 3.4v3.2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.2-4.4 6.4-7.6 6.4-10.4A6.4 6.4 0 0 0 5.6 10.6C5.6 13.4 7.8 16.6 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.8a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7L11.4 6.7"/><path d="M14 10.2a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.2-1.2"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3.6v11M7.4 10.4 12 15l4.6-4.6"/><path d="M4.4 17.4v1.6a1.6 1.6 0 0 0 1.6 1.6h12a1.6 1.6 0 0 0 1.6-1.6v-1.6"/></symbol>
+    <symbol id="i-ul" viewBox="0 0 24 24"><path d="M12 15V3.8M7.4 8.4 12 3.8l4.6 4.6"/><path d="M4.4 17.4v1.6a1.6 1.6 0 0 0 1.6 1.6h12a1.6 1.6 0 0 0 1.6-1.6v-1.6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M16.6 3.9a2.1 2.1 0 0 1 3 3L8.4 18.1l-4 1 1-4z"/><path d="m14.6 5.9 3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.4 7h15.2M9.4 7V4.6h5.2V7M6.6 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.4h5.8a1.6 1.6 0 0 0 1.6-1.4L17.4 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.4" y="10.4" width="15.2" height="9.6" rx="2.2"/><path d="M8 10.4V7.6a4 4 0 0 1 8 0v2.8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2"/><path d="M15.4 8.6V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h2.6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.4 3.6H7a2 2 0 0 0-2 2v12.8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.2z"/><path d="M13.4 3.6v5.6H19"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4.4" y="3.6" width="15.2" height="16.8" rx="1.6"/><path d="M8.6 7.6h2.2M13.2 7.6h2.2M8.6 11.2h2.2M13.2 11.2h2.2M8.6 14.8h2.2M13.2 14.8h2.2M10.4 20.4v-2.8h3.2v2.8"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.4h13.4l-3.4-3.4M20 15.6H6.6l3.4 3.4"/></symbol>
+  </defs>
+</svg>
+
+<div class="adm">
+  <aside class="side">
+    <div class="brand">
+      <img src="assets/img/logo-light.png" alt="GV청소년선교회">
+      <span class="live"><i></i>실시간</span>
+    </div>
+    <div class="ev">
+      <b>제46차 바이블컨퍼런스</b>
+      <span>2027. 1. 14–16 · 승동기도원</span>
+    </div>
+
+    <p class="nav-t">현장 운영</p>
+    <a class="nav" href="p3.html"><svg class="ic"><use href="#i-users"/></svg>접수팀<span class="cnt">142</span></a>
+    <a class="nav" href="p4.html"><svg class="ic"><use href="#i-gift"/></svg>선물 코너<span class="cnt">142</span></a>
+    <a class="nav" href="p5.html"><svg class="ic"><use href="#i-key"/></svg>방키 · 숙소<span class="cnt">64</span></a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-list"/></svg>참가자 명단<span class="cnt">280</span></a>
+
+    <p class="nav-t">관리</p>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-layers"/></svg>조 편성</a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-chart"/></svg>통계</a>
+    <a class="nav on" href="p6.html"><svg class="ic"><use href="#i-gear"/></svg>설정 · 행사 관리</a>
+
+    <div class="me">
+      <span class="av pale">C</span>
+      <div><b>관리자 · Church</b><span>관리자 권한 · 전체 행사</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>행사 관리<em>관리자 Church · 다중 행사</em></h1>
+        <p class="sub">행사마다 명단·숙소·조·기록이 따로 저장됩니다. 새 행사를 만들어도 접수·선물·방키 화면은 그대로 씁니다.</p>
+      </div>
+      <div class="top-r">
+        <div class="evpick">
+          <span>현재 행사</span>
+          <div class="select">제46차 바이블컨퍼런스
+            <svg class="ic"><use href="#i-chev"/></svg>
+          </div>
+        </div>
+        <button class="btn lime"><svg class="ic"><use href="#i-plus"/></svg>새 행사 만들기</button>
+      </div>
+    </div>
+
+    <div class="evstrip">
+      <a class="evcard on" href="#">
+        <b>제46차 바이블컨퍼런스</b>
+        <p class="mt">2027. 1. 14–16 · 가평 승동기도원</p>
+        <div class="r2"><span class="tag ok">진행 중</span><span class="mt2">신청 280 · 출석 142</span><span class="cur">선택됨</span></div>
+      </a>
+      <a class="evcard" href="#">
+        <b>2027 비전컨퍼런스</b>
+        <p class="mt">2027. 5. 5–7 · 장소 미정</p>
+        <div class="r2"><span class="tag key">준비 중</span><span class="mt2">신청 0 · 접수 전</span></div>
+      </a>
+      <a class="evcard" href="#">
+        <b>하계 청소년 캠프</b>
+        <p class="mt">2027. 7. 27–30 · 가평 승동기도원</p>
+        <div class="r2"><span class="tag no">초안</span><span class="mt2">명단 없음</span></div>
+      </a>
+      <a class="evcard new" href="#">
+        <svg class="ic"><use href="#i-plus"/></svg>새 행사 만들기
+      </a>
+    </div>
+
+    <div class="setwrap">
+      <div class="colstack">
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 기본 정보</h3>
+            <span class="tag ok">제46차</span>
+            <div class="r">
+              <button class="btn sm"><svg class="ic"><use href="#i-swap"/></svg>이전 행사 설정 복제</button>
+              <button class="btn sm dark">저장</button>
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="f">
+              <label>행사명</label>
+              <input class="fin" value="제46차 바이블컨퍼런스" aria-label="행사명">
+            </div>
+            <div class="f">
+              <label>기간</label>
+              <input class="fin" value="2027. 1. 14–16 · 2박 3일" aria-label="기간">
+            </div>
+            <div class="f">
+              <label>장소</label>
+              <input class="fin" value="가평 승동기도원" aria-label="장소">
+            </div>
+          </div>
+          <div class="fgrid two" style="padding-top:0">
+            <div class="f">
+              <label>브랜드 색 · 로고</label>
+              <div class="line">
+                <i class="swatch" style="background:#010834"></i>
+                <i class="swatch" style="background:#9ef01a"></i>
+                <i class="swatch" style="background:#fafcfe"></i>
+                <span class="logochip"><img src="assets/img/logo-light.png" alt="GV 로고"></span>
+                <span class="fnote">로고 바꾸기</span>
+              </div>
+            </div>
+            <div class="f">
+              <label>공용 접수 주소 <span style="color:#3f6b06">· 자동 생성</span></label>
+              <div class="line">
+                <input class="fin mono" value="gvmission.org/bc46/checkin" aria-label="공용 접수 주소">
+                <button class="btn sm"><svg class="ic"><use href="#i-copy"/></svg>복사</button>
+              </div>
+            </div>
+            <div class="f">
+              <label>접수 QR</label>
+              <div class="qrmini">
+                <img src="assets/img/qr-onsite.png" alt="접수 QR">
+                <span>자동 생성</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사별 맞춤 설정</h3>
+            <span class="tag no">이 행사에만 적용</span>
+            <div class="r"><span>자동 저장 · 10:41 저장됨</span></div>
+          </div>
+          <div class="setgrid">
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-building"/></svg>숙소 동 · 호실<span class="cnt">70실 · 280석</span></div>
+              <div class="b">
+                <div class="dblk">
+                  <div class="t"><b>은혜관</b><span>201–228호 · 28실 · 4인실</span></div>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i><i class="ib"><svg><use href="#i-trash"/></svg></i></span>
+                </div>
+                <div class="dblk">
+                  <div class="t"><b>소망관</b><span>201–224호 · 24실 · 4인실</span></div>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i><i class="ib"><svg><use href="#i-trash"/></svg></i></span>
+                </div>
+                <div class="dblk">
+                  <div class="t"><b>사랑관</b><span>301–318호 · 18실 · 4인실</span></div>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i><i class="ib"><svg><use href="#i-trash"/></svg></i></span>
+                </div>
+                <p class="fnote" style="line-height:1.4">방키 70개 · 정원 280석 (4인실 기준)</p>
+                <button class="morebtn"><svg><use href="#i-plus"/></svg>동 추가</button>
+              </div>
+            </div>
+
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-users"/></svg>조 편성 규칙<span class="cnt">40조</span></div>
+              <div class="b">
+                <div class="drow"><b style="flex:1">조 개수</b>
+                  <span class="stepper" style="width:96px"><button>−</button><span>40</span><button>+</button></span>
+                </div>
+                <div class="drow"><b style="flex:1">조당 인원</b>
+                  <span class="stepper" style="width:96px"><button>−</button><span>7명</span><button>+</button></span>
+                </div>
+                <div class="chips">
+                  <span>믿음</span><span>소망</span><span>사랑</span><span>기쁨</span><span>평강</span>
+                </div>
+                <p class="fnote" style="line-height:1.4">8개 이름을 돌려 붙임 · 280명 ÷ 7명</p>
+                <button class="morebtn"><svg><use href="#i-edit"/></svg>조 이름 편집</button>
+              </div>
+            </div>
+
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-gift"/></svg>선물 코너<span class="cnt">3품목</span></div>
+              <div class="b">
+                <div class="swline">선물 코너 사용<span class="tog"></span></div>
+                <div class="grow"><span class="nm2">티셔츠 S–XL</span><span class="q">280</span>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i></span>
+                </div>
+                <div class="grow"><span class="nm2">스티커</span><span class="q">280</span>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i></span>
+                </div>
+                <div class="grow"><span class="nm2">간식 세트</span><span class="q">280</span>
+                  <span class="ico"><i class="ib"><svg><use href="#i-edit"/></svg></i></span>
+                </div>
+                <button class="morebtn"><svg><use href="#i-plus"/></svg>품목 추가</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 종료 · 보관</h3>
+            <span class="tag no">개인정보</span>
+            <div class="r"><span>종료 2027. 1. 16</span></div>
+          </div>
+          <div class="endrow">
+            <p>행사가 끝나면 결과를 내려받아 보관하고, 30일 뒤 참가자 개인정보를 자동 파기합니다. 설정만 복제해 다음 행사를 열 수 있습니다.</p>
+            <div class="ends">
+              <button class="btn sm"><svg class="ic"><use href="#i-dl"/></svg>결과 내려받기</button>
+              <button class="btn sm"><svg class="ic"><use href="#i-clock"/></svg>파기 예약 30일</button>
+              <button class="btn sm"><svg class="ic"><use href="#i-copy"/></svg>설정만 복제</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="colstack">
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>참가자 명단 · 데이터</h3>
+            <div class="r"><span>엑셀(.xlsx) · CSV</span></div>
+          </div>
+          <div class="drop">
+            <span class="icw"><svg class="ic"><use href="#i-ul"/></svg></span>
+            <div class="t">
+              <b>명단 일괄 업로드</b>
+              <p>끌어다 놓기 · 이름·교회·연락처·성별·생년</p>
+            </div>
+            <button class="btn sm">파일 선택</button>
+          </div>
+          <div class="dl">
+            <button class="dbtn"><svg class="ic"><use href="#i-dl"/></svg>출석 결과</button>
+            <button class="dbtn"><svg class="ic"><use href="#i-dl"/></svg>선물 수령</button>
+            <button class="dbtn"><svg class="ic"><use href="#i-dl"/></svg>방키 수령</button>
+            <button class="dbtn"><svg class="ic"><use href="#i-dl"/></svg>명단 양식</button>
+            <button class="dbtn wide"><svg class="ic"><use href="#i-file"/></svg>전체 결과 한 파일로 내려받기</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 QR 2종</h3>
+            <div class="r"><span>행사마다 자동 생성</span></div>
+          </div>
+          <div class="qrw">
+            <img src="assets/img/qr-onsite.png" alt="접수처 안내 QR">
+            <div class="t">
+              <b>접수처 안내 QR</b>
+              <span>bc46/checkin · 포스터·리플렛</span>
+            </div>
+            <button class="btn sm"><svg class="ic"><use href="#i-dl"/></svg>PNG</button>
+          </div>
+          <div class="qrw">
+            <img src="assets/img/qr-pass.png" alt="스태프 접속 링크 QR">
+            <div class="t">
+              <b>스태프 접속 링크 QR</b>
+              <span>bc46/staff · 태블릿 로그인</span>
+            </div>
+            <button class="btn sm"><svg class="ic"><use href="#i-dl"/></svg>PNG</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>로그인 · 계정</h3>
+            <span class="tag key">관리자</span>
+          </div>
+          <div class="acct">
+            <div class="arow"><span class="k">아이디</span><span class="v mono">Church</span>
+              <span class="tag ok" style="margin-left:auto">로그인됨</span>
+            </div>
+            <div class="arow"><span class="k">비밀번호</span><span class="v dotsp">••••</span>
+              <button class="btn sm"><svg class="ic"><use href="#i-lock"/></svg>변경</button>
+            </div>
+            <div class="arow"><span class="k">권한</span><span class="v" style="font-weight:700;color:var(--ink-2)">모든 행사 · 설정·명단·내려받기</span></div>
+            <p class="fnote" style="line-height:1.45">기본 관리자 계정으로 로그인되어 있습니다 · 비밀번호는 표시하지 않습니다.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
