@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>05 스태프 방키·숙소 — 제46차 바이블컨퍼런스 자동접수</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="desktop">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c.6-3.1 3-4.8 5.8-4.8s5.2 1.7 5.8 4.8"/><path d="M16.2 5.4a3 3 0 0 1 0 5.6M17.4 14.9c2.1.5 3.4 2 3.8 4.4"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.2" y="9.4" width="17.6" height="11.4" rx="2"/><path d="M3.2 12.8h17.6M12 9.4v11.4"/><path d="M12 9.4S10.6 4 8 4a2.2 2.2 0 0 0 0 5.4zM12 9.4S13.4 4 16 4a2.2 2.2 0 0 1 0 5.4z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.6" cy="7.6" r="3.6"/><path d="M10.2 10.2 20 20M16.4 15.4l-2 2M19 18l-2 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.6l9 4.6 9-4.6z"/><path d="M3 12.4 12 17l9-4.6M3 16.8 12 21.4l9-4.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="6" height="6" rx="1.2"/><rect x="14.6" y="3.4" width="6" height="6" rx="1.2"/><rect x="3.4" y="14.6" width="6" height="6" rx="1.2"/><path d="M14.6 14.6h2.8v2.8h-2.8zM18.6 18.6h2v2h-2zM14.6 20.6h2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.6h3l1.6-2.4h6.8L17 8.6h3a1.6 1.6 0 0 1 1.6 1.6v7.2A1.6 1.6 0 0 1 20 19H4a1.6 1.6 0 0 1-1.6-1.6v-7.2A1.6 1.6 0 0 1 4 8.6z"/><circle cx="12" cy="13.6" r="3.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18.5V7.5M3 12.5h18v6M21 18.5v-4.2a2.3 2.3 0 0 0-2.3-2.3H11V8.5a1.2 1.2 0 0 1 1.2-1.2h2.6"/><circle cx="7" cy="10.4" r="1.7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6M12 17.2v.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+  </defs>
+</svg>
+
+<div class="adm">
+  <aside class="side">
+    <div class="brand">
+      <img src="assets/img/logo-light.png" alt="GV청소년선교회">
+      <span class="live"><i></i>실시간</span>
+    </div>
+    <div class="ev">
+      <b>제46차 바이블컨퍼런스</b>
+      <span>2027. 1. 14–16 · 승동기도원</span>
+    </div>
+
+    <p class="nav-t">현장 운영</p>
+    <a class="nav" href="p3.html"><svg class="ic"><use href="#i-users"/></svg>접수팀<span class="cnt">142</span></a>
+    <a class="nav" href="p4.html"><svg class="ic"><use href="#i-gift"/></svg>선물 코너<span class="cnt">142</span></a>
+    <a class="nav on" href="p5.html"><svg class="ic"><use href="#i-key"/></svg>방키 · 숙소<span class="cnt">64</span></a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-list"/></svg>참가자 명단<span class="cnt">280</span></a>
+
+    <p class="nav-t">관리</p>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-layers"/></svg>조 편성</a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-chart"/></svg>통계</a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+
+    <div class="me">
+      <span class="av pale">숙</span>
+      <div><b>숙소팀 · Church</b><span>관리자 권한</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>방키 · 숙소<em>2027. 1. 14(목) 13:42 현재</em></h1>
+        <p class="sub">숙소별 배정 인원과 방키를 건넨 사람의 이름·시각을 한 화면에서 확인합니다.</p>
+      </div>
+      <div class="top-r">
+        <span class="search"><svg class="ic"><use href="#i-search"/></svg>이름 · 숙소번호 검색</span>
+        <button class="btn"><svg class="ic"><use href="#i-list"/></svg>방키 수령 대장</button>
+        <button class="btn dark"><svg class="ic"><use href="#i-bed"/></svg>숙소 자동 배정</button>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat">
+        <p class="k"><svg class="ic"><use href="#i-bed"/></svg>숙소</p>
+        <p class="v"><b>3</b><span>개 동 · 70실</span></p>
+        <p class="f">은혜관 28 · 소망관 24 · 사랑관 18</p>
+      </div>
+      <div class="stat">
+        <p class="k"><svg class="ic"><use href="#i-users"/></svg>배정 완료</p>
+        <p class="v"><b>118</b><span>명</span></p>
+        <p class="f">미배정 <b>24</b>명 · 정원 280석</p>
+      </div>
+      <div class="stat">
+        <p class="k"><svg class="ic"><use href="#i-key"/></svg>방키 수령</p>
+        <p class="v"><b>64</b><span>명</span></p>
+        <p class="f">미수령 <b>54</b>명 · 22실</p>
+      </div>
+      <div class="stat">
+        <p class="k"><svg class="ic"><use href="#i-clock"/></svg>최근 수령</p>
+        <p class="v"><b>13:42</b><span>김민수</span></p>
+        <p class="f">은혜관 204호 · 숙소팀 김하람</p>
+      </div>
+    </div>
+
+    <div class="filterbar">
+      <div class="filters">
+        <button class="chipf on">전체 <em>70실</em></button>
+        <button class="chipf">방키 미수령 <em>22실</em></button>
+        <button class="chipf">정원 미달 <em>12실</em></button>
+        <button class="chipf">은혜관 <em>28</em></button>
+        <button class="chipf">소망관 <em>24</em></button>
+        <button class="chipf">사랑관 <em>18</em></button>
+      </div>
+      <button class="btn sm">정원 미달부터 보기</button>
+    </div>
+
+    <div class="work" style="grid-template-columns:minmax(0,1fr) 330px">
+      <section class="panel">
+        <div class="panel-hd">
+          <h3>숙소 현황</h3>
+          <span class="tag ok">만실</span><span class="tag warn">자리 있음</span>
+          <div class="r"><span>방키 수령 5실 / 8실</span></div>
+        </div>
+        <div class="rooms">
+          <div class="room full">
+            <div class="r-hd"><b>은혜관 201호</b><span class="cap">4 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>김도윤</span><span>서지호</span><span>노아름</span><span>임시우</span></div>
+              <div class="keyline"><svg class="ic"><use href="#i-key"/></svg>방키 · 김도윤 수령<span class="t">13:31</span></div>
+            </div>
+          </div>
+
+          <div class="room part">
+            <div class="r-hd"><b>은혜관 202호</b><span class="cap">2 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>정하람</span><span>윤서진</span></div>
+              <div class="keyline none"><svg class="ic"><use href="#i-key"/></svg>방키 미수령</div>
+              <button class="keybtn">방키 수령 체크</button>
+            </div>
+          </div>
+
+          <div class="room full">
+            <div class="r-hd"><b>은혜관 203호</b><span class="cap">4 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>배수아</span><span>조은결</span><span>신하윤</span><span>문지호</span></div>
+              <div class="keyline"><svg class="ic"><use href="#i-key"/></svg>방키 · 배수아 수령<span class="t">13:24</span></div>
+            </div>
+          </div>
+
+          <div class="room hi">
+            <div class="r-hd"><b>은혜관 204호</b><span class="cap">3 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>김민수</span><span>이하늘</span><span>박서준</span></div>
+              <div class="keyline"><svg class="ic"><use href="#i-key"/></svg>방키 · 김민수 수령<span class="t">13:42</span></div>
+            </div>
+          </div>
+
+          <div class="room part">
+            <div class="r-hd"><b>은혜관 205호</b><span class="cap">1 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>김서연</span></div>
+              <div class="keyline none"><svg class="ic"><use href="#i-key"/></svg>방키 미수령</div>
+              <button class="keybtn">방키 수령 체크</button>
+            </div>
+          </div>
+
+          <div class="room full">
+            <div class="r-hd"><b>소망관 102호</b><span class="cap">4 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>최유진</span><span>강예린</span><span>유하람</span><span>백서윤</span></div>
+              <div class="keyline"><svg class="ic"><use href="#i-key"/></svg>방키 · 최유진 수령<span class="t">13:22</span></div>
+            </div>
+          </div>
+
+          <div class="room full">
+            <div class="r-hd"><b>사랑관 301호</b><span class="cap">4 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>한지우</span><span>장민재</span><span>임도현</span><span>서하은</span></div>
+              <div class="keyline none"><svg class="ic"><use href="#i-key"/></svg>방키 미수령</div>
+              <button class="keybtn">방키 수령 체크</button>
+            </div>
+          </div>
+
+          <div class="room full">
+            <div class="r-hd"><b>소망관 205호</b><span class="cap">2 / 4</span></div>
+            <div class="r-b">
+              <div class="occ"><span>윤도현</span><span>김태오</span></div>
+              <div class="keyline"><svg class="ic"><use href="#i-key"/></svg>방키 · 윤도현 수령<span class="t">13:35</span></div>
+            </div>
+          </div>
+
+          <div class="room part" style="border-style:dashed;background:#f7faf0">
+            <div class="r-hd" style="background:#eef7dd;border-bottom-color:#dff0c4"><b>미배정 24명</b><span class="cap">자동 배정</span></div>
+            <div class="r-b" style="justify-content:center">
+              <p style="font-size:13.5px;color:var(--ink-2);font-weight:600;line-height:1.45">같은 조끼리 묶어 남은 자리에 배정합니다.</p>
+              <button class="keybtn" style="background:var(--lime);color:var(--navy-950);margin-top:10px">
+                <svg class="ic"><use href="#i-bed"/></svg>숙소 자동 배정
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" style="align-self:stretch;display:flex;flex-direction:column">
+        <div class="panel-hd">
+          <h3>방키 수령 대장</h3>
+          <span class="r">최근 10건</span>
+        </div>
+        <table class="mini">
+          <thead><tr><th>이름</th><th>숙소</th><th style="text-align:right">시각</th></tr></thead>
+          <tbody>
+            <tr><td><b>김민수</b></td><td>은혜관 204호</td><td class="t">13:42</td></tr>
+            <tr><td><b>박서준</b></td><td>은혜관 204호</td><td class="t">13:42</td></tr>
+            <tr><td><b>이하늘</b></td><td>은혜관 204호</td><td class="t">13:41</td></tr>
+            <tr><td><b>한지우</b></td><td>사랑관 301호</td><td class="t">13:38</td></tr>
+            <tr><td><b>윤도현</b></td><td>소망관 205호</td><td class="t">13:35</td></tr>
+            <tr><td><b>김도윤</b></td><td>은혜관 201호</td><td class="t">13:31</td></tr>
+            <tr><td><b>배수아</b></td><td>은혜관 203호</td><td class="t">13:24</td></tr>
+            <tr><td><b>최유진</b></td><td>소망관 102호</td><td class="t">13:22</td></tr>
+            <tr><td><b>문지호</b></td><td>은혜관 203호</td><td class="t">13:20</td></tr>
+            <tr><td><b>조은결</b></td><td>은혜관 203호</td><td class="t">13:18</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:auto;padding:12px 14px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:10px;background:var(--amber-soft);border:1px solid #f7dfb0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b06c00" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6M12 17.2v.01"/></svg>
+            <span style="font-size:13.5px;font-weight:800;color:#8a5500">방키 미수령 54명</span>
+          </div>
+          <button class="btn sm" style="justify-content:center">미수령 명단 보기</button>
+          <p style="font-size:13.5px;color:var(--ink-3);text-align:center;font-weight:600">방키를 건네면 담당자와 시각이 자동 기록됩니다.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

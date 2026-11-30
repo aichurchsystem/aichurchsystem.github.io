@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>04 스태프 선물 코너 — 제46차 바이블컨퍼런스 자동접수</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="desktop">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c.6-3.1 3-4.8 5.8-4.8s5.2 1.7 5.8 4.8"/><path d="M16.2 5.4a3 3 0 0 1 0 5.6M17.4 14.9c2.1.5 3.4 2 3.8 4.4"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.2" y="9.4" width="17.6" height="11.4" rx="2"/><path d="M3.2 12.8h17.6M12 9.4v11.4"/><path d="M12 9.4S10.6 4 8 4a2.2 2.2 0 0 0 0 5.4zM12 9.4S13.4 4 16 4a2.2 2.2 0 0 1 0 5.4z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.6" cy="7.6" r="3.6"/><path d="M10.2 10.2 20 20M16.4 15.4l-2 2M19 18l-2 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.6l9 4.6 9-4.6z"/><path d="M3 12.4 12 17l9-4.6M3 16.8 12 21.4l9-4.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="6" height="6" rx="1.2"/><rect x="14.6" y="3.4" width="6" height="6" rx="1.2"/><rect x="3.4" y="14.6" width="6" height="6" rx="1.2"/><path d="M14.6 14.6h2.8v2.8h-2.8zM18.6 18.6h2v2h-2zM14.6 20.6h2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.6h3l1.6-2.4h6.8L17 8.6h3a1.6 1.6 0 0 1 1.6 1.6v7.2A1.6 1.6 0 0 1 20 19H4a1.6 1.6 0 0 1-1.6-1.6v-7.2A1.6 1.6 0 0 1 4 8.6z"/><circle cx="12" cy="13.6" r="3.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18.5V7.5M3 12.5h18v6M21 18.5v-4.2a2.3 2.3 0 0 0-2.3-2.3H11V8.5a1.2 1.2 0 0 1 1.2-1.2h2.6"/><circle cx="7" cy="10.4" r="1.7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6M12 17.2v.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+  </defs>
+</svg>
+
+<div class="adm">
+  <aside class="side">
+    <div class="brand">
+      <img src="assets/img/logo-light.png" alt="GV청소년선교회">
+      <span class="live"><i></i>실시간</span>
+    </div>
+    <div class="ev">
+      <b>제46차 바이블컨퍼런스</b>
+      <span>2027. 1. 14–16 · 승동기도원</span>
+    </div>
+
+    <p class="nav-t">현장 운영</p>
+    <a class="nav" href="p3.html"><svg class="ic"><use href="#i-users"/></svg>접수팀<span class="cnt">142</span></a>
+    <a class="nav on" href="p4.html"><svg class="ic"><use href="#i-gift"/></svg>선물 코너<span class="cnt">142</span></a>
+    <a class="nav" href="p5.html"><svg class="ic"><use href="#i-key"/></svg>방키 · 숙소<span class="cnt">64</span></a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-list"/></svg>참가자 명단<span class="cnt">280</span></a>
+
+    <p class="nav-t">관리</p>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-layers"/></svg>조 편성</a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-chart"/></svg>통계</a>
+    <a class="nav" href="#"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+
+    <div class="me">
+      <span class="av pale">선</span>
+      <div><b>선물팀 · Church</b><span>관리자 권한</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>선물 코너 · QR 지급<em>2027. 1. 14(목) 10:42 현재</em></h1>
+        <p class="sub">참가자 QR을 스캔하면 선물 수령이 바로 기록되고, 중복 수령은 자동으로 막힙니다.</p>
+      </div>
+      <div class="top-r">
+        <span class="search"><svg class="ic"><use href="#i-search"/></svg>이름 · 등록번호 검색</span>
+        <button class="btn dark"><svg class="ic"><use href="#i-camera"/></svg>카메라 재연결</button>
+      </div>
+    </div>
+
+    <div class="gift">
+      <section>
+        <div class="scan">
+          <span class="cam"><i class="dot" style="background:currentColor"></i>SK-01 카메라 연결됨</span>
+          <div class="frame">
+            <div class="q"><img src="assets/img/qr-pass.png" alt="스캔 중인 참가자 QR"></div>
+            <i></i><i></i><i></i><i></i>
+            <span class="laser"></span>
+          </div>
+          <p class="cap-t">참가자 QR을 화면 안에 맞춰 주세요</p>
+          <p class="cap-s">스캔되면 수령 처리 버튼이 바로 나타납니다</p>
+        </div>
+
+        <div class="searchbar">
+          <span class="inp">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-3)"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg>
+            <input value="BC46-0142">
+          </span>
+          <button class="btn">등록번호로 찾기</button>
+        </div>
+
+        <div class="result">
+          <div class="hd">
+            <span class="av lime">김</span>
+            <div class="nm">
+              <b>김민수</b>
+              <span>광주 은혜교회 · BC46-0142 · 3조 소망조</span>
+            </div>
+            <span class="pill lime">미수령</span>
+          </div>
+          <div class="info">
+            <div><span class="lbl">선물</span><b>BC46 기념 티셔츠</b></div>
+            <div><span class="lbl">사이즈</span><b>L · 100</b></div>
+            <div><span class="lbl">출석 시각</span><b>10:42 · QR</b></div>
+            <div><span class="lbl">숙소</span><b>은혜관 204호</b></div>
+          </div>
+          <div class="act">
+            <div class="txt">
+              <b>선물 수령 완료 처리</b>
+              <span>버튼을 누르면 이 참가자에게 선물 지급 완료로 기록됩니다.</span>
+            </div>
+            <button class="bigbtn">
+              <svg class="ic"><use href="#i-check"/></svg>선물 수령 완료
+            </button>
+          </div>
+        </div>
+
+        <div class="dup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6M12 17.2v.01"/></svg>
+          <div>
+            <b>이미 선물을 받은 참가자입니다</b>
+            <span>최유진 · BC46-0087 · 10:38 선물 수령 (지급 담당 김하람)</span>
+          </div>
+          <button class="btn sm" style="margin-left:auto">기록 보기</button>
+        </div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel">
+          <div class="panel-hd"><h3>선물 지급 현황</h3><span class="r">전체 3종</span></div>
+          <div class="ring">
+            <div style="--p:50.7;width:104px;height:104px;border-radius:50%;flex:none;
+              background:conic-gradient(var(--lime-d) calc(var(--p)*1%),#e8eef8 0);
+              display:grid;place-items:center">
+              <div style="width:80px;height:80px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center">
+                <div>
+                  <b style="display:block;font-size:21px;font-weight:900;letter-spacing:-.03em;line-height:1">50.7%</b>
+                  <span style="font-size:13.5px;color:var(--ink-3);font-weight:700">지급률</span>
+                </div>
+              </div>
+            </div>
+            <div class="num">
+              <b>142 <small style="font-size:15px;color:var(--ink-3);font-weight:700">명</small></b>
+              <span>전체 280명 중 · 남은 138명</span>
+            </div>
+          </div>
+          <div style="padding:0 16px 14px">
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line-2)">
+              <span style="flex:1;font-size:13.5px;font-weight:700;color:var(--ink-2)">BC46 기념 티셔츠</span>
+              <b style="font-size:13.5px;font-weight:800">142 / 280</b>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line-2)">
+              <span style="flex:1;font-size:13.5px;font-weight:700;color:var(--ink-2)">스티커 · 이름표 세트</span>
+              <b style="font-size:13.5px;font-weight:800">142 / 280</b>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line-2)">
+              <span style="flex:1;font-size:13.5px;font-weight:700;color:var(--ink-2)">간식 꾸러미</span>
+              <b style="font-size:13.5px;font-weight:800">142 / 280</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hd"><h3>최근 지급 내역</h3><span class="r">실시간</span></div>
+          <ul class="list">
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">김</span><span class="nm">김민수<span class="meta">3조 소망조 · 은혜관 204호</span></span><span class="tm">10:42</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">최</span><span class="nm">최유진<span class="meta">5조 믿음조 · 소망관 102호</span></span><span class="tm">10:38</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">한</span><span class="nm">한지우<span class="meta">2조 기쁨조 · 사랑관 301호</span></span><span class="tm">10:36</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">박</span><span class="nm">박서준<span class="meta">3조 소망조 · 은혜관 204호</span></span><span class="tm">10:33</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">정</span><span class="nm">정다은<span class="meta">7조 사랑조 · 미배정</span></span><span class="tm">10:29</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">서</span><span class="nm">서지호<span class="meta">1조 기쁨조 · 은혜관 201호</span></span><span class="tm">10:27</span></li>
+            <li><span class="av pale" style="width:30px;height:30px;font-size:13.5px">김</span><span class="nm">김도윤<span class="meta">1조 기쁨조 · 은혜관 201호</span></span><span class="tm">10:25</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>
