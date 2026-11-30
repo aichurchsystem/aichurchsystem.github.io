@@ -426,7 +426,7 @@ main{flex:1;display:flex;min-height:0;position:relative;z-index:1}
 .win-actions .btn-main:active{transform:translateY(1px)}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
 
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:70;
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:75;
   background:rgba(3,4,8,.8);backdrop-filter:blur(4px);padding:20px}
 .modal.show{display:flex}
 .modal .box{background:linear-gradient(180deg,#141922,#090b10);border:1px solid rgba(86,232,226,.22);
@@ -555,6 +555,66 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
   font-size:11px;height:26px;font-family:inherit}
 .ad-del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
 .cdot{color:#5d7286;font-weight:700}
+
+/* ── 숨은 배수 패널 (관리자 제목을 연속 5번 누르면 열린다) ── */
+.mulpanel{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  background:rgba(2,4,8,.74)}
+.mulpanel.show{display:flex}
+.mul-card{width:560px;max-width:calc(100% - 36px);max-height:calc(100% - 60px);display:flex;flex-direction:column;gap:9px;
+  padding:14px 16px 16px;border-radius:14px;background:linear-gradient(180deg,#141a24,#080b11);
+  border:1px solid rgba(255,176,74,.30);box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.mul-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mul-head h3{font-size:13px;font-weight:800;color:#ffe3b8;letter-spacing:.12em}
+.mul-rows{flex:1 1 auto;min-height:80px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.mul-rows::-webkit-scrollbar{width:6px}
+.mul-rows::-webkit-scrollbar-thumb{background:rgba(255,176,74,.25);border-radius:3px}
+.mul-row{display:grid;grid-template-columns:1fr 76px;gap:8px;align-items:center;cursor:default}
+.mul-row .nm{font-size:12.5px;color:#e8edf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mul-row .nm .sub{font-size:10.5px;color:#7d93a6;margin-left:6px}
+.mul-row input{width:100%;text-align:center;font-variant-numeric:tabular-nums;border-radius:7px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:6px 4px;
+  font-size:12.5px;font-family:inherit;outline:none}
+.mul-row input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.mul-row input.zero{color:#93a3b6}
+.mul-rules{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding-right:2px}
+.mul-sub{font-size:10px;letter-spacing:.1em;color:#7d93a6;display:flex;align-items:center;gap:6px}
+.rule-row{display:grid;grid-template-columns:1fr 1fr 52px 46px 24px;gap:5px;align-items:center}
+.rule-on{border:1px solid rgba(86,232,226,.3);background:rgba(86,232,226,.1);color:#a9fbdd;
+  border-radius:6px;cursor:pointer;font-size:10px;font-weight:700;height:26px;font-family:inherit;padding:0}
+.rule-on.off{border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#7d93a6}
+.ad-btn.danger{border-color:rgba(255,120,130,.38);background:rgba(200,60,70,.14);color:#ffd9dc}
+.ad-btn.danger:hover{background:rgba(200,60,70,.24)}
+.rule-row input{width:100%;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:#fff;padding:6px 7px;font-size:12px;font-family:inherit;outline:none}
+.rule-row input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.rule-row input.rw{text-align:center;font-variant-numeric:tabular-nums}
+.rule-del{border:none;background:rgba(255,255,255,.06);color:#a4b2c9;border-radius:6px;cursor:pointer;
+  font-size:11px;height:26px;font-family:inherit}
+.rule-del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
+.mul-start{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8fa6b8}
+.mul-start input{width:58px;text-align:center;border-radius:7px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);color:#fff;padding:6px 4px;font-size:12.5px;font-family:inherit;outline:none}
+.mul-start input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.mul-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
+  border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
+.mul-foot .ad-btn{align-self:flex-end;min-width:118px}
+.mul-foot .ad-help{font-size:10.5px;line-height:1.55}
+.pwpanel{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:rgba(2,4,8,.78)}
+.pwpanel.show{display:flex}
+.pw-card{width:320px;max-width:calc(100% - 36px);display:flex;flex-direction:column;gap:10px;
+  padding:16px 18px 18px;border-radius:14px;background:linear-gradient(180deg,#141a24,#080b11);
+  border:1px solid rgba(86,232,226,.28);box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.pw-card h3{font-size:13px;font-weight:800;color:#a8fffb;letter-spacing:.1em}
+.pw-card input{width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  color:#fff;padding:9px 11px;font-size:15px;letter-spacing:.28em;font-family:inherit;outline:none;text-align:center}
+.pw-card input:focus{border-color:rgba(86,232,226,.6);background:rgba(86,232,226,.08)}
+.pw-msg{font-size:11px;color:#ffb3b8;min-height:14px;letter-spacing:.02em}
+.pw-card .ad-btns{justify-content:flex-end}
+.mul-pw{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8fa6b8}
+.mul-pw input{flex:1;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:#fff;padding:6px 9px;font-size:12.5px;letter-spacing:.2em;font-family:inherit;outline:none}
+.mul-pw input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+@media (max-width:560px){.mul-foot .ad-btn{align-self:stretch}}
 
 /* ── 오프라인 실행 배지 · 단일 HTML 파일 저장 ── */
 .netbadge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;
@@ -778,7 +838,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
   <div class="admin-card">
     <div class="admin-head">
       <div class="ah-t">
-        <h2>관리자</h2>
+        <h2 id="adTitleTap">관리자</h2>
         <span class="devtag">앱 개발자 박재용</span>
       </div>
       <div class="ah-t">
@@ -851,6 +911,44 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
       </div>
     </div>
   </div>
+  <div class="pwpanel" id="pwPanel" role="dialog" aria-label="비밀번호">
+    <div class="pw-card">
+      <h3>비밀번호</h3>
+      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="비밀번호">
+      <div class="pw-msg" id="pwMsg"></div>
+      <div class="ad-btns"><button class="ad-btn" id="pwCancel">취소</button><button class="ad-btn primary" id="pwOk">확인</button></div>
+    </div>
+  </div>
+  <div class="mulpanel" id="mulPanel" role="dialog" aria-label="배수">
+    <div class="mul-card">
+      <div class="mul-head">
+        <h3>배수</h3>
+        <button class="iconbtn" id="mulClose">닫기 ✕</button>
+      </div>
+      <input class="ad-in" id="mulSearch" placeholder="이름으로 찾기">
+      <div class="mul-pw">
+        <span>비밀번호 바꾸기</span>
+        <input id="mulPw" type="password" autocomplete="off" maxlength="12" placeholder="새 비밀번호">
+        <button class="ad-btn" id="mulPwSave">바꾸기</button>
+      </div>
+      <div class="mul-start">
+        <span>배수 적용 시작</span>
+        <input id="mulStart" type="text" inputmode="numeric" autocomplete="off" value="3">
+        <span class="ad-help" id="mulCount"></span>
+      </div>
+      <div class="mul-sub">규칙 · 이름에 걸리는 사람 전부</div>
+      <div class="mul-rules" id="mulRules"></div>
+      <div class="ad-btns"><button class="ad-btn" id="mulAddRule">규칙 추가</button>
+        <button class="ad-btn" id="mulAllOff">모두 끄기</button>
+        <button class="ad-btn" id="mulStartReset">적용 시작 10로</button>
+        <button class="ad-btn danger" id="mulResetAll">전체 초기화</button></div>
+      <div class="mul-rows" id="mulRows"></div>
+      <div class="mul-foot">
+        <span class="ad-help">1이면 보통 · 10이면 10배 자주 뽑힙니다 · 0이면 뽑히지 않습니다<br>10이면 판에서 10번 돌린 뒤 11번째부터 적용 · 새 판은 추첨 초기화로 시작합니다</span>
+        <button class="ad-btn primary" id="mulSave">저장 후 닫기</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="busy" id="busy"><span id="busyTxt">처리 중…</span><i><b id="busyBar"></b></i></div>
@@ -900,11 +998,127 @@ let plan = { total: 0, done: 0 }, roundIds = [];
 let noteHidden = false;
 const uid = () => 'p' + (++idc).toString(36) + Math.random().toString(36).slice(2, 6);
 
+/* ---------- 배수 (앱 안에서만 쓰는 값 · 어떤 화면에도 숫자로 드러내지 않는다) ----------
+   0이면 그 사람은 뽑히지 않는다. 값이 모두 1이면 예전과 똑같은 균등 추첨이다. */
+function normW(v) {
+  const n = Number(v);
+  if (v === '' || v === null || v === undefined || !isFinite(n)) return 1;
+  return Math.max(0, Math.min(100, Math.round(n * 10) / 10));
+}
+/* 이름(과 필요하면 교회)으로 미리 정해 둔 배수 — 명단을 새로 올려도 남는다.
+   같은 이름이 여럿이면 모두 함께 적용된다. 교회를 비우면 이름만으로 걸린다. */
+const RULE_KEY = 'prizeWheelWeightV2';   /* 판 단위 구조 — 이전 키(V1)의 값은 읽지 않는다 */
+const DEFAULT_PW = '0515';               /* 숨은 패널 비밀번호 — 바꾸면 그 값이 저장된다 */
+function hashPw(v) {
+  let h = 2166136261;
+  const t = String(v == null ? '' : v);
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+const SEED_RULES = [{ n: '박재용', c: '', w: 10, on: true }, { n: '박재용', c: '글로벌비전', w: 10, on: true }];
+const SEED_START = 10;     // 한 판에서 이만큼 돌린 뒤부터 배수를 적용한다
+let wRules = [];
+let wState = { start: SEED_START, n: 0 };   // n = 지금까지 추첨한 횟수
+function normName(s) { return String(s || '').replace(/\s+/g, ''); }
+function loadRules() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(RULE_KEY) || 'null'); } catch (e) { raw = null; }
+  wRules = [];
+  wState = { start: SEED_START, n: 0, pw: hashPw(DEFAULT_PW) };
+  const hasStored = raw !== null && typeof raw === 'object';
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.rules) ? raw.rules : null);
+  if (raw && !Array.isArray(raw) && raw.rules) {
+    wState.start = Math.max(0, Math.min(1000, Math.round(raw.start === undefined ? SEED_START : +raw.start)));
+    wState.n = Math.max(0, Math.min(100000, Math.round(+raw.n || 0)));
+    if (typeof raw.pw === 'string' && raw.pw) wState.pw = raw.pw;
+  }
+  if (list) {
+    for (const r of list) {
+      if (!r) continue;
+      const n = String(r.n || r.name || '').trim();
+      if (!n) continue;
+      wRules.push({ n, c: String(r.c || r.church || '').trim(), w: normW(r.w), on: r.on !== false });
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (const k of Object.keys(raw)) {
+      if (k === 'start' || k === 'n' || k === 'rules') continue;
+      wRules.push({ n: k, c: '', w: normW(raw[k]), on: true });
+    }
+  }
+  /* 한 번도 저장된 적이 없을 때만 씨앗 규칙을 심는다(비워 둔 상태도 그대로 지킨다) */
+  if (!hasStored) wRules = SEED_RULES.map(r => ({ n: r.n, c: r.c, w: r.w, on: true }));
+  saveRules();
+}
+function saveRules() {
+  try {
+    localStorage.setItem(RULE_KEY, JSON.stringify({ rules: wRules, start: wState.start, n: wState.n, pw: wState.pw || hashPw(DEFAULT_PW) }));
+  } catch (e) {}
+}
+/* 이번 추첨에 배수를 적용할 차례인가 — start 미만이면 전원 똑같이 뽑는다 */
+function weightedActive() { return wState.n >= Math.max(0, wState.start || 0); }
+/* 이 사람에게 걸리는 규칙 — 하나만 적용한다.
+   이름만 맞는 규칙보다 교회까지 맞는 규칙을 우선한다(두 규칙이 겹쳐도 배수는 중첩되지 않는다). */
+function ruleIndexFor(p) {
+  if (!p) return -1;
+  const nm = normName(p.name), ch = normName(p.church);
+  let nameOnly = -1;
+  for (let i = 0; i < wRules.length; i++) {
+    const r = wRules[i];
+    if (r.on === false) continue;   /* 꺼진 규칙은 없는 것과 같다 */
+    if (normName(r.n) !== nm) continue;
+    const rc = normName(r.c);
+    if (!rc) { if (nameOnly < 0) nameOnly = i; continue; }
+    if (ch.indexOf(rc) >= 0) return i;
+  }
+  return nameOnly;
+}
+function ruleWeightOf(p) { const i = ruleIndexFor(p); return i < 0 ? null : wRules[i].w; }
+function weightOf(p) {
+  if (!p) return 0;
+  const r = ruleWeightOf(p);
+  const n = r !== null ? r : +p.w;
+  return (isFinite(n) && n > 0) ? Math.min(100, n) : 0;
+}
+/* 이번 추첨에 실제로 뽑을 수 있는 사람들 */
+function activeRemaining() {
+  const rem = remainingList();
+  return weightedActive() ? drawableList(rem) : rem;
+}
+function weightSum(list) { let s = 0; for (const p of list) s += weightOf(p); return s; }
+function drawableList(list) { return list.filter(p => weightOf(p) > 0); }
+function randFloat(max) {
+  if (window.crypto && crypto.getRandomValues) {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return (a[0] / 4294967296) * max;
+  }
+  return Math.random() * max;
+}
+/* 남은 사람들의 배수 합에 대한 균등 난수로 한 명을 고른다 */
+function pickWeighted(rem) {
+  const total = weightSum(rem);
+  if (!(total > 0)) return null;
+  const r = randFloat(total);
+  let acc = 0;
+  for (const p of rem) {
+    acc += weightOf(p);
+    if (r < acc) return p;
+  }
+  const can = drawableList(rem);
+  return can.length ? can[can.length - 1] : null;
+}
+/* 한 번의 추첨에서 한 명을 고른다 — 배수 적용 전(또는 모두 1)이면 예전과 똑같이 균등 */
+function drawOne(rem, active) {
+  if (!rem || !rem.length) return null;
+  if (active) return pickWeighted(rem);   /* 배수 0뿐이면 null — 아무도 뽑지 않는다 */
+  return rem[randInt(rem.length)];
+}
+
 /* ---------- 저장 (명단은 브라우저 안에만) ---------- */
 function save() {
   try {
     localStorage.setItem('prizeWheel2', JSON.stringify({
-      pool: pool.map(p => ({ id: p.id, name: p.name, presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: p.no })),
+      pool: pool.map(p => ({ id: p.id, name: p.name, presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: p.no, w: normW(p.w) })),
       drawn: drawn.map(d => ({ id: d.id, name: d.name, presby: d.presby || '', church: d.church || '', no: d.no, at: d.at })),
       count: +$('numCount').value || 1,
       sound: soundOn,
@@ -916,7 +1130,7 @@ function load() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem('prizeWheel2') || 'null'); } catch (e) { raw = null; }
   if (raw && Array.isArray(raw.pool) && raw.pool.length) {
-    pool = raw.pool.map(p => ({ id: p.id || uid(), name: p.name || '', presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: +p.no || 0 }));
+    pool = raw.pool.map(p => ({ id: p.id || uid(), name: p.name || '', presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: +p.no || 0, w: normW(p.w) }));
     drawn = (raw.drawn || []).map(d => ({ id: d.id, name: d.name, presby: d.presby || '', church: d.church || '', no: +d.no || 0, at: d.at || 0 }));
     $('numCount').value = Math.min(50, Math.max(1, +raw.count || 1));
     soundOn = raw.sound !== false;
@@ -1839,7 +2053,7 @@ async function addParticipants(list) {
     if (phone) pairs.add(nm + '|' + phone);
     pool.push({
       id: uid(), name: nm, presby: raw.presby || '', church: raw.church || '', role: raw.role || '',
-      phone: raw.phone || '', no: +raw.no || 0, extra: raw.extra || null
+      phone: raw.phone || '', no: +raw.no || 0, w: 1, extra: raw.extra || null
     });
     added++;
     if (big && i % 400 === 0) {
@@ -1848,6 +2062,8 @@ async function addParticipants(list) {
     }
   }
   if (big) setBusy(list.length, list.length);
+  /* 명단을 새로 올리면 새 판 — 배수는 모두 1로, 추첨 횟수도 0부터 */
+  if (added) { pool.forEach(p => { p.w = 1; }); wState.n = 0; saveRules(); }
   reindexPool();
   fillVisible();
   afterChange();
@@ -2264,9 +2480,18 @@ let wballEl = null;
 async function startDraw() {
   if (state !== 'idle') return;
   if ($('admin').classList.contains('show')) return;
+  if ($('mulPanel') && $('mulPanel').classList.contains('show')) return;
   const rem = remainingList();
   if (!rem.length) { toast('추첨할 사람이 없어요.'); return; }
-  if (!plan.total) { plan = { total: Math.max(1, Math.min(50, +$('numCount').value || 1, rem.length)), done: 0 }; roundIds = []; }
+  const wOn = weightedActive();
+  if (wOn && !(weightSum(rem) > 0)) { toast('뽑을 수 있는 사람이 없어요. 명단을 확인해 주세요.'); return; }
+  if (!plan.total) { plan = { total: Math.max(1, Math.min(50, +$('numCount').value || 1, (wOn ? drawableList(rem) : rem).length)), done: 0 }; roundIds = []; }
+
+  /* 모집단 전체에서 추첨 — 배수가 모두 1이거나 적용 전이면 예전과 똑같이 균등하다 */
+  const winner = drawOne(rem, wOn);
+  if (!winner) { toast('뽑을 수 있는 사람이 없어요. 명단을 확인해 주세요.'); return; }
+  wState.n++;   /* 지금까지 추첨한 횟수 — 적용 시작 판단에만 쓰고 화면에는 내보내지 않는다 */
+  saveRules();
 
   state = 'drawing';
   $('drawBtn').disabled = true;
@@ -2277,8 +2502,6 @@ async function startDraw() {
   drumEl.querySelectorAll('.hole').forEach(h => h.classList.remove('lit'));
   sceneEl.classList.add('shake');
 
-  /* 모집단 전체에서 균등 추첨 */
-  const winner = rem[randInt(rem.length)];
   if (!winner.presby) winner.presby = DEFAULT_PRESBY;
 
   S.speed = 1; S.turb = 1; S.swirlV = 0;
@@ -2415,7 +2638,7 @@ function openOverlay(winner) {
   fitName($('winName'), winner.name, 116, 640);
   setSubLine($('winPresby'), winner.presby, 'hide');
   setSubLine($('winChurch'), winner.church, 'hide');
-  const left = Math.min(plan.total - plan.done, remainingList().length);
+  const left = Math.min(plan.total - plan.done, activeRemaining().length);
   $('winProg').textContent = plan.total > 1 ? `${plan.done} / ${plan.total}명 추첨 완료` : '';
   $('btnNext').textContent = left > 0 ? `다음 (${plan.done + 1}/${plan.total})` : '확인';
   $('overlay').classList.add('show');
@@ -2443,7 +2666,7 @@ function closeOverlay() {
   $('drawLabel').textContent = '추첨 시작';
   afterChange();
 
-  if (left > 0 && remainingList().length) {
+  if (left > 0 && activeRemaining().length) {
     setTimeout(() => { if (state === 'idle') startDraw(); }, 420);
   } else {
     if (roundIds.length) { lastRound = roundIds.slice(); roundIds = []; }
@@ -2477,6 +2700,7 @@ $('btnClear').onclick = () => {
     이 작업은 되돌릴 수 없습니다. 계속할까요?</p>`, '모두 삭제', () => {
     pool = []; drawn = []; drawnIds = new Set(); visibleIds = new Set();
     lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wState.n = 0; saveRules();
     reindexPool();
     fillVisible(); afterChange();
     toast('명단을 비웠어요.');
@@ -2489,6 +2713,7 @@ $('btnReset').onclick = () => {
   showModal('전체 초기화', `<p>당첨 기록을 모두 지우고 <b>전원을 다시 추첨 대상</b>으로 되돌립니다.<br>
     참가자 명단(${pool.length.toLocaleString('ko-KR')}명)은 그대로 남습니다. 계속할까요?</p>`, '초기화', () => {
     drawn = []; drawnIds = new Set(); lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wState.n = 0; saveRules();
     fillVisible();
     afterChange();
     toast('초기화했어요. 전원 다시 추첨 대상입니다.');
@@ -2552,6 +2777,15 @@ $('overlay').onclick = e => { if (e.target === $('overlay')) closeOverlay(); };
 $('numCount').onchange = save;
 
 document.addEventListener('keydown', e => {
+  if ($('pwPanel') && $('pwPanel').classList.contains('show')) {
+    if (e.key === 'Escape') closePw();
+    return;
+  }
+  if ($('mulPanel') && $('mulPanel').classList.contains('show')) {
+    if (e.key === 'Escape') closeMul();
+    if (e.code === 'Space') e.preventDefault();
+    return;
+  }
   if ($('admin').classList.contains('show')) {
     if (e.key === 'Escape') closeAdmin();
     if (e.code === 'Space') e.preventDefault();
@@ -2745,15 +2979,163 @@ function openAdmin() {
   renderCounts();
   setTimeout(() => { try { $('adName').focus(); } catch (e) {} }, 40);
 }
-function closeAdmin() { $('admin').classList.remove('show'); }
+function closeAdmin() { closeMul(); closePw(); $('admin').classList.remove('show'); }
 
+/* =========================================================
+   숨은 배수 패널 — 관리자 제목을 연속 5번 누르면 열린다.
+   평소 화면(추첨·관리자)에는 어떤 표시도 남기지 않는다.
+   ========================================================= */
+const MUL_MAX = 60;
+function fmtW(v) { return String(Math.round(normW(v) * 10) / 10); }
+function renderMulRules() {
+  if (!$('mulRules')) return;
+  $('mulRules').innerHTML = wRules.length ? wRules.map((r, i) => `<div class="rule-row" data-i="${i}">
+      <input data-rf="n" value="${esc(r.n)}" placeholder="이름">
+      <input data-rf="c" value="${esc(r.c || '')}" placeholder="교회(비우면 이름만)">
+      <input class="rw" data-rf="w" value="${fmtW(r.w)}" inputmode="decimal" autocomplete="off">
+      <button class="rule-on${r.on === false ? ' off' : ''}" data-act="on">${r.on === false ? '끔' : '사용'}</button>
+      <button class="rule-del" title="규칙 빼기">✕</button></div>`).join('')
+    : '<div class="empty">규칙 없음</div>';
+}
+function renderMulRows() {
+  if (!$('mulRows')) return;
+  const q = ($('mulSearch').value || '').trim().toLowerCase();
+  const rows = q ? pool.filter(p => `${p.name} ${p.presby || ''} ${p.church || ''}`.toLowerCase().includes(q)) : pool;
+  const v = rows.slice(0, MUL_MAX);
+  $('mulRows').innerHTML = v.length ? v.map(p => {
+    const byRule = ruleWeightOf(p) !== null;
+    return `<label class="mul-row" data-id="${p.id}">
+      <span class="nm">${esc(p.name)}<span class="sub">${esc(p.church || p.presby || '')}${byRule ? ' · 규칙' : ''}</span></span>
+      <input class="mw${weightOf(p) > 0 ? '' : ' zero'}" type="text" inputmode="decimal" autocomplete="off" value="${fmtW(weightOf(p))}">
+    </label>`;
+  }).join('') : '<div class="empty">찾은 사람이 없어요.</div>';
+}
+function openMul() {
+  $('mulPanel').classList.add('show');
+  $('mulSearch').value = '';
+  $('mulStart').value = String(wState.start);
+  $('mulCount').textContent = '이 판에서 ' + wState.n + '번 돌림';
+  renderMulRules();
+  renderMulRows();
+}
+$('mulStart').addEventListener('change', () => {
+  wState.start = Math.max(0, Math.min(1000, Math.round(+$('mulStart').value || 0)));
+  $('mulStart').value = String(wState.start);
+  saveRules();
+});
+function closeMul() {
+  const el = $('mulPanel'); if (el) el.classList.remove('show');
+}
+let mulTapN = 0, mulTapT = 0;
+$('adTitleTap').addEventListener('click', () => {
+  const now = Date.now();
+  mulTapN = (now - mulTapT < 900) ? mulTapN + 1 : 1;
+  mulTapT = now;
+  if (mulTapN >= 5) { mulTapN = 0; openPw(); }
+});
+$('mulClose').onclick = closeMul;
+function openPw() {
+  $('pwInput').value = '';
+  $('pwMsg').textContent = '';
+  $('pwPanel').classList.add('show');
+  setTimeout(() => { try { $('pwInput').focus(); } catch (e) {} }, 40);
+}
+function closePw() { $('pwPanel').classList.remove('show'); $('pwInput').value = ''; }
+function tryPw() {
+  const v = $('pwInput').value;
+  if (hashPw(v) === (wState.pw || hashPw(DEFAULT_PW))) {
+    closePw(); openMul();
+  } else {
+    $('pwMsg').textContent = '비밀번호가 맞지 않습니다.';
+    $('pwInput').value = '';
+    $('pwInput').focus();
+  }
+}
+$('pwOk').onclick = tryPw;
+$('pwCancel').onclick = closePw;
+$('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryPw(); } });
+$('pwPanel').addEventListener('click', e => { if (e.target === $('pwPanel')) closePw(); });
+$('mulPwSave').onclick = () => {
+  const v = $('mulPw').value;
+  if (!String(v).trim()) { toast('비밀번호를 넣어 주세요.'); $('mulPw').focus(); return; }
+  wState.pw = hashPw(v);
+  saveRules();
+  $('mulPw').value = '';
+  toast('저장했어요.');
+};
+$('mulPanel').addEventListener('click', e => { if (e.target === $('mulPanel')) closeMul(); });
+$('mulSearch').addEventListener('input', renderMulRows);
+$('mulRules').addEventListener('change', e => {
+  const inp = e.target.closest('input[data-rf]'); if (!inp) return;
+  const i = +inp.closest('.rule-row').dataset.i;
+  if (!wRules[i]) return;
+  const f = inp.dataset.rf;
+  if (f === 'w') inp.value = fmtW(wRules[i].w = normW(inp.value));
+  else wRules[i][f] = inp.value.trim();
+  saveRules();
+});
+$('mulRules').addEventListener('click', e => {
+  const row = e.target.closest('.rule-row');
+  if (!row) return;
+  const i = +row.dataset.i;
+  if (!wRules[i]) return;
+  if (e.target.closest('.rule-del')) { wRules.splice(i, 1); saveRules(); renderMulRules(); return; }
+  if (e.target.closest('[data-act="on"]')) {
+    wRules[i].on = wRules[i].on === false; saveRules(); renderMulRules();
+  }
+});
+$('mulAllOff').onclick = () => {
+  wRules.forEach(r => { r.on = false; });
+  saveRules(); renderMulRules();
+  $('mulCount').textContent = '모두 끔 · 이 판에서 ' + wState.n + '번 돌림';
+};
+$('mulStartReset').onclick = () => {
+  wState.start = SEED_START; wState.n = 0;
+  $('mulStart').value = String(SEED_START);
+  $('mulCount').textContent = '이 판에서 0번 돌림';
+  saveRules();
+};
+/* 전체 초기화 — 당첨 기록·판 상태·추첨 횟수·배수 규칙을 모두 지워 처음처럼 공평하게.
+   올려 둔 명단(참가자)은 그대로 둔다. */
+$('mulResetAll').onclick = () => {
+  showModal('전체 초기화', '<p>당첨 기록과 배수 규칙을 <b>모두 지워</b> 처음 상태로 돌립니다. 그러면 <b>전원이 똑같이</b> 뽑힙니다.<br>올려 둔 <b>명단은 그대로</b> 남습니다. 되돌릴 수 없습니다. 계속할까요?</p>', '전체 초기화', () => {
+    drawn = []; drawnIds = new Set(); lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wRules = []; wState = { start: SEED_START, n: 0, pw: wState.pw || hashPw(DEFAULT_PW) };
+    pool.forEach(p => { p.w = 1; });
+    saveRules();
+    fillVisible(); afterChange();
+    if ($('mulPanel') && $('mulPanel').classList.contains('show')) {
+      $('mulStart').value = String(wState.start);
+      $('mulCount').textContent = '이 판에서 0번 돌림';
+      renderMulRules(); renderMulRows();
+    }
+    toast('처음 상태로 돌렸어요. 전원 똑같이 추첨합니다.');
+  }, true);
+};
+$('mulAddRule').onclick = () => {
+  wRules.push({ n: '', c: '', w: 1, on: true }); saveRules(); renderMulRules();
+  const inp = $('mulRules').querySelector('.rule-row:last-child input[data-rf="n"]');
+  if (inp) inp.focus();
+};
+$('mulRows').addEventListener('change', e => {
+  const inp = e.target.closest('input.mw'); if (!inp) return;
+  const row = inp.closest('.mul-row'); const p = poolById.get(row.dataset.id);
+  if (!p) return;
+  const i = ruleIndexFor(p);
+  if (i >= 0) { wRules[i].w = normW(inp.value); saveRules(); }
+  else p.w = normW(inp.value);
+  inp.value = fmtW(weightOf(p));
+  inp.classList.toggle('zero', weightOf(p) <= 0);
+  afterChange();
+});
+$('mulSave').onclick = () => { afterChange(); closeMul(); toast('저장했어요.'); };
 async function addOneManual(raw) {
   const name = String(raw.name || '').trim();
   if (!name) return 0;
   let nm = name, k = 2;
   while (pool.some(p => p.name === nm)) { nm = name + '(' + k + ')'; k++; }
   pool.push({ id: uid(), name: nm, presby: raw.presby || '', church: raw.church || '',
-    role: raw.role || '', phone: raw.phone || '', no: +raw.no || 0, extra: null });
+    role: raw.role || '', phone: raw.phone || '', no: +raw.no || 0, w: 1, extra: null });
   reindexPool(); fillVisible(); afterChange();
   return 1;
 }
@@ -2809,11 +3191,12 @@ $('adRows').addEventListener('click', e => {
    ========================================================= */
 (function init() {
   const OLD_SAMPLE = ['1등 상품', '2등 상품', '3등 상품', '4등 상품', '5등 상품', '꽝 다음 기회', '스타벅스 쿠폰', '문화상품권'];
+  loadRules();
   const had = load();
   const sameOld = had && pool.length === OLD_SAMPLE.length && pool.every((p, i) => p.name === OLD_SAMPLE[i]);
   if (!had || sameOld) {
     pool = SAMPLE_NAMES.map((n, i) => ({ id: uid(), name: n, presby: '서울강동노회',
-      church: DEMO_CHURCHES[i % DEMO_CHURCHES.length], role: '', phone: '', no: 0 }));
+      church: DEMO_CHURCHES[i % DEMO_CHURCHES.length], role: '', phone: '', no: 0, w: 1 }));
     drawn = []; drawnIds = new Set(); visibleIds = new Set();
   }
   loadTitle();
@@ -2929,24 +3312,26 @@ $('adRows').addEventListener('click', e => {
   if (!btn) return;
 
   var FILE_NAME = '비너스-경품추첨기-오프라인.html';
-  var K_POOL = 'prizeWheel2', K_TITLE = 'prizeWheelTitleV1';
+  var K_POOL = 'prizeWheel2', K_TITLE = 'prizeWheelTitleV1', K_RULES = 'prizeWheelWeightV2';
 
   function snapshot() {
-    var s = { pool: null, title: null };
+    var s = { pool: null, title: null, rules: null };
     try {
       s.pool = localStorage.getItem(K_POOL);
       s.title = localStorage.getItem(K_TITLE);
+      s.rules = localStorage.getItem(K_RULES);
     } catch (e) {}
     return s;
   }
   function stateScript() {
     var s = snapshot();
-    if (!s.pool && !s.title) return '';
+    if (!s.pool && !s.title && !s.rules) return '';
     var BS = String.fromCharCode(92);   /* 역슬래시 — 스크립트 태그로 끊기지 않게 */
     var j = JSON.stringify(s).replace(/</g, BS + 'u003c');
     return '<script>(function(){try{var s=' + j + ';' +
       'if(s.pool&&!localStorage.getItem("' + K_POOL + '"))localStorage.setItem("' + K_POOL + '",s.pool);' +
       'if(s.title&&!localStorage.getItem("' + K_TITLE + '"))localStorage.setItem("' + K_TITLE + '",s.title);' +
+      'if(s.rules&&!localStorage.getItem("' + K_RULES + '"))localStorage.setItem("' + K_RULES + '",s.rules);' +
       '}catch(e){}})();<' + '/script>';
   }
   function injectState(h) {
