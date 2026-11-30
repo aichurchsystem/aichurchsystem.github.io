@@ -166,6 +166,8 @@ function applyOrg(org) {
   fillDatalist('#dl-school', distinctValues(state.members, 'school'));
   fillDatalist('#dl-degree', distinctValues(state.members, 'degree'));
 
+  renderCoverFilters();
+
   $('#admin-org').textContent = [org.presbytery, org.term].filter(Boolean).join(' · ');
   $('#tenant-code').textContent = state.code || '';
   applyFontScale(org.fontScale || '보통');
@@ -273,9 +275,14 @@ function chipRow(container, values, current, onPick, allLabel = '전체', extra 
 function renderChips() {
   const org = state.org || {};
   const hasUnassigned = state.members.some((m) => !m.sachal);
+  // 표지에서 고른 시찰·직분은 그 권역에 사람이 없어도 결과 화면 칩에 남겨 선택 상태를 보여 준다.
+  const sachalValues = distinctValues(state.members, 'sachal', org.sachals);
+  if (state.sachal && state.sachal !== '__none__' && !sachalValues.includes(state.sachal)) {
+    sachalValues.push(state.sachal);
+  }
   chipRow(
     $('#chips-sachal'),
-    distinctValues(state.members, 'sachal', org.sachals),
+    sachalValues,
     state.sachal,
     (v) => {
       state.sachal = v;
@@ -285,7 +292,9 @@ function renderChips() {
     '전체',
     hasUnassigned ? { value: '__none__', label: '미지정' } : null
   );
-  chipRow($('#chips-rank'), distinctValues(state.members, 'rank', org.ranks), state.rank, (v) => {
+  // 직분은 표지의 다섯 권역(목사·강도사·전도사·선교사·장로)을 먼저 두고, 자료에 있는 다른 직분을 뒤에 붙인다.
+  const rankValues = Array.from(new Set([...COVER_RANKS, ...distinctValues(state.members, 'rank', org.ranks)]));
+  chipRow($('#chips-rank'), rankValues, state.rank, (v) => {
     state.rank = v;
     renderChips();
     renderList();
@@ -299,6 +308,52 @@ function renderChips() {
       renderList();
     });
   }
+}
+
+/* ── 표지의 시찰·직분 권역 칩 ─────────────────────
+ * 표지 검색창 아래에서 시찰이나 직분 하나를 누르면, 그 권역의 명단을 바로 보여 준다.
+ * (표지에는 여전히 누구의 이름도 미리 그리지 않는다 — 누른 권역만 나온다.)
+ */
+
+const COVER_RANKS = ['목사', '강도사', '전도사', '선교사', '장로'];
+
+function coverChips(container, values, current) {
+  if (!container) return;
+  const row = container.closest('.cover-filter-row');
+  if (row) row.hidden = values.length === 0;
+  container.innerHTML = values
+    .map(
+      (v) =>
+        `<button type="button" class="chip cover-chip${v === current ? ' is-on' : ''}" data-value="${escapeHtml(v)}" aria-pressed="${v === current}">${escapeHtml(v)}</button>`
+    )
+    .join('');
+}
+
+function renderCoverFilters() {
+  const org = state.org || {};
+  let sachals = distinctValues(state.members, 'sachal', org.sachals || []);
+  if (!sachals.length) sachals = (org.sachals || []).slice();
+  coverChips($('#cover-chips-sachal'), sachals, state.sachal);
+  coverChips($('#cover-chips-rank'), COVER_RANKS, state.rank);
+}
+
+/** 표지에서 권역 칩을 눌렀을 때 — 그 권역만 골라 결과 화면으로 간다. */
+function goCoverFilter(key, value) {
+  if (key === 'sachal') state.sachal = value;
+  else if (key === 'rank') state.rank = value;
+  else state.position = value;
+
+  // 표지 검색창에 이름이 적혀 있으면 그 이름과 권역을 함께 건다.
+  const cover = $('#q');
+  const typed = cover ? cover.value.trim() : '';
+  if (typed) {
+    state.query = typed;
+    syncQueryInputs(typed);
+  }
+
+  showPage('results');
+  renderChips();
+  renderList();
 }
 
 function badgeClass(rank) {
@@ -375,6 +430,23 @@ function renderList() {
   list.hidden = sorted.length === 0;
   if (empty) empty.hidden = sorted.length !== 0;
   if (summary) summary.innerHTML = `검색 결과 <b>${sorted.length}</b>명`;
+
+  // 아무도 없을 때의 안내 — 이름을 친 것이 아니라 권역만 골라 빈 경우에는 그에 맞게 말한다.
+  const emptyTitle = $('#member-empty .empty-title');
+  const emptySub = $('#member-empty .empty-sub');
+  const emptyBtn = $('#empty-reset');
+  if (emptyTitle && emptySub && emptyBtn) {
+    const filterOnly = !String(state.query || '').trim() && !!(state.sachal || state.rank || state.position);
+    if (sorted.length === 0 && filterOnly) {
+      emptyTitle.textContent = '이 권역에 해당하는 분이 없습니다.';
+      emptySub.textContent = '시찰이나 직분을 다른 값으로 골라 보세요.';
+      emptyBtn.textContent = '표지로 돌아가기';
+    } else {
+      emptyTitle.textContent = '일치하는 사람이 없습니다.';
+      emptySub.textContent = '이름의 일부나 초성(예: ㄱㅅㅁ)으로 다시 검색해 보세요.';
+      emptyBtn.textContent = '검색어 지우기';
+    }
+  }
 }
 
 /* ── 검색 ─────────────────────────────────────────── */
@@ -417,6 +489,7 @@ function backToCover(keepQuery = false) {
     state.position = '';
     syncQueryInputs('');
     renderList();
+    renderCoverFilters();
   }
   showPage('cover');
   const input = $('#q');
@@ -1129,6 +1202,15 @@ function bindDirectory() {
   });
 
   $('#results-back').addEventListener('click', () => backToCover());
+  [['#cover-chips-sachal', 'sachal'], ['#cover-chips-rank', 'rank']].forEach(([selector, key]) => {
+    const box = $(selector);
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+      const btn = event.target.closest('.cover-chip');
+      if (!btn || !btn.dataset.value) return;
+      goCoverFilter(key, btn.dataset.value);
+    });
+  });
   $('#org-back').addEventListener('click', () => showPage('cover'));
   $('#cover-officers').addEventListener('click', () => showPage('org'));
 
