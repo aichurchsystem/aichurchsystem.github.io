@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>참가자 명단 — 2027년 강도사고시 합격연수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="participants">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>참가자 명단<em id="evLabel"></em></h1>
+        <p class="sub">신청 명단 전체를 조회하고, 신청 정보를 수정하거나 등록을 취소합니다.</p>
+      </div>
+      <div class="top-r">
+        <label class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" placeholder="이름 · 노회 · 교회 · 연락처" autocomplete="off">
+        </label>
+        <button class="btn" id="addBtn"><svg class="ic"><use href="#i-plus"/></svg>명단 추가</button>
+        <button class="btn dark" id="dlBtn"><svg class="ic"><use href="#i-dl"/></svg>엑셀(CSV) 내려받기</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="panel">
+      <div class="panel-hd">
+        <h3>전체 명단</h3>
+        <span class="tag no" id="sortTag">등록번호 순</span>
+        <div class="r"><span id="range"></span></div>
+      </div>
+      <div class="filterrow">
+        <div class="filters" id="filters">
+          <button class="chipf on" data-f="all">전체 <em>0</em></button>
+          <button class="chipf" data-f="in">출석 <em>0</em></button>
+          <button class="chipf" data-f="out">미출석 <em>0</em></button>
+          <button class="chipf" data-f="noroom">객실 미배정 <em>0</em></button>
+          <button class="chipf" data-f="nogift">배부 전 <em>0</em></button>
+          <button class="chipf" data-f="canceled">취소 <em>0</em></button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="t compact">
+          <thead>
+            <tr><th>참가자</th><th>연락처</th><th>등록번호</th><th>조</th><th>객실</th><th>기록</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pag" id="pag"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/participants.js"></script>
+</body>
+</html>

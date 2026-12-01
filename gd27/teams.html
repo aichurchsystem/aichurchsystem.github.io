@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조 편성 — 2027년 강도사고시 합격연수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="teams">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>조 편성<em id="teamSummary"></em></h1>
+        <p class="sub">조 인원과 조장을 정하고, 같은 노회·교회가 한 조에 몰리지 않게 자동으로 섞습니다.</p>
+      </div>
+      <div class="top-r">
+        <label class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" placeholder="이름으로 조 찾기" autocomplete="off">
+        </label>
+        <button class="btn" id="namesBtn"><svg class="ic"><use href="#i-edit"/></svg>조 이름 편집</button>
+        <button class="btn dark" id="autoBtn"><svg class="ic"><use href="#i-layers"/></svg>자동 조 편성</button>
+      </div>
+    </div>
+
+    <div class="stat-strip" id="stats"></div>
+
+    <section class="panel">
+      <div class="panel-hd">
+        <h3>조별 명단</h3>
+        <span class="tag no" id="ruleTag"></span>
+        <div class="r"><span id="listMeta"></span></div>
+      </div>
+      <div class="teamgrid" id="grid"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/teams.js"></script>
+</body>
+</html>

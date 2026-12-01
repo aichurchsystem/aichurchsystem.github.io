@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>행사 관리 — 2027년 강도사고시 합격연수 자동접수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="p6">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>행사 관리<em id="adminLabel">관리자 · 다중 행사</em></h1>
+        <p class="sub">행사마다 명단·객실·조·기록이 따로 저장됩니다. 새 행사를 만들어도 접수·배부·카드키 화면은 그대로 씁니다.</p>
+      </div>
+      <div class="top-r">
+        <div class="evpick">
+          <span>현재 행사</span>
+          <select class="fin" id="evPick" aria-label="현재 행사"></select>
+        </div>
+        <button class="btn lime" id="newEvent"><svg class="ic"><use href="#i-plus"/></svg>새 행사 만들기</button>
+      </div>
+    </div>
+
+    <div class="evstrip" id="evstrip"></div>
+
+    <div class="setwrap">
+      <div class="colstack">
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 기본 정보</h3>
+            <span class="tag ok" id="evCode">GD27</span>
+            <div class="r">
+              <button class="btn sm" id="cloneBtn"><svg class="ic"><use href="#i-swap"/></svg>이전 행사 설정 복제</button>
+              <button class="btn sm dark" id="saveBasic">저장</button>
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="f"><label>행사명</label><input class="fin" id="fName" aria-label="행사명"></div>
+            <div class="f"><label>기간</label><input class="fin" id="fPeriod" aria-label="기간"></div>
+            <div class="f"><label>장소</label><input class="fin" id="fPlace" aria-label="장소"><p class="fnote" id="fPlaceNote"></p></div>
+          </div>
+          <div class="fgrid two" style="padding-top:0">
+            <div class="f">
+              <label>브랜드 색 · 로고</label>
+              <div class="line">
+                <i class="swatch" style="background:#010834"></i>
+                <i class="swatch" style="background:#9ef01a"></i>
+                <i class="swatch" style="background:#fafcfe"></i>
+                <span class="logochip"><img src="assets/img/emblem-white.png" alt="총회 엠블럼"></span>
+                <span class="fnote">총회 정식 엠블럼</span>
+              </div>
+            </div>
+            <div class="f">
+              <label>공용 접수 주소 <span style="color:#3f6b06">· 자동 생성</span></label>
+              <div class="line">
+                <input class="fin mono" id="fUrl" readonly aria-label="공용 접수 주소">
+                <button class="btn sm" id="copyUrl"><svg class="ic"><use href="#i-copy"/></svg>복사</button>
+              </div>
+            </div>
+            <div class="f">
+              <label>접수 QR</label>
+              <div class="qrmini" id="qrMini"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사별 맞춤 설정</h3>
+            <span class="tag no">이 행사에만 적용</span>
+            <div class="r"><span id="saveState">자동 저장</span></div>
+          </div>
+          <div class="setgrid">
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-building"/></svg>객실<span class="cnt" id="roomCnt"></span></div>
+              <div class="b" id="floorBox"></div>
+              <div class="b" style="padding-top:0"><button class="morebtn" id="addFloor"><svg><use href="#i-plus"/></svg>층·구역 추가</button></div>
+            </div>
+
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-users"/></svg>조 편성 규칙<span class="cnt" id="teamCnt"></span></div>
+              <div class="b">
+                <div class="drow"><b style="flex:1">조 개수</b>
+                  <span class="stepper" style="width:96px"><button data-step="count-down">−</button><span id="teamCount">0</span><button data-step="count-up">+</button></span>
+                </div>
+                <div class="drow"><b style="flex:1">조당 인원</b>
+                  <span class="stepper" style="width:96px"><button data-step="size-down">−</button><span id="teamSize">8명</span><button data-step="size-up">+</button></span>
+                </div>
+                <div class="chips" id="teamChips"></div>
+                <p class="fnote" style="line-height:1.4" id="teamNote"></p>
+                <div style="display:flex;gap:5px;margin-top:auto">
+                  <button class="morebtn" id="editTeamNames" style="flex:1"><svg><use href="#i-edit"/></svg>조 이름 편집</button>
+                  <button class="morebtn" id="autoTeams" style="flex:1"><svg><use href="#i-layers"/></svg>자동 조 편성</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sbox">
+              <div class="h"><svg class="ic"><use href="#i-gift"/></svg>배부 코너<span class="cnt" id="giftCnt"></span></div>
+              <div class="b">
+                <div class="swline">배부 코너 사용<span class="tog" id="giftTog"></span></div>
+                <div id="giftRows" style="display:flex;flex-direction:column;gap:5px"></div>
+                <button class="morebtn" id="addGift"><svg><use href="#i-plus"/></svg>품목 추가</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 종료 · 보관</h3>
+            <span class="tag no">개인정보</span>
+            <div class="r"><span id="disposeState">종료 일정 미정</span></div>
+          </div>
+          <div class="endrow">
+            <p>행사가 끝나면 결과를 내려받아 보관하고, 30일 뒤 참가자 개인정보를 자동 파기합니다. 설정만 복제해 다음 행사를 열 수 있습니다.</p>
+            <div class="ends">
+              <button class="btn sm" data-dl="all"><svg class="ic"><use href="#i-dl"/></svg>결과 내려받기</button>
+              <button class="btn sm" id="disposeBtn"><svg class="ic"><use href="#i-clock"/></svg>파기 예약 30일</button>
+              <button class="btn sm" id="settingsOnly"><svg class="ic"><use href="#i-copy"/></svg>설정만 복제</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="colstack">
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>참가자 명단 · 데이터</h3>
+            <div class="r"><span>엑셀(.xlsx) · CSV</span></div>
+          </div>
+          <div class="drop" id="drop">
+            <span class="icw"><svg class="ic"><use href="#i-ul"/></svg></span>
+            <div class="t">
+              <b>명단 일괄 업로드</b>
+              <p>끌어다 놓기 · 이름·노회·교회·연락처</p>
+            </div>
+            <button class="btn sm" id="pickFile">파일 선택</button>
+            <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
+          </div>
+          <div class="dl">
+            <button class="dbtn" data-dl="attend"><svg class="ic"><use href="#i-dl"/></svg>출석 결과</button>
+            <button class="dbtn" data-dl="gift"><svg class="ic"><use href="#i-dl"/></svg>자료·명찰 배부</button>
+            <button class="dbtn" data-dl="key"><svg class="ic"><use href="#i-dl"/></svg>카드키 수령</button>
+            <button class="dbtn" data-dl="template"><svg class="ic"><use href="#i-dl"/></svg>명단 양식</button>
+            <button class="dbtn wide" data-dl="all"><svg class="ic"><use href="#i-file"/></svg>전체 결과 한 파일로 내려받기</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>행사 QR 2종</h3>
+            <div class="r"><span>행사마다 자동 생성</span></div>
+          </div>
+          <div class="qrw" id="qrOnsite">
+            <div class="t"><b>접수처 안내 QR</b><span id="qrOnsiteUrl"></span></div>
+            <button class="btn sm" data-png="onsite"><svg class="ic"><use href="#i-dl"/></svg>PNG</button>
+          </div>
+          <div class="qrw" id="qrStaff">
+            <div class="t"><b>스태프 접속 링크 QR</b><span id="qrStaffUrl"></span></div>
+            <button class="btn sm" data-png="staff"><svg class="ic"><use href="#i-dl"/></svg>PNG</button>
+          </div>
+          <div style="padding:10px 13px 13px;display:flex;gap:6px">
+            <button class="btn sm" id="regenBtn" style="justify-content:center;flex:1">개인 QR 서명 재발급</button>
+            <button class="btn sm" id="qrAll" style="justify-content:center;flex:1">QR 크게 보기</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-hd">
+            <h3>로그인 · 계정</h3>
+            <span class="tag key">관리자</span>
+          </div>
+          <div class="acct">
+            <div class="arow"><span class="k">아이디</span><span class="v mono" id="acctId">Church</span>
+              <span class="tag ok" style="margin-left:auto">로그인됨</span>
+            </div>
+            <div class="arow"><span class="k">비밀번호</span><span class="v dotsp">••••</span>
+              <button class="btn sm" id="pwBtn"><svg class="ic"><use href="#i-lock"/></svg>변경</button>
+            </div>
+            <div class="arow"><span class="k">권한</span><span class="v" style="font-weight:700;color:var(--ink-2)">모든 행사 · 설정·명단·내려받기</span></div>
+            <p class="fnote" style="line-height:1.45">기본 관리자 계정으로 로그인되어 있습니다 · 비밀번호는 표시하지 않습니다.</p>
+            <div style="display:flex;gap:6px;margin-top:4px">
+              <button class="btn sm" id="logoutBtn" style="flex:1;justify-content:center">로그아웃</button>
+              <a class="btn sm" href="settings.html" style="flex:1;justify-content:center;text-decoration:none">설정 열기</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/vendor/xlsx.min.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/p6.js"></script>
+</body>
+</html>

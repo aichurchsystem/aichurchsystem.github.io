@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스태프 로그인 — 2027년 강도사고시 합격연수 자동접수</title>
+<meta name="theme-color" content="#010834">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body>
+<div class="login">
+  <section class="lh">
+    <span class="numyr">27</span>
+    <div class="row">
+      <img src="assets/img/emblem-white.png" alt="대한예수교장로회총회">
+      <div>
+        <b>대한예수교장로회총회</b>
+        <span>교육부</span>
+      </div>
+    </div>
+    <h1>2027년 강도사고시 합격연수<br>현장 자동접수</h1>
+    <p>접수팀·배부 코너·객실 데스크가 같은 명단을 실시간으로 봅니다. QR 하나로 출석부터 자료 배부, 카드키 수령까지 기록됩니다.</p>
+    <div class="meta">
+      <span id="evName">2027년 강도사고시 합격연수</span>
+      <span id="evPlace">대천한화리조트</span>
+      <span>스태프 전용</span>
+    </div>
+  </section>
+
+  <section class="lf">
+    <form class="box" id="loginForm" autocomplete="on">
+      <h2>스태프 로그인</h2>
+      <p class="sub">행사 관리에서 발급한 관리자 계정으로 로그인해 주세요. 태블릿은 연수 기간 동안 로그인이 유지됩니다.</p>
+
+      <div class="field">
+        <label for="uid">아이디</label>
+        <div class="inp">
+          <input id="uid" name="username" autocomplete="username" placeholder="아이디">
+        </div>
+      </div>
+      <div class="field">
+        <label for="upw">비밀번호</label>
+        <div class="inp">
+          <input id="upw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호">
+        </div>
+      </div>
+
+      <div class="err" id="err"></div>
+
+      <button class="btn-primary" type="submit" id="submitBtn">
+        <span id="btnLabel">로그인</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 5.5L19 12l-6.5 6.5"/></svg>
+      </button>
+
+      <p class="foot">비밀번호를 잊으셨다면 행사 관리자에게 문의해 주세요.<br><a class="back" href="p1.html">← 참가자 접수 화면으로</a></p>
+    </form>
+  </section>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/staff.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>현장 자동접수 — 2027년 강도사고시 합격연수</title>
+<meta name="theme-color" content="#010834">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="mobile">
+<main class="m">
+
+  <header class="m-hero">
+    <span class="numyr">27</span>
+    <div class="hero-row">
+      <img class="emb" src="assets/img/emblem-white.png" alt="대한예수교장로회총회">
+      <div class="org">
+        <b data-org>대한예수교장로회총회</b>
+        <span data-dept>교육부</span>
+      </div>
+      <span class="chip">현장 접수</span>
+    </div>
+    <p class="hero-kicker" data-event>2027년 강도사고시 합격연수</p>
+    <h1 class="hero-title">현장 자동접수</h1>
+    <p class="hero-en"><b>LICENTIATE TRAINING</b> &nbsp;2027</p>
+    <div class="hero-meta">
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <em style="font-style:normal" data-period>2027년 · 일정 추후 공지</em>
+      </span>
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <em style="font-style:normal" data-place>대천한화리조트</em>
+      </span>
+    </div>
+  </header>
+
+  <div class="m-body">
+    <section class="card">
+      <div class="stepbar">
+        <span class="on"><i>1</i>접수 확인</span><em></em><span id="step2"><i>2</i>등록 완료</span>
+      </div>
+
+      <h2 class="sec">참가자 확인</h2>
+      <p class="hint" id="hint">신청서에 적어 주신 번호로 본인을 찾습니다. 번호를 입력하면 자동으로 확인됩니다.</p>
+
+      <div class="seg" id="seg">
+        <button class="on" data-mode="phone">휴대폰 번호</button>
+        <button data-mode="name">이름 + 번호</button>
+      </div>
+
+      <div class="field" id="fieldName" style="display:none">
+        <label for="nm">이름</label>
+        <div class="inp">
+          <input id="nm" placeholder="홍길동" autocomplete="name">
+        </div>
+      </div>
+
+      <div class="field" id="fieldPhone">
+        <label for="tel"><span id="telLabel">휴대폰 번호</span><em id="telHint">숫자만 입력해도 됩니다</em></label>
+        <div class="inp" id="telBox">
+          <input id="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel">
+          <span class="okmark" id="telMark" style="display:none">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="statusline" id="status" style="display:none"></div>
+
+      <div class="match" id="match" style="display:none">
+        <span class="av" id="mAv">김</span>
+        <div class="who">
+          <b><span id="mName">김민수</span><em class="role" id="mRole">전도사</em></b>
+          <span id="mChurch">서울강동노회 · 은혜교회</span>
+        </div>
+        <span class="reg" id="mReg">GD27-0142</span>
+      </div>
+
+      <button class="btn-primary" id="go" disabled>
+        <span id="goLabel">출석 체크 &amp; 등록하기</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 5.5L19 12l-6.5 6.5"/></svg>
+      </button>
+      <p class="note" id="note">등록하면 조 편성과 객실이 배정되어 바로 안내됩니다.</p>
+    </section>
+
+    <div class="help">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 17v.01M9.6 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.2 1-1.2 1.9"/></svg>
+      <div>
+        <b>번호가 바뀌었거나 명단에 없나요?</b>
+        <span>현장 접수 데스크로 오시면 바로 등록해 드립니다.<br><span data-org>대한예수교장로회총회</span> 교육부 · 현장 접수 데스크</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="m-foot">
+    <img class="emb" src="assets/img/emblem-color.png" alt="">
+    <p><b><span data-org>대한예수교장로회총회</span> <span data-dept>교육부</span></b><br><span data-event>2027년 강도사고시 합격연수</span> · <span data-place>대천한화리조트</span></p>
+  </footer>
+
+</main>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/p1.js"></script>
+</body>
+</html>

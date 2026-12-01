@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통계 — 2027년 강도사고시 합격연수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="stats">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>통계<em id="evLabel"></em></h1>
+        <p class="sub">시간대별 출석, 노회별 인원, 객실 사용률, 배부·카드키 지급률을 한눈에 봅니다.</p>
+      </div>
+      <div class="top-r">
+        <button class="btn" id="dlBtn"><svg class="ic"><use href="#i-dl"/></svg>전체 결과 내려받기</button>
+        <a class="btn dark" href="p3.html" style="text-decoration:none"><svg class="ic"><use href="#i-users"/></svg>접수팀으로</a>
+      </div>
+    </div>
+
+    <div class="stat-strip" id="stats"></div>
+
+    <div class="stgrid">
+      <section class="panel">
+        <div class="panel-hd"><h3>시간대별 출석</h3><div class="r" id="hourMeta"></div></div>
+        <div class="hbars" id="hours"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h3>노회별 인원</h3><div class="r" id="presMeta"></div></div>
+        <div class="hbars" id="pres"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h3>객실 · 배부 · 카드키</h3><div class="r">지급률</div></div>
+        <div class="kvlist" id="rates"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h3>최근 기록</h3><div class="r">현장 로그</div></div>
+        <ul class="list" id="logs"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/stats.js"></script>
+</body>
+</html>

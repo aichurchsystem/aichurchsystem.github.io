@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배부 코너 · QR 확인 — 2027년 강도사고시 합격연수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="p4">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>배부 코너 · QR 확인<em id="nowLabel"></em></h1>
+        <p class="sub">참가자 QR을 스캔하면 자료집·명찰·기념품 수령이 바로 기록되고, 중복 수령은 자동으로 막힙니다.</p>
+      </div>
+      <div class="top-r">
+        <label class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" placeholder="이름 · 등록번호 검색" autocomplete="off">
+        </label>
+        <button class="btn" id="testScan"><svg class="ic"><use href="#i-check"/></svg>빠른 테스트 스캔</button>
+        <button class="btn dark" id="camRetry"><svg class="ic"><use href="#i-camera"/></svg>카메라 재연결</button>
+      </div>
+    </div>
+
+    <div class="gift">
+      <section>
+        <div class="scan" style="padding:14px;display:flex;flex-direction:column">
+          <div class="scanhead" style="width:100%">
+            <span class="cam off" id="camStatus">카메라 연결 중…</span>
+            <span class="cam strong" id="camHint" style="background:rgba(255,255,255,.08);color:#cfd8ec">QR을 초록 프레임 안에 맞춰 주세요</span>
+          </div>
+          <div class="scanner" style="min-height:300px;background:#020b2e">
+            <video id="cam" muted playsinline></video>
+            <div class="s-frame"><i></i><i></i><i></i><i></i></div>
+            <div class="s-empty" id="camEmpty"><div><b>참가자 QR을 비춰 주세요</b>카메라가 없으면 아래에서 등록번호로 찾을 수 있습니다.</div></div>
+          </div>
+          <p class="cap-t" style="margin-top:12px">참가자 QR을 화면 안에 맞춰 주세요</p>
+          <p class="cap-s">스캔되면 수령 처리 버튼이 바로 나타납니다</p>
+        </div>
+
+        <div class="searchbar">
+          <span class="inp">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-3)"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="findInput" placeholder="등록번호 · 이름 · 휴대폰 번호" autocomplete="off">
+          </span>
+          <button class="btn" id="findBtn">등록번호로 찾기</button>
+        </div>
+
+        <div id="resultWrap"></div>
+        <div class="dup hide" id="dupBand"></div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel">
+          <div class="panel-hd"><h3>배부 현황</h3><span class="r" id="giftItemCount">전체 3종</span></div>
+          <div class="ring">
+            <div id="ringBox" style="width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center"></div>
+            <div class="num">
+              <b id="giftNum">0 <small style="font-size:15px;color:var(--ink-3);font-weight:700">명</small></b>
+              <span id="giftSub">전체 0명 중</span>
+            </div>
+          </div>
+          <div style="padding:0 16px 14px" id="itemRows"></div>
+        </div>
+
+        <div class="panel" style="flex:1">
+          <div class="panel-hd"><h3>최근 배부 내역</h3><span class="r">실시간</span></div>
+          <ul class="list" id="recent"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/vendor/jsqr.js"></script>
+<script src="assets/js/p4.js"></script>
+</body>
+</html>

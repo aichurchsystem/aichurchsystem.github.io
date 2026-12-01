@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접수팀 · 출석체크 — 2027년 강도사고시 합격연수</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="desktop" data-page="p3">
+<div class="adm">
+  <aside class="side" id="side"></aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>접수팀 · 출석체크<em id="nowLabel"></em></h1>
+        <p class="sub">QR 스캔과 수동 검색으로 출석을 처리하고, 조와 객실 카드키를 배정합니다.</p>
+      </div>
+      <div class="top-r">
+        <label class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" placeholder="이름 · 등록번호 · 연락처 검색" autocomplete="off">
+        </label>
+        <button class="btn" id="manualBtn"><svg class="ic"><use href="#i-plus"/></svg>수동 접수</button>
+        <button class="btn dark" id="scanBtn"><svg class="ic"><use href="#i-qr"/></svg>QR 스캔</button>
+      </div>
+    </div>
+
+    <div class="alert hide" id="alert">
+      <span class="pulse"></span>
+      <b id="alertName"></b>
+      <span id="alertMeta"></span>
+      <span class="time" id="alertTime"></span>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="work">
+      <section class="panel">
+        <div class="panel-hd">
+          <h3>참가자 명단</h3>
+          <span class="tag no" id="sortTag">최근 출석순</span>
+          <div class="r">
+            <span id="range"></span>
+            <button class="btn sm" id="unassignedBtn">객실 미배정 0</button>
+          </div>
+        </div>
+        <div class="filterrow">
+          <div class="filters" id="filters">
+            <button class="chipf on" data-f="all">전체 <em>0</em></button>
+            <button class="chipf" data-f="in">출석 <em>0</em></button>
+            <button class="chipf" data-f="out">미출석 <em>0</em></button>
+            <button class="chipf" data-f="noroom">객실 미배정 <em>0</em></button>
+          </div>
+          <span style="flex:1"></span>
+          <span class="hintline" id="searchHint"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="t">
+            <thead>
+              <tr><th>참가자</th><th>연락처</th><th>등록번호</th><th>조</th><th>객실</th><th>출석</th><th>카드키</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="pag" id="pag"></div>
+      </section>
+
+      <aside class="panel detail" id="detail"></aside>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/p3.js"></script>
+</body>
+</html>

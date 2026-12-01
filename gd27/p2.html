@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>등록 완료 · 내 QR 패스 — 2027년 강도사고시 합격연수</title>
+<meta name="theme-color" content="#010834">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app-ui.css">
+</head>
+<body class="mobile">
+<main class="m">
+
+  <header class="done-band">
+    <div class="done-top">
+      <img class="emb" src="assets/img/emblem-white.png" alt="대한예수교장로회총회">
+      <div class="org">
+        <b data-org>대한예수교장로회총회</b>
+        <span data-dept>교육부</span>
+      </div>
+      <span>현장 자동접수</span>
+    </div>
+    <div class="done-head">
+      <span class="done-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      </span>
+      <div>
+        <h1 id="title">등록이 완료되었습니다!</h1>
+        <p id="subtitle">출석 체크가 접수 데스크에 자동으로 등록되었습니다.</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="empty" style="display:none">
+    <section class="card" style="margin:16px">
+      <h2 class="sec">등록 정보를 찾을 수 없습니다</h2>
+      <p class="hint" style="margin-top:6px">현장 접수 데스크에서 번호를 확인해 주세요. 아래에서 다시 접수할 수 있습니다.</p>
+      <a class="btn-primary" href="p1.html" style="text-decoration:none;margin-top:14px">접수 화면으로 가기</a>
+    </section>
+  </div>
+
+  <div id="passBody">
+
+    <section class="pass">
+      <div class="pass-hd">
+        <div class="top">
+          <div>
+            <span class="lbl">등록번호</span>
+            <b class="regno" id="regno">GD27-0142</b>
+          </div>
+          <span class="pill lime" id="teamPill">3조 · 사랑조</span>
+        </div>
+        <div class="who">
+          <span class="pill ghost" id="role">전도사</span>
+          <b id="name">김민수</b>
+          <span id="church">서울강동노회 · 은혜교회</span>
+        </div>
+      </div>
+      <div class="pass-grid">
+        <div class="pass-cell">
+          <span class="lbl">배정 객실</span>
+          <b id="room">파로스 804호</b>
+          <i id="roomNote">4인 1실 · 같은 조 3명</i>
+        </div>
+        <div class="pass-cell">
+          <span class="lbl">객실 카드키</span>
+          <b id="keyState">리조트 프런트</b>
+          <i id="keyNote">QR 보여 주고 수령</i>
+        </div>
+      </div>
+    </section>
+
+    <section class="team">
+      <div class="team-hd">
+        <h2 id="teamName">3조 · 사랑조</h2>
+        <span id="teamMeta">조장 이하늘 · 8명</span>
+      </div>
+      <ul class="members" id="members"></ul>
+    </section>
+
+    <section class="passqr">
+      <div class="code" id="qrBox"></div>
+      <div class="txt">
+        <h2>내 QR 패스</h2>
+        <p>자료집·명찰 배부처와 객실 카드키<br>수령 때 이 화면을 보여 주세요.</p>
+        <div class="acts">
+          <button class="ghost-btn" id="saveBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+            저장
+          </button>
+          <button class="ghost-btn" id="brightBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+            <span id="brightTxt">화면 밝게</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="brightbar" id="brightbar">
+      <span>밝게 보기 모드입니다. QR을 스캐너에 보여 주세요.</span>
+      <span class="x" id="brightOff">끄기</span>
+    </div>
+
+    <footer class="m-foot">
+      <p><b>객실·조 편성 변경</b>은 접수 데스크에서 가능합니다.<br>
+        <span data-org>대한예수교장로회총회</span> <span data-dept>교육부</span> · 현장 접수 데스크<br>
+        <span data-event>2027년 강도사고시 합격연수</span> · <span data-place>대천한화리조트</span></p>
+    </footer>
+  </div>
+
+</main>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/p2.js"></script>
+</body>
+</html>
