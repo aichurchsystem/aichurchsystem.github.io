@@ -53,7 +53,7 @@
 ```
 python3 tools/build-offline.py            # 빌드 → downloads/모자이크-플레이어-USB용.html
 export LD_LIBRARY_PATH=/workspace/.libs-chromium/root/usr/lib/x86_64-linux-gnu:/workspace/.libs-chromium/root/usr/lib:/workspace/work/pwlib/usr/lib/x86_64-linux-gnu
-python3 tools/offline-e2e.py              # file:// 검증 60항목(USB 폴더에 한 파일만 두고 시험)
+python3 tools/offline-e2e.py              # file:// 검증 62항목(USB 폴더에 한 파일만 두고 시험)
 ```
 
 빌드가 하는 일: CSS/JS 인라인, Pretendard 4종 · 아이콘 data URI, 샘플 사진 15장을
@@ -86,7 +86,7 @@ bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
 BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
 
-python3 tools/offline-e2e.py          # USB용 HTML 60개 항목(file:// 한 파일만)
+python3 tools/offline-e2e.py          # USB용 HTML 62개 항목(file:// 한 파일만)
 python3 tools/legacy-e2e.py           # 예전 판 사진 자동 정리(원본 → 화면용) 확인 6개 항목
 python3 tools/stress.py               # 24MP 사진 80장 대량 업로드 스트레스(오프라인 + 온라인) 22개 항목
 ```
