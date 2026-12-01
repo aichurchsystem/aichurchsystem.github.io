@@ -36,7 +36,11 @@
 4. **전체화면 재생** — `▶ 전체화면 재생`을 누르면 선택한 비율 그대로 화면을 채우고 무한 반복합니다.
    마우스를 움직이면 하단에 조작 막대가 잠깐 나타납니다(2.5초 뒤 자동 숨김).
    - **하단에 사진 전환 시간띠(진행 막대)는 표시하지 않습니다** — 전광판에 사진만 깨끗하게 나갑니다.
-   - 장이 넘어갈 때는 **새 장의 사진이 다 그려진 뒤에** 앞 장 위로 겹쳐 올라옵니다.
+   - 재생 중에는 **지금 장·앞 장·다음 2장만** 화면에 붙여 두고, 그 밖의 장은 DOM 에서 지웁니다.
+     사진이 80장(슬라이드 18장)이어도 메모리가 쌓이지 않아, 후반 장에서 버퍼링하거나 검게
+     변하지 않습니다.
+   - 장이 넘어갈 때는 **새 장의 사진이 다 그려진 뒤에** 앞 장 위로 겹쳐 올라옵니다
+     (사진은 새 장이 가려져 있을 때 미리 받아·디코딩해 두므로 넘어는 순간에 기다릴 것이 없습니다).
      그래서 전환할 때 화면이 깜박이거나 검게 변하지 않습니다.
    - 창이 다른 창에 가려져 브라우저가 타이머를 늦추더라도, 흐른 시간을 다시 재서 다음 장으로 넘어갑니다
      (재생이 중간에 멈춰 서지 않음). 지금 장의 사진이 하나도 그려지지 않으면 스스로 다시 불러옵니다.
@@ -145,8 +149,10 @@ bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
 BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
 
-python3 tools/make-play-fixtures.py   # 재생 시험용 사진 48장(tools/fixtures/play) 한 번 생성
-SECONDS=100 COUNT=48 python3 tools/playback-e2e.py   # 전체화면 재생 20개 항목(로컬)
+python3 tools/make-play-fixtures.py   # 재생 시험용 사진(COUNT=80 까지) 한 번 생성
+SECONDS=100 COUNT=48 python3 tools/playback-e2e.py   # 전체화면 재생 23개 항목(로컬)
+SECONDS=120 COUNT=80 python3 tools/playback-e2e.py    # 80장·슬라이드 18장을 두 바퀴 — 후반부 확인
+EFFECT=slide SECONDS=30 COUNT=48 python3 tools/playback-e2e.py   # 전환 효과별(fade/slide/zoom/kenburns)
 BASE=file:///workspace/downloads/모자이크-플레이어-USB용.html SHOT_PREFIX=offline-play- python3 tools/playback-e2e.py
 MODE=export python3 tools/playback-e2e.py            # [USB 파일 저장]으로 받은 단일 HTML로 재생 확인
 

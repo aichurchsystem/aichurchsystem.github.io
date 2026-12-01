@@ -1436,10 +1436,14 @@ function updateCaptions() {
 
 /* ---------- 슬라이드쇼 ---------- */
 class Slideshow {
-  constructor(host, { onIndex, onProgress } = {}) {
+  constructor(host, { onIndex, onProgress, window: win = 0 } = {}) {
     this.host = host;
     this.onIndex = onIndex;
     this.onProgress = onProgress;
+    this.win = win || 0;      // 0 = 전부 붙여 둠(편집 화면) / n = 지금·앞 장 + 다음 n장만 붙인다(전체화면 재생)
+    this.nodeMap = new Map(); // 슬라이드 번호 → DOM (창 모드)
+    this.logoEl = null;
+    this.warmTimer = 0;
     this.idx = 0;
     this.paused = false;
     this.timer = 0;
@@ -1458,24 +1462,59 @@ class Slideshow {
     const slides = state.slides;
     this.host.innerHTML = '';
     this.nodes = [];
+    this.nodeMap.clear();
+    this.logoEl = null;
     clearTimeout(this.coolTimer);
-    slides.forEach((s, i) => {
-      const n = slideNode(s, i);
-      this.host.appendChild(n);
-      this.nodes.push(n);
-    });
-    this.host.appendChild(logoNode());   // 자막·사진과 함께 로고 겹도 다시 붙인다
-    updateLogoOverlay();
     if (!keepIndex) this.idx = 0;
     this.hotIdx = null;
+    if (slides.length) {
+      this.idx = clamp(this.idx, 0, slides.length - 1);
+      if (this.win) this.syncWindow();                 // 전체화면: 지금·앞 장 + 다음 몇 장만 붙인다
+      else slides.forEach((s, i) => { this.mount(i); });
+    }
+    this.host.appendChild(this.mountLogo());           // 자막·사진과 함께 로고 겹도 다시 붙인다
+    updateLogoOverlay();
     if (!slides.length) { this.stopTimers(); this.onIndex && this.onIndex(0, 0); return; }
-    this.idx = clamp(this.idx, 0, slides.length - 1);
     this.apply();
     this.restart(true);
   }
+  /** 슬라이드 한 장을 화면에 붙인다(창 모드) */
+  mount(i) {
+    if (this.nodeMap.has(i)) return this.nodeMap.get(i);
+    const n = slideNode(state.slides[i], i);
+    n.dataset.index = String(i);
+    const logo = this.host.querySelector('.logo-layer');
+    this.host.insertBefore(n, logo);                 // 로고는 항상 맨 위에 남긴다
+    this.nodeMap.set(i, n);
+    if (!this.win) this.nodes[i] = n;
+    return n;
+  }
+  mountLogo() {
+    if (!this.logoEl || !this.logoEl.isConnected) this.logoEl = logoNode();
+    return this.logoEl;
+  }
+  /** 지금 장 앞뒤로 필요한 만큼만 DOM 을 남긴다 — 사진이 많아도 메모리가 쌓이지 않는다 */
+  syncWindow() {
+    const n = state.slides.length;
+    if (!n) return;
+    const keep = new Set();
+    for (let k = this.idx - 1; k <= this.idx + this.win; k++) keep.add(((k % n) + n) % n);
+    this.nodeMap.forEach((node, i) => {
+      if (!keep.has(i)) { node.remove(); this.nodeMap.delete(i); }
+    });
+    keep.forEach(i => this.mount(i));
+  }
+  /** 슬라이드 번호로 DOM 찾기 */
+  nodeAt(i) { return this.win ? this.nodeMap.get(i) : this.nodes[i]; }
+  /** 붙어 있는 슬라이드만 돌며 처리 */
+  each(fn) {
+    if (this.win) this.nodeMap.forEach((n, i) => fn(n, i));
+    else this.nodes.forEach((n, i) => fn(n, i));
+  }
   apply() {
     const prev = this.hotIdx;
-    this.nodes.forEach((n, i) => {
+    if (this.win) this.syncWindow();
+    this.each((n, i) => {
       n.classList.toggle('is-active', i === this.idx);
       n.classList.toggle('is-prev', i < this.idx);
       // 바로 앞 장은 새 장이 다 덮을 때까지 꽉 찬 채로 아래에 둔다 — 전환 중 화면이 검게 꺼지지 않게
@@ -1487,7 +1526,7 @@ class Slideshow {
     clearTimeout(this.coolTimer);
     if (prev != null && prev !== this.idx) {
       this.coolTimer = setTimeout(() => {
-        const n = this.nodes[prev];
+        const n = this.nodeAt(prev);
         if (n && !n.classList.contains('is-active')) setSlideQuality(n, false);
       }, 1000);
     }
@@ -1511,9 +1550,10 @@ class Slideshow {
   /** 예약된 타이머·감시·진행률 그리기를 모두 내린다 */
   clearTimers() {
     clearTimeout(this.timer);
+    clearTimeout(this.warmTimer);
     clearInterval(this.watch);
     cancelAnimationFrame(this.raf);
-    this.timer = 0; this.watch = 0; this.raf = 0;
+    this.timer = 0; this.warmTimer = 0; this.watch = 0; this.raf = 0;
   }
   stopTimers() { this.clearTimers(); }
   emit(p) { this.onProgress && this.onProgress(clamp(p, 0, 1), this.idx); }
@@ -1527,6 +1567,9 @@ class Slideshow {
     const left = Math.max(0, this.total - this.elapsed());
     this.timer = setTimeout(() => this.tick(), left + 8);
     this.watch = setInterval(() => this.tick(), 1000);
+    // 지금 장이 한창 보일 때 다음 장 사진을 미리 받아·디코딩해 둔다 —
+    // 넘어가는 순간에 받으면 ”버퍼링”처럼 멈춰 보인다.
+    this.warmTimer = setTimeout(() => this.warmNext(), Math.min(1200, left * 0.45));
     if (this.onProgress) {
       const loop = () => {
         if (this.paused) return;
@@ -1536,6 +1579,29 @@ class Slideshow {
       this.raf = requestAnimationFrame(loop);
     }
   }
+  /** 다음 장(과 그다음 장)의 원본급 사진을 미리 받아 두고, 지금 장에 가려져 있는 동안 미리 바꿔 둔다.
+   *  넘어가는 순간에 바꾸면 사진이 한순간 비어 보인다 — 보이지 않을 때 바꿔 두면 전환이 매끄럽다. */
+  warmNext() {
+    const n = state.slides.length;
+    if (!n || this.paused) return;
+    const warm = (step, swap) => {
+      const node = this.nodeAt((this.idx + step) % n);
+      if (!node) return;
+      node.querySelectorAll('.cell img').forEach(img => {
+        const url = img.dataset.full;
+        if (!url || img.dataset.hot === '1') return;
+        preloadImage(url).then(() => {
+          if (img.dataset.hot === '1') return;
+          if (!swap) return;
+          if (node.classList.contains('is-active') || node.classList.contains('is-out')) return;   // 보이는 중이면 건드리지 않는다
+          img.dataset.hot = '1';
+          img.src = url;
+        }).catch(() => {});
+      });
+    };
+    warm(1, true);    // 다음 장 — 미리 원본급으로 바꿔 둔다
+    warm(2, false);   // 그다음 장 — 받아·디코딩만 해 둔다
+  }
   /** 예약된 시각이 됐는지 보고, 아직이면 그대로 기다린다(1초 뒤 감시가 다시 본다) */
   tick() {
     if (this.paused || !state.slides.length) return;
@@ -1544,7 +1610,7 @@ class Slideshow {
   }
   /** 지금 장의 사진이 하나도 그려지지 않았으면(검은 화면) 다시 불러오게 한다 */
   checkPaint() {
-    const node = this.nodes[this.idx];
+    const node = this.nodeAt(this.idx);
     if (!node) return;
     const imgs = Array.from(node.querySelectorAll('.cell img'));
     if (!imgs.length) return;
@@ -2498,6 +2564,8 @@ async function init() {
   });
   playerMount = new Slideshow(el.playerHost, {
     // 전체화면 재생에는 하단 시간띠가 없다 — 진행률을 받지 않아 매 프레임 그리지도 않는다
+    // 지금·앞 장 + 다음 2장만 붙여 둔다 — 사진이 수십 장이어도 후반에 메모리가 쌓이지 않는다
+    window: 2,
     onIndex: (i) => { updatePlayerHud(); renderSummary(); }
   });
 
