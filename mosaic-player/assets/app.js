@@ -1,0 +1,1418 @@
+/* 모자이크 플레이어 — 교회 외부 LED 스크린(3200×1920mm) 자동 모자이크 슬라이드 플레이어 */
+(() => {
+'use strict';
+
+/* =========================================================
+   1. 상수
+   ========================================================= */
+const RATIOS = {
+  '5:3':  { w: 5, h: 3, spec: '3200 × 1920 mm' },
+  '16:9': { w: 16, h: 9, spec: '1920 × 1080 px' },
+  '4:3':  { w: 4, h: 3, spec: '1600 × 1200 px' }
+};
+
+const DEFAULT_SETTINGS = {
+  ratio: '5:3',
+  mode: 'mosaic',
+  perSlide: 'auto',
+  duration: 6,
+  effect: 'fade',
+  fit: 'cover',
+  gap: 8,
+  bg: '#04060A',
+  caption: true,
+  kicker: '제46차 바이블컨퍼런스 · 2일차',
+  title: '말씀 앞에 다시 선 청소년의 밤',
+  brightness: true,
+  loop: true
+};
+
+const SAMPLE_FILES = [
+  'ev-01.jpg', 'pt-01.jpg', 'ev-02.jpg', 'ev-03.jpg', 'pt-02.jpg',
+  'ev-04.jpg', 'ev-05.jpg', 'pt-03.jpg', 'ev-06.jpg', 'ev-07.jpg',
+  'pt-04.jpg', 'ev-08.jpg', 'ev-09.jpg', 'pt-05.jpg', 'ev-10.jpg'
+];
+
+/* 모자이크 패턴 — 5:3 캔버스 기준 */
+const PATTERNS = {
+  p1:  { id:'p1',  name:'한 장 가득',     count:1, cols:[1],                 rows:[1],       areas:[['a']] },
+  p2:  { id:'p2',  name:'2장 대형',       count:2, cols:[1,1],               rows:[1],       areas:[['a','b']] },
+  p3w: { id:'p3w', name:'3장 와이드',     count:3, cols:[1,1,1],             rows:[1],       areas:[['a','b','c']] },
+  p3h: { id:'p3h', name:'3장 히어로',     count:3, cols:[1.42,1],            rows:[1,1],     areas:[['a','b'],['a','c']] },
+  p4c: { id:'p4c', name:'4장 클래식',     count:4, cols:[1,1],               rows:[1,1],     areas:[['a','b'],['c','d']] },
+  p4t: { id:'p4t', name:'4장 상단 히어로', count:4, cols:[1,1,1],             rows:[1.25,1],  areas:[['a','a','a'],['b','c','d']] },
+  p4r: { id:'p4r', name:'4장 세로 강조',  count:4, cols:[1,1,1,1],           rows:[1],       areas:[['a','b','c','d']] },
+  p5h: { id:'p5h', name:'5장 히어로',     count:5, cols:[1.45,1,1,.74],      rows:[1,1],     areas:[['a','b','b','e'],['a','c','d','e']] },
+  p5c: { id:'p5c', name:'5장 중앙 대형',  count:5, cols:[1,1.65,1],          rows:[1,1],     areas:[['a','b','d'],['c','b','e']] },
+  p6g: { id:'p6g', name:'6장 그리드',     count:6, cols:[1,1,1],             rows:[1,1],     areas:[['a','b','c'],['d','e','f']] },
+  p6t: { id:'p6t', name:'6장 히어로',     count:6, cols:[1,1,1,1.6],         rows:[1,1],     areas:[['a','b','c','f'],['d','e','e','f']] }
+};
+const PRESET_IDS = ['p2','p3w','p4c','p4t','p5h','p5c','p6g'];
+
+/* =========================================================
+   2. 유틸
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const uid = () => 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const fmtSec = (s) => {
+  const m = Math.floor(s / 60);
+  const r = Math.round(s % 60);
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+};
+
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* =========================================================
+   3. IndexedDB
+   ========================================================= */
+const DB_NAME = 'mosaic-player';
+const DB_VER = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+const store = (name, mode = 'readonly') => db.transaction(name, mode).objectStore(name);
+
+function dbGetAll(name) {
+  return new Promise((res, rej) => {
+    const r = store(name).getAll();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbGet(name, key) {
+  return new Promise((res, rej) => {
+    const r = store(name).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbPut(name, val) {
+  return new Promise((res, rej) => {
+    const r = store(name, 'readwrite').put(val);
+    r.onsuccess = () => res(val);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbDel(name, key) {
+  return new Promise((res, rej) => {
+    const r = store(name, 'readwrite').delete(key);
+    r.onsuccess = () => res();
+    r.onerror = () => rej(r.error);
+  });
+}
+
+/* =========================================================
+   4. 상태
+   ========================================================= */
+const state = {
+  photos: [],          // {id,name,w,h,orient,sample,order,original,thumb,url,thumbUrl}
+  photoMap: new Map(),
+  slides: [],          // {id, pattern, photos:[photoId]}
+  order: [],           // 현재 사진 순환 순서(사진 id)
+  seq: [],             // 자동 묶음 장수 순서
+  settings: { ...DEFAULT_SETTINGS },
+  fixedPattern: null,
+  view: 'studio',
+  filter: 'all',
+  selection: new Set(),
+  target: 'new',
+  ready: false
+};
+
+const SEQ_BASE = [5, 4, 6, 3, 4, 5, 6, 3];
+
+function saveSettings() {
+  try { localStorage.setItem('mosaic.settings.v1', JSON.stringify(state.settings)); } catch (e) {}
+  try { localStorage.setItem('mosaic.ui.v1', JSON.stringify({ fixedPattern: state.fixedPattern })); } catch (e) {}
+}
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('mosaic.settings.v1') || 'null');
+    if (s && typeof s === 'object') state.settings = { ...DEFAULT_SETTINGS, ...s };
+    const u = JSON.parse(localStorage.getItem('mosaic.ui.v1') || 'null');
+    if (u && u.fixedPattern && PATTERNS[u.fixedPattern]) state.fixedPattern = u.fixedPattern;
+  } catch (e) { /* 기본값 사용 */ }
+  const s = state.settings;
+  if (!RATIOS[s.ratio]) s.ratio = '5:3';
+  if (!['mosaic', 'single'].includes(s.mode)) s.mode = 'mosaic';
+  if (!['auto', '3', '4', '5', '6'].includes(String(s.perSlide))) s.perSlide = 'auto';
+  if (!['fade', 'slide', 'zoom', 'kenburns'].includes(s.effect)) s.effect = 'fade';
+  if (!['cover', 'contain'].includes(s.fit)) s.fit = 'cover';
+  s.duration = clamp(Number(s.duration) || 6, 2, 15);
+  s.gap = clamp(Number(s.gap), 0, 24) || 0;
+}
+
+/* =========================================================
+   5. 패턴 유틸
+   ========================================================= */
+function lettersOf(pat) {
+  const set = new Set();
+  pat.areas.forEach(row => row.forEach(ch => set.add(ch)));
+  return Array.from(set).sort();
+}
+function gridCSS(pat) {
+  return {
+    cols: pat.cols.map(v => v + 'fr').join(' '),
+    rows: pat.rows.map(v => v + 'fr').join(' '),
+    areas: pat.areas.map(r => '"' + r.join(' ') + '"').join(' ')
+  };
+}
+/** HTML 속성에 넣을 때는 홑따옴표를 쓴다 */
+function areasAttr(pat) {
+  return pat.areas.map(r => "'" + r.join(' ') + "'").join(' ');
+}
+function canvasAspect() {
+  const r = RATIOS[state.settings.ratio] || RATIOS['5:3'];
+  return r.w / r.h;
+}
+/** 패턴의 각 칸: {area, wf, hf, aspect} */
+function slotList(pat, ar) {
+  const totalCols = pat.cols.reduce((a, b) => a + b, 0);
+  const totalRows = pat.rows.reduce((a, b) => a + b, 0);
+  const box = {};
+  pat.areas.forEach((row, r) => row.forEach((ch, c) => {
+    const s = box[ch] || (box[ch] = { minC: c, maxC: c, minR: r, maxR: r });
+    s.minC = Math.min(s.minC, c); s.maxC = Math.max(s.maxC, c);
+    s.minR = Math.min(s.minR, r); s.maxR = Math.max(s.maxR, r);
+  }));
+  return Object.keys(box).map(area => {
+    const s = box[area];
+    const wf = pat.cols.slice(s.minC, s.maxC + 1).reduce((a, b) => a + b, 0) / totalCols;
+    const hf = pat.rows.slice(s.minR, s.maxR + 1).reduce((a, b) => a + b, 0) / totalRows;
+    return { area, wf, hf, aspect: (wf / hf) * ar };
+  });
+}
+const patternsFor = (count) => Object.values(PATTERNS).filter(p => p.count === count);
+
+/* =========================================================
+   6. 슬라이드 생성 엔진
+   ========================================================= */
+function choosePattern(pats, prevId, pool) {
+  if (pats.length === 1) return pats[0];
+  const ar = canvasAspect();
+  const portraits = pool.filter(p => p.w / p.h < 1).length;
+  let best = pats[0], bestScore = Infinity;
+  pats.forEach(pt => {
+    const slots = slotList(pt, ar);
+    const tallSlots = slots.filter(s => s.aspect < 0.98).length;
+    let sc = Math.abs(tallSlots - portraits) * 0.55;
+    if (pt.id === prevId) sc += 1.1;
+    sc += Math.random() * 0.9;
+    if (sc < bestScore) { bestScore = sc; best = pt; }
+  });
+  return best;
+}
+
+/** 칸 비율에 가장 잘 맞는 사진을 골라 배치 */
+function pickForSlots(pat, pool) {
+  const ar = canvasAspect();
+  const slots = slotList(pat, ar).sort((a, b) => Math.abs(Math.log(b.aspect)) - Math.abs(Math.log(a.aspect)));
+  const avail = pool.slice();
+  const out = [];
+  for (const slot of slots) {
+    if (!avail.length) break;
+    let bi = 0, bs = Infinity;
+    for (let i = 0; i < avail.length; i++) {
+      const p = avail[i];
+      const pa = p.w / p.h;
+      let sc = Math.abs(Math.log(pa / slot.aspect));
+      if ((pa >= 1) !== (slot.aspect >= 1)) sc += 0.5;
+      sc += Math.random() * 0.14;
+      if (sc < bs) { bs = sc; bi = i; }
+    }
+    out.push({ slot, photo: avail[bi] });
+    avail.splice(bi, 1);
+  }
+  return out;
+}
+
+function buildSlides() {
+  const s = state.settings;
+  const byId = new Map(state.photos.map(p => [p.id, p]));
+
+  // 순환 순서 정리(없는 사진 제거 · 새 사진은 앞에)
+  let order = state.order.filter(id => byId.has(id));
+  state.photos.forEach(p => { if (!order.includes(p.id)) order.unshift(p.id); });
+  state.order = order;
+
+  const queue = order.map(id => byId.get(id));
+  const slides = [];
+  let prevId = null, seqPos = 0;
+
+  while (queue.length) {
+    let count;
+    if (s.mode === 'single') count = 1;
+    else if (s.perSlide !== 'auto') count = clamp(parseInt(s.perSlide, 10) || 4, 2, 6);
+    else count = state.seq[seqPos++ % Math.max(1, state.seq.length)] || 4;
+
+    count = Math.min(count, queue.length);
+    if (s.mode !== 'single' && count > 1) {
+      const rem = queue.length - count;
+      if (rem === 1) {
+        if (count < 6 && patternsFor(count + 1).length) count += 1;
+        else if (count > 3) count -= 1;
+      }
+    }
+
+    let pat;
+    if (s.mode === 'single') pat = PATTERNS.p1;
+    else if (state.fixedPattern && PATTERNS[state.fixedPattern] &&
+             PATTERNS[state.fixedPattern].count === count) pat = PATTERNS[state.fixedPattern];
+    else pat = choosePattern(patternsFor(count), prevId, queue);
+
+    const picks = pickForSlots(pat, queue);
+    picks.forEach(pk => {
+      const i = queue.indexOf(pk.photo);
+      if (i >= 0) queue.splice(i, 1);
+    });
+
+    const byArea = {};
+    picks.forEach(pk => { byArea[pk.slot.area] = pk.photo.id; });
+    const letters = lettersOf(pat);
+    const ids = letters.map(a => byArea[a]).filter(Boolean);
+
+    slides.push({ id: uid(), pattern: pat.id, photos: ids });
+    prevId = pat.id;
+  }
+
+  state.slides = slides;
+}
+
+/* =========================================================
+   7. 사진 처리
+   ========================================================= */
+function decodeImage(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.decoding = 'sync';
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽을 수 없습니다')); };
+    img.src = url;
+  });
+}
+
+function dataURLToBlob(dataURL) {
+  const parts = String(dataURL).split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+  const bin = atob(parts[1] || '');
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type: mime });
+}
+
+/* 캔버스 toBlob 은 일부 환경에서 수 초 지연되므로 toDataURL 로 만든다 */
+function makeThumb(img, max = 560) {
+  const scale = Math.min(1, max / img.naturalWidth, max / img.naturalHeight);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return dataURLToBlob(c.toDataURL('image/jpeg', 0.74));
+}
+
+async function addPhotoBlob(blob, name, opts = {}) {
+  const { img, url } = await decodeImage(blob);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const thumb = makeThumb(img);
+  URL.revokeObjectURL(url);
+  const maxOrder = state.photos.reduce((m, p) => Math.max(m, p.order || 0), 0);
+  const rec = {
+    id: opts.id || uid(),
+    name: name || 'photo.jpg',
+    w, h,
+    orient: w >= h ? 'landscape' : 'portrait',
+    sample: !!opts.sample,
+    order: maxOrder + 1,
+    addedAt: Date.now(),
+    original: blob,
+    thumb
+  };
+  await dbPut('photos', rec);
+  return rec;
+}
+
+async function loadPhotos() {
+  const rows = await dbGetAll('photos');
+  rows.sort((a, b) => (a.order || 0) - (b.order || 0));
+  state.photos.forEach(p => {
+    if (p.url) URL.revokeObjectURL(p.url);
+    if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
+  });
+  state.photos = rows.map(r => ({
+    id: r.id, name: r.name, w: r.w, h: r.h, orient: r.orient,
+    sample: !!r.sample, order: r.order, addedAt: r.addedAt,
+    original: r.original, thumb: r.thumb,
+    url: URL.createObjectURL(r.original),
+    thumbUrl: URL.createObjectURL(r.thumb)
+  }));
+  state.photoMap = new Map(state.photos.map(p => [p.id, p]));
+}
+
+async function seedSamples() {
+  const flag = await dbGet('meta', 'seeded');
+  if (flag) return false;
+  const existing = await dbGetAll('photos');
+  if (existing.length) { await dbPut('meta', { key: 'seeded', value: true }); return false; }
+  for (const name of SAMPLE_FILES) {
+    try {
+      const res = await fetch('assets/photos/' + name);
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      await addPhotoBlob(blob, name, { sample: true });
+    } catch (e) { /* 개별 샘플 실패는 건너뜀 */ }
+  }
+  await dbPut('meta', { key: 'seeded', value: true });
+  return true;
+}
+
+async function addFiles(fileList) {
+  const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type));
+  if (!files.length) { toast('사진 파일만 넣을 수 있습니다'); return; }
+  toast(files.length + '장을 불러오는 중…');
+  let ok = 0, fail = 0;
+  for (const f of files) {
+    try { await addPhotoBlob(f, f.name); ok++; }
+    catch (e) { fail++; }
+  }
+  await loadPhotos();
+  state.order = shuffle(state.order.concat(state.photos.filter(p => !state.order.includes(p.id)).map(p => p.id)));
+  buildSlides();
+  refreshAll();
+  toast(ok + '장을 넣었습니다' + (fail ? ` (${fail}장 실패)` : '') + ' · 슬라이드 ' + state.slides.length + '개');
+}
+
+async function removePhoto(id) {
+  await dbDel('photos', id);
+  const p = state.photoMap.get(id);
+  if (p) { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); }
+  state.photos = state.photos.filter(x => x.id !== id);
+  state.photoMap.delete(id);
+  state.order = state.order.filter(x => x !== id);
+  state.selection.delete(id);
+  buildSlides();
+  refreshAll();
+}
+
+async function clearSamples() {
+  const samples = state.photos.filter(p => p.sample);
+  if (!samples.length) { toast('남은 샘플 사진이 없습니다'); return; }
+  if (!confirm(`샘플 사진 ${samples.length}장을 지우고 내 사진만 남깁니다.\n계속할까요?`)) return;
+  for (const p of samples) {
+    await dbDel('photos', p.id);
+    if (p.url) URL.revokeObjectURL(p.url);
+    if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
+    state.order = state.order.filter(x => x !== p.id);
+    state.selection.delete(p.id);
+  }
+  state.photos = state.photos.filter(p => !p.sample);
+  state.photoMap = new Map(state.photos.map(p => [p.id, p]));
+  buildSlides();
+  refreshAll();
+  toast('샘플을 비웠습니다 · 내 사진 ' + state.photos.length + '장');
+}
+
+/* =========================================================
+   8. 슬라이드 렌더링
+   ========================================================= */
+function slideNode(slide, index) {
+  const s = state.settings;
+  const pat = PATTERNS[slide.pattern] || PATTERNS.p2;
+  const el = document.createElement('div');
+  el.className = 'slide';
+  el.dataset.index = String(index);
+
+  const mosaic = document.createElement('div');
+  mosaic.className = 'mosaic';
+  const g = gridCSS(pat);
+  mosaic.style.gridTemplateColumns = g.cols;
+  mosaic.style.gridTemplateRows = g.rows;
+  mosaic.style.gridTemplateAreas = g.areas;
+
+  const letters = lettersOf(pat);
+  slide.photos.forEach((pid, k) => {
+    const p = state.photoMap.get(pid);
+    if (!p) return;
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.gridArea = letters[k] || 'auto';
+    const img = document.createElement('img');
+    img.src = p.url;
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    cell.appendChild(img);
+    mosaic.appendChild(cell);
+  });
+  el.appendChild(mosaic);
+
+  if (s.caption) {
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    el.appendChild(scrim);
+    el.appendChild(captionNode());
+  }
+  return el;
+}
+
+function captionNode() {
+  const s = state.settings;
+  const wrap = document.createElement('div');
+  wrap.className = 'caption';
+  if (s.kicker) {
+    const k = document.createElement('div');
+    k.className = 'kicker';
+    k.innerHTML = '<em></em><span></span>';
+    k.querySelector('span').textContent = s.kicker;
+    wrap.appendChild(k);
+  }
+  if (s.title) {
+    const h = document.createElement('h2');
+    h.textContent = s.title;
+    wrap.appendChild(h);
+  }
+  return wrap;
+}
+
+function updateCaptions() {
+  $$('.caption').forEach(cap => {
+    const s = state.settings;
+    const kick = cap.querySelector('.kicker span');
+    const h = cap.querySelector('h2');
+    if (kick) kick.textContent = s.kicker;
+    if (h) h.textContent = s.title;
+  });
+}
+
+/* ---------- 슬라이드쇼 ---------- */
+class Slideshow {
+  constructor(host, { onIndex, onProgress } = {}) {
+    this.host = host;
+    this.onIndex = onIndex;
+    this.onProgress = onProgress;
+    this.idx = 0;
+    this.paused = false;
+    this.timer = 0;
+    this.raf = 0;
+    this.total = 6000;
+    this.remain = 6000;
+    this.t0 = performance.now();
+    this.nodes = [];
+  }
+  render(keepIndex = true) {
+    const slides = state.slides;
+    this.host.innerHTML = '';
+    this.nodes = [];
+    slides.forEach((s, i) => {
+      const n = slideNode(s, i);
+      this.host.appendChild(n);
+      this.nodes.push(n);
+    });
+    if (!keepIndex) this.idx = 0;
+    if (!slides.length) { this.stopTimers(); return; }
+    this.idx = clamp(this.idx, 0, slides.length - 1);
+    this.apply();
+    this.restart(true);
+  }
+  apply() {
+    this.nodes.forEach((n, i) => {
+      n.classList.toggle('is-active', i === this.idx);
+      n.classList.toggle('is-prev', i < this.idx);
+    });
+    this.onIndex && this.onIndex(this.idx, state.slides.length);
+  }
+  go(i) {
+    const n = state.slides.length;
+    if (!n) return;
+    this.idx = ((i % n) + n) % n;
+    this.apply();
+    this.restart(true);
+  }
+  next() { this.go(this.idx + 1); }
+  prev() { this.go(this.idx - 1); }
+  stopTimers() {
+    clearTimeout(this.timer);
+    cancelAnimationFrame(this.raf);
+    this.timer = 0; this.raf = 0;
+  }
+  emit(p) { this.onProgress && this.onProgress(clamp(p, 0, 1), this.idx); }
+  restart(fresh = true) {
+    this.stopTimers();
+    const dur = Math.max(400, (Number(state.settings.duration) || 6) * 1000);
+    this.total = dur;
+    if (fresh) this.remain = dur;
+    if (!state.slides.length) { this.emit(0); return; }
+    if (this.paused) { this.emit(1 - this.remain / this.total); return; }
+    this.remain = clamp(this.remain, 0, this.total);
+    this.t0 = performance.now() - (this.total - this.remain);
+    this.timer = setTimeout(() => this.advance(), this.remain);
+    const loop = () => {
+      if (this.paused) return;
+      this.emit((performance.now() - this.t0) / this.total);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  advance() {
+    const last = this.idx >= state.slides.length - 1;
+    if (last && !state.settings.loop) {
+      this.paused = true; this.remain = 0; this.emit(1);
+      return;
+    }
+    this.idx = (this.idx + 1) % state.slides.length;
+    this.remain = this.total;
+    this.apply();
+    this.restart(true);
+  }
+  pause() {
+    if (this.paused || !state.slides.length) return;
+    this.remain = Math.max(0, this.total - (performance.now() - this.t0));
+    this.paused = true;
+    this.stopTimers();
+    this.emit(1 - this.remain / this.total);
+  }
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    this.restart(false);
+  }
+  toggle() { this.paused ? this.resume() : this.pause(); }
+}
+
+/* =========================================================
+   9. UI 참조 & 렌더
+   ========================================================= */
+const el = {};
+let previewMount = null;
+let playerMount = null;
+
+const ui = { stripProg: null, stripTime: null, lastTime: 0 };
+
+function applyHostStyles() {
+  const s = state.settings;
+  const r = RATIOS[s.ratio] || RATIOS['5:3'];
+  const ar = r.w / r.h;
+  document.documentElement.style.setProperty('--ar', `${r.w}/${r.h}`);
+  document.documentElement.style.setProperty('--arNum', ar.toFixed(4));
+
+  const cls = 'canvas-host fx-' + s.effect +
+    (s.fit === 'contain' ? ' fit-contain' : '') +
+    (s.brightness ? ' hi-bright' : '');
+  const gap = (s.gap / 12).toFixed(3) + 'cqw';
+  const dur = ((Number(s.duration) || 6) + 0.9).toFixed(1) + 's';
+  [el.previewHost, el.playerHost].forEach(h => {
+    if (!h) return;
+    h.className = cls;
+    h.style.setProperty('--gap', gap);
+    h.style.setProperty('--cellbg', s.bg);
+    h.style.setProperty('--dur', dur);
+  });
+
+  el.specVal.textContent = r.spec;
+  el.specRatio.textContent = s.ratio.replace(':', ':');
+  updateZoom();
+}
+
+function updateZoom() {
+  if (!el.screenFrame) return;
+  const w = el.screenFrame.getBoundingClientRect().width;
+  const real = state.settings.ratio === '5:3' ? 3200 : (state.settings.ratio === '16:9' ? 1920 : 1600);
+  el.zoomPct.textContent = Math.round((w / real) * 100) + '%';
+}
+
+function renderMounts(keep = true) {
+  if (!previewMount) return;
+  previewMount.render(keep);
+  if (el.player && !el.player.hidden && playerMount) {
+    playerMount.idx = previewMount.idx;
+    playerMount.render(true);
+  }
+  renderStrip();
+  updateChips();
+  updateEmpty();
+}
+
+function renderStrip() {
+  const slides = state.slides;
+  const s = state.settings;
+  if (!slides.length) {
+    el.strip.innerHTML =
+      `<div class="strip-label"><div class="t">자동 생성<br>슬라이드</div><div class="n tnum">0개</div></div>` +
+      `<div class="strip-empty">사진을 추가하면 사진 비율을 보고 모자이크 슬라이드가 자동으로 만들어집니다.</div>`;
+    ui.stripProg = null; ui.stripTime = null;
+    return;
+  }
+  let html = `<div class="strip-label">
+      <div class="t">자동 생성<br>슬라이드</div>
+      <div class="n tnum">${slides.length}개 / 사진 ${state.photos.length}장</div>
+      <div class="loop"><svg width="10" height="10"><use href="#i-loop"/></svg>무한 반복</div>
+    </div>`;
+
+  slides.forEach((sl, i) => {
+    const pat = PATTERNS[sl.pattern] || PATTERNS.p2;
+    const g = gridCSS(pat);
+    const letters = lettersOf(pat);
+    const cells = sl.photos.map((pid, k) => {
+      const p = state.photoMap.get(pid);
+      return `<i style="grid-area:${letters[k]}">${p ? `<img src="${p.thumbUrl}" alt="">` : ''}</i>`;
+    }).join('');
+    html += `<button class="thumb" data-slide="${i}" title="${i + 1}번 슬라이드">
+      <div class="mini" style="grid-template-columns:${g.cols};grid-template-rows:${g.rows};grid-template-areas:${areasAttr(pat)}">
+        ${cells}
+        <span class="num">${i + 1}</span>
+        <span class="prog"><i></i></span>
+      </div>
+      <div class="cap"><b>${sl.photos.length}장</b><span>${pat.name.replace(/^\d+장\s*/, '')}</span></div>
+    </button>`;
+  });
+
+  html += `<button class="thumb add" id="stripAdd"><svg width="16" height="16"><use href="#i-plus"/></svg>새 모자이크</button>`;
+  el.strip.innerHTML = html;
+
+  $$('.thumb[data-slide]', el.strip).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.slide);
+      previewMount.go(i);
+      markStripActive(i);
+    });
+  });
+  const addBtn = $('#stripAdd', el.strip);
+  if (addBtn) addBtn.addEventListener('click', () => el.fileInput.click());
+  markStripActive(previewMount ? previewMount.idx : 0);
+}
+
+function markStripActive(i) {
+  $$('.thumb[data-slide]', el.strip).forEach(btn => {
+    const on = Number(btn.dataset.slide) === i;
+    btn.classList.toggle('active', on);
+    if (on) {
+      const cap = btn.querySelector('.cap span');
+      if (cap) cap.textContent = '재생 중';
+      ui.stripProg = btn.querySelector('.prog i');
+      ui.stripTime = cap;
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      const prog = btn.querySelector('.prog i');
+      if (prog) prog.style.width = '0%';
+    }
+  });
+}
+
+function updateChips() {
+  const s = state.settings;
+  el.chipBright.classList.toggle('off', !s.brightness);
+  if (s.mode === 'single') el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-image"/></svg>한 장씩`;
+  else if (state.fixedPattern) el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>${PATTERNS[state.fixedPattern].name}`;
+  else if (s.perSlide !== 'auto') el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>${s.perSlide}장 고정`;
+  else el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>자동 묶음 (3~6장)`;
+}
+
+function updateEmpty() {
+  const has = state.slides.length > 0;
+  el.empty.hidden = has;
+  el.screenFrame.style.visibility = has ? 'visible' : 'visible';
+}
+
+function renderSummary() {
+  const n = state.slides.length;
+  const total = (n * (Number(state.settings.duration) || 6));
+  el.sumLine.innerHTML =
+    `<span>슬라이드 <b class="tnum">${n}</b>개 · 사진 <b class="tnum">${state.photos.length}</b>장</span>` +
+    `<span>1회 순환 <b class="tnum gold">${Math.round(total)}초</b></span>`;
+  el.poolSum.innerHTML =
+    `사진 <b>${state.photos.length}</b>장 <i>·</i> 슬라이드 <b>${n}</b>개 <i>·</i> 1회 순환 <b>${Math.round(total)}초</b>`;
+  el.cycleMeta.textContent = `${n}개 슬라이드 · 무한 반복`;
+  // 순환 순서 체인
+  const chain = state.slides.slice(0, 8).map((sl, i) =>
+    `<span class="${i === (previewMount ? previewMount.idx : 0) ? 'g' : ''}">${sl.photos.length}장</span>` +
+    (i < Math.min(8, state.slides.length) - 1 ? '<i>›</i>' : '')
+  ).join('');
+  el.chain.innerHTML = chain + (state.slides.length > 8 ? '<i>…</i>' : (state.slides.length ? '<i>↺</i>' : ''));
+}
+
+/* =========================================================
+   10. 사진 보관함
+   ========================================================= */
+function renderPool() {
+  const list = state.photos.filter(p => state.filter === 'all' || p.orient === state.filter);
+  const land = state.photos.filter(p => p.orient === 'landscape').length;
+  const port = state.photos.length - land;
+  el.poolCount.textContent = state.photos.length + '장';
+  el.fAll.textContent = state.photos.length;
+  el.fLand.textContent = land;
+  el.fPort.textContent = port;
+  Object.entries({ all: el.fAll, landscape: el.fLand, portrait: el.fPort }).forEach(([k, node]) => {
+    const btn = node.closest('button');
+    if (btn) btn.classList.toggle('on', state.filter === k);
+  });
+
+  if (!list.length) {
+    el.poolGrid.innerHTML =
+      `<div class="pool-empty">${state.photos.length ? '이 비율의 사진이 없습니다' : '사진이 없습니다. 아래 <b>사진 추가</b>로 넣어 주세요.'}</div>` +
+      `<button class="padd" data-act="add"><span class="pc"><svg width="16" height="16"><use href="#i-plus"/></svg></span>사진 추가</button>`;
+    updatePoolFooter();
+    return;
+  }
+
+  let html = '';
+  list.forEach(p => {
+    const gi = state.photos.indexOf(p);
+    const on = state.selection.has(p.id);
+    html += `<div class="pitem ${on ? 'on' : ''}" data-id="${p.id}" role="button" tabindex="0" aria-pressed="${on}">
+      <img src="${p.thumbUrl}" alt="${esc(p.name)}">
+      <span class="badge ${p.orient === 'portrait' ? 'p' : ''}">${p.orient === 'portrait' ? '세로' : '가로'}</span>
+      <span class="idx tnum">${String(gi + 1).padStart(2, '0')}</span>
+      ${p.sample ? '<span class="smp">샘플</span>' : ''}
+      <span class="pick"><svg width="11" height="11"><use href="#i-check"/></svg></span>
+      <button class="del" data-del="${p.id}" title="이 사진 삭제"><svg width="11" height="11"><use href="#i-close"/></svg></button>
+    </div>`;
+  });
+  html += `<button class="padd" data-act="add"><span class="pc"><svg width="16" height="16"><use href="#i-plus"/></svg></span>사진 추가</button>`;
+  el.poolGrid.innerHTML = html;
+  updatePoolFooter();
+}
+
+function updatePoolFooter() {
+  const n = state.selection.size;
+  el.poolSelInfo.innerHTML = n
+    ? `선택 <b class="tnum">${n}장</b> · 반영할 슬라이드를 고르세요`
+    : '사진을 눌러 선택하면 슬라이드에 바로 반영할 수 있습니다';
+  // 대상 슬라이드 목록
+  let opts = `<option value="new">새 슬라이드로 추가</option>`;
+  state.slides.forEach((sl, i) => {
+    opts += `<option value="${i}">${i + 1}번 슬라이드 · ${sl.photos.length}장</option>`;
+  });
+  if (state.target !== 'new' && Number(state.target) >= state.slides.length) state.target = 'new';
+  el.targetSlide.innerHTML = opts;
+  el.targetSlide.value = String(state.target);
+  el.btnApplySel.disabled = n === 0;
+}
+
+function applySelection() {
+  const ids = Array.from(state.selection).filter(id => state.photoMap.has(id));
+  if (!ids.length) { toast('반영할 사진을 먼저 선택해 주세요'); return; }
+  const ar = canvasAspect();
+  let pat;
+  if (ids.length === 1) pat = PATTERNS.p1;
+  else {
+    const pats = patternsFor(Math.min(6, ids.length));
+    pat = choosePattern(pats, null, ids.map(id => state.photoMap.get(id)));
+  }
+  const use = ids.slice(0, pat.count);
+  const byArea = {};
+  const slots = slotList(pat, ar).sort((a, b) => Math.abs(Math.log(b.aspect)) - Math.abs(Math.log(a.aspect)));
+  const avail = use.slice();
+  const pool = ids.map(id => state.photoMap.get(id));
+  const picks = pickForSlots(pat, pool);
+  picks.forEach(pk => { byArea[pk.slot.area] = pk.photo.id; });
+  const letters = lettersOf(pat);
+  let photos = letters.map(a => byArea[a]).filter(Boolean);
+  if (!photos.length) photos = use;
+
+  const slide = { id: uid(), pattern: pat.id, photos };
+  if (state.target === 'new' || !state.slides.length) {
+    state.slides.push(slide);
+    toast(`새 슬라이드를 추가했습니다 (${photos.length}장 · ${pat.name})`);
+  } else {
+    const i = Number(state.target);
+    state.slides[i] = slide;
+    toast(`${i + 1}번 슬라이드에 ${photos.length}장을 반영했습니다 (${pat.name})`);
+  }
+  state.selection.clear();
+  refreshViews({ mounts: true, strip: true, pool: true, presets: true, summary: true });
+}
+
+/* =========================================================
+   11. 프리셋 패널
+   ========================================================= */
+function renderPresets() {
+  // 자동 카드
+  const autoOn = !state.fixedPattern;
+  el.presetAuto.classList.toggle('off', !autoOn);
+  const tgs = $$('.tg[data-tg="patternAuto"]');
+  tgs.forEach(t => t.classList.toggle('on', autoOn));
+
+  // 자동 카드 다이어그램(현재 첫 슬라이드 패턴)
+  const first = state.slides[0];
+  const diaPat = first ? PATTERNS[first.pattern] : PATTERNS.p5h;
+  applyDia(el.autoDia, diaPat, false);
+
+  // 프리셋 목록
+  el.presetList.innerHTML = PRESET_IDS.map(id => {
+    const p = PATTERNS[id];
+    const on = state.fixedPattern === id;
+    const g = gridCSS(p);
+    return `<button class="preset ${on ? 'on' : ''}" data-pattern="${id}">
+      <div class="dia" style="grid-template-columns:${g.cols};grid-template-rows:${g.rows};grid-template-areas:${areasAttr(p)}">${diaItemsHTML(p, true)}</div>
+      <div class="nm"><span>${p.name}</span><em>${p.count}</em></div>
+    </button>`;
+  }).join('');
+  $$('.preset', el.presetList).forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.pattern;
+      if (state.fixedPattern === id) { state.fixedPattern = null; }
+      else {
+        state.fixedPattern = id;
+        state.settings.perSlide = String(PATTERNS[id].count);
+      }
+      if (!state.fixedPattern) state.settings.perSlide = 'auto';
+      saveSettings();
+      buildSlides();
+      refreshViews({ mounts: true, strip: true, settings: true, presets: true, summary: true });
+    });
+  });
+
+  el.btnGoPreview.disabled = !state.slides.length;
+  el.btnRegenerate.disabled = !state.photos.length;
+}
+
+function diaItemsHTML(pat, plain) {
+  const letters = lettersOf(pat);
+  return letters.map((a, i) =>
+    `<i style="grid-area:${a}" class="${!plain && (i === 0 || i === letters.length - 1) ? 'hl' : ''}"></i>`
+  ).join('');
+}
+function applyDia(container, pat, plain) {
+  const g = gridCSS(pat);
+  container.style.gridTemplateColumns = g.cols;
+  container.style.gridTemplateRows = g.rows;
+  container.style.gridTemplateAreas = areasAttr(pat);
+  container.innerHTML = diaItemsHTML(pat, plain);
+}
+
+/* =========================================================
+   12. 설정 UI 동기화
+   ========================================================= */
+function renderSettingsUI() {
+  const s = state.settings;
+
+  $$('[data-seg="mode"] button').forEach(b => b.classList.toggle('on', b.dataset.val === s.mode));
+  $$('[data-seg="perSlide"] button').forEach(b => b.classList.toggle('on', b.dataset.val === String(s.perSlide)));
+  $$('[data-seg="ratio"] button').forEach(b => b.classList.toggle('on', b.dataset.val === s.ratio));
+  $$('[data-seg="effect"] button').forEach(b => b.classList.toggle('on', b.dataset.val === s.effect));
+  $$('[data-seg="fit"] button').forEach(b => b.classList.toggle('on', b.dataset.val === s.fit));
+  $$('[data-seg="bg"] .sw').forEach(b => b.classList.toggle('on', b.dataset.val === s.bg));
+
+  el.durVal.textContent = (Number(s.duration)).toFixed(1) + '초';
+  el.gapVal.textContent = s.gap + ' px';
+  setRange(el.durRange, s.duration, 2, 15);
+  setRange(el.gapRange, s.gap, 0, 24);
+
+  el.perSlideV.textContent = s.mode === 'single' ? '한 장씩' :
+    (s.perSlide === 'auto' ? '자동 (3~6장)' : s.perSlide + '장 고정');
+  el.ratioV.textContent = s.ratio.replace(':', ' : ');
+  el.modeHint.innerHTML = s.mode === 'single'
+    ? '사진 <b>한 장</b>을 화면 가득 크게 보여 줍니다'
+    : '사진 3~6장을 <b>자동으로 묶어</b> 슬라이드 구성';
+  el.fitHint.innerHTML = s.fit === 'contain'
+    ? '<b>원본 비율 그대로</b> · 빈 곳은 배경색으로 채웁니다'
+    : '잘라서 채우되 <b>늘리거나 찌그러지지 않습니다</b>';
+
+  $$('.tg[data-tg="caption"]').forEach(t => t.classList.toggle('on', s.caption));
+  $$('.tg[data-tg="brightness"]').forEach(t => t.classList.toggle('on', s.brightness));
+  $$('.tg[data-tg="loop"]').forEach(t => t.classList.toggle('on', s.loop));
+  $$('.tg[data-tg="coverFill"]').forEach(t => t.classList.toggle('on', s.fit === 'cover'));
+  $$('.tg[data-tg="autoCount"]').forEach(t => t.classList.toggle('on', s.perSlide === 'auto'));
+  el.captionInputs.hidden = !s.caption;
+  if (document.activeElement !== el.capKicker) el.capKicker.value = s.kicker;
+  if (document.activeElement !== el.capTitle) el.capTitle.value = s.title;
+
+  el.loopRow.classList.toggle('off', !s.loop);
+  updateChips();
+}
+
+function setRange(input, val, min, max) {
+  input.value = String(val);
+  const p = ((val - min) / (max - min)) * 100;
+  input.style.setProperty('--p', p.toFixed(1) + '%');
+}
+
+/* =========================================================
+   13. 새로고침 오케스트레이션
+   ========================================================= */
+function refreshViews(opts = {}) {
+  const o = { mounts: true, strip: true, pool: true, presets: true, settings: true, summary: true, ...opts };
+  applyHostStyles();
+  if (o.mounts) renderMounts(true);
+  else if (o.strip) renderStrip();
+  if (o.pool) renderPool();
+  if (o.presets) renderPresets();
+  if (o.settings) renderSettingsUI();
+  if (o.summary) renderSummary();
+  updateEmpty();
+}
+
+function refreshAll() {
+  state.selection.forEach(id => { if (!state.photoMap.has(id)) state.selection.delete(id); });
+  refreshViews({});
+}
+
+/* =========================================================
+   14. 전체화면 플레이어
+   ========================================================= */
+let ctrlTimer = 0;
+let closingByUs = false;
+
+function openPlayer() {
+  if (!state.slides.length) { toast('사진을 먼저 추가해 주세요'); return; }
+  el.player.hidden = false;
+  document.body.style.overflow = 'hidden';
+  playerMount.idx = previewMount ? previewMount.idx : 0;
+  playerMount.paused = false;
+  playerMount.render(true);
+  el.pPlay.innerHTML = '<svg width="16" height="16"><use href="#i-pause"/></svg>';
+  el.pPlay.title = '일시정지 (Space)';
+  updatePlayerHud();
+  showCtrl(true);
+  // 브라우저 전체화면 (차단되면 오버레이 전체화면으로 동작)
+  try {
+    const p = el.player.requestFullscreen && el.player.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* 전체화면 미지원 시 오버레이 유지 */ }
+  previewMount && previewMount.pause();
+}
+
+function closePlayer() {
+  if (el.player.hidden) return;
+  playerMount.pause();
+  el.player.hidden = true;
+  document.body.style.overflow = '';
+  clearTimeout(ctrlTimer);
+  if (document.fullscreenElement) {
+    closingByUs = true;
+    document.exitFullscreen().catch(() => { closingByUs = false; });
+  }
+  if (previewMount) {
+    previewMount.paused = false;
+    previewMount.restart(true);
+  }
+}
+
+function updatePlayerHud() {
+  const n = state.slides.length;
+  el.pCur.textContent = String(playerMount.idx + 1);
+  el.pTotal.textContent = String(n);
+  el.pDots.innerHTML = state.slides.map((_, i) => `<i class="${i === playerMount.idx ? 'on' : ''}"></i>`).join('');
+}
+
+function showCtrl(reset = false) {
+  el.player.classList.remove('cursor-hidden');
+  el.playerCtrl.classList.add('show');
+  clearTimeout(ctrlTimer);
+  if (reset) {
+    // 마우스를 움직이지 않아도 3.5초 뒤 숨김
+  }
+  ctrlTimer = setTimeout(() => {
+    el.playerCtrl.classList.remove('show');
+    el.player.classList.add('cursor-hidden');
+  }, 2500);
+}
+
+function togglePlay() {
+  playerMount.toggle();
+  const paused = playerMount.paused;
+  el.pPlay.innerHTML = paused
+    ? '<svg width="16" height="16"><use href="#i-play"/></svg>'
+    : '<svg width="16" height="16"><use href="#i-pause"/></svg>';
+  el.pPlay.title = paused ? '재생 (Space)' : '일시정지 (Space)';
+}
+
+/* =========================================================
+   15. 이벤트 연결
+   ========================================================= */
+function switchView(view) {
+  state.view = view;
+  el.viewStudio.hidden = view !== 'studio';
+  el.viewPool.hidden = view !== 'pool';
+  $$('.vtab').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  if (view === 'pool') { renderPool(); renderPresets(); }
+  else { updateZoom(); requestAnimationFrame(updateZoom); }
+}
+
+async function reshuffleAll() {
+  if (!state.photos.length) { toast('사진을 먼저 추가해 주세요'); return; }
+  state.order = shuffle(state.photos.map(p => p.id));
+  state.seq = shuffle(SEQ_BASE.slice());
+  buildSlides();
+  refreshAll();
+  toast('모자이크를 다시 배치했습니다 · 슬라이드 ' + state.slides.length + '개');
+}
+
+function wire() {
+  // 파일 선택
+  el.fileInput.addEventListener('change', e => {
+    const files = e.target.files;
+    if (files && files.length) addFiles(files);
+    e.target.value = '';
+  });
+  [el.btnAdd, el.btnAdd2, el.btnAddEmpty].forEach(b => b && b.addEventListener('click', () => el.fileInput.click()));
+
+  el.btnReshuffle.addEventListener('click', reshuffleAll);
+  el.btnPlay.addEventListener('click', openPlayer);
+
+  el.btnClearSamples.addEventListener('click', clearSamples);
+  el.btnUnselect.addEventListener('click', () => {
+    state.selection.clear();
+    renderPool();
+  });
+  el.btnApplySel.addEventListener('click', applySelection);
+  el.targetSlide.addEventListener('change', () => { state.target = el.targetSlide.value; });
+
+  el.poolGrid.addEventListener('click', e => {
+    const del = e.target.closest('.del');
+    if (del) {
+      e.stopPropagation();
+      const id = del.dataset.del;
+      const p = state.photoMap.get(id);
+      if (p && confirm(`이 사진을 목록에서 지웁니다.\n${p.name}`)) removePhoto(id);
+      return;
+    }
+    if (e.target.closest('[data-act="add"]')) { el.fileInput.click(); return; }
+    const item = e.target.closest('.pitem');
+    if (item) toggleSelect(item.dataset.id);
+  });
+  el.poolGrid.addEventListener('keydown', e => {
+    const item = e.target.closest && e.target.closest('.pitem');
+    if (item && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      toggleSelect(item.dataset.id);
+    }
+  });
+
+  // 보기 전환
+  $$('.vtab').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  // 설정 세그먼트
+  $$('[data-seg]').forEach(box => {
+    if (box.dataset.seg === 'filter') return;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b || !box.contains(b)) return;
+      const key = box.dataset.seg;
+      const val = b.dataset.val;
+      if (val == null) return;
+      state.settings[key] = key === 'gap' || key === 'duration' ? Number(val) : val;
+      saveSettings();
+      const needsRebuild = (key === 'mode' || key === 'perSlide' || key === 'ratio');
+      if (key === 'perSlide' && val !== 'auto') state.fixedPattern = null;
+      if (needsRebuild) buildSlides();
+      refreshViews({ mounts: true, strip: true, pool: key === 'ratio', presets: true, settings: true, summary: true });
+      if (key === 'mode' && val === 'single') { /* 한 장씩 */ }
+    });
+  });
+
+  // 필터
+  const filterBox = $('[data-seg="filter"]');
+  filterBox.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.filter = b.dataset.val;
+    renderPool();
+  });
+
+  // 토글
+  $$('.tg').forEach(t => {
+    t.addEventListener('click', () => {
+      const k = t.dataset.tg;
+      const s = state.settings;
+      if (k === 'caption') { s.caption = !s.caption; }
+      else if (k === 'brightness') { s.brightness = !s.brightness; }
+      else if (k === 'loop') { s.loop = !s.loop; }
+      else if (k === 'coverFill') { s.fit = s.fit === 'cover' ? 'contain' : 'cover'; }
+      else if (k === 'autoCount') {
+        s.perSlide = s.perSlide === 'auto' ? '4' : 'auto';
+        if (s.perSlide !== 'auto') state.fixedPattern = null;
+        saveSettings(); buildSlides();
+        refreshViews({ mounts: true, strip: true, presets: true, settings: true, summary: true });
+        return;
+      }
+      else if (k === 'patternAuto') {
+        state.fixedPattern = null;
+        s.perSlide = 'auto';
+        saveSettings(); buildSlides();
+        refreshViews({ mounts: true, strip: true, presets: true, settings: true, summary: true });
+        return;
+      }
+      saveSettings();
+      refreshViews({ mounts: true, strip: true, presets: true, settings: true, summary: true });
+    });
+  });
+
+  // 전환 시간
+  let rafDur = 0;
+  el.durRange.addEventListener('input', () => {
+    state.settings.duration = Number(el.durRange.value);
+    el.durVal.textContent = state.settings.duration.toFixed(1) + '초';
+    setRange(el.durRange, state.settings.duration, 2, 15);
+    cancelAnimationFrame(rafDur);
+    rafDur = requestAnimationFrame(() => {
+      saveSettings();
+      el.previewHost.style.setProperty('--dur', (state.settings.duration + 0.9).toFixed(1) + 's');
+      if (previewMount) previewMount.restart(false);
+      if (playerMount && !el.player.hidden) playerMount.restart(false);
+      renderSummary();
+    });
+  });
+
+  // 간격
+  let rafGap = 0;
+  el.gapRange.addEventListener('input', () => {
+    state.settings.gap = Number(el.gapRange.value);
+    el.gapVal.textContent = state.settings.gap + ' px';
+    setRange(el.gapRange, state.settings.gap, 0, 24);
+    cancelAnimationFrame(rafGap);
+    rafGap = requestAnimationFrame(() => {
+      const gap = (state.settings.gap / 12).toFixed(3) + 'cqw';
+      [el.previewHost, el.playerHost].forEach(h => h && h.style.setProperty('--gap', gap));
+      saveSettings();
+    });
+  });
+
+  // 자막 입력
+  const onCap = () => {
+    state.settings.kicker = el.capKicker.value;
+    state.settings.title = el.capTitle.value;
+    saveSettings();
+    updateCaptions();
+  };
+  el.capKicker.addEventListener('input', onCap);
+  el.capTitle.addEventListener('input', onCap);
+
+  // 설정 초기화
+  el.btnResetSettings.addEventListener('click', () => {
+    state.settings = { ...DEFAULT_SETTINGS };
+    state.fixedPattern = null;
+    saveSettings();
+    buildSlides();
+    refreshAll();
+    toast('재생 설정을 기본값으로 되돌렸습니다');
+  });
+
+  // 프리셋 패널 버튼
+  el.btnGoPreview.addEventListener('click', () => switchView('studio'));
+  el.btnRegenerate.addEventListener('click', reshuffleAll);
+
+  // 플레이어 컨트롤
+  el.pPrev.addEventListener('click', e => { e.stopPropagation(); playerMount.prev(); updatePlayerHud(); showCtrl(); });
+  el.pNext.addEventListener('click', e => { e.stopPropagation(); playerMount.next(); updatePlayerHud(); showCtrl(); });
+  el.pPlay.addEventListener('click', e => { e.stopPropagation(); togglePlay(); showCtrl(); });
+  el.pExit.addEventListener('click', e => { e.stopPropagation(); closePlayer(); });
+  el.player.addEventListener('mousemove', () => showCtrl());
+  el.player.addEventListener('touchstart', () => showCtrl(), { passive: true });
+  el.player.addEventListener('click', e => {
+    if (e.target.closest('.ctrl')) return;
+    showCtrl();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (el.player.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closePlayer(); }
+    else if (e.code === 'Space') { e.preventDefault(); togglePlay(); showCtrl(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); playerMount.next(); updatePlayerHud(); showCtrl(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); playerMount.prev(); updatePlayerHud(); showCtrl(); }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && !el.player.hidden) {
+      if (closingByUs) { closingByUs = false; return; }
+      closePlayer();
+    }
+  });
+
+  // 드래그 앤 드롭
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    dragDepth++;
+    el.dropzone.classList.add('show');
+  });
+  window.addEventListener('dragover', e => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) el.dropzone.classList.remove('show');
+  });
+  window.addEventListener('drop', e => {
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    dragDepth = 0;
+    el.dropzone.classList.remove('show');
+    addFiles(e.dataTransfer.files);
+  });
+
+  window.addEventListener('resize', () => { updateZoom(); });
+  window.addEventListener('beforeunload', () => {
+    state.photos.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); });
+  });
+}
+
+function toggleSelect(id) {
+  if (state.selection.has(id)) state.selection.delete(id);
+  else state.selection.add(id);
+  const el2 = el.poolGrid.querySelector(`.pitem[data-id="${id}"]`);
+  if (el2) {
+    el2.classList.toggle('on', state.selection.has(id));
+    el2.setAttribute('aria-pressed', String(state.selection.has(id)));
+  }
+  updatePoolFooter();
+}
+
+/* =========================================================
+   16. 초기화
+   ========================================================= */
+function cacheEls() {
+  el.fileInput = $('#fileInput');
+  el.app = $('#app');
+  el.viewStudio = $('#viewStudio');
+  el.viewPool = $('#viewPool');
+  el.screenFrame = $('#screenFrame');
+  el.previewHost = $('#previewHost');
+  el.playerHost = $('#playerHost');
+  el.empty = $('#emptyState');
+  el.strip = $('#strip');
+  el.specVal = $('#specVal');
+  el.specRatio = $('#specRatio');
+  el.zoomPct = $('#zoomPct');
+  el.chipBright = $('#chipBright');
+  el.chipCount = $('#chipCount');
+  el.previewIdx = $('#previewIdx');
+  el.sumLine = $('#sumLine');
+  el.poolSum = $('#poolSum');
+  el.cycleMeta = $('#cycleMeta');
+  el.chain = $('#chain');
+  el.durVal = $('#durV');
+  el.gapVal = $('#gapV');
+  el.durRange = $('#durRange');
+  el.gapRange = $('#gapRange');
+  el.perSlideV = $('#perSlideV');
+  el.ratioV = $('#ratioV');
+  el.modeHint = $('#modeHint');
+  el.fitHint = $('#fitHint');
+  el.captionInputs = $('#captionInputs');
+  el.capKicker = $('#capKicker');
+  el.capTitle = $('#capTitle');
+  el.loopRow = $('.looprow');
+  el.btnAdd = $('#btnAdd');
+  el.btnAdd2 = $('#btnAdd2');
+  el.btnAddEmpty = $('#btnAddEmpty');
+  el.btnReshuffle = $('#btnReshuffle');
+  el.btnPlay = $('#btnPlay');
+  el.btnClearSamples = $('#btnClearSamples');
+  el.btnUnselect = $('#btnUnselect');
+  el.btnApplySel = $('#btnApplySel');
+  el.targetSlide = $('#targetSlide');
+  el.poolGrid = $('#poolGrid');
+  el.poolCount = $('#poolCount');
+  el.poolSelInfo = $('#poolSelInfo');
+  el.fAll = $('#fAll');
+  el.fLand = $('#fLand');
+  el.fPort = $('#fPort');
+  el.presetList = $('#presetList');
+  el.presetAuto = $('#presetAuto');
+  el.autoDia = $('#autoDia');
+  el.btnGoPreview = $('#btnGoPreview');
+  el.btnRegenerate = $('#btnRegenerate');
+  el.btnResetSettings = $('#btnResetSettings');
+  el.dropzone = $('#dropzone');
+  el.player = $('#player');
+  el.playerHost = $('#playerHost');
+  el.playerFrame = $('#playerFrame');
+  el.playerCtrl = $('#playerCtrl');
+  el.pPrev = $('#pPrev');
+  el.pNext = $('#pNext');
+  el.pPlay = $('#pPlay');
+  el.pExit = $('#pExit');
+  el.pCur = $('#pCur');
+  el.pTotal = $('#pTotal');
+  el.pDots = $('#pDots');
+  el.pProgress = $('#pProgress');
+}
+
+async function init() {
+  cacheEls();
+  loadSettings();
+  state.seq = shuffle(SEQ_BASE.slice());
+
+  previewMount = new Slideshow(el.previewHost, {
+    onIndex: (i, n) => {
+      el.previewIdx.textContent = `· 슬라이드 ${n ? i + 1 : 0} / ${n}`;
+      if (state.slides.length) markStripActive(i);
+      renderSummary();
+    },
+    onProgress: (p, i) => {
+      if (ui.stripProg) ui.stripProg.style.width = (p * 100).toFixed(1) + '%';
+      if (ui.stripTime) {
+        const t = Math.round(p * (Number(state.settings.duration) || 6));
+        ui.stripTime.textContent = '재생 중 ' + fmtSec(t);
+      }
+    }
+  });
+  playerMount = new Slideshow(el.playerHost, {
+    onIndex: (i) => { updatePlayerHud(); renderSummary(); },
+    onProgress: (p) => { if (el.pProgress) el.pProgress.style.width = (p * 100).toFixed(1) + '%'; }
+  });
+
+  try {
+    db = await openDB();
+    await seedSamples();
+    await loadPhotos();
+  } catch (e) {
+    console.warn('저장소를 열지 못했습니다:', e);
+    toast('브라우저 저장소를 열지 못했습니다. 사진은 이번 실행에만 유지됩니다.');
+  }
+
+  state.order = state.photos.map(p => p.id);
+  buildSlides();
+  previewMount.render(true);
+  wire();
+  renderSettingsUI();
+  applyHostStyles();
+  renderStrip();
+  renderPresets();
+  renderPool();
+  renderSummary();
+  updateChips();
+  updateEmpty();
+  state.ready = true;
+  requestAnimationFrame(updateZoom);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
