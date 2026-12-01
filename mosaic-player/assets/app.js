@@ -1297,16 +1297,68 @@ function restorePackagedSlides() {
 /** 슬라이드 한 장이 쓰는 해상도를 바꾼다.
  *  지금 보이는 슬라이드(와 방금 넘어온 슬라이드)만 1920px, 나머지는 360px 썸네일.
  *  사진 100장을 넣어도 동시에 디코딩되는 원본 크기 이미지는 한 슬라이드(3~6장)뿐이다. */
+const pendingLoads = new Map();   // url → Promise (받는 중인 것만 둔다 — 다 받으면 바로 놓는다)
+
+function preloadImage(url) {
+  if (!url) return Promise.reject(new Error('사진 주소가 없습니다'));
+  const busy = pendingLoads.get(url);
+  if (busy) return busy;
+  const job = new Promise((resolve, reject) => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      const done = () => resolve(im);
+      if (im.decode) im.decode().then(done, done);   // 화면에 바로 그릴 수 있는 상태까지
+      else done();
+    };
+    im.onerror = () => reject(new Error('사진을 불러오지 못했습니다'));
+    im.src = url;
+  });
+  job.catch(() => {}).then(() => pendingLoads.delete(url));
+  pendingLoads.set(url, job);
+  return job;
+}
+
+/** 원본급으로 올릴 때는 받아서 디코딩이 끝난 뒤에 바꿈다 — 바로 바꾸면 디코딩이 끝날 때까지
+ *  칸이 잠깐 비거나, 디코딩이 실패(메모리 부족 등)하면 영영 빈 칸으로 남는다. */
 function setSlideQuality(node, hot) {
   if (!node) return;
   node.querySelectorAll('.cell img').forEach(img => {
     const want = hot ? '1' : '0';
     if (img.dataset.hot === want) return;
-    const src = hot ? img.dataset.full : img.dataset.thumb;
+    const src = hot ? (img.dataset.full || img.dataset.thumb) : (img.dataset.thumb || img.dataset.full);
     if (!src) return;
+    const seq = String((Number(img.dataset.seq) || 0) + 1);
+    img.dataset.seq = seq;
     img.dataset.hot = want;
-    img.src = src;
+    if (!hot) { img.src = src; return; }
+    preloadImage(src).then(() => {
+      if (img.dataset.seq !== seq || img.dataset.hot !== '1') return;   // 그새 다음 장으로 넘어갔다
+      img.src = src;
+    }).catch(() => {
+      if (img.dataset.seq !== seq) return;
+      img.dataset.hot = '0';                       // 썸네일이라도 계속 보이게 둔다
+      if (img.dataset.thumb && img.src !== img.dataset.thumb) img.src = img.dataset.thumb;
+    });
   });
+}
+
+/** 사진을 읽지 못했을 때 — 원본급이 실패하면 썸네일로, 썸네일까지 실패하면 잠시 뒤 한 번씩 다시 시도 */
+function recoverImage(img) {
+  if (!img) return;
+  const tries = Number(img.dataset.retry || 0);
+  const thumb = img.dataset.thumb || '';
+  if (thumb && img.dataset.hot === '1' && img.dataset.full && img.dataset.full !== thumb) {
+    img.dataset.hot = '0';
+    img.dataset.retry = String(tries + 1);
+    img.src = thumb;
+    return;
+  }
+  if (tries >= 3) return;
+  img.dataset.retry = String(tries + 1);
+  const again = img.dataset.hot === '1' ? (img.dataset.full || thumb) : (thumb || img.dataset.full);
+  if (!again) return;
+  setTimeout(() => { if (again && img.src !== again) img.src = again; }, 700 * (tries + 1));
 }
 
 function slideNode(slide, index) {
@@ -1338,6 +1390,7 @@ function slideNode(slide, index) {
     img.alt = '';
     img.decoding = 'async';
     img.draggable = false;
+    img.addEventListener('error', () => recoverImage(img));
     cell.appendChild(img);
     mosaic.appendChild(cell);
   });
@@ -1391,12 +1444,15 @@ class Slideshow {
     this.paused = false;
     this.timer = 0;
     this.raf = 0;
+    this.watch = 0;
     this.total = 6000;
     this.remain = 6000;
     this.t0 = performance.now();
     this.nodes = [];
     this.hotIdx = null;
     this.coolTimer = 0;
+    this.advances = 0;
+    this.lastAdvanceAt = 0;
   }
   render(keepIndex = true) {
     const slides = state.slides;
@@ -1422,6 +1478,8 @@ class Slideshow {
     this.nodes.forEach((n, i) => {
       n.classList.toggle('is-active', i === this.idx);
       n.classList.toggle('is-prev', i < this.idx);
+      // 바로 앞 장은 새 장이 다 덮을 때까지 꽉 찬 채로 아래에 둔다 — 전환 중 화면이 검게 꺼지지 않게
+      n.classList.toggle('is-out', prev != null && i === prev && i !== this.idx);
       // 방금 넘어온 슬라이드는 전환 효과가 끝날 때까지 원본급으로 둔다
       setSlideQuality(n, i === this.idx || i === prev);
     });
@@ -1433,7 +1491,11 @@ class Slideshow {
         if (n && !n.classList.contains('is-active')) setSlideQuality(n, false);
       }, 1000);
     }
-    this.onIndex && this.onIndex(this.idx, state.slides.length);
+    try {
+      this.onIndex && this.onIndex(this.idx, state.slides.length);
+    } catch (e) {
+      console.warn('슬라이드 번호 표시 중 오류:', e);
+    }
   }
   go(i) {
     const n = state.slides.length;
@@ -1444,45 +1506,98 @@ class Slideshow {
   }
   next() { this.go(this.idx + 1); }
   prev() { this.go(this.idx - 1); }
-  stopTimers() {
+  /** 지금 장이 시작된 뒤 흐른 시간(ms) */
+  elapsed() { return Math.max(0, performance.now() - this.t0); }
+  /** 예약된 타이머·감시·진행률 그리기를 모두 내린다 */
+  clearTimers() {
     clearTimeout(this.timer);
+    clearInterval(this.watch);
     cancelAnimationFrame(this.raf);
-    this.timer = 0; this.raf = 0;
+    this.timer = 0; this.watch = 0; this.raf = 0;
   }
+  stopTimers() { this.clearTimers(); }
   emit(p) { this.onProgress && this.onProgress(clamp(p, 0, 1), this.idx); }
+  /** 다음 장을 예약한다.
+   *  창이 가려지거나 다른 창이 위로 오르면 브라우저가 타이머를 아주 늦추거나 놓친다.
+   *  그때 재생이 그 자리에 멈춰 서지 않도록, 1초마다 흐른 시간을 다시 재서 넘길 때가 됐으면 넘긴다. */
+  arm() {
+    this.clearTimers();
+    if (!state.slides.length) { this.emit(0); return; }
+    if (this.paused) { this.emit(clamp(1 - this.remain / this.total, 0, 1)); return; }
+    const left = Math.max(0, this.total - this.elapsed());
+    this.timer = setTimeout(() => this.tick(), left + 8);
+    this.watch = setInterval(() => this.tick(), 1000);
+    if (this.onProgress) {
+      const loop = () => {
+        if (this.paused) return;
+        this.emit((performance.now() - this.t0) / this.total);
+        this.raf = requestAnimationFrame(loop);
+      };
+      this.raf = requestAnimationFrame(loop);
+    }
+  }
+  /** 예약된 시각이 됐는지 보고, 아직이면 그대로 기다린다(1초 뒤 감시가 다시 본다) */
+  tick() {
+    if (this.paused || !state.slides.length) return;
+    if (this.total - this.elapsed() > 16) { this.checkPaint(); return; }
+    this.advance();
+  }
+  /** 지금 장의 사진이 하나도 그려지지 않았으면(검은 화면) 다시 불러오게 한다 */
+  checkPaint() {
+    const node = this.nodes[this.idx];
+    if (!node) return;
+    const imgs = Array.from(node.querySelectorAll('.cell img'));
+    if (!imgs.length) return;
+    if (imgs.some(i => i.complete && i.naturalWidth > 0)) return;
+    imgs.forEach(i => {
+      i.dataset.retry = '0';
+      i.dataset.hot = '0';
+      if (i.dataset.thumb && i.src !== i.dataset.thumb) i.src = i.dataset.thumb;
+    });
+    setSlideQuality(node, true);
+  }
+  /** 창이 다시 보일 때 — 가려져 있던 동안 밀린 시간을 지금 시각으로 다시 맞춘다 */
+  resync() {
+    if (this.paused || !state.slides.length) return;
+    if (this.total - this.elapsed() <= 16) this.advance();
+    else this.arm();
+  }
   restart(fresh = true) {
-    this.stopTimers();
+    this.clearTimers();
     const dur = Math.max(400, (Number(state.settings.duration) || 6) * 1000);
     this.total = dur;
     if (fresh) this.remain = dur;
     if (!state.slides.length) { this.emit(0); return; }
-    if (this.paused) { this.emit(1 - this.remain / this.total); return; }
+    if (this.paused) { this.emit(clamp(1 - this.remain / this.total, 0, 1)); return; }
     this.remain = clamp(this.remain, 0, this.total);
     this.t0 = performance.now() - (this.total - this.remain);
-    this.timer = setTimeout(() => this.advance(), this.remain);
-    const loop = () => {
-      if (this.paused) return;
-      this.emit((performance.now() - this.t0) / this.total);
-      this.raf = requestAnimationFrame(loop);
-    };
-    this.raf = requestAnimationFrame(loop);
+    this.arm();
   }
   advance() {
-    const last = this.idx >= state.slides.length - 1;
-    if (last && !state.settings.loop) {
-      this.paused = true; this.remain = 0; this.emit(1);
-      return;
+    if (this.paused || !state.slides.length) return;
+    this.clearTimers();
+    try {
+      const last = this.idx >= state.slides.length - 1;
+      if (last && !state.settings.loop) {
+        this.paused = true; this.remain = 0; this.emit(1);
+        return;
+      }
+      this.idx = (this.idx + 1) % state.slides.length;
+      this.remain = this.total;
+      this.apply();
+      this.advances++;
+      this.lastAdvanceAt = performance.now();
+    } catch (e) {
+      // 한 장에서 오류가 나도 재생이 거기서 멈추지 않게 — 다음 장은 그대로 예약한다
+      console.warn('슬라이드 전환 중 오류:', e);
     }
-    this.idx = (this.idx + 1) % state.slides.length;
-    this.remain = this.total;
-    this.apply();
     this.restart(true);
   }
   pause() {
     if (this.paused || !state.slides.length) return;
-    this.remain = Math.max(0, this.total - (performance.now() - this.t0));
+    this.remain = Math.max(0, this.total - this.elapsed());
     this.paused = true;
-    this.stopTimers();
+    this.clearTimers();
     this.emit(1 - this.remain / this.total);
   }
   resume() {
@@ -2221,6 +2336,17 @@ function wire() {
     }
   });
 
+  // 창이 가려졌다가 다시 보일 때 — 가려진 동안 밀린 시간을 지금 시각으로 다시 맞춘다.
+  // (브라우저는 가려진 창의 타이머를 아주 늦추므로, 그대로 두면 그 장에서 멈춰 선 것처럼 보인다)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (previewMount) previewMount.resync();
+    if (playerMount && !el.player.hidden) playerMount.resync();
+  });
+  window.addEventListener('focus', () => {
+    if (playerMount && !el.player.hidden) playerMount.resync();
+  });
+
   // 드래그 앤 드롭
   let dragDepth = 0;
   window.addEventListener('dragenter', e => {
@@ -2349,7 +2475,6 @@ function cacheEls() {
   el.pCur = $('#pCur');
   el.pTotal = $('#pTotal');
   el.pDots = $('#pDots');
-  el.pProgress = $('#pProgress');
 }
 
 async function init() {
@@ -2372,8 +2497,8 @@ async function init() {
     }
   });
   playerMount = new Slideshow(el.playerHost, {
-    onIndex: (i) => { updatePlayerHud(); renderSummary(); },
-    onProgress: (p) => { if (el.pProgress) el.pProgress.style.width = (p * 100).toFixed(1) + '%'; }
+    // 전체화면 재생에는 하단 시간띠가 없다 — 진행률을 받지 않아 매 프레임 그리지도 않는다
+    onIndex: (i) => { updatePlayerHud(); renderSummary(); }
   });
 
   try {

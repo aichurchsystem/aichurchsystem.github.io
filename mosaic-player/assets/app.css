@@ -147,8 +147,12 @@ svg{display:block}
 .canvas-host{position:absolute;inset:0;overflow:hidden;background:#04060A;container-type:size}
 .screen .canvas-host{inset:5px;border-radius:5px}
 
-.slide{position:absolute;inset:0;opacity:0;transition:opacity .72s ease,transform .72s ease;will-change:opacity,transform;z-index:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .72s ease,transform .72s ease;z-index:0}
+/* 방금까지 보이던 장 — 새 장이 그것을 다 덮을 때까지 꽉 찬 채로 아래에 둔다.
+   두 장이 동시에 반투명해지면 그 사이로 검은 배경이 비쳐 화면 전체가 깜박閃다. */
+.slide.is-out{opacity:1;z-index:1;transition:none}
 .slide.is-active{opacity:1;z-index:2}
+.slide.is-active,.slide.is-out{will-change:opacity,transform}
 .mosaic{position:absolute;inset:0;display:grid;background:var(--cellbg,#04060A);
   gap:var(--gap,.58cqw);grid-template-columns:var(--cols);grid-template-rows:var(--rows);grid-template-areas:var(--areas)}
 .cell{position:relative;overflow:hidden;background:var(--cellbg,#04060A);isolation:isolate}
@@ -482,8 +486,6 @@ svg{display:block}
 .ctrl .dots{display:flex;align-items:center;gap:4px;margin:0 4px;max-width:240px;overflow:hidden}
 .ctrl .dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.26);display:block;transition:.2s;flex:0 0 auto}
 .ctrl .dots i.on{width:16px;border-radius:3px;background:var(--gold)}
-.progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.14);z-index:10}
-.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(231,179,106,.5),#F0C583)}
 
 /* toast / dropzone */
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:950;

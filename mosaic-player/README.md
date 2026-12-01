@@ -35,6 +35,11 @@
      `크기`(화면 가로의 4~26%)를 정하면 미리보기·전체화면 사진 위에 표시됩니다. `삭제`로 지웁니다.
 4. **전체화면 재생** — `▶ 전체화면 재생`을 누르면 선택한 비율 그대로 화면을 채우고 무한 반복합니다.
    마우스를 움직이면 하단에 조작 막대가 잠깐 나타납니다(2.5초 뒤 자동 숨김).
+   - **하단에 사진 전환 시간띠(진행 막대)는 표시하지 않습니다** — 전광판에 사진만 깨끗하게 나갑니다.
+   - 장이 넘어갈 때는 **새 장의 사진이 다 그려진 뒤에** 앞 장 위로 겹쳐 올라옵니다.
+     그래서 전환할 때 화면이 깜박이거나 검게 변하지 않습니다.
+   - 창이 다른 창에 가려져 브라우저가 타이머를 늦추더라도, 흐른 시간을 다시 재서 다음 장으로 넘어갑니다
+     (재생이 중간에 멈춰 서지 않음). 지금 장의 사진이 하나도 그려지지 않으면 스스로 다시 불러옵니다.
    키보드: `Space` 일시정지 · `←` `→` 이전/다음 · `Esc` 나가기.
 5. **사진 보관함 · 레이아웃** — 전체/가로/세로 필터, 개별 `×` 삭제, 사진을 골라 특정 슬라이드에 반영,
    모자이크 패턴(2·3·4·5·6장) 직접 지정.
@@ -123,6 +128,7 @@ assets/fonts/*.woff2  Pretendard
 assets/photos/*.jpg   샘플 사진 15장(제46차 바이블컨퍼런스 현장)
 assets/icon.svg        앱 아이콘
 tools/                검증 스크립트 (e2e.py, edge.py, viewports.py, smoke.py, shots.py, run.sh,
+                      playback-e2e.py(전체화면 재생·깜박임·검은 화면), make-play-fixtures.py,
                       build-offline.py, offline-e2e.py, usb-export-e2e.py, legacy-e2e.py, stress.py,
                       lockhelp.py — 검증 스크립트가 쓰는 잠금 해제 도우미,
                       make-logo-fixtures.py — 시험용 투명 PNG·SVG 로고)
@@ -138,6 +144,11 @@ bash tools/run.sh tools/e2e.py        # 로컬 E2E 114개 항목(시작 암호·
 bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계 확인
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
 BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
+
+python3 tools/make-play-fixtures.py   # 재생 시험용 사진 48장(tools/fixtures/play) 한 번 생성
+SECONDS=100 COUNT=48 python3 tools/playback-e2e.py   # 전체화면 재생 20개 항목(로컬)
+BASE=file:///workspace/downloads/모자이크-플레이어-USB용.html SHOT_PREFIX=offline-play- python3 tools/playback-e2e.py
+MODE=export python3 tools/playback-e2e.py            # [USB 파일 저장]으로 받은 단일 HTML로 재생 확인
 
 python3 tools/offline-e2e.py          # USB용 HTML 90개 항목(file:// 한 파일만)
 python3 tools/usb-export-e2e.py       # [USB 파일 저장] 101개 항목(온라인판·USB판 → 새 PC에서 열기까지)
