@@ -150,7 +150,7 @@ svg{display:block}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity .72s ease,transform .72s ease;z-index:0}
 /* 방금까지 보이던 장 — 새 장이 그것을 다 덮을 때까지 꽉 찬 채로 아래에 둔다.
    두 장이 동시에 반투명해지면 그 사이로 검은 배경이 비쳐 화면 전체가 깜박閃다. */
-.slide.is-out{opacity:1;z-index:1;transition:none}
+.slide.is-out{opacity:1;z-index:1;transition:transform .72s ease}
 .slide.is-active{opacity:1;z-index:2}
 .slide.is-active,.slide.is-out{will-change:opacity,transform}
 .mosaic{position:absolute;inset:0;display:grid;background:var(--cellbg,#04060A);
@@ -183,6 +183,7 @@ svg{display:block}
 
 /* effects */
 .fx-slide .slide{transform:translateX(4%)}
+.fx-slide .slide.is-active{transform:translateX(0)}   /* 보이는 장은 화면을 꽉 채운다(가장자리 검은 띠 방지) */
 .fx-slide .slide.is-prev{transform:translateX(-4%)}
 .fx-zoom .slide{transform:scale(1.035)}
 .fx-ken .slide.is-active .cell img{animation:kenburns var(--dur,8s) linear forwards}
