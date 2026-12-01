@@ -42,8 +42,8 @@ assets/app.css        디자인 시스템 + 화면
 assets/app.js         슬라이드 생성 엔진(패턴·비율 배정·재생·IndexedDB)
 assets/fonts/*.woff2  Pretendard
 assets/photos/*.jpg   샘플 사진 15장(제46차 바이블컨퍼런스 현장)
-assets/icon.svg       앱 아이콘
-tools/                검증 스크립트 (e2e.py, viewports.py, smoke.py)
+assets/icon.svg        앱 아이콘
+tools/                검증 스크립트 (e2e.py, edge.py, viewports.py, smoke.py, shots.py, run.sh)
 shots/                검증 스크린샷
 ```
 
@@ -51,6 +51,7 @@ shots/                검증 스크린샷
 
 ```
 bash tools/run.sh tools/e2e.py        # 로컬 E2E 45개 항목
+bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계 확인
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
-BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/live.py  # 라이브 확인
+BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
 ```
