@@ -104,7 +104,15 @@ svg{display:block}
 .btn-primary:hover{filter:brightness(1.04)}
 .btn-primary .tri{width:0;height:0;border-left:7px solid #191105;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .btn.tiny{height:27px;padding:0 9px;font-size:11px;gap:5px;border-radius:7px}
+/* 지우기 계열 — 다크 네이비·웜 골드 위에서 튀지 않도록 채도를 낮춘 경고색 */
+.btn-danger{background:rgba(206,74,68,.17);border:1px solid rgba(234,118,108,.44);color:#F2B6AE}
+.btn-danger svg{opacity:.9}
+.btn-danger:hover{background:rgba(216,84,76,.26);border-color:rgba(248,146,134,.66);color:#FFE2DD}
+.btn-danger:active{background:rgba(216,84,76,.34)}
+.btn-danger:disabled{background:rgba(255,255,255,.03);border-color:var(--line2);color:#76818F;box-shadow:none}
+.btn-danger:disabled svg{opacity:.5}
 .btn:disabled{opacity:.4;cursor:default}
+.btn-danger:disabled{opacity:1}
 
 /* ============ main layout ============ */
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px}
@@ -482,7 +490,10 @@ svg{display:block}
   .spec{display:none}
   .actions .btn span.t{display:none}
   .grid{--pcols:3}
+  .pool-head{flex-wrap:wrap;row-gap:7px}
+  .pool-head .right{flex-wrap:wrap;justify-content:flex-end}
   .pool-foot{height:auto;flex-wrap:wrap;padding:9px 0}
+  .pool-foot .right{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
 }
 @media (max-height:830px) and (min-width:1001px){
   .set-head .sub{display:none}

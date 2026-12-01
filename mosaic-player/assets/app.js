@@ -191,6 +191,17 @@ function dbDel(name, key) {
     r.onerror = () => res();
   });
 }
+/** 보관함 전체를 비울 때 저장소도 함께 비운다 */
+function dbClear(name) {
+  memStore[name].clear();
+  if (!db) return Promise.resolve();
+  return new Promise((res) => {
+    let r;
+    try { r = store(name, 'readwrite').clear(); } catch (e) { res(); return; }
+    r.onsuccess = () => res();
+    r.onerror = () => res();
+  });
+}
 
 /* =========================================================
    4. 상태
@@ -605,15 +616,54 @@ async function addFiles(fileList) {
 }
 
 async function removePhoto(id) {
-  await dbDel('photos', id);
-  const p = state.photoMap.get(id);
-  if (p) { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); }
-  state.photos = state.photos.filter(x => x.id !== id);
-  state.photoMap.delete(id);
-  state.order = state.order.filter(x => x !== id);
-  state.selection.delete(id);
+  await dropPhotos([id]);
+}
+
+/** 사진 여러 장을 IndexedDB·상태·슬라이드에서 한꺼번에 지운다 */
+async function dropPhotos(ids) {
+  const gone = new Set(ids.filter(id => state.photoMap.has(id)));
+  if (!gone.size) return 0;
+  for (const id of gone) {
+    await dbDel('photos', id);
+    const p = state.photoMap.get(id);
+    if (p) { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); }
+  }
+  state.photos = state.photos.filter(x => !gone.has(x.id));
+  state.photoMap = new Map(state.photos.map(p => [p.id, p]));
+  state.order = state.order.filter(x => !gone.has(x));
+  gone.forEach(id => state.selection.delete(id));
   buildSlides();
   refreshAll();
+  return gone.size;
+}
+
+/** 보관함에서 고른 사진만 일괄 삭제 (샘플·업로드 구분 없음) */
+async function deleteSelection() {
+  const ids = Array.from(state.selection).filter(id => state.photoMap.has(id));
+  if (!ids.length) { toast('지울 사진을 먼저 선택해 주세요'); return; }
+  if (!confirm(`선택한 사진 ${ids.length}장을 보관함에서 지웁니다.\n계속할까요?`)) return;
+  const n = await dropPhotos(ids);
+  state.selection.clear();
+  refreshAll();
+  toast(`선택한 사진 ${n}장을 지웠습니다 · 남은 사진 ${state.photos.length}장`);
+}
+
+/** 사진 보관함 전체 비우기 — 샘플·업로드 구분 없이 모두 지우고 IndexedDB 도 비운다 */
+async function clearAllPhotos() {
+  const total = state.photos.length;
+  if (!total) { toast('보관함이 비어 있습니다'); return; }
+  if (!confirm(`보관함의 사진 ${total}장을 모두 비웁니다.\n계속할까요?`)) return;
+  state.photos.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); });
+  await dbClear('photos');
+  state.photos = [];
+  state.photoMap.clear();
+  state.order = [];
+  state.slides = [];
+  state.selection.clear();
+  state.target = 'new';
+  buildSlides();
+  refreshAll();
+  toast(`보관함을 비웠습니다 · 사진 ${total}장 삭제`);
 }
 
 async function clearSamples() {
@@ -1041,6 +1091,10 @@ function updatePoolFooter() {
   el.targetSlide.innerHTML = opts;
   el.targetSlide.value = String(state.target);
   el.btnApplySel.disabled = n === 0;
+  el.btnDeleteSel.disabled = n === 0;
+  el.btnDeleteSel.title = n
+    ? `선택한 사진 ${n}장을 보관함에서 지웁니다`
+    : '사진을 먼저 선택해 주세요';
 }
 
 function applySelection() {
@@ -1303,6 +1357,8 @@ function wire() {
   el.btnPlay.addEventListener('click', openPlayer);
 
   el.btnClearSamples.addEventListener('click', clearSamples);
+  el.btnClearAll.addEventListener('click', clearAllPhotos);
+  el.btnDeleteSel.addEventListener('click', deleteSelection);
   el.btnUnselect.addEventListener('click', () => {
     state.selection.clear();
     renderPool();
@@ -1550,6 +1606,8 @@ function cacheEls() {
   el.btnReshuffle = $('#btnReshuffle');
   el.btnPlay = $('#btnPlay');
   el.btnClearSamples = $('#btnClearSamples');
+  el.btnClearAll = $('#btnClearAll');
+  el.btnDeleteSel = $('#btnDeleteSel');
   el.btnUnselect = $('#btnUnselect');
   el.btnApplySel = $('#btnApplySel');
   el.targetSlide = $('#targetSlide');

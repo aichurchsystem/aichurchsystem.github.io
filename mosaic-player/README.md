@@ -22,8 +22,11 @@
 4. **전체화면 재생** — `▶ 전체화면 재생`을 누르면 선택한 비율 그대로 화면을 채우고 무한 반복합니다.
    마우스를 움직이면 하단에 조작 막대가 잠깐 나타납니다(2.5초 뒤 자동 숨김).
    키보드: `Space` 일시정지 · `←` `→` 이전/다음 · `Esc` 나가기.
-5. **사진 보관함 · 레이아웃** — 전체/가로/세로 필터, 개별 삭제, 사진을 골라 특정 슬라이드에 반영,
+5. **사진 보관함 · 레이아웃** — 전체/가로/세로 필터, 개별 `×` 삭제, 사진을 골라 특정 슬라이드에 반영,
    모자이크 패턴(2·3·4·5·6장) 직접 지정.
+   - **선택 삭제** — 사진을 몇 장 골라 두면 하단 `선택 삭제`로 그 사진들만 한꺼번에 지웁니다(확인창 → 선택 해제 → 슬라이드 갱신).
+   - **전체 비우기** — 보관함 상단 툴바의 `전체 비우기`로 샘플·내 사진 구분 없이 보관함과 슬라이드를 모두 비우고
+     IndexedDB 저장소까지 지웁니다(새로고침해도 되살아나지 않음). 이미 0장이면 확인창 없이 안내만 뜨고, 빈 보관함은 안내 토스트를 보여 줍니다.
 
 ## 저장 방식
 
@@ -50,7 +53,7 @@
 ```
 python3 tools/build-offline.py            # 빌드 → downloads/모자이크-플레이어-USB용.html
 export LD_LIBRARY_PATH=/workspace/.libs-chromium/root/usr/lib/x86_64-linux-gnu:/workspace/.libs-chromium/root/usr/lib:/workspace/work/pwlib/usr/lib/x86_64-linux-gnu
-python3 tools/offline-e2e.py              # file:// 검증 45항목(USB 폴더에 한 파일만 두고 시험)
+python3 tools/offline-e2e.py              # file:// 검증 60항목(USB 폴더에 한 파일만 두고 시험)
 ```
 
 빌드가 하는 일: CSS/JS 인라인, Pretendard 4종 · 아이콘 data URI, 샘플 사진 15장을
@@ -78,12 +81,12 @@ shots/                검증 스크린샷
 ## 검증
 
 ```
-bash tools/run.sh tools/e2e.py        # 로컬 E2E 45개 항목
+bash tools/run.sh tools/e2e.py        # 로컬 E2E 69개 항목
 bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계 확인
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
 BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
 
-python3 tools/offline-e2e.py          # USB용 HTML 45개 항목(file:// 한 파일만)
+python3 tools/offline-e2e.py          # USB용 HTML 60개 항목(file:// 한 파일만)
 python3 tools/legacy-e2e.py           # 예전 판 사진 자동 정리(원본 → 화면용) 확인 6개 항목
 python3 tools/stress.py               # 24MP 사진 80장 대량 업로드 스트레스(오프라인 + 온라인) 22개 항목
 ```
