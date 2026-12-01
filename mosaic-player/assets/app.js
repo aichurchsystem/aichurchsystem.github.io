@@ -660,6 +660,14 @@ async function migratePhotos(rows) {
   return rows;
 }
 
+/** 화면에서 막 뗀 사진 URL 은 잠시 뒤에 놓아준다.
+ *  곧바로 revoke 하면 화면에 남아 있던 <img> 가 로드를 다시 시도해
+ *  콘솔에 'Failed to load resource' 가 찍힌다. */
+function releaseUrl(url) {
+  if (!url) return;
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+}
+
 async function loadPhotos() {
   const rows = await migratePhotos(await dbGetAll('photos'));
   rows.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -681,8 +689,8 @@ async function loadPhotos() {
     });
   });
   prev.forEach(p => {
-    if (p.url) URL.revokeObjectURL(p.url);
-    if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
+    releaseUrl(p.url);
+    releaseUrl(p.thumbUrl);
   });
   state.photos = next;
   state.photoMap = new Map(next.map(p => [p.id, p]));
@@ -767,7 +775,7 @@ async function dropPhotos(ids) {
   for (const id of gone) {
     await dbDel('photos', id);
     const p = state.photoMap.get(id);
-    if (p) { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); }
+    if (p) { releaseUrl(p.url); releaseUrl(p.thumbUrl); }
   }
   state.photos = state.photos.filter(x => !gone.has(x.id));
   state.photoMap = new Map(state.photos.map(p => [p.id, p]));
@@ -794,7 +802,7 @@ async function clearAllPhotos() {
   const total = state.photos.length;
   if (!total) { toast('보관함이 비어 있습니다'); return; }
   if (!confirm(`보관함의 사진 ${total}장을 모두 비웁니다.\n계속할까요?`)) return;
-  state.photos.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); });
+  state.photos.forEach(p => { releaseUrl(p.url); releaseUrl(p.thumbUrl); });
   await dbClear('photos');
   state.photos = [];
   state.photoMap.clear();
@@ -813,8 +821,8 @@ async function clearSamples() {
   if (!confirm(`샘플 사진 ${samples.length}장을 지우고 내 사진만 남깁니다.\n계속할까요?`)) return;
   for (const p of samples) {
     await dbDel('photos', p.id);
-    if (p.url) URL.revokeObjectURL(p.url);
-    if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
+    releaseUrl(p.url);
+    releaseUrl(p.thumbUrl);
     state.order = state.order.filter(x => x !== p.id);
     state.selection.delete(p.id);
   }
@@ -1884,9 +1892,7 @@ function wire() {
   });
 
   window.addEventListener('resize', () => { updateZoom(); });
-  window.addEventListener('beforeunload', () => {
-    state.photos.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); });
-  });
+  // 창을 닫거나 새로고침할 때는 브라우저가 알아서 정리한다(여기서 revoke 하면 콘솔에 로드 실패가 찍힌다)
 }
 
 function toggleSelect(id) {
