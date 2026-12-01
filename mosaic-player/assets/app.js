@@ -3,6 +3,35 @@
 'use strict';
 
 /* =========================================================
+   0. USB 내보내기용 '깨끗한 초기 템플릿'
+   ---------------------------------------------------------
+   앱이 화면을 그리기 전, 스크립트가 막 시작한 이 순간의 마크업을 그대로 떠 둔다.
+   내보낼 때 document.documentElement.outerHTML 을 그때그때 쓰면 이미 그려 둔
+   슬라이드·토스트·모달·입력값·잠금 해제 상태까지 함께 찍혀 나간다.
+   그래서 초기 상태 한 벌을 미리 잡아 두고, 내보낼 때 그 위에 자료만 얹는다.
+   ========================================================= */
+const SELF_SCRIPT = document.currentScript || null;
+const PACKAGED = (typeof window !== 'undefined' && window.MOSAIC_PACKAGED &&
+  typeof window.MOSAIC_PACKAGED === 'object') ? window.MOSAIC_PACKAGED : null;
+
+function captureTemplate() {
+  try {
+    const root = document.documentElement.cloneNode(true);
+    // 스타일·아이콘은 내보낼 때 다시 인라인한다(외부 경로·중복 방지)
+    root.querySelectorAll('link[rel="stylesheet"], link[rel="icon"], style').forEach(n => n.remove());
+    // 스크립트는 앱 본체·내장 자료를 걷어낸다(구형 브라우저 안내 같은 짧은 스크립트는 남긴다)
+    root.querySelectorAll('script').forEach(n => {
+      const t = n.textContent || '';
+      if (n.src || /MOSAIC_PACKAGED|MOSAIC_EMBEDDED/.test(t) || t.length > 1200) n.remove();
+    });
+    return '<!DOCTYPE html>\n' + root.outerHTML;
+  } catch (e) {
+    return null;
+  }
+}
+const TEMPLATE_HTML = captureTemplate();
+
+/* =========================================================
    1. 상수
    ========================================================= */
 const RATIOS = {
@@ -235,6 +264,7 @@ const state = {
   selection: new Set(),
   target: 'new',
   busy: false,
+  usbBusy: false,
   ready: false,
   unlocked: false,
   lockHash: null,
@@ -254,6 +284,12 @@ function loadSettings() {
     const u = JSON.parse(localStorage.getItem('mosaic.ui.v1') || 'null');
     if (u && u.fixedPattern && PATTERNS[u.fixedPattern]) state.fixedPattern = u.fixedPattern;
   } catch (e) { /* 기본값 사용 */ }
+  normalizeSettings();
+}
+
+/** 저장된 값이 오염돼 있어도 화면이 깨지지 않게 범위·허용값을 다시 맞춘다
+ *  (내보낸 USB 파일의 설정을 되살릴 때도 이 검사를 그대로 쓴다) */
+function normalizeSettings() {
   const s = state.settings;
   if (!RATIOS[s.ratio]) s.ratio = '5:3';
   if (!['mosaic', 'single'].includes(s.mode)) s.mode = 'mosaic';
@@ -266,6 +302,11 @@ function loadSettings() {
   if (!LOGO_POS.includes(s.logoPos)) s.logoPos = 'tr';
   s.logoScale = clamp(Number(s.logoScale) || 10, 4, 26);
   s.logoOn = s.logoOn !== false;
+  s.caption = s.caption !== false;
+  s.brightness = s.brightness !== false;
+  s.loop = s.loop !== false;
+  s.kicker = typeof s.kicker === 'string' ? s.kicker : DEFAULT_SETTINGS.kicker;
+  s.title = typeof s.title === 'string' ? s.title : DEFAULT_SETTINGS.title;
 }
 
 function capScaleName(v) {
@@ -709,6 +750,8 @@ function sampleBlob(name) {
 }
 
 async function seedSamples() {
+  // 내 사진을 담아 내보낸 파일 — 샘플 대신 담긴 사진으로 시작한다
+  if (PACKAGED) return false;
   const flag = await dbGet('meta', 'seeded');
   if (flag) return false;
   const existing = await dbGetAll('photos');
@@ -938,6 +981,314 @@ function updateLogoOverlay() {
     box.className = 'logo-layer show pos-' + (LOGO_POS.includes(s.logoPos) ? s.logoPos : 'tr');
     box.style.width = s.logoScale + 'cqw';
   });
+}
+
+/* =========================================================
+   7c. USB 파일 저장 — 내 사진·자막·로고·설정·시작 암호를 통째로 담은 HTML 한 파일
+   ---------------------------------------------------------
+   온라인판(assets/app.css·app.js 를 불러 쓰는 판)과 USB판(이미 한 파일로 묶인 판)
+   모두에서 같은 결과가 나오도록, 화면이 쓰는 스타일·스크립트·아이콘을 읽어
+   data URI 로 인라인한다. 데이터는 window.MOSAIC_PACKAGED 로 심고,
+   그 파일을 다른 PC에서 열면 IndexedDB 가 비어 있어도 담긴 사진으로 시작한다.
+   ========================================================= */
+const USB_DATA_KEY = 'packagedApplied';
+const exportCache = { css: null, js: null, icon: null };
+
+function bytesToBase64(u8) {
+  let out = '';
+  const CH = 0x8000;
+  for (let i = 0; i < u8.length; i += CH) out += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return btoa(out);
+}
+function guessMime(path) {
+  const p = String(path).toLowerCase().split('?')[0].split('#')[0];
+  if (/\.woff2$/.test(p)) return 'font/woff2';
+  if (/\.woff$/.test(p)) return 'font/woff';
+  if (/\.ttf$/.test(p)) return 'font/ttf';
+  if (/\.otf$/.test(p)) return 'font/otf';
+  if (/\.svg$/.test(p)) return 'image/svg+xml';
+  if (/\.png$/.test(p)) return 'image/png';
+  if (/\.jpe?g$/.test(p)) return 'image/jpeg';
+  if (/\.webp$/.test(p)) return 'image/webp';
+  return 'application/octet-stream';
+}
+async function fetchText(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('불러오지 못했습니다 (' + res.status + ')');
+  return res.text();
+}
+async function fetchBytes(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('불러오지 못했습니다 (' + res.status + ')');
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** CSS 안의 url(fonts/…) 같은 외부 참조를 전부 data URI 로 바꿔 넣는다 */
+async function inlineCssAssets(css, base) {
+  const refs = Array.from(css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)).map(m => m[2]);
+  const done = new Map();
+  for (const raw of refs) {
+    if (done.has(raw) || /^data:/i.test(raw)) continue;
+    let abs;
+    try { abs = new URL(raw, base || document.baseURI).href; } catch (e) { continue; }
+    const bytes = await fetchBytes(abs);
+    done.set(raw, 'data:' + guessMime(raw) + ';base64,' + bytesToBase64(bytes));
+  }
+  if (!done.size) return css;
+  return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,
+    (m, q, raw) => (done.has(raw) ? 'url(' + done.get(raw) + ')' : m));
+}
+
+/** 화면이 쓰는 스타일 — 온라인판은 app.css 를 받아 폰트까지 인라인, USB판은 이미 인라인된 <style> */
+async function exportCssText() {
+  if (exportCache.css) return exportCache.css;
+  const link = document.querySelector('link[rel="stylesheet"]');
+  const style = document.querySelector('style');
+  let css = null, base = document.baseURI;
+  if (link && link.href) { base = link.href; css = await fetchText(link.href); }
+  else if (style && style.textContent) css = style.textContent;
+  else {
+    css = Array.from(document.styleSheets).map(ss => {
+      try { return Array.from(ss.cssRules).map(r => r.cssText).join('\n'); } catch (e) { return ''; }
+    }).join('\n') || null;
+  }
+  if (!css) throw new Error('화면 스타일을 찾지 못했습니다');
+  exportCache.css = await inlineCssAssets(css, base);
+  return exportCache.css;
+}
+
+/** 화면이 쓰는 앱 스크립트 — 외부 파일이면 받아오고, USB판이면 지금 도는 인라인 스크립트 본문 */
+async function exportJsText() {
+  if (exportCache.js) return exportCache.js;
+  let js = null;
+  if (SELF_SCRIPT && SELF_SCRIPT.src) js = await fetchText(SELF_SCRIPT.src);
+  else if (SELF_SCRIPT && SELF_SCRIPT.textContent && SELF_SCRIPT.textContent.length > 800) js = SELF_SCRIPT.textContent;
+  if (!js) {
+    const sc = Array.from(document.scripts).find(s => s.src && /app(\.min)?\.js/i.test(s.src));
+    if (sc) js = await fetchText(sc.src);
+  }
+  if (!js) throw new Error('앱 스크립트를 찾지 못했습니다');
+  exportCache.js = js;
+  return js;
+}
+
+async function exportIconUri() {
+  if (exportCache.icon !== null) return exportCache.icon;
+  const link = document.querySelector('link[rel="icon"]');
+  exportCache.icon = '';
+  if (!link || !link.href) return '';
+  if (/^data:/i.test(link.href)) return (exportCache.icon = link.href);
+  try {
+    const bytes = await fetchBytes(link.href);
+    exportCache.icon = 'data:' + guessMime(link.href) + ';base64,' + bytesToBase64(bytes);
+  } catch (e) { exportCache.icon = ''; }
+  return exportCache.icon;
+}
+
+/** 화면 상태 → 내보낼 자료 한 벌 (사진은 화면용·썸네일 모두 data URL 로) */
+async function collectPackagedData(onProgress) {
+  const list = state.photos;
+  const photos = [];
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    let view = '', thumb = '';
+    try {
+      if (p.view) view = await blobToDataURL(p.view);
+      if (p.thumb) thumb = await blobToDataURL(p.thumb);
+    } catch (e) { /* 읽지 못한 사진은 담지 않는다 */ }
+    if (view || thumb) {
+      photos.push({
+        id: p.id, name: p.name || 'photo.jpg', w: p.w || 1, h: p.h || 1,
+        orient: p.orient || ((p.w || 1) >= (p.h || 1) ? 'landscape' : 'portrait'),
+        sample: !!p.sample, order: p.order || i + 1, addedAt: p.addedAt || Date.now(),
+        view: view || thumb, thumb: thumb || view
+      });
+    }
+    if (onProgress) onProgress(i + 1, list.length);
+    await breathe();
+  }
+  const keep = new Set(photos.map(p => p.id));
+  const slides = state.slides
+    .map(s => ({ pattern: s.pattern, photos: (s.photos || []).filter(id => keep.has(id)) }))
+    .filter(s => s.photos.length && PATTERNS[s.pattern]);
+  const order = state.order.filter(id => keep.has(id));
+  photos.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
+  return {
+    app: 'mosaic-player',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    lockHash: state.lockHash || pwHash(DEFAULT_PW),
+    settings: { ...state.settings },
+    fixedPattern: state.fixedPattern || null,
+    seq: (state.seq || []).slice(),
+    logo: (state.logo && state.logo.data) ? { ...state.logo } : null,
+    photos,
+    slides,
+    order
+  };
+}
+
+/** <\/script> 처럼 스크립트를 일찍 끝내는 글자가 자료 안에 있어도 안전하게 */
+const escapeTagEnd = (s) => String(s).replace(/<\/(script|style)/gi, '<\\/$1');
+const escapeJsonLess = (s) => String(s).replace(/</g, '\\u003c');
+
+/** 초기 템플릿 + 인라인 스타일/아이콘/자료/스크립트 → 단일 HTML Blob
+ *  사진 수십 장이어도 한 덩어리 문자열을 만들지 않고 조각으로 이어 붙인다. */
+async function buildUsbBlob(data) {
+  if (!TEMPLATE_HTML) throw new Error('이 브라우저에서는 템플릿을 만들지 못했습니다');
+  const [css, js, icon] = await Promise.all([exportCssText(), exportJsText(), exportIconUri()]);
+
+  const head = '<style>\n' + escapeTagEnd(css) + '\n</style>' +
+               (icon ? '\n<link rel="icon" href="' + icon + '">' : '');
+  let html = TEMPLATE_HTML.replace(/<\/head>/i, () => head + '\n</head>');
+  const at = html.lastIndexOf('</body>');
+  if (at < 0) throw new Error('템플릿 구조를 읽지 못했습니다');
+  const prefix = html.slice(0, at);
+  const suffix = html.slice(at);
+
+  const meta = { ...data };
+  delete meta.photos;
+  const parts = [prefix, '<script>window.MOSAIC_PACKAGED=',
+    escapeJsonLess(JSON.stringify(meta).slice(0, -1) + ',"photos":[')];
+  data.photos.forEach((p, i) => {
+    parts.push((i ? ',' : '') + escapeJsonLess(JSON.stringify(p)));
+  });
+  parts.push(']};<\/script>\n<script>\n', escapeTagEnd(js), '\n<\/script>\n', suffix);
+  return new Blob(parts, { type: 'text/html;charset=utf-8' });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+}
+
+function exportStamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return String(d.getFullYear()) + p(d.getMonth() + 1) + p(d.getDate());
+}
+
+async function exportUsbFile() {
+  if (state.usbBusy) return;
+  if (!state.photos.length) { toast('사진을 먼저 넣어 주세요'); return; }
+  if (!TEMPLATE_HTML) { toast('이 브라우저에서는 USB 파일을 만들지 못합니다 — Edge나 Chrome으로 열어 주세요'); return; }
+
+  state.usbBusy = true;
+  const btn = el.btnUsb, label = el.btnUsbT;
+  const label0 = label ? label.textContent : '';
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = '만드는 중...';
+  toast('USB 파일 만드는 중...');
+  progressShow('USB 파일 만드는 중', 0, state.photos.length);
+  try {
+    const data = await collectPackagedData((i, n) => progressShow('USB 파일 만드는 중', i, n));
+    progressLabel('파일 하나로 묶는 중');
+    await breathe();
+    const blob = await buildUsbBlob(data);
+    downloadBlob(blob, '모자이크-플레이어-내사진-' + exportStamp() + '.html');
+    const mb = (blob.size / 1048576).toFixed(1);
+    toast('내보내기 완료 · 이 파일을 USB에 담아 다른 PC에서 여시면 됩니다 (' + mb + 'MB)');
+  } catch (e) {
+    console.warn('USB 파일 내보내기 실패:', e);
+    toast('USB 파일을 만들지 못했습니다' + (e && e.message ? ' — ' + e.message : ''));
+  } finally {
+    state.usbBusy = false;
+    if (btn) btn.disabled = false;
+    if (label) label.textContent = label0 || 'USB 파일 저장';
+    progressHide(400);
+  }
+}
+
+/* -------- 내보낸 파일을 처음 여는 PC: 담긴 사진·설정·암호를 그대로 되살린다 -------- */
+/** 이 PC 에 아직 시작 암호 기록이 없으면 내보낸 시점의 암호를 그대로 쓴다 */
+function adoptPackagedLock() {
+  if (!PACKAGED || !PACKAGED.lockHash) return;
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (e) { rec = null; }
+  if (rec && typeof rec.hash === 'string' && rec.hash) return;
+  try {
+    localStorage.setItem(LOCK_KEY, JSON.stringify({ hash: String(PACKAGED.lockHash), at: Date.now(), from: 'packaged' }));
+  } catch (e) { /* 저장하지 못하면 이번 실행에만 적용 */ }
+}
+
+let packagedImported = false;
+
+async function importPackaged() {
+  if (!PACKAGED) return false;
+  let applied = null;
+  try { applied = await dbGet('meta', USB_DATA_KEY); } catch (e) { applied = null; }
+  if (applied) return false;                              // 이 PC 에서 이미 한 번 되살렸다
+  const existing = await dbGetAll('photos');
+  if (existing.length) {                                  // 이 PC 에 사진이 있으면 그대로 둔다
+    await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), skipped: '이미 사진이 있음' } });
+    return false;
+  }
+  const list = (Array.isArray(PACKAGED.photos) ? PACKAGED.photos : [])
+    .filter(p => p && p.id && (p.view || p.thumb));
+
+  progressShow('담긴 사진·설정 불러오는 중', 0, Math.max(1, list.length));
+  let n = 0;
+  for (const p of list) {
+    try {
+      const w = Number(p.w) || 1, h = Number(p.h) || 1;
+      await dbPut('photos', {
+        id: p.id, name: p.name || 'photo.jpg', w, h,
+        orient: p.orient || (w >= h ? 'landscape' : 'portrait'),
+        sample: !!p.sample, order: Number(p.order) || n + 1,
+        addedAt: Number(p.addedAt) || Date.now(),
+        view: dataURLToBlob(p.view || p.thumb),
+        thumb: dataURLToBlob(p.thumb || p.view)
+      });
+      n++;
+    } catch (e) { /* 한 장을 못 살리면 건너뛴다 */ }
+    progressShow('담긴 사진·설정 불러오는 중', n, Math.max(1, list.length));
+    await breathe();
+  }
+
+  if (PACKAGED.settings && typeof PACKAGED.settings === 'object') {
+    state.settings = { ...DEFAULT_SETTINGS, ...PACKAGED.settings };
+    normalizeSettings();
+  }
+  if (PACKAGED.fixedPattern && PATTERNS[PACKAGED.fixedPattern]) state.fixedPattern = PACKAGED.fixedPattern;
+  if (Array.isArray(PACKAGED.seq) && PACKAGED.seq.length) {
+    const seq = PACKAGED.seq.map(v => parseInt(v, 10)).filter(v => v >= 2 && v <= 6);
+    if (seq.length) state.seq = seq;
+  }
+  if (PACKAGED.logo && PACKAGED.logo.data) {
+    state.logo = PACKAGED.logo;
+    await dbPut('meta', { key: 'logo', value: PACKAGED.logo });
+  }
+  saveSettings();
+  await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), count: n } });
+  progressHide(200);
+  return n > 0;
+}
+
+/** 담긴 슬라이드 배치를 그대로 되살린다(사진이 없어진 칸은 건너뛴다) */
+function restorePackagedSlides() {
+  if (!PACKAGED || !packagedImported) return false;
+  const ids = new Set(state.photos.map(p => p.id));
+  const slides = [];
+  (Array.isArray(PACKAGED.slides) ? PACKAGED.slides : []).forEach(s => {
+    if (!s || !PATTERNS[s.pattern] || !Array.isArray(s.photos)) return;
+    const photos = s.photos.filter(id => ids.has(id));
+    if (!photos.length) return;
+    slides.push({ id: uid(), pattern: s.pattern, photos });
+  });
+  if (!slides.length) return false;
+  state.slides = slides;
+  const order = (Array.isArray(PACKAGED.order) ? PACKAGED.order : []).filter(id => ids.has(id));
+  state.photos.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
+  state.order = order;
+  return true;
 }
 
 /* =========================================================
@@ -1652,6 +2003,7 @@ function wire() {
 
   el.btnReshuffle.addEventListener('click', reshuffleAll);
   el.btnPlay.addEventListener('click', openPlayer);
+  if (el.btnUsb) el.btnUsb.addEventListener('click', exportUsbFile);
 
   el.btnClearSamples.addEventListener('click', clearSamples);
   el.btnClearAll.addEventListener('click', clearAllPhotos);
@@ -1965,6 +2317,8 @@ function cacheEls() {
   el.btnAddEmpty = $('#btnAddEmpty');
   el.btnReshuffle = $('#btnReshuffle');
   el.btnPlay = $('#btnPlay');
+  el.btnUsb = $('#btnUsb');
+  el.btnUsbT = $('#btnUsbT');
   el.btnClearSamples = $('#btnClearSamples');
   el.btnClearAll = $('#btnClearAll');
   el.btnDeleteSel = $('#btnDeleteSel');
@@ -2029,6 +2383,11 @@ async function init() {
     console.warn('저장소를 열지 못해 메모리에만 보관합니다:', e);
   }
   try {
+    packagedImported = await importPackaged();   // 내보낸 USB 파일이면 담긴 사진·설정을 먼저 되살린다
+  } catch (e) {
+    console.warn('담긴 사진·설정을 불러오지 못했습니다:', e);
+  }
+  try {
     await seedSamples();
     await loadPhotos();
   } catch (e) {
@@ -2040,8 +2399,10 @@ async function init() {
     state.logo = null;
   }
 
-  state.order = state.photos.map(p => p.id);
-  buildSlides();
+  if (!restorePackagedSlides()) {
+    state.order = state.photos.map(p => p.id);
+    buildSlides();
+  }
   previewMount.render(true);
   wire();
   renderSettingsUI();
@@ -2059,6 +2420,7 @@ async function init() {
   if (!db) setTimeout(() => toast('이 브라우저에서는 사진을 저장하지 못해, 창을 닫으면 넣은 사진이 사라집니다'), 1400);
 }
 
+adoptPackagedLock();   // 내보낸 USB 파일이면 그 시점의 시작 암호를 먼저 물려받는다
 initLockGate();   // 잠금은 사진을 불러오기 전에 먼저 살아 있어야 한다
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
