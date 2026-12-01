@@ -405,3 +405,7 @@ details.team>ul.members{padding:0 16px 6px}
 
 /* 객실 카드키 — 선물 수령 표시 */
 .room .occ span.gift-ok::after{content:'●';margin-left:2px;font-size:7px;vertical-align:super;color:#78c800}
+
+/* 02 등록증 — 접수 데스크 전송 대기 안내 */
+.sync-note{margin:10px 16px 0;padding:9px 12px;border-radius:10px;background:var(--amber-soft);
+  border:1px solid #f7dfb0;font-size:13px;font-weight:800;color:#8a5500;line-height:1.5}

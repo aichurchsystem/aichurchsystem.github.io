@@ -140,8 +140,17 @@
     setStatus('connecting', '연결 중…');
     auth.signInAnonymously().then(function () { signTries = 0; }).catch(function (err) {
       var code = (err && err.code) || '';
-      setStatus('error', '연결 안 됨', code);
       signTries++;
+      /* 익명 로그인은 IP당 시간당 가입 수 제한(Firebase 100건/시간)이 있다.
+         행사장 와이파이 하나로 여러 대가 몰리면 이 한도에 걸릴 수 있으므로,
+         한도 오류 때는 짧은 간격으로 다시 두드리지 않고 1분 간격으로 친천히 재시도한다
+         (여러 기기가 동시에 재시도해 한도를 더 악화시키는 것을 막는다). */
+      if (/too-many-requests/.test(code)) {
+        setStatus('error', '연결 대기 · 잠시 후 다시', code);
+        if (signTries <= 10) global.setTimeout(function () { if (!(auth && auth.currentUser)) signIn(); }, 60000);
+        return;
+      }
+      setStatus('error', '연결 안 됨', code);
       if (signTries <= 6) global.setTimeout(function () { if (!(auth && auth.currentUser)) signIn(); }, Math.min(30000, 3000 * signTries));
     });
   }

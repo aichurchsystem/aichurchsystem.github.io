@@ -214,6 +214,21 @@
     }
   }
 
+  /* 접수 데스크로 아직 전송되지 않았으면 등록증에 그대로 알린다(연결되면 자동 전송) */
+  function paintSync() {
+    var el = document.getElementById('syncNote');
+    if (!el) return;
+    var st = window.Sync && Sync.status ? Sync.status() : null;
+    if (st && !st.synced && st.state !== 'connecting') {
+      el.style.display = '';
+      el.textContent = st.state === 'offline'
+        ? '지금은 연결이 끊겨 있습니다. 등록 기록은 이 기기에 있으며 연결되면 접수 데스크로 자동 전송됩니다.'
+        : '접수 데스크로 전송 중입니다. 연결되면 자동으로 전송되니 이 화면을 닫지 마세요.';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
   var bright = false, wakeLock = null;
   function toggleBright(on) {
     bright = on;
@@ -235,6 +250,9 @@
 
   resolve();
   render();
+  paintSync();
+  setInterval(paintSync, 4000);
+  document.addEventListener('store:change', paintSync);
   Store.subscribe(function () {
     var id = p ? p.id : null;
     ev = Store.cur();
