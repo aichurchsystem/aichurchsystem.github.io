@@ -53,7 +53,6 @@
     var d = Store.digits($('tel').value);
     var full = d.length >= 10;
     var last4 = d.length >= 4 ? d.slice(-4) : '';
-    var wasMatched = !!matched;
 
     reset(false);
 
@@ -141,8 +140,6 @@
       : Store.teamName(ev, p.team) + ' · 객실은 접수처에서 배정';
     $('match').style.display = '';
     $('hint').textContent = '이름과 휴대폰 번호가 모두 명단과 일치합니다.';
-
-    if (!wasMatched) UI.toast('본인 확인 완료 · ' + p.name, 'ok');
 
     if (p.attendedAt) {
       $('step2').classList.add('on');
