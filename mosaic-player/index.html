@@ -53,12 +53,39 @@
     <symbol id="i-ratio" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="14" rx="1.6" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="12.5" y="8" width="8.5" height="8" rx="1.6" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3.5" y="14.5" width="7" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="13.5" y="14.5" width="7" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.2" width="15" height="10.3" rx="2.4" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8.2 10.2V7.6a3.8 3.8 0 017.6 0v2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.2" cy="12" r="3.6" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M11.8 12H20M17.2 12v3M14.2 12v2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16.5V4.6M8.2 8.2L12 4.4l3.8 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M4.6 15v3.2a1.8 1.8 0 001.8 1.8h11.2a1.8 1.8 0 001.8-1.8V15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
   </defs>
 </svg>
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
 
-<div class="app" id="app">
+<!-- ============ 시작 암호 잠금 ============ -->
+<div class="lock" id="lockGate" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-brand">
+      <div class="mark"><i></i><i></i><i></i><i></i></div>
+      <div class="lock-brand-txt">
+        <div class="lock-name">모자이크 플레이어</div>
+        <div class="lock-sub">교회 LED 스크린 스튜디오</div>
+      </div>
+    </div>
+    <div class="lock-ico"><svg width="19" height="19"><use href="#i-lock"/></svg></div>
+    <div class="lock-title" id="lockTitle">시작 암호를 입력해 주세요</div>
+    <div class="lock-desc">이 화면은 암호로 잠겨 있습니다</div>
+    <label class="lock-field">
+      <input id="lockInput" type="password" inputmode="numeric" maxlength="24" placeholder="암호"
+             aria-label="시작 암호" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <div class="lock-err" id="lockErr" role="alert"></div>
+    <button class="lock-btn" id="lockBtn" type="submit">확인<em>Enter</em></button>
+    <div class="lock-foot">암호는 <b>편집 스튜디오 → 재생 설정 → 시작 암호</b>에서 바꿀 수 있습니다</div>
+  </form>
+</div>
+
+<div class="app" id="app" inert>
   <header class="topbar">
     <div class="brand">
       <div class="mark"><i></i><i></i><i></i><i></i></div>
@@ -204,6 +231,49 @@
           <div class="capinputs" id="captionInputs">
             <label class="input"><svg width="12" height="12"><use href="#i-type"/></svg><input id="capKicker" type="text" maxlength="40" placeholder="행사명" value="제46차 바이블컨퍼런스 · 2일차"></label>
             <label class="input"><svg width="12" height="12"><use href="#i-type"/></svg><input id="capTitle" type="text" maxlength="48" placeholder="문구" value="말씀 앞에 다시 선 청소년의 밤"></label>
+            <div class="fsize">
+              <div class="flabel sub">자막 글씨 크기 <span class="v" id="capScaleV">보통 · 49px</span></div>
+              <div class="seg small" data-seg="captionScale">
+                <button data-val="0.78">작게</button>
+                <button data-val="1" class="on">보통</button>
+                <button data-val="1.28">크게</button>
+                <button data-val="1.62">아주 크게</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row">
+            <div class="rt">
+              <div class="t">로고 이미지</div>
+              <div class="s">사진 위에 교회 로고 표시</div>
+            </div>
+            <button class="tg on" data-tg="logo" aria-label="로고 이미지 표시"><i></i></button>
+          </div>
+          <div class="logobox" id="logoBox">
+            <div class="logorow">
+              <div class="logo-prev" id="logoPrev"><svg width="16" height="16"><use href="#i-image"/></svg></div>
+              <div class="logo-meta">
+                <b id="logoName">로고 없음</b>
+                <span id="logoDim">PNG 투명 배경 권장 · 최대 400px로 줄여 저장</span>
+              </div>
+            </div>
+            <div class="logobtns">
+              <button class="btn btn-ghost tiny" id="btnLogoAdd"><svg width="12" height="12"><use href="#i-upload"/></svg>로고 이미지 업로드</button>
+              <button class="btn btn-danger tiny" id="btnLogoDel" disabled><svg width="12" height="12"><use href="#i-trash"/></svg>삭제</button>
+            </div>
+            <div class="logo-adv" id="logoAdv" hidden>
+              <div class="flabel sub">위치</div>
+              <div class="seg small" data-seg="logoPos">
+                <button data-val="tl">좌상단</button>
+                <button data-val="tr" class="on">우상단</button>
+                <button data-val="bl">좌하단</button>
+                <button data-val="br">우하단</button>
+              </div>
+              <div class="flabel sub">크기 <span class="v" id="logoScaleV">10%</span></div>
+              <input type="range" class="range" id="logoScaleRange" min="4" max="26" step="1" value="10" aria-label="로고 크기">
+            </div>
           </div>
         </div>
 
@@ -214,6 +284,28 @@
               <div class="s">햇빛 아래 가독성 +30% · 색 대비 보정</div>
             </div>
             <button class="tg on" data-tg="brightness" aria-label="야외 LED 고휘도"><i></i></button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="row">
+            <div class="rt">
+              <div class="t">시작 암호</div>
+              <div class="s">앱을 열 때 입력하는 잠금 암호</div>
+            </div>
+            <button class="btn btn-ghost tiny" id="btnEditPw"><svg width="12" height="12"><use href="#i-key"/></svg>변경</button>
+          </div>
+          <div class="pwform" id="pwForm" hidden>
+            <label class="input"><svg width="12" height="12"><use href="#i-lock"/></svg><input id="pwCur" type="password" placeholder="현재 암호" autocomplete="off"></label>
+            <label class="input"><svg width="12" height="12"><use href="#i-key"/></svg><input id="pwNew" type="password" placeholder="새 암호 (1자 이상)" autocomplete="off"></label>
+            <label class="input"><svg width="12" height="12"><use href="#i-key"/></svg><input id="pwNew2" type="password" placeholder="새 암호 확인" autocomplete="off"></label>
+            <div class="pwmsg" id="pwMsg"></div>
+            <div class="pwbtns">
+              <button class="btn btn-primary tiny" id="btnPwSave">저장</button>
+              <button class="btn btn-ghost tiny" id="btnPwCancel">취소</button>
+            </div>
           </div>
         </div>
       </div>

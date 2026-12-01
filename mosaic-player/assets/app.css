@@ -158,10 +158,20 @@ svg{display:block}
 
 .scrim{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(4,6,10,.5) 55%,rgba(4,6,10,.88))}
-.caption{position:absolute;left:2.6cqw;bottom:2.2cqw;display:flex;flex-direction:column;gap:.7cqw;max-width:78%;pointer-events:none}
-.caption .kicker{display:flex;align-items:center;gap:.8cqw;font-size:1.06cqw;font-weight:600;color:var(--gold2);letter-spacing:.06em}
-.caption .kicker em{width:1.8cqw;height:1.5px;background:linear-gradient(90deg,var(--gold),transparent);display:block;font-style:normal;flex:0 0 auto}
-.caption h2{font-size:2.55cqw;font-weight:700;letter-spacing:-.03em;line-height:1.18;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.6);word-break:keep-all}
+.caption{position:absolute;left:2.6cqw;bottom:2.2cqw;display:flex;flex-direction:column;gap:calc(.7cqw * var(--capScale,1));max-width:78%;pointer-events:none}
+.caption .kicker{display:flex;align-items:center;gap:calc(.8cqw * var(--capScale,1));font-size:calc(1.06cqw * var(--capScale,1));font-weight:600;color:var(--gold2);letter-spacing:.06em}
+.caption .kicker em{width:calc(1.8cqw * var(--capScale,1));height:1.5px;background:linear-gradient(90deg,var(--gold),transparent);display:block;font-style:normal;flex:0 0 auto}
+.caption h2{font-size:calc(2.55cqw * var(--capScale,1));font-weight:700;letter-spacing:-.03em;line-height:1.18;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.6);word-break:keep-all}
+
+/* 로고 오버레이 — 미리보기·전체화면 공통 */
+.logo-layer{position:absolute;z-index:4;display:none;pointer-events:none}
+.logo-layer.show{display:block}
+.logo-layer img{display:block;width:100%;height:auto;max-height:24cqh;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 3px 14px rgba(0,0,0,.55))}
+.logo-layer.pos-tl{left:2.4cqw;top:2cqw}
+.logo-layer.pos-tr{right:2.4cqw;top:2cqw}
+.logo-layer.pos-bl{left:2.4cqw;bottom:2.4cqw}
+.logo-layer.pos-br{right:2.4cqw;bottom:2.4cqw}
 .slide-tag{position:absolute;right:1.4cqw;top:1.2cqw;display:flex;align-items:center;gap:.6cqw;
   padding:.35cqw .9cqw;border-radius:999px;font-size:1.02cqw;font-weight:600;color:#EAEFF7;
   background:rgba(8,11,16,.55);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)}
@@ -289,6 +299,8 @@ svg{display:block}
 
 .capinputs{display:flex;flex-direction:column;gap:5px;transition:.15s}
 .capinputs[hidden]{display:none}
+.fsize{display:flex;flex-direction:column;gap:4px;margin-top:1px}
+.flabel.sub{margin-top:2px;color:#7E8A9E}
 .input{height:29px;border-radius:6px;background:#090C12;border:1px solid var(--line2);
   display:flex;align-items:center;padding:0 9px;gap:6px;color:var(--txt3);transition:.15s}
 .input:focus-within{border-color:rgba(231,179,106,.5);box-shadow:0 0 0 3px rgba(231,179,106,.1)}
@@ -296,6 +308,31 @@ svg{display:block}
 .input input::placeholder{color:#4E586B}
 
 .divider{height:1px;background:var(--line);margin:1px 0;flex:0 0 auto}
+
+/* ---- 로고 이미지 ---- */
+.logobox{display:flex;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;
+  background:rgba(255,255,255,.022);border:1px solid var(--line);transition:.15s}
+.logobox.off{opacity:.5}
+.logorow{display:flex;align-items:center;gap:8px}
+.logo-prev{width:52px;height:34px;flex:0 0 52px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:repeating-conic-gradient(#151B26 0% 25%,#0C1017 0% 50%) 50%/10px 10px;border:1px solid var(--line2);color:var(--txt3)}
+.logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
+.logo-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.logo-meta b{font-size:10.5px;font-weight:600;color:#C3CDDD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo-meta span{font-size:9px;color:var(--txt3);line-height:1.35}
+.logobtns{display:flex;gap:5px}
+.logobtns .btn{flex:1;justify-content:center}
+.logo-adv{display:flex;flex-direction:column;gap:4px;margin-top:1px}
+.logo-adv[hidden]{display:none}
+
+/* ---- 시작 암호 변경 ---- */
+.pwform{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.pwform[hidden]{display:none}
+.pwmsg{font-size:9.5px;line-height:1.4;min-height:0;color:var(--txt3)}
+.pwmsg.err{color:#F2AFA7}
+.pwmsg.ok{color:#9BD3A9}
+.pwbtns{display:flex;gap:5px}
+.pwbtns .btn{flex:1;justify-content:center}
 
 .set-foot{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 15px 11px;display:flex;flex-direction:column;gap:8px}
 .sum{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--txt3);gap:8px}
@@ -463,6 +500,64 @@ svg{display:block}
   border:2px dashed rgba(231,179,106,.6);background:rgba(231,179,106,.07);color:var(--gold2)}
 .dz-t{font-size:19px;font-weight:700}
 .dz-s{font-size:12px;color:rgba(246,220,175,.7)}
+
+/* ============ 시작 암호 잠금 ============ */
+.lock{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:
+    radial-gradient(820px 520px at 50% 38%,rgba(231,179,106,.12),transparent 64%),
+    radial-gradient(700px 460px at 50% 108%,rgba(64,104,180,.12),transparent 60%),
+    linear-gradient(180deg,#080A11,#05070B 72%);
+  transition:opacity .34s ease,visibility .34s ease}
+.lock.done{opacity:0;visibility:hidden;pointer-events:none}
+.lock-card{position:relative;width:396px;max-width:100%;display:flex;flex-direction:column;align-items:center;
+  padding:26px 30px 20px;border-radius:16px;border:1px solid var(--line2);overflow:hidden;
+  background:linear-gradient(180deg,rgba(21,27,38,.94),rgba(10,13,19,.97));
+  box-shadow:0 44px 96px -34px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.07),
+             0 0 70px -22px rgba(231,179,106,.24)}
+.lock-card:before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(231,179,106,.75),transparent)}
+.lock.done .lock-card{transform:translateY(-6px) scale(.985);transition:transform .34s ease}
+.lock-brand{display:flex;align-items:center;gap:10px;align-self:stretch;padding-bottom:15px;margin-bottom:17px;
+  border-bottom:1px solid var(--line)}
+.lock-brand-txt{display:flex;flex-direction:column;gap:2px}
+.lock-name{font-size:14px;font-weight:700;letter-spacing:-.02em;color:#EDF1F8}
+.lock-sub{font-size:9.5px;font-weight:500;color:var(--txt3);letter-spacing:.12em}
+.lock-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(231,179,106,.20),rgba(231,179,106,.06));
+  border:1px solid rgba(231,179,106,.34);color:var(--gold2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 22px -12px rgba(231,179,106,.7)}
+.lock-title{font-size:16px;font-weight:700;letter-spacing:-.02em;color:#EAF0F9;margin-top:13px}
+.lock-desc{font-size:11px;color:var(--txt3);margin-top:4px}
+.lock-field{display:block;width:100%;margin-top:16px}
+.lock-field input{width:100%;height:48px;border-radius:10px;background:#080B11;border:1px solid var(--line2);
+  color:#F2F6FD;font-size:20px;font-weight:700;letter-spacing:.42em;text-align:center;outline:none;transition:.15s}
+.lock-field input::placeholder{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#4E586B}
+.lock-field input:focus{border-color:rgba(231,179,106,.62);box-shadow:0 0 0 3px rgba(231,179,106,.13)}
+.lock-err{min-height:16px;margin-top:7px;font-size:10.5px;font-weight:600;color:#F2AFA7;text-align:center;line-height:1.4}
+.lock-btn{width:100%;height:44px;margin-top:5px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13.5px;font-weight:700;color:#1A1206;background:linear-gradient(180deg,#F4D29C,#DFA85C);
+  box-shadow:0 10px 26px -10px rgba(226,167,92,.6),inset 0 1px 0 rgba(255,255,255,.55);transition:.15s}
+.lock-btn:hover{filter:brightness(1.05)}
+.lock-btn:active{transform:translateY(.5px)}
+.lock-btn em{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:rgba(26,18,6,.5);
+  border:1px solid rgba(26,18,6,.22);border-radius:4px;padding:1.5px 5px}
+.lock-foot{margin-top:13px;font-size:9.5px;color:var(--txt3);text-align:center;line-height:1.5}
+.lock-foot b{color:#9AA4B8;font-weight:600}
+.lock.shake .lock-card{animation:lockShake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes lockShake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(3px)}
+  30%,50%,70%{transform:translateX(-5px)}
+  40%,60%{transform:translateX(5px)}
+}
+@media (max-height:560px){
+  .lock-card{padding:18px 22px 15px}
+  .lock-brand{padding-bottom:10px;margin-bottom:12px}
+  .lock-ico{display:none}
+  .lock-title{font-size:14.5px;margin-top:0}
+  .lock-foot{display:none}
+  .lock-field input{height:42px;font-size:18px}
+}
 
 /* ============ responsive ============ */
 @media (max-width:1320px){

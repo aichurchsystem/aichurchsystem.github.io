@@ -6,9 +6,15 @@
 - 라이브: **https://aichurchsystem.github.io/mosaic-player/**
 - 배포 위치: `aichurchsystem/aichurchsystem.github.io` 저장소의 `/mosaic-player/`
 - 설치 없이 브라우저에서 열면 바로 동작합니다(크롬/엣지 권장).
+- 열 때마다 **시작 암호**(처음 `1004`)를 묻고, 편집 스튜디오에서 바꿀 수 있습니다.
+- 사진 위에 **자막 글씨 크기 조절**과 **로고 이미지**를 넣을 수 있습니다.
 
 ## 쓰는 법
 
+0. **시작 암호** — 앱을 열거나 새로고침할 때마다 **시작 암호**를 묻습니다. 처음 암호는 **`1004`** 이고,
+   `편집 스튜디오 → 재생 설정 → 시작 암호 → 변경`에서 현재 암호를 넣고 새 암호로 바꿉니다(1자 이상).
+   암호는 그 컴퓨터의 브라우저에만(해시로) 저장되므로, 다른 PC나 USB로 옮기면 다시 `1004` 입니다.
+   잠금 화면에서는 `Enter` 로 확인합니다. 틀리면 안내가 뜨고 입력칸이 비워집니다.
 1. **사진 추가** — `사진 추가` 버튼 또는 사진을 화면에 끌어다 놓습니다. 여러 장을 한 번에 넣을 수 있습니다.
    휴대폰·카메라 원본(4000×6000, 10MB급)도 100장까지 넣어도 됩니다. 한 장씩 차례로 불러오면서
    화면에 `사진 불러오는 중 12 / 60` 처럼 진행 상황을 보여 주고, 사진은 자동으로 화면용 크기로 줄여 보관합니다.
@@ -19,6 +25,12 @@
 3. **재생 설정** — 화면 비율(5:3 기본), 재생 방식(모자이크 자동 묶음 / 한 장씩), 슬라이드당 장수,
    전환 시간·효과, 사진 맞춤, 간격·배경색, 자막, 야외 LED 고휘도, 무한 반복.
    바꾸는 즉시 미리보기에 반영되고 브라우저에 저장됩니다.
+   - **자막 글씨 크기** — `자막 오버레이` 안에서 `작게 / 보통 / 크게 / 아주 크게` 중에 고릅니다.
+     행사명(부제)과 메인 자막이 함께 커지고 작아지며, 옆에 배율과 실제 크기(`크게 · 63px (×1.28)`)가 표시됩니다.
+     미리보기와 전체화면 재생에 같은 비율로 적용됩니다.
+   - **로고 이미지** — `로고 이미지`에서 표시를 켜고 `로고 이미지 업로드`로 PNG(투명 배경 권장)·JPG·WebP·SVG를 넣습니다.
+     넣은 그림은 **긴 변 400px로 줄여**(투명 배경은 PNG로 보존) 그 PC에 저장하고, `위치`(좌상단·우상단·좌하단·우하단)와
+     `크기`(화면 가로의 4~26%)를 정하면 미리보기·전체화면 사진 위에 표시됩니다. `삭제`로 지웁니다.
 4. **전체화면 재생** — `▶ 전체화면 재생`을 누르면 선택한 비율 그대로 화면을 채우고 무한 반복합니다.
    마우스를 움직이면 하단에 조작 막대가 잠깐 나타납니다(2.5초 뒤 자동 숨김).
    키보드: `Space` 일시정지 · `←` `→` 이전/다음 · `Esc` 나가기.
@@ -37,13 +49,17 @@
     슬라이드 21개가 만들어지는 동안 브라우저 메모리는 22MB 선에서 유지되어 `Out of Memory` 가 나지 않습니다.
   - 사진을 한 번에 다 디코딩하지 않고 **1장씩 차례로** 처리하며, 장마다 화면에 `사진 불러오는 중 N / 전체` 를 표시합니다.
   - 예전 판(원본만 저장)으로 넣어 둔 사진은 앱을 열 때 자동으로 화면용으로 줄여 다시 저장합니다.
-- **재생 설정**: localStorage — 브라우저에 마지막 설정이 유지됩니다.
+- **재생 설정**: localStorage — 브라우저에 마지막 설정이 유지됩니다(자막 글씨 크기·로고 표시/위치/크기 포함).
+- **로고 이미지**: IndexedDB(`meta` 저장소의 `logo`) — 400px로 줄인 그림을 data URI 로 보관합니다(외부 요청 없음).
+  사진 보관함을 비워도 로고는 남습니다.
+- **시작 암호**: localStorage(`mosaic.lock.v1`) — 암호는 평문이 아니라 해시로 둡니다(화면 잠금용).
 - 사진은 서버로 올라가지 않고 **그 컴퓨터 안에만** 저장됩니다. 다른 PC로 옮기려면 그 PC에서 사진을 다시 넣습니다.
 
 ## 전광판에 계속 띄우려면
 
 - PC에서 위 주소를 열고 `전체화면 재생` → `F11`(브라우저 전체화면)로 두면 상시 송출됩니다.
 - 화면 절전/디스플레이 끄기를 '사용 안 함'으로 설정하세요.
+- 컴퓨터를 꺼다 켜거나 창을 새로고침하면 **시작 암호를 한 번** 묻습니다(그 PC에 저장된 암호, 처음에는 `1004`).
 
 ## 오프라인 USB판 (인터넷 없는 스크린 PC용)
 
@@ -53,43 +69,52 @@
 ```
 python3 tools/build-offline.py            # 빌드 → downloads/모자이크-플레이어-USB용.html
 export LD_LIBRARY_PATH=/workspace/.libs-chromium/root/usr/lib/x86_64-linux-gnu:/workspace/.libs-chromium/root/usr/lib:/workspace/work/pwlib/usr/lib/x86_64-linux-gnu
-python3 tools/offline-e2e.py              # file:// 검증 62항목(USB 폴더에 한 파일만 두고 시험)
+python3 tools/offline-e2e.py              # file:// 검증 90항목(USB 폴더에 한 파일만 두고 시험)
 ```
 
 빌드가 하는 일: CSS/JS 인라인, Pretendard 4종 · 아이콘 data URI, 샘플 사진 15장을
 긴 변 1400px JPEG(data URI)로 내장, 본문 폰트 스택에 `Malgun Gothic`·`Apple SD Gothic Neo` 폴백 추가.
-현재 결과: **3.71 MB**, 외부 요청 0건, 콘솔 오류 0건(Chromium file:// 기준).
+현재 결과: **3.74 MB**, 외부 요청 0건, 콘솔 오류 0건(Chromium file:// 기준).
 
-- 사진·설정 저장: IndexedDB(`file://`에서도 동작). 열지 못하는 브라우저에서는 메모리로 자동 전환되고,
+- 사진·설정·로고 저장: IndexedDB(`file://`에서도 동작). 열지 못하는 브라우저에서는 메모리로 자동 전환되고,
   그때는 창을 닫으면 넣은 사진이 사라진다는 안내가 한 번 뜹니다.
+- 시작 암호도 그대로 동작합니다(그 PC 브라우저의 localStorage, 처음에는 `1004`).
 - IE 모드로 열리면 "Edge/Chrome으로 열어 주세요" 안내 화면이 대신 보입니다.
 
 ## 파일 구성
 
 ```
-index.html            앱 본체
-assets/app.css        디자인 시스템 + 화면
-assets/app.js         슬라이드 생성 엔진(패턴·비율 배정·재생·IndexedDB)
+index.html            앱 본체 (시작 암호 잠금 화면 포함)
+assets/app.css        디자인 시스템 + 화면 (잠금 화면·로고 겹)
+assets/app.js         슬라이드 생성 엔진(패턴·비율 배정·재생·IndexedDB) + 시작 암호·자막 크기·로고
 assets/fonts/*.woff2  Pretendard
 assets/photos/*.jpg   샘플 사진 15장(제46차 바이블컨퍼런스 현장)
 assets/icon.svg        앱 아이콘
 tools/                검증 스크립트 (e2e.py, edge.py, viewports.py, smoke.py, shots.py, run.sh,
-                      build-offline.py, offline-e2e.py, legacy-e2e.py, stress.py)
-shots/                검증 스크린샷
+                      build-offline.py, offline-e2e.py, legacy-e2e.py, stress.py,
+                      lockhelp.py — 검증 스크립트가 쓰는 잠금 해제 도우미,
+                      make-logo-fixtures.py — 시험용 투명 PNG·SVG 로고)
+shots/                검증 스크린샷 (lock-screen.png · studio-caption-logo.png ·
+                      studio-password.png · fullscreen-caption-logo.png 포함)
 ```
 
 ## 검증
 
 ```
-bash tools/run.sh tools/e2e.py        # 로컬 E2E 69개 항목
+bash tools/run.sh tools/e2e.py        # 로컬 E2E 114개 항목(시작 암호·자막 크기·로고 포함)
 bash tools/run.sh tools/edge.py       # 빈 상태·사진 1장·2장 등 경계 확인
 bash tools/run.sh tools/viewports.py  # 1920/1600/1366/태블릿/휴대폰 레이아웃
 BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/e2e.py  # 라이브 확인
 
-python3 tools/offline-e2e.py          # USB용 HTML 62개 항목(file:// 한 파일만)
+python3 tools/offline-e2e.py          # USB용 HTML 90개 항목(file:// 한 파일만)
 python3 tools/legacy-e2e.py           # 예전 판 사진 자동 정리(원본 → 화면용) 확인 6개 항목
 python3 tools/stress.py               # 24MP 사진 80장 대량 업로드 스트레스(오프라인 + 온라인) 22개 항목
 ```
+
+검증 스크립트는 화면을 연 직후 `tools/lockhelp.py` 의 `unlock(pg)` 로 시작 암호(`1004`) 잠금을 풀고 확인을 이어 갑니다.
+`e2e.py` 는 그 위에 **잠금 화면·빈 암호·틀린 암호·해제**, **스튜디오에서 암호 바꾸기 → 새로고침 → 새 암호로만 해제**,
+**자막 글씨 크기(작게/아주 크게) 반영**, **로고 업로드(400px 축소·투명 PNG 유지·위치·크기·끄기)·표시·삭제**를 함께 확인합니다.
+`offline-e2e.py` 도 `file://` 에서 같은 흐름(잠금·자막 크기·로고·암호 변경)을 확인합니다.
 
 `stress.py` 는 4000×3000 ~ 4000×6000px 사진 80장(합계 1.2GB)을 한꺼번에 넣고
 크래시·콘솔 오류 0, 저장 용량 원본 대비 7%, 보이는 슬라이드만 1920px(나머지는 360px 썸네일),

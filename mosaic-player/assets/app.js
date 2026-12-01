@@ -23,9 +23,25 @@ const DEFAULT_SETTINGS = {
   caption: true,
   kicker: '제46차 바이블컨퍼런스 · 2일차',
   title: '말씀 앞에 다시 선 청소년의 밤',
+  captionScale: 1,      // 자막 글씨 크기 배율 (작게 .78 / 보통 1 / 크게 1.28 / 아주 크게 1.62)
+  logoOn: true,         // 로고 표시
+  logoPos: 'tr',        // tl · tr · bl · br
+  logoScale: 10,        // 로고 가로 크기(% of 화면 가로)
   brightness: true,
   loop: true
 };
+
+/* 자막 글씨 크기 프리셋 — h2 기준 2.55cqw × 배율 */
+const CAP_SCALES = [
+  { v: 0.78, name: '작게' },
+  { v: 1,    name: '보통' },
+  { v: 1.28, name: '크게' },
+  { v: 1.62, name: '아주 크게' }
+];
+const CAP_BASE_CQW = 2.55;
+const LOGO_POS = ['tl', 'tr', 'bl', 'br'];
+const RATIO_BASE = { '5:3': [3200, 'mm'], '16:9': [1920, 'px'], '4:3': [1600, 'px'] };
+const LOGO_MAX = 400;   // 로고 긴 변 최대(px) — 이 크기로 줄여 저장한다
 
 const SAMPLE_FILES = [
   'ev-01.jpg', 'pt-01.jpg', 'ev-02.jpg', 'ev-03.jpg', 'pt-02.jpg',
@@ -219,7 +235,10 @@ const state = {
   selection: new Set(),
   target: 'new',
   busy: false,
-  ready: false
+  ready: false,
+  unlocked: false,
+  lockHash: null,
+  logo: null            // {data,w,h,mime,bytes,name,at} — IndexedDB meta 'logo'
 };
 
 const SEQ_BASE = [5, 4, 6, 3, 4, 5, 6, 3];
@@ -243,6 +262,115 @@ function loadSettings() {
   if (!['cover', 'contain'].includes(s.fit)) s.fit = 'cover';
   s.duration = clamp(Number(s.duration) || 6, 2, 15);
   s.gap = clamp(Number(s.gap), 0, 24) || 0;
+  s.captionScale = clamp(Number(s.captionScale) || 1, 0.5, 2.2);
+  if (!LOGO_POS.includes(s.logoPos)) s.logoPos = 'tr';
+  s.logoScale = clamp(Number(s.logoScale) || 10, 4, 26);
+  s.logoOn = s.logoOn !== false;
+}
+
+function capScaleName(v) {
+  const hit = CAP_SCALES.find(c => Math.abs(c.v - v) < 0.001);
+  return hit ? hit.name : '보통';
+}
+function capPx(v) {
+  const base = state.settings.ratio === '4:3' ? 1600 : 1920;
+  return Math.round(base * (CAP_BASE_CQW / 100) * v);
+}
+function capScaleLabel(v) {
+  return capScaleName(v) + ' · ' + capPx(v) + 'px (×' + String(Number(v.toFixed(2))) + ')';
+}
+function logoRealSize(pct) {
+  const b = RATIO_BASE[state.settings.ratio] || RATIO_BASE['5:3'];
+  return Math.round((b[0] * pct) / 100) + ' ' + b[1];
+}
+
+/* =========================================================
+   4b. 시작 암호 잠금 — 앱을 열 때마다 묻는다(기본 1004)
+       암호는 localStorage 에 해시로만 둔다(화면 잠금용).
+   ========================================================= */
+const LOCK_KEY = 'mosaic.lock.v1';
+const DEFAULT_PW = '1004';
+
+function pwHash(pw) {
+  const s = String(pw == null ? '' : pw);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'v1-' + ('0000000' + h.toString(16)).slice(-8);
+}
+
+function loadLock() {
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (e) { rec = null; }
+  state.lockHash = (rec && typeof rec.hash === 'string' && rec.hash) ? rec.hash : pwHash(DEFAULT_PW);
+}
+
+function saveLock(pw) {
+  state.lockHash = pwHash(pw);
+  try { localStorage.setItem(LOCK_KEY, JSON.stringify({ hash: state.lockHash, at: Date.now() })); } catch (e) { /* 저장 못 하면 이번 실행에만 적용 */ }
+}
+
+function initLockGate() {
+  const gate = $('#lockGate');
+  if (!gate) { document.addEventListener('DOMContentLoaded', initLockGate); return; }
+  if (gate.dataset.ready) return;
+  gate.dataset.ready = '1';
+  const form = $('#lockForm'), input = $('#lockInput'), err = $('#lockErr');
+  loadLock();
+
+  const fail = (msg) => {
+    err.textContent = msg;
+    gate.classList.remove('shake');
+    void gate.offsetWidth;                 // 애니메이션을 다시 시작
+    gate.classList.add('shake');
+    input.value = '';
+    try { input.focus(); } catch (e) {}
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!v) { fail('암호를 입력해 주세요'); return; }
+    if (pwHash(v) === state.lockHash) unlockGate();
+    else fail('암호가 맞지 않습니다 · 다시 입력해 주세요');
+  });
+  input.addEventListener('input', () => { if (err.textContent) err.textContent = ''; });
+  try { input.focus(); } catch (e) {}
+  setTimeout(() => { try { if (!state.unlocked) input.focus(); } catch (e) {} }, 80);
+}
+
+function unlockGate() {  const gate = $('#lockGate');
+  state.unlocked = true;
+  const app = $('#app');
+  if (app) { app.removeAttribute('inert'); app.removeAttribute('aria-hidden'); }
+  if (gate) {
+    const err = $('#lockErr');
+    if (err) err.textContent = '';
+    gate.classList.remove('shake');
+    gate.classList.add('done');
+    setTimeout(() => { gate.hidden = true; gate.classList.remove('done'); }, 360);
+  }
+  if (previewMount && previewMount.paused) previewMount.resume();
+}
+
+/** 편집 스튜디오 → 시작 암호 변경 */
+function savePassword() {
+  const cur = el.pwCur.value.trim();
+  const np = el.pwNew.value.trim();
+  const np2 = el.pwNew2.value.trim();
+  const say = (t, kind) => { el.pwMsg.textContent = t; el.pwMsg.className = 'pwmsg ' + (kind || ''); };
+  if (!cur) { say('현재 암호를 입력해 주세요', 'err'); el.pwCur.focus(); return false; }
+  if (pwHash(cur) !== state.lockHash) { say('현재 암호가 맞지 않습니다', 'err'); el.pwCur.select(); return false; }
+  if (!np) { say('새 암호를 입력해 주세요 (1자 이상)', 'err'); el.pwNew.focus(); return false; }
+  if (np !== np2) { say('새 암호 확인이 일치하지 않습니다', 'err'); el.pwNew2.focus(); return false; }
+  saveLock(np);
+  el.pwForm.hidden = true;
+  if (el.btnEditPw.lastChild) el.btnEditPw.lastChild.textContent = '변경';
+  say('');
+  toast('시작 암호를 바꿨습니다 · 다음에 열 때 새 암호를 넣어 주세요');
+  return true;
 }
 
 /* =========================================================
@@ -431,15 +559,27 @@ function scaledCanvas(src, sw, sh, max) {
   return c;
 }
 
-/** 캔버스 → JPEG Blob (toBlob 은 비동기라 큰 사진에서도 메모리 피크가 낮다) */
-function canvasBlob(canvas, quality) {
+/** 캔버스 → Blob (toBlob 은 비동기라 큰 사진에서도 메모리 피크가 낮다) */
+function canvasToBlob(canvas, mime, quality) {
   return new Promise((resolve, reject) => {
     if (canvas.toBlob) {
-      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('이미지를 변환할 수 없습니다'))), 'image/jpeg', quality);
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('이미지를 변환할 수 없습니다'))), mime, quality);
     } else {
-      try { resolve(dataURLToBlob(canvas.toDataURL('image/jpeg', quality))); }
+      try { resolve(dataURLToBlob(canvas.toDataURL(mime, quality))); }
       catch (e) { reject(e); }
     }
+  });
+}
+function canvasBlob(canvas, quality) {
+  return canvasToBlob(canvas, 'image/jpeg', quality);
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = () => reject(new Error('이미지를 저장할 수 없습니다'));
+    fr.readAsDataURL(blob);
   });
 }
 
@@ -577,6 +717,7 @@ async function seedSamples() {
 }
 
 async function addFiles(fileList) {
+  if (!state.unlocked) return;   // 잠금 화면 뒤에서는 사진·파일이 들어오지 않게
   if (state.busy) { toast('사진을 준비하는 중입니다. 끝나면 다시 넣어 주세요'); return; }
   const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type));
   if (!files.length) { toast('사진 파일만 넣을 수 있습니다'); return; }
@@ -682,6 +823,113 @@ async function clearSamples() {
   buildSlides();
   refreshAll();
   toast('샘플을 비웠습니다 · 내 사진 ' + state.photos.length + '장');
+}
+
+/* =========================================================
+   7b. 로고 이미지 — 긴 변 400px 로 줄여 IndexedDB(meta 'logo')에 보관
+       PNG 은 알파를 그대로 살려 PNG 로, 불투명한 이미지는 JPEG 로 가볍게.
+   ========================================================= */
+async function prepareLogo(file) {
+  const isSvg = /svg/i.test(file.type || '') || /\.svg$/i.test(file.name || '');
+  const { img, url } = await decodeImage(file);
+  try {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('로고 크기를 읽을 수 없습니다');
+    // SVG 는 벡터라 늘려도 선명하다 — 긴 변을 400px 로 맞추고, 사진은 줄이기만 한다
+    const scale = isSvg ? LOGO_MAX / Math.max(w, h) : Math.min(1, LOGO_MAX / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.clearRect(0, 0, cw, ch);            // 투명 배경 보존
+    ctx.drawImage(img, 0, 0, cw, ch);
+
+    let alpha = true;
+    try {
+      const d = ctx.getImageData(0, 0, cw, ch).data;
+      alpha = false;
+      for (let i = 3; i < d.length; i += 4) { if (d[i] < 248) { alpha = true; break; } }
+    } catch (e) { alpha = true; }           // 픽셀을 읽지 못하면 투명으로 보고 PNG 유지
+
+    const blob = await canvasToBlob(c, alpha ? 'image/png' : 'image/jpeg', alpha ? undefined : 0.9);
+    const data = await blobToDataURL(blob);
+    c.width = 1; c.height = 1;
+    return {
+      data, w: cw, h: ch, name: file.name || 'logo',
+      mime: blob.type || (alpha ? 'image/png' : 'image/jpeg'),
+      bytes: blob.size, alpha, at: Date.now()
+    };
+  } finally {
+    img.removeAttribute('src');
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function setLogoFile(file) {
+  if (!file) return;
+  const okType = /^image\//.test(file.type || '') || /\.(png|jpe?g|webp|svg)$/i.test(file.name || '');
+  if (!okType) { toast('이미지 파일만 로고로 넣을 수 있습니다'); return; }
+  try {
+    const rec = await prepareLogo(file);
+    state.logo = rec;
+    await dbPut('meta', { key: 'logo', value: rec });
+    refreshLogoUI();
+    updateLogoOverlay();
+    toast('로고를 넣었습니다 · ' + rec.w + ' × ' + rec.h + 'px');
+  } catch (e) {
+    toast('로고 이미지를 넣지 못했습니다' + (e && e.message ? ' — ' + e.message : ''));
+  }
+}
+
+async function loadLogo() {
+  try {
+    const row = await dbGet('meta', 'logo');
+    const v = row && row.value ? row.value : null;
+    state.logo = v && v.data ? v : null;
+  } catch (e) { state.logo = null; }
+}
+
+async function removeLogo() {
+  state.logo = null;
+  await dbDel('meta', 'logo');
+  refreshLogoUI();
+  updateLogoOverlay();
+  toast('로고를 지웠습니다');
+}
+
+/** 로고 겹 — 미리보기·전체화면 캔버스마다 하나씩 만든다(이미지는 로고가 있을 때만 붙인다) */
+function logoNode() {
+  const box = document.createElement('div');
+  box.className = 'logo-layer';
+  return box;
+}
+
+function updateLogoOverlay() {
+  const s = state.settings;
+  const shown = !!(s.logoOn && state.logo && state.logo.data);
+  $$('.logo-layer').forEach(box => {
+    let img = box.querySelector('img');
+    if (!shown) {
+      box.classList.remove('show');
+      box.removeAttribute('style');
+      if (img) img.remove();            // 빈 <img> 는 깨진 그림으로 잡히므로 아예 빼 둔다
+      return;
+    }
+    if (!img) {
+      img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      box.appendChild(img);
+    }
+    if (img.getAttribute('src') !== state.logo.data) img.src = state.logo.data;
+    box.className = 'logo-layer show pos-' + (LOGO_POS.includes(s.logoPos) ? s.logoPos : 'tr');
+    box.style.width = s.logoScale + 'cqw';
+  });
 }
 
 /* =========================================================
@@ -801,6 +1049,8 @@ class Slideshow {
       this.host.appendChild(n);
       this.nodes.push(n);
     });
+    this.host.appendChild(logoNode());   // 자막·사진과 함께 로고 겹도 다시 붙인다
+    updateLogoOverlay();
     if (!keepIndex) this.idx = 0;
     this.hotIdx = null;
     if (!slides.length) { this.stopTimers(); this.onIndex && this.onIndex(0, 0); return; }
@@ -911,6 +1161,7 @@ function applyHostStyles() {
     h.style.setProperty('--gap', gap);
     h.style.setProperty('--cellbg', s.bg);
     h.style.setProperty('--dur', dur);
+    h.style.setProperty('--capScale', String(Number(s.captionScale) || 1));
   });
 
   el.specVal.textContent = r.spec;
@@ -1215,6 +1466,7 @@ function renderSettingsUI() {
     : '잘라서 채우되 <b>늘리거나 찌그러지지 않습니다</b>';
 
   $$('.tg[data-tg="caption"]').forEach(t => t.classList.toggle('on', s.caption));
+  $$('.tg[data-tg="logo"]').forEach(t => t.classList.toggle('on', s.logoOn));
   $$('.tg[data-tg="brightness"]').forEach(t => t.classList.toggle('on', s.brightness));
   $$('.tg[data-tg="loop"]').forEach(t => t.classList.toggle('on', s.loop));
   $$('.tg[data-tg="coverFill"]').forEach(t => t.classList.toggle('on', s.fit === 'cover'));
@@ -1223,8 +1475,45 @@ function renderSettingsUI() {
   if (document.activeElement !== el.capKicker) el.capKicker.value = s.kicker;
   if (document.activeElement !== el.capTitle) el.capTitle.value = s.title;
 
+  // 자막 글씨 크기
+  const cs = Number(s.captionScale) || 1;
+  $$('[data-seg="captionScale"] button').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.val) - cs) < 0.001));
+  if (el.capScaleV) el.capScaleV.textContent = capScaleLabel(cs);
+
+  refreshLogoUI();
+
   el.loopRow.classList.toggle('off', !s.loop);
   updateChips();
+}
+
+/** 로고 설정(미리보기·이름·버튼 상태)을 화면에 맞춘다 */
+function refreshLogoUI() {
+  const s = state.settings, L = state.logo;
+  if (el.logoPrev) {
+    el.logoPrev.innerHTML = '';
+    if (L && L.data) {
+      const im = document.createElement('img');
+      im.src = L.data;
+      im.alt = '로고 미리보기';
+      el.logoPrev.appendChild(im);
+    } else {
+      el.logoPrev.innerHTML = '<svg width="16" height="16"><use href="#i-image"/></svg>';
+    }
+  }
+  if (el.logoName) el.logoName.textContent = (L && L.data) ? (L.name || '로고') : '로고 없음';
+  if (el.logoDim) {
+    el.logoDim.textContent = (L && L.data)
+      ? L.w + ' × ' + L.h + 'px · ' + Math.max(1, Math.round((L.bytes || 0) / 1024)) + 'KB · ' + (L.alpha === false ? 'JPG' : 'PNG')
+      : 'PNG 투명 배경 권장 · 최대 400px로 줄여 저장';
+  }
+  if (el.btnLogoDel) el.btnLogoDel.disabled = !(L && L.data);
+  if (el.logoAdv) el.logoAdv.hidden = !(L && L.data);
+  if (el.logoBox) el.logoBox.classList.toggle('off', !s.logoOn);
+  $$('[data-seg="logoPos"] button').forEach(b => b.classList.toggle('on', b.dataset.val === s.logoPos));
+  if (el.logoScaleRange) {
+    setRange(el.logoScaleRange, s.logoScale, 4, 26);
+    el.logoScaleV.textContent = s.logoScale + '% · ' + logoRealSize(s.logoScale);
+  }
 }
 
 function setRange(input, val, min, max) {
@@ -1399,7 +1688,8 @@ function wire() {
       const key = box.dataset.seg;
       const val = b.dataset.val;
       if (val == null) return;
-      state.settings[key] = key === 'gap' || key === 'duration' ? Number(val) : val;
+      const numeric = key === 'gap' || key === 'duration' || key === 'captionScale' || key === 'logoScale';
+      state.settings[key] = numeric ? Number(val) : val;
       saveSettings();
       const needsRebuild = (key === 'mode' || key === 'perSlide' || key === 'ratio');
       if (key === 'perSlide' && val !== 'auto') state.fixedPattern = null;
@@ -1423,6 +1713,7 @@ function wire() {
       const k = t.dataset.tg;
       const s = state.settings;
       if (k === 'caption') { s.caption = !s.caption; }
+      else if (k === 'logo') { s.logoOn = !s.logoOn; }
       else if (k === 'brightness') { s.brightness = !s.brightness; }
       else if (k === 'loop') { s.loop = !s.loop; }
       else if (k === 'coverFill') { s.fit = s.fit === 'cover' ? 'contain' : 'cover'; }
@@ -1484,6 +1775,50 @@ function wire() {
   };
   el.capKicker.addEventListener('input', onCap);
   el.capTitle.addEventListener('input', onCap);
+
+  // 로고 이미지
+  el.logoInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) setLogoFile(f);
+  });
+  el.btnLogoAdd.addEventListener('click', () => el.logoInput.click());
+  el.btnLogoDel.addEventListener('click', () => {
+    if (!state.logo) { toast('넣어 둔 로고가 없습니다'); return; }
+    removeLogo();
+  });
+
+  let rafLogo = 0;
+  el.logoScaleRange.addEventListener('input', () => {
+    state.settings.logoScale = clamp(Number(el.logoScaleRange.value) || 10, 4, 26);
+    setRange(el.logoScaleRange, state.settings.logoScale, 4, 26);
+    el.logoScaleV.textContent = state.settings.logoScale + '% · ' + logoRealSize(state.settings.logoScale);
+    cancelAnimationFrame(rafLogo);
+    rafLogo = requestAnimationFrame(() => { saveSettings(); updateLogoOverlay(); });
+  });
+
+  // 시작 암호 변경
+  el.btnEditPw.addEventListener('click', () => {
+    const open = el.pwForm.hidden;
+    el.pwForm.hidden = !open;
+    el.btnEditPw.lastChild.textContent = open ? '닫기' : '변경';
+    if (open) {
+      el.pwMsg.textContent = '';
+      el.pwMsg.className = 'pwmsg';
+      el.pwCur.value = '';
+      el.pwNew.value = '';
+      el.pwNew2.value = '';
+      el.pwCur.focus();
+    }
+  });
+  el.btnPwCancel.addEventListener('click', () => {
+    el.pwForm.hidden = true;
+    el.btnEditPw.lastChild.textContent = '변경';
+  });
+  [el.pwCur, el.pwNew, el.pwNew2].forEach(inp => {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); savePassword(); } });
+  });
+  el.btnPwSave.addEventListener('click', savePassword);
 
   // 설정 초기화
   el.btnResetSettings.addEventListener('click', () => {
@@ -1599,6 +1934,25 @@ function cacheEls() {
   el.captionInputs = $('#captionInputs');
   el.capKicker = $('#capKicker');
   el.capTitle = $('#capTitle');
+  el.capScaleV = $('#capScaleV');
+  el.logoInput = $('#logoInput');
+  el.logoBox = $('#logoBox');
+  el.logoPrev = $('#logoPrev');
+  el.logoName = $('#logoName');
+  el.logoDim = $('#logoDim');
+  el.logoAdv = $('#logoAdv');
+  el.btnLogoAdd = $('#btnLogoAdd');
+  el.btnLogoDel = $('#btnLogoDel');
+  el.logoScaleRange = $('#logoScaleRange');
+  el.logoScaleV = $('#logoScaleV');
+  el.btnEditPw = $('#btnEditPw');
+  el.pwForm = $('#pwForm');
+  el.pwCur = $('#pwCur');
+  el.pwNew = $('#pwNew');
+  el.pwNew2 = $('#pwNew2');
+  el.pwMsg = $('#pwMsg');
+  el.btnPwSave = $('#btnPwSave');
+  el.btnPwCancel = $('#btnPwCancel');
   el.loopRow = $('.looprow');
   el.btnAdd = $('#btnAdd');
   el.btnAdd2 = $('#btnAdd2');
@@ -1674,6 +2028,11 @@ async function init() {
   } catch (e) {
     console.warn('사진을 불러오지 못했습니다:', e);
   }
+  try {
+    await loadLogo();
+  } catch (e) {
+    state.logo = null;
+  }
 
   state.order = state.photos.map(p => p.id);
   buildSlides();
@@ -1687,11 +2046,14 @@ async function init() {
   renderSummary();
   updateChips();
   updateEmpty();
+  refreshLogoUI();
+  if (!state.unlocked) previewMount.pause();   // 잠금 화면 뒤에서는 미리보기를 멈춰 둔다
   state.ready = true;
   requestAnimationFrame(updateZoom);
   if (!db) setTimeout(() => toast('이 브라우저에서는 사진을 저장하지 못해, 창을 닫으면 넣은 사진이 사라집니다'), 1400);
 }
 
+initLockGate();   // 잠금은 사진을 불러오기 전에 먼저 살아 있어야 한다
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 
