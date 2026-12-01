@@ -11,6 +11,8 @@
   var state = null;
   var listeners = [];
   var memoryOnly = false;
+  var adapter = null;   // 실시간 동기화 어댑터(sync.js) — 저장 때마다 변경분을 서버로 보낸다
+  var applying = false; // 서버에서 받은 변경을 적용하는 중이면 되돌려 보내지 않는다
 
   /* ---------------------------------------------------------------- utils */
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -61,7 +63,11 @@
     listeners.slice().forEach(function (fn) { try { fn(state); } catch (e) {} });
   }
 
-  function save() { write(); notify(); }
+  function save() {
+    write();
+    if (adapter && !applying) { try { adapter.local(state); } catch (e) { try { console.warn('sync', e); } catch (e2) {} } }
+    notify();
+  }
 
   global.addEventListener('storage', function (e) {
     if (e.key === KEY && e.newValue) {
@@ -100,7 +106,9 @@
     (ev.participants || []).forEach(function (p) { if (p.id === pid || p.regno === pid) found = p; });
     return found;
   }
+  var logSeq = 0;
   function log(ev, entry) {
+    entry.id = entry.id || ('l' + Date.now().toString(36) + (logSeq++).toString(36));
     entry.at = entry.at || iso();
     entry.by = entry.by || (state.session && state.session.user) || 'Church';
     ev.logs = ev.logs || [];
@@ -766,6 +774,15 @@
     login: login, logout: logout, session: session, setPassword: setPassword, passwordChanged: passwordChanged,
     subscribe: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     save: save, notify: notify,
+    /* 실시간 동기화 연결점 */
+    setAdapter: function (a) { adapter = a; },
+    remote: function (fn) {
+      applying = true;
+      try { fn(state); } catch (e) { try { console.warn('remote', e); } catch (e2) {} }
+      applying = false;
+      write(); notify();
+    },
+    isApplying: function () { return applying; },
     Format: null
   };
 })(window);

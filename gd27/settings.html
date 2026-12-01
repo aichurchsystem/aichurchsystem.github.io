@@ -18,6 +18,7 @@
         <p class="sub">계정·권한, QR 재발급, 객실·배부 품목, 데이터 백업과 초기화를 관리합니다.</p>
       </div>
       <div class="top-r">
+        <span class="live-mini" data-live><i></i><span data-live-text>연결 중…</span></span>
         <a class="btn" href="p6.html" style="text-decoration:none"><svg class="ic"><use href="#i-building"/></svg>행사 관리</a>
         <button class="btn dark" id="backupBtn"><svg class="ic"><use href="#i-dl"/></svg>백업 내려받기</button>
       </div>
@@ -106,6 +107,11 @@
 
 <script src="assets/js/seed.js"></script>
 <script src="assets/js/store.js"></script>
+<script defer src="assets/vendor/firebase-app-compat.js"></script>
+<script defer src="assets/vendor/firebase-auth-compat.js"></script>
+<script defer src="assets/vendor/firebase-firestore-compat.js"></script>
+<script defer src="assets/js/firebase-config.js"></script>
+<script defer src="assets/js/sync.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/settings.js"></script>
 </body>

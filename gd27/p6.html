@@ -18,6 +18,7 @@
         <p class="sub">행사마다 명단·객실·조·기록이 따로 저장됩니다. 새 행사를 만들어도 접수·배부·카드키 화면은 그대로 씁니다.</p>
       </div>
       <div class="top-r">
+        <span class="live-mini" data-live><i></i><span data-live-text>연결 중…</span></span>
         <div class="evpick">
           <span>현재 행사</span>
           <select class="fin" id="evPick" aria-label="현재 행사"></select>
@@ -201,6 +202,11 @@
 <script src="assets/vendor/qrcode.js"></script>
 <script src="assets/vendor/xlsx.min.js"></script>
 <script src="assets/js/store.js"></script>
+<script defer src="assets/vendor/firebase-app-compat.js"></script>
+<script defer src="assets/vendor/firebase-auth-compat.js"></script>
+<script defer src="assets/vendor/firebase-firestore-compat.js"></script>
+<script defer src="assets/js/firebase-config.js"></script>
+<script defer src="assets/js/sync.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/p6.js"></script>
 </body>

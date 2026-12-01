@@ -18,6 +18,7 @@
         <p class="sub">QR 스캔과 수동 검색으로 출석을 처리하고, 조와 객실 카드키를 배정합니다.</p>
       </div>
       <div class="top-r">
+        <span class="live-mini" data-live><i></i><span data-live-text>연결 중…</span></span>
         <label class="search">
           <svg class="ic"><use href="#i-search"/></svg>
           <input id="q" placeholder="이름 · 등록번호 · 연락처 검색" autocomplete="off">
@@ -74,6 +75,11 @@
 
 <script src="assets/js/seed.js"></script>
 <script src="assets/js/store.js"></script>
+<script defer src="assets/vendor/firebase-app-compat.js"></script>
+<script defer src="assets/vendor/firebase-auth-compat.js"></script>
+<script defer src="assets/vendor/firebase-firestore-compat.js"></script>
+<script defer src="assets/js/firebase-config.js"></script>
+<script defer src="assets/js/sync.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/p3.js"></script>
 </body>

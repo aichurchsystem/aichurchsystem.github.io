@@ -18,6 +18,7 @@
         <p class="sub">시간대별 출석, 노회별 인원, 객실 사용률, 배부·카드키 지급률을 한눈에 봅니다.</p>
       </div>
       <div class="top-r">
+        <span class="live-mini" data-live><i></i><span data-live-text>연결 중…</span></span>
         <button class="btn" id="dlBtn"><svg class="ic"><use href="#i-dl"/></svg>전체 결과 내려받기</button>
         <a class="btn dark" href="p3.html" style="text-decoration:none"><svg class="ic"><use href="#i-users"/></svg>접수팀으로</a>
       </div>
@@ -51,6 +52,11 @@
 
 <script src="assets/js/seed.js"></script>
 <script src="assets/js/store.js"></script>
+<script defer src="assets/vendor/firebase-app-compat.js"></script>
+<script defer src="assets/vendor/firebase-auth-compat.js"></script>
+<script defer src="assets/vendor/firebase-firestore-compat.js"></script>
+<script defer src="assets/js/firebase-config.js"></script>
+<script defer src="assets/js/sync.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/stats.js"></script>
 </body>

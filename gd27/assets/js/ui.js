@@ -363,7 +363,7 @@
       html += '<div class="brand"><img class="emb" src="assets/img/emblem-white.png" alt="대한예수교장로회총회">' +
         '<div class="org"><b>' + esc(ev.org || '대한예수교장로회총회') + '</b><span>' + esc(ev.dept || '교육부') + '</span></div></div>';
       html += '<div class="ev"><b>' + esc(ev.name) + '</b><span>' + esc(ev.period || '') + ' · ' + esc(ev.place || '') + '</span>' +
-        '<span class="live2"><i></i>실시간 연결됨</span></div>';
+        '<span class="live2" data-live><i></i><span data-live-text>연결 중…</span></span></div>';
       NAV.forEach(function (g) {
         html += '<p class="nav-t">' + g.group + '</p>';
         g.items.forEach(function (it) {
@@ -376,6 +376,17 @@
         '<div><b>' + esc(sess ? sess.user : '로그인 필요') + '</b><span>관리자 권한</span></div>' +
         '<button class="logout" title="로그아웃" aria-label="로그아웃">' + ic('logout') + '</button></div>';
       el.innerHTML = html;
+      if (global.Sync && global.Sync.paint) global.Sync.paint();
+      // 화면을 옮기기 전에 아직 서버로 못 올라간 기록을 먼저 보낸다(기록 유실 방지)
+      Array.prototype.forEach.call(el.querySelectorAll('a.nav'), function (a) {
+        a.addEventListener('click', function (e) {
+          if (!global.Sync || !global.Sync.settled) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+          e.preventDefault();
+          var href = a.getAttribute('href');
+          global.Sync.settled(1200).then(function () { location.href = href; });
+        });
+      });
       var lo = el.querySelector('.logout');
       if (lo) lo.onclick = function () {
         confirmBox('로그아웃하시겠습니까?', { ok: '로그아웃' }).then(function (ok) {

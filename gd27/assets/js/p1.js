@@ -134,6 +134,9 @@
     var res = Store.checkIn(matched.id, { source: '참가자 직접' });
     if (!res.ok) { UI.toast('출석 등록에 실패했습니다. 데스크에 알려 주세요.', 'warn'); return; }
     var p = res.p;
-    location.href = 'p2.html?id=' + encodeURIComponent(p.regno);
+    var go = function () { location.href = 'p2.html?id=' + encodeURIComponent(p.regno); };
+    // 서버에 기록이 올라간 것을 확인한 뒤 패스 화면으로 넘어간다(최대 2초 기다림)
+    setGo(false, '등록 중…');
+    if (window.Sync && Sync.settled) Sync.settled(2000).then(go, go); else go();
   });
 })();
