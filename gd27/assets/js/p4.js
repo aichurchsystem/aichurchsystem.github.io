@@ -76,7 +76,7 @@
     var regMates = mates.filter(function (m) { return m.attended; });
     var offMates = mates.filter(function (m) { return !m.attended; });
     var leftMates = mates.filter(function (m) { return m.attended && !m.gifted; });
-    var leftAll = rm.list.filter(function (m) { return (m.attended || m.me) && !m.gifted; }).length;
+    var leftAll = rm.list.filter(function (m) { return m.attended && !m.gifted; }).length;   // 본인도 등록완료일 때만
     var room = rm.room;
 
     var mateBox = '';
@@ -220,8 +220,7 @@
   /* 등록완료 룸메이트 전원(본인 포함) 수령 */
   function giveAll(p) {
     var rm = Store.roommatesOf(p.id, ev);
-    var ids = rm.list.filter(function (m) { return m.attended || m.me; })
-      .filter(function (m) { return !m.gifted; })
+    var ids = rm.list.filter(function (m) { return m.attended && !m.gifted; })
       .map(function (m) { return m.p.id; });
     var off = rm.list.filter(function (m) { return !m.attended; });
     if (!ids.length) { UI.toast('처리할 룸메이트가 없습니다', 'warn'); return; }
