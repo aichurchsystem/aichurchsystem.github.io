@@ -10,6 +10,22 @@
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
+<!-- 구형 브라우저(IE)로 열렸을 때만 보이는 안내 — 앱 스크립트가 실행되지 않는 환경 -->
+<div id="browserNotice">
+  <div class="bn-ico">!</div>
+  <div class="bn-t">이 브라우저에서는 열리지 않습니다</div>
+  <div class="bn-s"><b>Microsoft Edge</b> 또는 <b>Chrome</b> 으로 이 파일을 열어 주세요.<br>파일을 마우스 오른쪽 클릭 → <b>연결 프로그램</b> → Microsoft Edge</div>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  if (/Trident\/|MSIE /.test(ua)) {
+    var n = document.getElementById('browserNotice');
+    if (n) n.className = 'show';
+    document.title = '브라우저를 바꿔 주세요 — 모자이크 플레이어';
+  }
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
@@ -311,6 +327,14 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="uprog" id="uprog" hidden role="status" aria-live="polite">
+  <div class="uprog-h">
+    <span id="uprogT">사진 불러오는 중</span>
+    <span class="tnum"><b id="uprogN">0 / 0</b><i>·</i><em id="uprogPct">0%</em></span>
+  </div>
+  <div class="uprog-bar"><i id="uprogBar"></i></div>
+  <div class="uprog-s">한 장씩 화면용으로 줄여 저장합니다</div>
+</div>
 <div class="dropzone" id="dropzone"><div class="dz-inner"><svg width="30" height="30"><use href="#i-image"/></svg><div class="dz-t">여기에 사진을 놓으세요</div><div class="dz-s">여러 장을 한 번에 넣을 수 있습니다</div></div></div>
 
 <script src="assets/app.js"></script>

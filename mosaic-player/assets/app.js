@@ -82,53 +82,113 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
+/* 브라우저에 숨 돌릴 틈을 준다 — 무거운 사진을 이어서 처리할 때 메모리가 쌓이지 않게 */
+function breathe() {
+  return new Promise(resolve => {
+    const t = setTimeout(resolve, 24);
+    requestAnimationFrame(() => { clearTimeout(t); resolve(); });
+  });
+}
+
+/* 업로드 진행 표시 — 멈춘 것처럼 보이지 않게 장 수를 계속 새긴다 */
+let progressTimer = 0;
+function progressShow(label, i, total) {
+  const box = $('#uprog');
+  if (!box) return;
+  clearTimeout(progressTimer);
+  const pct = total ? Math.round((i / total) * 100) : 0;
+  box.hidden = false;
+  box.classList.add('show');
+  box.classList.remove('done');
+  progressLabel(label);
+  $('#uprogN').textContent = i + ' / ' + total;
+  $('#uprogPct').textContent = pct + '%';
+  $('#uprogBar').style.width = pct + '%';
+}
+function progressLabel(label) {
+  const t = $('#uprogT');
+  if (t && label) t.textContent = label;
+}
+function progressHide(delay = 0) {
+  const box = $('#uprog');
+  if (!box) return;
+  clearTimeout(progressTimer);
+  const hide = () => { box.classList.remove('show'); setTimeout(() => { box.hidden = true; }, 260); };
+  if (delay) progressTimer = setTimeout(hide, delay);
+  else hide();
+}
+
 /* =========================================================
    3. IndexedDB
    ========================================================= */
 const DB_NAME = 'mosaic-player';
 const DB_VER = 1;
 let db = null;
+/** IndexedDB를 쓰지 못하는 환경(일부 브라우저의 file:// 등)에서 쓰는 메모리 저장소.
+ *  저장에 실패한 항목도 여기에 남겨 이번 실행 동안은 그대로 보입니다. */
+const memStore = { photos: new Map(), meta: new Map() };
+const keyOf = (name) => (name === 'meta' ? 'key' : 'id');
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
+    if (!window.indexedDB) { reject(new Error('IndexedDB 미지원')); return; }
+    let req;
+    try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const d = req.result;
       if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => reject(req.error || new Error('IndexedDB 열기 실패'));
+    req.onblocked = () => reject(new Error('IndexedDB 차단됨'));
   });
 }
 const store = (name, mode = 'readonly') => db.transaction(name, mode).objectStore(name);
+const memRows = (name) => Array.from(memStore[name].values());
 
 function dbGetAll(name) {
-  return new Promise((res, rej) => {
-    const r = store(name).getAll();
-    r.onsuccess = () => res(r.result || []);
-    r.onerror = () => rej(r.error);
+  if (!db) return Promise.resolve(memRows(name));
+  return new Promise((res) => {
+    let r;
+    try { r = store(name).getAll(); } catch (e) { res(memRows(name)); return; }
+    r.onsuccess = () => {
+      const rows = r.result || [];
+      const k = keyOf(name);
+      const extra = memRows(name).filter(m => !rows.some(x => x[k] === m[k]));
+      res(rows.concat(extra));
+    };
+    r.onerror = () => res(memRows(name));
   });
 }
 function dbGet(name, key) {
-  return new Promise((res, rej) => {
-    const r = store(name).get(key);
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+  if (!db) return Promise.resolve(memStore[name].get(key));
+  return new Promise((res) => {
+    let r;
+    try { r = store(name).get(key); } catch (e) { res(memStore[name].get(key)); return; }
+    r.onsuccess = () => res(r.result !== undefined ? r.result : memStore[name].get(key));
+    r.onerror = () => res(memStore[name].get(key));
   });
 }
+/** 저장에 실패해도 메모리 사본으로 화면은 유지한다 */
 function dbPut(name, val) {
-  return new Promise((res, rej) => {
-    const r = store(name, 'readwrite').put(val);
-    r.onsuccess = () => res(val);
-    r.onerror = () => rej(r.error);
+  const keep = () => { memStore[name].set(val[keyOf(name)], val); };
+  if (!db) { keep(); return Promise.resolve(val); }
+  return new Promise((res) => {
+    let r;
+    try { r = store(name, 'readwrite').put(val); } catch (e) { keep(); res(val); return; }
+    r.onsuccess = () => { memStore[name].delete(val[keyOf(name)]); res(val); };
+    r.onerror = () => { keep(); res(val); };
   });
 }
 function dbDel(name, key) {
-  return new Promise((res, rej) => {
-    const r = store(name, 'readwrite').delete(key);
+  memStore[name].delete(key);
+  if (!db) return Promise.resolve();
+  return new Promise((res) => {
+    let r;
+    try { r = store(name, 'readwrite').delete(key); } catch (e) { res(); return; }
     r.onsuccess = () => res();
-    r.onerror = () => rej(r.error);
+    r.onerror = () => res();
   });
 }
 
@@ -147,6 +207,7 @@ const state = {
   filter: 'all',
   selection: new Set(),
   target: 'new',
+  busy: false,
   ready: false
 };
 
@@ -310,14 +371,26 @@ function buildSlides() {
 }
 
 /* =========================================================
-   7. 사진 처리
+   7. 사진 처리 — 원본은 그대로 들고 있지 않고
+      화면용(긴 변 1920px)과 썸네일(긴 변 360px)만 만들어 보관한다.
+      24MP(4000×6000) 사진도 디코딩·보관 메모리가 1/10 이하로 줄어든다.
    ========================================================= */
+const VIEW_MAX = 1920;            // 중앙 미리보기 · 전체화면에 쓰는 긴 변(px)
+const VIEW_QUALITY = 0.85;        // 화면용 JPEG 품질
+const THUMB_MAX = 360;            // 보관함 · 하단 스트립에 쓰는 긴 변(px)
+const THUMB_QUALITY = 0.72;       // 썸네일 JPEG 품질
+const KEEP_BYTES = 1.2 * 1024 * 1024;  // 이미 1920px 이하면서 이보다 가벼운 JPEG 은 다시 압축하지 않음
+
 function decodeImage(blob) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
     const img = new Image();
-    img.decoding = 'sync';
-    img.onload = () => resolve({ img, url });
+    img.decoding = 'async';
+    img.onload = () => {
+      const done = () => resolve({ img, url });
+      if (img.decode) img.decode().then(done, done);  // 디코딩이 끝난 뒤 캔버스로 옮긴다
+      else done();
+    };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽을 수 없습니다')); };
     img.src = url;
   });
@@ -332,55 +405,148 @@ function dataURLToBlob(dataURL) {
   return new Blob([u8], { type: mime });
 }
 
-/* 캔버스 toBlob 은 일부 환경에서 수 초 지연되므로 toDataURL 로 만든다 */
-function makeThumb(img, max = 560) {
-  const scale = Math.min(1, max / img.naturalWidth, max / img.naturalHeight);
+/** 원본을 긴 변 max 이하로 줄인 캔버스 */
+function scaledCanvas(src, sw, sh, max) {
+  const scale = Math.min(1, max / sw, max / sh);
   const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-  const ctx = c.getContext('2d');
+  c.width = Math.max(1, Math.round(sw * scale));
+  c.height = Math.max(1, Math.round(sh * scale));
+  const ctx = c.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  return dataURLToBlob(c.toDataURL('image/jpeg', 0.74));
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
 }
 
-async function addPhotoBlob(blob, name, opts = {}) {
+/** 캔버스 → JPEG Blob (toBlob 은 비동기라 큰 사진에서도 메모리 피크가 낮다) */
+function canvasBlob(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    if (canvas.toBlob) {
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('이미지를 변환할 수 없습니다'))), 'image/jpeg', quality);
+    } else {
+      try { resolve(dataURLToBlob(canvas.toDataURL('image/jpeg', quality))); }
+      catch (e) { reject(e); }
+    }
+  });
+}
+
+/** 원본 Blob → { view(1920px JPEG), thumb(360px JPEG), w, h }
+ *  끝나면 임시 ObjectURL 과 원본 디코딩을 바로 놓아준다. */
+async function preparePhoto(blob) {
   const { img, url } = await decodeImage(blob);
-  const w = img.naturalWidth, h = img.naturalHeight;
-  const thumb = makeThumb(img);
-  URL.revokeObjectURL(url);
-  const maxOrder = state.photos.reduce((m, p) => Math.max(m, p.order || 0), 0);
+  try {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('사진 크기를 읽을 수 없습니다');
+
+    let view, viewCanvas = null;
+    if (Math.max(w, h) > VIEW_MAX) {
+      viewCanvas = scaledCanvas(img, w, h, VIEW_MAX);
+      view = await canvasBlob(viewCanvas, VIEW_QUALITY);
+    } else if (blob.type === 'image/jpeg' && blob.size <= KEEP_BYTES) {
+      view = blob;                              // 이미 작고 가벼운 JPEG 은 그대로
+    } else {
+      viewCanvas = scaledCanvas(img, w, h, VIEW_MAX);
+      view = await canvasBlob(viewCanvas, 0.9);
+    }
+
+    const thumbCanvas = viewCanvas
+      ? scaledCanvas(viewCanvas, viewCanvas.width, viewCanvas.height, THUMB_MAX)
+      : scaledCanvas(img, w, h, THUMB_MAX);
+    const thumb = await canvasBlob(thumbCanvas, THUMB_QUALITY);
+
+    thumbCanvas.width = 1; thumbCanvas.height = 1;   // 캔버스 메모리 반환
+    viewCanvas = null;
+    return { view, thumb, w, h };
+  } finally {
+    img.removeAttribute('src');
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** 사진 순번은 한 번만 올라가도록 따로 센다(한 번에 여러 장을 넣을 때 순서가 겹치지 않게) */
+let orderSeq = 0;
+
+async function addPhotoBlob(blob, name, opts = {}) {
+  const { view, thumb, w, h } = await preparePhoto(blob);
   const rec = {
     id: opts.id || uid(),
     name: name || 'photo.jpg',
     w, h,
     orient: w >= h ? 'landscape' : 'portrait',
     sample: !!opts.sample,
-    order: maxOrder + 1,
+    order: ++orderSeq,
     addedAt: Date.now(),
-    original: blob,
+    view,
     thumb
   };
   await dbPut('photos', rec);
   return rec;
 }
 
+/** 예전 판(원본만 저장)으로 넣어 둔 사진을 화면용·썸네일로 줄여 다시 저장한다. */
+async function migratePhotos(rows) {
+  const old = rows.filter(r => !r.view && r.original);
+  if (!old.length) return rows;
+  progressShow('사진을 가볍게 정리하는 중', 0, old.length);
+  let done = 0;
+  for (const r of old) {
+    try {
+      const p = await preparePhoto(r.original);
+      const rec = { ...r, view: p.view, thumb: p.thumb, w: p.w || r.w, h: p.h || r.h };
+      delete rec.original;
+      await dbPut('photos', rec);
+      Object.assign(r, rec);
+    } catch (e) {
+      /* 줄이지 못한 사진은 원본으로 계속 보여 준다 */
+    }
+    progressShow('사진을 가볍게 정리하는 중', ++done, old.length);
+    await breathe();
+  }
+  progressHide();
+  return rows;
+}
+
 async function loadPhotos() {
-  const rows = await dbGetAll('photos');
+  const rows = await migratePhotos(await dbGetAll('photos'));
   rows.sort((a, b) => (a.order || 0) - (b.order || 0));
-  state.photos.forEach(p => {
+  const prev = new Map(state.photos.map(p => [p.id, p]));
+  const next = [];
+  rows.forEach(r => {
+    const view = r.view || r.original || null;   // 줄이지 못한 예전 사진은 원본으로
+    const thumb = r.thumb || view;
+    if (!view) return;
+    const old = prev.get(r.id);
+    const reuse = !!(old && old.view === view && old.thumb === thumb && old.url && old.thumbUrl);
+    if (reuse) prev.delete(r.id);                // 다시 쓰는 ObjectURL 은 해제하지 않는다
+    next.push({
+      id: r.id, name: r.name, w: r.w, h: r.h, orient: r.orient,
+      sample: !!r.sample, order: r.order, addedAt: r.addedAt,
+      view, thumb,
+      url: reuse ? old.url : URL.createObjectURL(view),
+      thumbUrl: reuse ? old.thumbUrl : URL.createObjectURL(thumb)
+    });
+  });
+  prev.forEach(p => {
     if (p.url) URL.revokeObjectURL(p.url);
     if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
   });
-  state.photos = rows.map(r => ({
-    id: r.id, name: r.name, w: r.w, h: r.h, orient: r.orient,
-    sample: !!r.sample, order: r.order, addedAt: r.addedAt,
-    original: r.original, thumb: r.thumb,
-    url: URL.createObjectURL(r.original),
-    thumbUrl: URL.createObjectURL(r.thumb)
-  }));
-  state.photoMap = new Map(state.photos.map(p => [p.id, p]));
+  state.photos = next;
+  state.photoMap = new Map(next.map(p => [p.id, p]));
+  orderSeq = next.reduce((m, p) => Math.max(m, p.order || 0), 0);
+}
+
+/* 오프라인 단일 파일 빌드는 샘플 사진을 window.MOSAIC_EMBEDDED 로 넣어 둔다 */
+const EMBEDDED = (typeof window !== 'undefined' && window.MOSAIC_EMBEDDED) || null;
+
+function sampleBlob(name) {
+  const d = EMBEDDED && EMBEDDED.photos ? EMBEDDED.photos[name] : null;
+  if (d) return Promise.resolve(dataURLToBlob(d));
+  return fetch('assets/photos/' + name)
+    .then(res => (res.ok ? res.blob() : null))
+    .catch(() => null);
 }
 
 async function seedSamples() {
@@ -390,9 +556,8 @@ async function seedSamples() {
   if (existing.length) { await dbPut('meta', { key: 'seeded', value: true }); return false; }
   for (const name of SAMPLE_FILES) {
     try {
-      const res = await fetch('assets/photos/' + name);
-      if (!res.ok) continue;
-      const blob = await res.blob();
+      const blob = await sampleBlob(name);
+      if (!blob) continue;
       await addPhotoBlob(blob, name, { sample: true });
     } catch (e) { /* 개별 샘플 실패는 건너뜀 */ }
   }
@@ -401,19 +566,42 @@ async function seedSamples() {
 }
 
 async function addFiles(fileList) {
+  if (state.busy) { toast('사진을 준비하는 중입니다. 끝나면 다시 넣어 주세요'); return; }
   const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type));
   if (!files.length) { toast('사진 파일만 넣을 수 있습니다'); return; }
-  toast(files.length + '장을 불러오는 중…');
-  let ok = 0, fail = 0;
-  for (const f of files) {
-    try { await addPhotoBlob(f, f.name); ok++; }
-    catch (e) { fail++; }
+
+  state.busy = true;
+  let ok = 0, fail = 0, firstError = '';
+  progressShow('사진 불러오는 중', 0, files.length);
+  try {
+    // 한 번에 1장씩 처리하고, 장마다 브라우저에 숨 돌릴 틈을 준다(Out of Memory 방지)
+    for (let i = 0; i < files.length; i++) {
+      try {
+        await addPhotoBlob(files[i], files[i].name);
+        ok++;
+      } catch (e) {
+        fail++;
+        if (!firstError) firstError = (files[i].name || '') + ' — ' + (e && e.message ? e.message : '읽을 수 없음');
+      }
+      progressShow('사진 불러오는 중', i + 1, files.length);
+      await breathe();
+    }
+  } finally {
+    state.busy = false;
   }
-  await loadPhotos();
-  state.order = shuffle(state.order.concat(state.photos.filter(p => !state.order.includes(p.id)).map(p => p.id)));
-  buildSlides();
-  refreshAll();
+
+  progressLabel('슬라이드를 만드는 중');
+  await breathe();
+  try {
+    await loadPhotos();
+    state.order = shuffle(state.order.concat(state.photos.filter(p => !state.order.includes(p.id)).map(p => p.id)));
+    buildSlides();
+    refreshAll();
+  } finally {
+    progressHide();
+  }
   toast(ok + '장을 넣었습니다' + (fail ? ` (${fail}장 실패)` : '') + ' · 슬라이드 ' + state.slides.length + '개');
+  if (fail) console.warn('넣지 못한 사진:', firstError);
 }
 
 async function removePhoto(id) {
@@ -449,6 +637,21 @@ async function clearSamples() {
 /* =========================================================
    8. 슬라이드 렌더링
    ========================================================= */
+/** 슬라이드 한 장이 쓰는 해상도를 바꾼다.
+ *  지금 보이는 슬라이드(와 방금 넘어온 슬라이드)만 1920px, 나머지는 360px 썸네일.
+ *  사진 100장을 넣어도 동시에 디코딩되는 원본 크기 이미지는 한 슬라이드(3~6장)뿐이다. */
+function setSlideQuality(node, hot) {
+  if (!node) return;
+  node.querySelectorAll('.cell img').forEach(img => {
+    const want = hot ? '1' : '0';
+    if (img.dataset.hot === want) return;
+    const src = hot ? img.dataset.full : img.dataset.thumb;
+    if (!src) return;
+    img.dataset.hot = want;
+    img.src = src;
+  });
+}
+
 function slideNode(slide, index) {
   const s = state.settings;
   const pat = PATTERNS[slide.pattern] || PATTERNS.p2;
@@ -471,7 +674,10 @@ function slideNode(slide, index) {
     cell.className = 'cell';
     cell.style.gridArea = letters[k] || 'auto';
     const img = document.createElement('img');
-    img.src = p.url;
+    img.dataset.full = p.url || p.thumbUrl || '';
+    img.dataset.thumb = p.thumbUrl || p.url || '';
+    img.src = img.dataset.thumb;   // 처음에는 가벼운 썸네일로 두고, 보이는 슬라이드만 원본급으로 올린다
+    img.dataset.hot = '0';
     img.alt = '';
     img.decoding = 'async';
     img.draggable = false;
@@ -532,27 +738,42 @@ class Slideshow {
     this.remain = 6000;
     this.t0 = performance.now();
     this.nodes = [];
+    this.hotIdx = null;
+    this.coolTimer = 0;
   }
   render(keepIndex = true) {
     const slides = state.slides;
     this.host.innerHTML = '';
     this.nodes = [];
+    clearTimeout(this.coolTimer);
     slides.forEach((s, i) => {
       const n = slideNode(s, i);
       this.host.appendChild(n);
       this.nodes.push(n);
     });
     if (!keepIndex) this.idx = 0;
+    this.hotIdx = null;
     if (!slides.length) { this.stopTimers(); this.onIndex && this.onIndex(0, 0); return; }
     this.idx = clamp(this.idx, 0, slides.length - 1);
     this.apply();
     this.restart(true);
   }
   apply() {
+    const prev = this.hotIdx;
     this.nodes.forEach((n, i) => {
       n.classList.toggle('is-active', i === this.idx);
       n.classList.toggle('is-prev', i < this.idx);
+      // 방금 넘어온 슬라이드는 전환 효과가 끝날 때까지 원본급으로 둔다
+      setSlideQuality(n, i === this.idx || i === prev);
     });
+    this.hotIdx = this.idx;
+    clearTimeout(this.coolTimer);
+    if (prev != null && prev !== this.idx) {
+      this.coolTimer = setTimeout(() => {
+        const n = this.nodes[prev];
+        if (n && !n.classList.contains('is-active')) setSlideQuality(n, false);
+      }, 1000);
+    }
     this.onIndex && this.onIndex(this.idx, state.slides.length);
   }
   go(i) {
@@ -688,7 +909,7 @@ function renderStrip() {
     const letters = lettersOf(pat);
     const cells = sl.photos.map((pid, k) => {
       const p = state.photoMap.get(pid);
-      return `<i style="grid-area:${letters[k]}">${p ? `<img src="${p.thumbUrl}" alt="">` : ''}</i>`;
+      return `<i style="grid-area:${letters[k]}">${p ? `<img src="${p.thumbUrl}" alt="" loading="lazy" decoding="async">` : ''}</i>`;
     }).join('');
     html += `<button class="thumb" data-slide="${i}" title="${i + 1}번 슬라이드">
       <div class="mini" style="grid-template-columns:${g.cols};grid-template-rows:${g.rows};grid-template-areas:${areasAttr(pat)}">
@@ -793,7 +1014,7 @@ function renderPool() {
     const gi = state.photos.indexOf(p);
     const on = state.selection.has(p.id);
     html += `<div class="pitem ${on ? 'on' : ''}" data-id="${p.id}" role="button" tabindex="0" aria-pressed="${on}">
-      <img src="${p.thumbUrl}" alt="${esc(p.name)}">
+      <img src="${p.thumbUrl}" alt="${esc(p.name)}" loading="lazy" decoding="async">
       <span class="badge ${p.orient === 'portrait' ? 'p' : ''}">${p.orient === 'portrait' ? '세로' : '가로'}</span>
       <span class="idx tnum">${String(gi + 1).padStart(2, '0')}</span>
       ${p.sample ? '<span class="smp">샘플</span>' : ''}
@@ -1385,11 +1606,15 @@ async function init() {
 
   try {
     db = await openDB();
+  } catch (e) {
+    db = null;
+    console.warn('저장소를 열지 못해 메모리에만 보관합니다:', e);
+  }
+  try {
     await seedSamples();
     await loadPhotos();
   } catch (e) {
-    console.warn('저장소를 열지 못했습니다:', e);
-    toast('브라우저 저장소를 열지 못했습니다. 사진은 이번 실행에만 유지됩니다.');
+    console.warn('사진을 불러오지 못했습니다:', e);
   }
 
   state.order = state.photos.map(p => p.id);
@@ -1406,6 +1631,7 @@ async function init() {
   updateEmpty();
   state.ready = true;
   requestAnimationFrame(updateZoom);
+  if (!db) setTimeout(() => toast('이 브라우저에서는 사진을 저장하지 못해, 창을 닫으면 넣은 사진이 사라집니다'), 1400);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
