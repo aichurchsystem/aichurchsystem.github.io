@@ -131,7 +131,7 @@
 
   $('go').addEventListener('click', function () {
     if (!matched) return;
-    var res = Store.checkIn(matched.id);
+    var res = Store.checkIn(matched.id, { source: '참가자 직접' });
     if (!res.ok) { UI.toast('출석 등록에 실패했습니다. 데스크에 알려 주세요.', 'warn'); return; }
     var p = res.p;
     location.href = 'p2.html?id=' + encodeURIComponent(p.regno);

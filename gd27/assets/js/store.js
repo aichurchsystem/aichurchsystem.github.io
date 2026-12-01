@@ -213,6 +213,7 @@
     if (p.attendedAt) return { ok: true, already: true, p: p };
     p.attendedAt = opts.at || iso();
     p.touchedAt = iso();
+    p.attendSource = opts.source || 'QR 스캔';
     if (!p.team) p.team = nextTeam(ev);
     var assigned = null;
     if (!p.room) {

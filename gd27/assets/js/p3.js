@@ -294,7 +294,7 @@
       }
       var roomId = document.getElementById('mnRoom').value;
       if (roomId) Store.setRoom(res.p.id, roomId);
-      var ci = Store.checkIn(res.p.id);
+      var ci = Store.checkIn(res.p.id, { source: '수동 접수' });
       m.close();
       selId = res.p.id;
       filter = 'all'; query = ''; $('q').value = '';
@@ -363,7 +363,7 @@
         msg.innerHTML = '명단에서 찾지 못했습니다: ' + UI.esc(raw);
         return;
       }
-      var res = Store.checkIn(p.id);
+      var res = Store.checkIn(p.id, { source: 'QR 스캔' });
       selId = p.id;
       modal.close();
       UI.toast(res.already ? p.name + ' 님은 이미 출석했습니다 (' + UI.fmtTime(p.attendedAt) + ')' : p.name + ' 출석 처리', res.already ? 'warn' : 'ok');
