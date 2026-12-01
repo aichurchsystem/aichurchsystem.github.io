@@ -543,7 +543,7 @@ class Slideshow {
       this.nodes.push(n);
     });
     if (!keepIndex) this.idx = 0;
-    if (!slides.length) { this.stopTimers(); return; }
+    if (!slides.length) { this.stopTimers(); this.onIndex && this.onIndex(0, 0); return; }
     this.idx = clamp(this.idx, 0, slides.length - 1);
     this.apply();
     this.restart(true);
@@ -825,7 +825,6 @@ function updatePoolFooter() {
 function applySelection() {
   const ids = Array.from(state.selection).filter(id => state.photoMap.has(id));
   if (!ids.length) { toast('반영할 사진을 먼저 선택해 주세요'); return; }
-  const ar = canvasAspect();
   let pat;
   if (ids.length === 1) pat = PATTERNS.p1;
   else {
@@ -834,8 +833,6 @@ function applySelection() {
   }
   const use = ids.slice(0, pat.count);
   const byArea = {};
-  const slots = slotList(pat, ar).sort((a, b) => Math.abs(Math.log(b.aspect)) - Math.abs(Math.log(a.aspect)));
-  const avail = use.slice();
   const pool = ids.map(id => state.photoMap.get(id));
   const picks = pickForSlots(pat, pool);
   picks.forEach(pk => { byArea[pk.slot.area] = pk.photo.id; });
@@ -1131,7 +1128,6 @@ function wire() {
       if (key === 'perSlide' && val !== 'auto') state.fixedPattern = null;
       if (needsRebuild) buildSlides();
       refreshViews({ mounts: true, strip: true, pool: key === 'ratio', presets: true, settings: true, summary: true });
-      if (key === 'mode' && val === 'single') { /* 한 장씩 */ }
     });
   });
 
@@ -1370,7 +1366,7 @@ async function init() {
 
   previewMount = new Slideshow(el.previewHost, {
     onIndex: (i, n) => {
-      el.previewIdx.textContent = `· 슬라이드 ${n ? i + 1 : 0} / ${n}`;
+      el.previewIdx.textContent = n ? `· 슬라이드 ${i + 1} / ${n}` : '· 슬라이드 없음';
       if (state.slides.length) markStripActive(i);
       renderSummary();
     },
