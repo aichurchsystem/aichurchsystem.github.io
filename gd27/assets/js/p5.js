@@ -5,7 +5,7 @@
   var filter = 'all';
   var query = '';
   var rpage = 0;
-  var RPAGE = 12;
+  var RPAGE = window.innerWidth < 720 ? 6 : 12;
 
   function $(id) { return document.getElementById(id); }
 

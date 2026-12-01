@@ -268,3 +268,28 @@ body.bright .members .ch{color:#33405c}
 .evpick .fin{background-color:#fff}
 .btn.sm.danger{background:var(--rose);border-color:var(--rose);color:#fff}
 .fgrid.three .f .fin{width:100%}
+
+/* 그리드 자식이 내용 때문에 넓어지지 않게 */
+.gift>section,.gift>aside,.work>section,.work>aside,.setwrap>*,.colstack>*{min-width:0}
+
+@media (max-width:1120px){
+  .side .me{position:static;margin-left:auto}
+  .side .me .logout{position:static;transform:none;margin-left:4px}
+}
+@media (max-width:720px){
+  .scanhead{flex-wrap:wrap;gap:6px}
+  .scanhead .cam{font-size:12.5px;height:22px}
+  .gift .scan{padding:10px!important}
+  .scanner,.scanner video{min-height:220px}
+  .endrow{flex-direction:column;align-items:stretch;gap:8px}
+  .ends{flex-wrap:wrap}
+  .searchbar{flex-wrap:wrap}
+  .searchbar .inp{flex:1 1 100%}
+  .searchbar .btn{flex:1}
+  .top-r .btn{flex:1;justify-content:center}
+  .top-r .search{flex:1 1 100%}
+  .filterrow{padding:8px 12px}
+  .chipf{height:30px;font-size:13px}
+  .kpi .v b{font-size:24px}
+  .stat .v b{font-size:22px}
+}
