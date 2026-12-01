@@ -135,6 +135,12 @@
     if (!res.ok) { UI.toast('출석 등록에 실패했습니다. 데스크에 알려 주세요.', 'warn'); return; }
     var p = res.p;
     var go = function () { location.href = 'p2.html?id=' + encodeURIComponent(p.regno); };
+    if (navigator.onLine === false) {
+      // 인터넷이 끊긴 상태에서는 화면을 넘기지 않는다(넘기면 오류 화면). 기록은 기기에 남고 연결되면 자동 전송된다.
+      setGo(true, '출석 체크 & 등록하기');
+      show('등록되었습니다 · ' + p.regno + '. 연결이 되면 접수 데스크에 자동으로 전달됩니다. 등록번호를 기억해 주세요.', 'ok');
+      return;
+    }
     // 서버에 기록이 올라간 것을 확인한 뒤 패스 화면으로 넘어간다(최대 2초 기다림)
     setGo(false, '등록 중…');
     if (window.Sync && Sync.settled) Sync.settled(2000).then(go, go); else go();

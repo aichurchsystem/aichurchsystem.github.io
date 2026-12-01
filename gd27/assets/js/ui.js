@@ -384,6 +384,10 @@
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
           e.preventDefault();
           var href = a.getAttribute('href');
+          if (global.navigator && global.navigator.onLine === false) {
+            toast('오프라인 상태입니다. 연결되면 화면을 옮길 수 있습니다.', 'warn');
+            return;
+          }
           global.Sync.settled(1200).then(function () { location.href = href; });
         });
       });
