@@ -159,6 +159,22 @@
     return r ? r.label : '';
   }
 
+  /* 방 호수 글자('파로스 804호', '804', '804호')로 객실 찾기 — 명단 업로드 때 쓴다 */
+  function roomByLabel(text, ev) {
+    ev = ev || cur();
+    var t = String(text || '').trim();
+    var d = digits(t);
+    if (!t || !d) return null;
+    var exact = null, loose = null;
+    var tail = d.length > 4 ? d.slice(-4) : d;
+    rooms(ev).forEach(function (r) {
+      var n = String(r.number);
+      if (d === n || tail === n || d === ('0' + n)) exact = exact || r;
+      else if (!loose && (d.slice(-3) === n.slice(-3) || t.indexOf(n) >= 0)) loose = r;
+    });
+    return exact || loose;
+  }
+
   function bestRoom(ev, p, excludeId) {
     var list = rooms(ev).filter(function (r) { return r.capacity > r.occupants.length && r.id !== excludeId; });
     if (!list.length) return null;
@@ -177,6 +193,32 @@
     }
     list.sort(function (a, b) { return score(b) - score(a); });
     return list[0];
+  }
+
+  /* ---------------------------------------------------------------- 룸메이트 · 선물 */
+  /* 선물(배부 품목)을 모두 받았는지 */
+  function giftsDone(p, ev) {
+    ev = ev || cur();
+    var total = (ev.gifts || []).length;
+    var n = p && p.gifts ? Object.keys(p.gifts).length : 0;
+    return total > 0 ? n >= total : n > 0;
+  }
+
+  /* 같은 객실에 배정된 사람들 — 나를 맨 위에 두고 이름순. 등록·선물 상태를 함께 돌려준다 */
+  function roommatesOf(pid, ev) {
+    ev = ev || cur();
+    var p = typeof pid === 'string' ? part(pid, ev) : pid;
+    if (!p) return { p: null, room: null, list: [] };
+    var r = p.room ? roomById(p.room, ev) : null;
+    if (!r) return { p: p, room: null, list: [] };
+    var list = r.occupants.slice().sort(function (a, b) {
+      if (a.id === p.id) return -1;
+      if (b.id === p.id) return 1;
+      return String(a.name).localeCompare(String(b.name), 'ko');
+    }).map(function (m) {
+      return { p: m, me: m.id === p.id, attended: !!m.attendedAt, gifted: giftsDone(m, ev) };
+    });
+    return { p: p, room: r, list: list };
   }
 
   /* ---------------------------------------------------------------- counts */
@@ -298,6 +340,37 @@
     log(ev, { action: opts.force ? '배부 강제 지급' : '배부', pid: p.id, to: (ev.gifts || []).map(function (g) { return g.name; }).join(' · ') });
     save();
     return { ok: true, p: p, at: at };
+  }
+
+  /* 여러 명(룸메이트 전원 등) 선물 수령을 한 번에 기록한다.
+     opts.includeUnregistered=false 이면 미등록(미출석) 참가자는 건너뛴다. */
+  function receiveGiftMany(pids, opts) {
+    opts = opts || {};
+    var ev = cur(), done = [], skipped = [], at = iso();
+    var by = (state.session && state.session.user) || 'Church';
+    (pids || []).forEach(function (pid) {
+      var p = part(pid, ev);
+      if (!p) { skipped.push({ id: pid, reason: 'notfound' }); return; }
+      if (!p.attendedAt && !opts.includeUnregistered) { skipped.push({ id: p.id, reason: 'notattended', p: p }); return; }
+      if (giftsDone(p, ev) && !opts.force) { skipped.push({ id: p.id, reason: 'duplicate', p: p }); return; }
+      p.gifts = p.gifts || {};
+      (ev.gifts || []).forEach(function (g) {
+        if (!p.gifts[g.id] || opts.force) p.gifts[g.id] = { at: at, by: by, forced: !!opts.force };
+      });
+      done.push(p);
+    });
+    if (done.length) {
+      var entry = {
+        action: opts.force ? '배부 강제 지급' : '배부',
+        pids: done.map(function (p) { return p.id; }),
+        to: done.length === 1 ? (ev.gifts || []).map(function (g) { return g.name; }).join(' · ')
+          : done.length + '명 · ' + done[0].name + ' 외 ' + (done.length - 1) + '명'
+      };
+      if (done.length === 1) entry.pid = done[0].id;   // undefined 필드는 서버에 못 보낸다
+      log(ev, entry);
+      save();
+    }
+    return { ok: done.length > 0, done: done, skipped: skipped, at: at };
   }
 
   function cancelGift(pid) {
@@ -664,7 +737,7 @@
   }
 
   function templateRows() {
-    return [{ '이름': '홍길동', '직분': '전도사', '노회': '서울강동노회', '교회': '은혜교회', '연락처': '010-0000-0000', '생년': '1990', '성별': '남' }];
+    return [{ '이름': '홍길동', '직분': '전도사', '노회': '서울강동노회', '교회': '은혜교회', '연락처': '010-0000-0000', '생년': '1990', '성별': '남', '객실': '파로스 804호' }];
   }
 
   function stats(ev) {
@@ -757,7 +830,8 @@
     data: function () { return state; },
     cur: cur, eventById: eventById, switchEvent: switchEvent,
     active: active, part: part, find: find, byPhone: byPhone, search: search,
-    counts: counts, giftCounts: giftCounts, rooms: rooms, roomById: roomById, roomLabel: roomLabel,
+    counts: counts, giftCounts: giftCounts, rooms: rooms, roomById: roomById, roomLabel: roomLabel, roomByLabel: roomByLabel,
+    giftsDone: giftsDone, roommatesOf: roommatesOf, receiveGiftMany: receiveGiftMany,
     teams: teams, teamName: teamName,
     checkIn: checkIn, cancelCheckIn: cancelCheckIn, setRoom: setRoom, autoAssignRooms: autoAssignRooms,
     receiveGift: receiveGift, cancelGift: cancelGift, receiveKey: receiveKey, cancelKey: cancelKey,

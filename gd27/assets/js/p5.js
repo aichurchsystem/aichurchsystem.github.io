@@ -101,7 +101,10 @@
         var cls = r.occupants.length === 0 ? 'unassigned' : full ? 'full' : 'part';
         var occ = r.occupants.length ? r.occupants.map(function (p) {
           var got = p.key && p.key.at;
-          return '<span data-pid="' + p.id + '" class="' + (got ? 'got' : '') + '" title="' + (got ? UI.fmtTime(p.key.at) + ' 수령' : '눌러서 카드키 수령 기록') + '">' + UI.esc(p.name) + '</span>';
+          var gift = p.gifts && Object.keys(p.gifts).length;
+          return '<span data-pid="' + p.id + '" class="' + (got ? 'got' : '') + (gift ? ' gift-ok' : '') + '" title="' +
+            (got ? UI.fmtTime(p.key.at) + ' 카드키 수령' : '눌러서 카드키 수령 기록') + ' · ' +
+            (gift ? UI.fmtTime(Object.values(p.gifts)[0].at) + ' 선물 수령' : '선물 미수령') + '">' + UI.esc(p.name) + '</span>';
         }).join('') : '<span class="empty" style="background:none;padding:0">배정 없음</span>';
         var first = r.occupants.filter(function (p) { return p.key && p.key.at; })
           .sort(function (a, b) { return a.key.at < b.key.at ? 1 : -1; })[0];
@@ -162,7 +165,8 @@
       '<div class="m-list">' + r.occupants.map(function (p) {
         var got = p.key && p.key.at;
         return '<div class="li' + (got ? ' sel' : '') + '"><div><b>' + UI.esc(p.name) + '</b>' +
-          '<div class="sub">' + Store.teamName(ev, p.team) + (got ? ' · ' + UI.fmtTime(p.key.at) + ' 수령' : ' · 미수령') + '</div></div>' +
+          '<div class="sub">' + Store.teamName(ev, p.team) + (got ? ' · ' + UI.fmtTime(p.key.at) + ' 카드키' : ' · 카드키 미수령') +
+          (p.gifts && Object.keys(p.gifts).length ? ' · 선물 수령' : ' · 선물 미수령') + '</div></div>' +
           '<button class="btn sm" data-k="' + p.id + '">' + (got ? '취소' : '수령 기록') + '</button></div>';
       }).join('') + '</div>';
     var m = UI.modal({

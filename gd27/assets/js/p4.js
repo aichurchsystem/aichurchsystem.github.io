@@ -1,4 +1,4 @@
-/* 04 스태프 · 배부 코너 — QR 확인·수령 기록 */
+/* 04 스태프 · 배부(선물) 코너 — QR 확인 · 룸메이트 전원 확인 · 수령 기록 */
 (function () {
   'use strict';
   var ev = Store.cur();
@@ -48,6 +48,20 @@
   /* ---------------------------------------------------------- result */
   function received(p) { return p.gifts && Object.keys(p.gifts).length > 0; }
 
+  function mateRowHTML(m) {
+    var x = m.p;
+    var eligible = m.attended && !m.gifted;
+    var box = '<input type="checkbox" class="rm-chk" data-pid="' + x.id + '"' +
+      (eligible ? ' checked' : ' disabled') + '>';
+    var tags = (m.attended ? '<span class="tag ok">등록</span>' : '<span class="tag warn">미등록</span>') +
+      (m.gifted ? '<span class="tag ok">선물 완료</span>' : '<span class="tag no">선물 전</span>');
+    return '<label class="rm' + (m.me ? ' me' : '') + (m.attended ? '' : ' off') + (m.gifted ? ' got' : '') + '">' +
+      box +
+      '<span class="nm">' + UI.esc(x.name) + (m.me ? '<em>나</em>' : '') + '</span>' +
+      '<span class="mt">' + UI.esc(x.presbytery || '') + '<br>' + UI.esc(UI.fmtPhone(x.phone) || '연락처 없음') + '</span>' +
+      '<span class="tags">' + tags + '</span></label>';
+  }
+
   function renderResult(p, opts) {
     opts = opts || {};
     current = p;
@@ -57,6 +71,43 @@
     var t = done ? Object.values(p.gifts)[0].at : null;
     var names = (ev.gifts || []).map(function (g) { return g.name; });
     var items = p.gifts ? Object.keys(p.gifts).length : 0;
+    var rm = Store.roommatesOf(p.id, ev);
+    var mates = rm.list.filter(function (m) { return !m.me; });
+    var regMates = mates.filter(function (m) { return m.attended; });
+    var offMates = mates.filter(function (m) { return !m.attended; });
+    var leftMates = mates.filter(function (m) { return m.attended && !m.gifted; });
+    var leftAll = rm.list.filter(function (m) { return (m.attended || m.me) && !m.gifted; }).length;
+    var room = rm.room;
+
+    var mateBox = '';
+    if (room) {
+      mateBox =
+        '<div class="rmates">' +
+        '<div class="rm-hd"><b>같은 방 룸메이트</b>' +
+        '<span>' + UI.esc(room.label) + ' · ' + rm.list.length + '명 · 등록 ' + (rm.list.length - offMates.length) + '명</span></div>' +
+        '<div class="rm-list">' + rm.list.map(mateRowHTML).join('') + '</div>' +
+        (leftMates.length
+          ? '<div class="rm-act"><button class="btn sm" id="selBtn">선택 인원 함께 수령</button>' +
+            '<span class="rm-cap">' + (offMates.length ? '미등록 ' + offMates.length + '명은 제외됩니다' : '체크된 룸메이트를 한 번에 처리') + '</span></div>'
+          : '<p class="rm-cap" style="padding:2px 0 0">룸메이트 전원이 이미 선물을 받았습니다.</p>') +
+        '</div>';
+    } else {
+      mateBox = '<div class="rmates"><div class="rm-hd"><b>같은 방 룸메이트</b><span>객실 미배정</span></div>' +
+        '<p class="rm-cap" style="padding:4px 0 0">접수팀에서 객실을 배정하면 룸메이트가 여기에 표시됩니다.</p></div>';
+    }
+
+    var bulkBtn = '';
+    if (room && (leftMates.length || offMates.length)) {
+      var allBlocked = !regMates.length;
+      bulkBtn = '<div class="act bulk"><div class="txt"><b>룸메이트 전원 선물 수령 완료</b>' +
+        '<span>' + (offMates.length
+          ? '등록완료 룸메이트 ' + regMates.length + '명 처리 · 미등록 ' + offMates.length + '명(' + UI.esc(offMates.map(function (m) { return m.p.name; }).join(', ')) + ') 제외'
+          : '같은 방 ' + rm.list.length + '명 전원을 한 번에 처리합니다') + '</span></div>' +
+        '<button class="bigbtn bulkbtn" id="allBtn"' + (allBlocked ? ' disabled' : '') + '>' +
+        '<svg class="ic"><use href="#i-users"/></svg>' +
+        (allBlocked ? '등록완료 룸메이트 없음' : '룸메이트 전원 수령 (' + leftAll + '명)') +
+        '</button></div>';
+    }
 
     w.innerHTML =
       '<div class="result' + (done ? ' locked' : '') + '">' +
@@ -66,24 +117,44 @@
       '<span class="pill ' + (done ? 'miss' : 'lime') + '">' + (done ? '수령 완료' : '미수령') + '</span></div>' +
       '<div class="info">' +
       '<div><span class="lbl">배부 품목</span><b>' + (names.length > 1 ? names[0] + ' 외 ' + (names.length - 1) + '종' : (names[0] || '품목 없음')) + '</b></div>' +
-      '<div><span class="lbl">구성</span><b>' + items + '종 세트</b></div>' +
+      '<div><span class="lbl">구성</span><b>' + names.length + '종 세트</b></div>' +
       '<div><span class="lbl">출석 시각</span><b>' + (p.attendedAt ? UI.fmtTime(p.attendedAt) + ' · 출석' : '미출석') + '</b></div>' +
-      '<div><span class="lbl">객실</span><b>' + (p.room ? UI.esc(Store.roomLabel(p.room, ev)) : '미배정') + '</b></div>' +
+      '<div><span class="lbl">객실</span><b>' + (room ? UI.esc(room.label) : '미배정') + '</b></div>' +
       '</div>' +
-      '<div class="act"><div class="txt"><b>' + (done ? '이미 배부 완료 · ' + UI.fmtTime(t) : '배부 완료 처리') + '</b>' +
+      mateBox +
+      '<div class="act"><div class="txt"><b>' + (done ? '본인 배부 완료 · ' + UI.fmtTime(t) : '본인 배부 완료 처리') + '</b>' +
       '<span>' + (done ? '중복 수령은 기본적으로 막힙니다. 필요하면 기록 보기에서 강제 지급하세요.' :
-        '버튼을 누르면 이 참가자에게 ' + UI.esc(names.join('·')) + ' 지급 완료로 기록됩니다.') + '</span></div>' +
+        '이 참가자에게 ' + UI.esc(names.join('·')) + ' 지급 완료로 기록됩니다.') + '</span></div>' +
       '<button class="bigbtn' + (done ? ' done' : '') + '" id="giveBtn"' + (done ? ' disabled' : '') + '>' +
-      '<svg class="ic"><use href="#i-' + (done ? 'check' : 'gift') + '"/></svg>' + (done ? '수령 완료 ' + UI.fmtTime(t) : '수령 완료') + '</button></div>' +
+      '<svg class="ic"><use href="#' + (done ? 'i-check' : 'i-gift') + '"/></svg>' + (done ? '수령 완료 ' + UI.fmtTime(t) : '본인 수령 완료') + '</button></div>' +
+      bulkBtn +
       '</div>';
 
     var gb = document.getElementById('giveBtn');
     if (gb && !done) gb.onclick = function () { give(p); };
 
+    var chks = w.querySelectorAll('.rm-chk');
+    Array.prototype.forEach.call(chks, function (c) {
+      c.addEventListener('change', updateSel);
+    });
+    var sel = document.getElementById('selBtn');
+    if (sel) sel.onclick = function () { giveSelected(p); };
+    var all = document.getElementById('allBtn');
+    if (all && !all.disabled) all.onclick = function () { giveAll(p); };
+    updateSel();
+
     if (done) {
       showDup(p);
     } else {
       $('dupBand').classList.add('hide');
+    }
+
+    function updateSel() {
+      var btn = document.getElementById('selBtn');
+      if (!btn) return;
+      var picked = Array.prototype.filter.call(w.querySelectorAll('.rm-chk'), function (c) { return c.checked && !c.disabled; });
+      btn.disabled = !picked.length;
+      btn.textContent = picked.length ? '선택 ' + picked.length + '명 함께 수령' : '선택 인원 함께 수령';
     }
   }
 
@@ -94,7 +165,7 @@
     band.innerHTML =
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6M12 17.2v.01"/></svg>' +
       '<div><b>이미 배부받은 참가자입니다</b>' +
-      '<span>' + UI.esc(p.name) + ' · ' + p.regno + ' · ' + UI.fmtTime(t.at) + ' 수령 (' + UI.esc(t.by || 'Church') + ')' + '</span>' +
+      '<span>' + UI.esc(p.name) + ' · ' + p.regno + ' · ' + UI.fmtTime(t.at) + ' 수령 (' + UI.esc(t.by || 'Church') + ')</span>' +
       '<div class="two"><button class="btn sm" id="dupLog">기록 보기</button>' +
       '<button class="btn sm danger" id="forceBtn">강제 지급 (2단계 확인)</button></div></div>';
     document.getElementById('dupLog').onclick = function () { showLog(p); };
@@ -114,9 +185,12 @@
   }
 
   function showLog(p) {
-    var logs = (ev.logs || []).filter(function (l) { return l.pid === p.id && l.action.indexOf('배부') === 0; });
+    var logs = (ev.logs || []).filter(function (l) {
+      if (l.action.indexOf('배부') !== 0) return false;
+      return l.pid === p.id || (l.pids && l.pids.indexOf(p.id) >= 0);
+    });
     var body = '<div class="m-list">' + (logs.length ? logs.map(function (l) {
-      return '<div class="li"><div><b>' + UI.esc(l.action) + '</b><div class="sub">' + (l.at || '').replace('T', ' ').slice(0, 16) + ' · ' + UI.esc(l.by || '') + '</div></div></div>';
+      return '<div class="li"><div><b>' + UI.esc(l.action) + (l.to ? ' · ' + UI.esc(l.to) : '') + '</b><div class="sub">' + (l.at || '').replace('T', ' ').slice(0, 16) + ' · ' + UI.esc(l.by || '') + '</div></div></div>';
     }).join('') : '<div class="empty">기록이 없습니다</div>') + '</div>';
     var m = UI.modal({ title: '배부 기록 · ' + p.name, body: body, footer: '<button class="btn" data-close>닫기</button>' });
     m.footer.querySelector('[data-close]').onclick = m.close;
@@ -131,11 +205,55 @@
     UI.toast(p.name + ' · 수령 완료 ' + UI.fmtTime(res.at), 'ok');
     renderResult(Store.part(p.id, ev));
     clearTimeout(resetTimer);
-    resetTimer = setTimeout(function () {
-      current = null;
-      $('resultWrap').innerHTML = '<div class="empty" style="background:#fff;border:1px solid var(--line-2);border-radius:12px;margin-top:16px"><b>다음 참가자를 기다립니다</b>QR을 스캔하거나 등록번호로 찾아 주세요.</div>';
-      $('dupBand').classList.add('hide');
-    }, 2200);
+    resetTimer = setTimeout(waitNext, 2200);
+  }
+
+  /* 체크된 룸메이트(본인 포함) 일괄 수령 */
+  function giveSelected(p) {
+    var box = $('resultWrap');
+    var ids = Array.prototype.filter.call(box.querySelectorAll('.rm-chk'), function (c) { return c.checked && !c.disabled; })
+      .map(function (c) { return c.dataset.pid; });
+    if (!ids.length) { UI.toast('수령 처리할 룸메이트를 체크해 주세요', 'warn'); return; }
+    bulk(p, ids, '선택한 룸메이트');
+  }
+
+  /* 등록완료 룸메이트 전원(본인 포함) 수령 */
+  function giveAll(p) {
+    var rm = Store.roommatesOf(p.id, ev);
+    var ids = rm.list.filter(function (m) { return m.attended || m.me; })
+      .filter(function (m) { return !m.gifted; })
+      .map(function (m) { return m.p.id; });
+    var off = rm.list.filter(function (m) { return !m.attended; });
+    if (!ids.length) { UI.toast('처리할 룸메이트가 없습니다', 'warn'); return; }
+    var names = rm.list.filter(function (m) { return ids.indexOf(m.p.id) >= 0; }).map(function (m) { return m.p.name; });
+    var msg = '<b>' + UI.esc(rm.room ? rm.room.label : '') + '</b> 룸메이트 <b>' + ids.length + '명</b>에게 선물을 지급 처리합니다.<br>' +
+      UI.esc(names.join(', ')) +
+      (off.length ? '<br><span style="color:#a15c00">미등록 ' + off.length + '명(' + UI.esc(off.map(function (m) { return m.p.name; }).join(', ')) + ')은 제외됩니다.</span>' : '');
+    UI.confirm(msg, { ok: '전원 수령 처리', title: '룸메이트 전원 배부' }).then(function (ok) {
+      if (!ok) return;
+      bulk(p, ids, '룸메이트 전원', off);
+    });
+  }
+
+  function bulk(p, ids, label, off) {
+    var res = Store.receiveGiftMany(ids, {});
+    if (!res.ok) { UI.toast('수령 처리하지 못했습니다. 다시 확인해 주세요.', 'warn'); return; }
+    renderResult(Store.part(p.id, ev));
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(waitNext, 4000);
+    var names = res.done.map(function (x) { return x.name; });
+    UI.toast(label + ' ' + res.done.length + '명 수령 완료 · ' + (names.length > 2 ? names[0] + ' 외 ' + (names.length - 1) + '명' : names.join(', ')), 'ok');
+    if (off && off.length) UI.toast('미등록 ' + off.length + '명은 선물을 받지 못했습니다', 'warn');
+    if (res.skipped.length) {
+      var dup = res.skipped.filter(function (s) { return s.reason === 'duplicate'; });
+      if (dup.length) UI.toast('이미 받은 ' + dup.length + '명은 그대로 두었습니다', 'warn');
+    }
+  }
+
+  function waitNext() {
+    current = null;
+    $('resultWrap').innerHTML = '<div class="empty" style="background:#fff;border:1px solid var(--line-2);border-radius:12px;margin-top:16px"><b>다음 참가자를 기다립니다</b>QR을 스캔하거나 등록번호로 찾아 주세요.</div>';
+    $('dupBand').classList.add('hide');
   }
 
   /* ---------------------------------------------------------- lookup */
@@ -159,7 +277,8 @@
   function find(raw) {
     var p = lookup(raw);
     if (!p) { UI.toast('명단에서 찾지 못했습니다: ' + raw, 'warn'); return; }
-    if (!p.attendedAt) UI.toast('아직 출석 전 참가자입니다. 접수팀에서 확인해 주세요.', 'warn');
+    if (!p.attendedAt) UI.toast(p.name + ' 님은 아직 등록 전입니다. 접수팀에서 확인해 주세요.', 'warn');
+    clearTimeout(resetTimer);
     renderResult(p);
   }
 
@@ -178,8 +297,11 @@
       onResult: function (text) {
         var p = lookup(text);
         if (p) {
-          if (!p.attendedAt) UI.toast(p.name + ' 님은 아직 출석 전입니다', 'warn');
+          if (!p.attendedAt) UI.toast(p.name + ' 님은 아직 등록 전입니다', 'warn');
+          clearTimeout(resetTimer);
           renderResult(p);
+        } else {
+          UI.toast('명단에서 찾지 못했습니다: ' + text, 'warn');
         }
       },
       onError: function (msg) {
@@ -196,6 +318,7 @@
     if (!pool.length) pool = Store.active(ev);
     var p = pool[Math.floor(Math.random() * pool.length)];
     $('camEmpty').innerHTML = '<div><b>' + UI.esc(p.regno) + ' 스캔됨 (테스트)</b>' + UI.esc(p.name) + ' · ' + UI.esc(Store.teamName(ev, p.team)) + '</div>';
+    clearTimeout(resetTimer);
     renderResult(p);
     UI.toast('테스트 스캔: ' + p.name, 'ok');
   });
@@ -215,6 +338,9 @@
     ev = Store.cur();
     var keep = current;
     renderPanel();
-    if (keep) current = Store.part(keep.id, ev);
+    if (keep) {
+      var p = Store.part(keep.id, ev);
+      if (p) renderResult(p, { silent: true });
+    }
   });
 })();

@@ -48,7 +48,10 @@
             <span class="lbl">등록번호</span>
             <b class="regno" id="regno">GD27-0142</b>
           </div>
-          <span class="pill lime" id="teamPill">3조 · 사랑조</span>
+          <div class="badges">
+            <span class="pill lime" id="donePill">등록완료</span>
+            <span class="pill ghost" id="teamPill">3조 · 사랑조</span>
+          </div>
         </div>
         <div class="who">
           <span class="pill ghost" id="role">전도사</span>
@@ -56,33 +59,30 @@
           <span id="church">서울강동노회 · 은혜교회</span>
         </div>
       </div>
+      <div class="pass-room">
+        <span class="lbl">내 방 · 배정 객실</span>
+        <b id="room">파로스 804호</b>
+        <i id="roomNote">4인 1실 · 룸메이트 3명</i>
+      </div>
       <div class="pass-grid">
-        <div class="pass-cell">
-          <span class="lbl">배정 객실</span>
-          <b id="room">파로스 804호</b>
-          <i id="roomNote">4인 1실 · 같은 조 3명</i>
-        </div>
         <div class="pass-cell">
           <span class="lbl">객실 카드키</span>
           <b id="keyState">리조트 프런트</b>
           <i id="keyNote">QR 보여 주고 수령</i>
         </div>
+        <div class="pass-cell">
+          <span class="lbl">선물 교환권</span>
+          <b id="giftState">미수령</b>
+          <i id="giftNote">선물 코너에서 QR 확인</i>
+        </div>
       </div>
-    </section>
-
-    <section class="team">
-      <div class="team-hd">
-        <h2 id="teamName">3조 · 사랑조</h2>
-        <span id="teamMeta">조장 이하늘 · 8명</span>
-      </div>
-      <ul class="members" id="members"></ul>
     </section>
 
     <section class="passqr">
       <div class="code" id="qrBox"></div>
       <div class="txt">
-        <h2>내 QR 패스</h2>
-        <p>자료집·명찰 배부처와 객실 카드키<br>수령 때 이 화면을 보여 주세요.</p>
+        <h2>선물 교환권 QR</h2>
+        <p>선물 코너에서 이 QR을 보여 주세요.<br>같은 방 룸메이트도 함께 확인됩니다.</p>
         <div class="acts">
           <button class="ghost-btn" id="saveBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
@@ -95,6 +95,23 @@
         </div>
       </div>
     </section>
+
+    <section class="team mates">
+      <div class="team-hd">
+        <h2>같은 방 룸메이트</h2>
+        <span id="mateMeta">4명 · 선물 0/4</span>
+      </div>
+      <ul class="members mrow" id="mates"></ul>
+      <p class="mate-note" id="mateNote">룸메이트의 등록·선물 수령 상태가 실시간으로 표시됩니다.</p>
+    </section>
+
+    <details class="team" id="teamBox">
+      <summary class="team-hd">
+        <h2 id="teamName">3조 · 사랑조</h2>
+        <span id="teamMeta">조장 이하늘 · 8명</span>
+      </summary>
+      <ul class="members" id="members"></ul>
+    </details>
 
     <div class="brightbar" id="brightbar">
       <span>밝게 보기 모드입니다. QR을 스캐너에 보여 주세요.</span>

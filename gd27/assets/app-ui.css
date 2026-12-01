@@ -337,3 +337,71 @@ body.bright .members .ch{color:#33405c}
 @media (max-width:720px){
   .top-r .live-mini{display:inline-flex}
 }
+
+/* ==================================================================
+   2026-12-01 추가 — 개인 이름+번호 등록 · 등록증(방·룸메이트·선물 QR) · 선물 코너 룸메이트
+   ================================================================== */
+
+/* 01 접수 — 이름 + 번호 두 칸 */
+.match .m-room{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--navy-800)}
+.match .who .m-room{color:#3f6b06}
+.match .who b .role{margin-left:5px}
+
+/* 02 등록증 — 등록완료 배지 · 내 방 · 룸메이트 */
+.pass-hd .badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.pass-room{padding:13px 16px;background:linear-gradient(180deg,#f4fbe7,#ffffff);border-bottom:1px solid var(--line-2)}
+.pass-room .lbl{display:block;margin-bottom:3px;color:#5f7a37;font-size:13px;font-weight:800}
+.pass-room b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.15;color:var(--navy-950)}
+.pass-room i{display:block;margin-top:3px;font-size:13px;font-style:normal;font-weight:700;color:var(--ink-2)}
+
+.members.mrow li{align-items:center;gap:8px;padding:7px 0}
+.mrow .nm{flex:none;width:64px;font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .ch{flex:1 1 auto;min-width:0;display:block;font-size:12.5px;line-height:1.35;color:var(--ink-3);white-space:normal;overflow:visible}
+.mrow .ch .ph{display:block;font-style:normal;font-weight:800;color:var(--ink-2);letter-spacing:.01em;font-size:12.5px}
+.mrow .tags{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.mrow .tag{height:19px;padding:0 6px;font-size:12px}
+.mate-note{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:600;color:var(--ink-3);line-height:1.5}
+.mate-note.warn{color:#a15c00}
+
+/* 02 조 편성 접기 */
+details.team{padding:0}
+details.team>summary.team-hd{padding:13px 16px;border-bottom:0;list-style:none;cursor:pointer}
+details.team>summary::-webkit-details-marker{display:none}
+details.team>summary.team-hd::after{content:'▾';margin-left:6px;font-size:11px;color:var(--ink-3);transition:transform .16s}
+details.team[open]>summary.team-hd{border-bottom:1px solid var(--line-2)}
+details.team[open]>summary.team-hd::after{transform:rotate(180deg)}
+details.team>ul.members{padding:0 16px 6px}
+
+/* 04 배부 코너 — 같은 방 룸메이트 패널 */
+.rmates{border-top:1px solid var(--line-2);background:#fbfdff;padding:11px 16px 12px}
+.rm-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.rm-hd b{font-size:14px;font-weight:900;letter-spacing:-.02em}
+.rm-hd span{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.rm-list{display:flex;flex-direction:column;gap:5px}
+.rm{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line-2);border-radius:9px;background:#fff;cursor:pointer}
+.rm.me{border-color:#d9f2a4;background:#fbfef4}
+.rm.off{background:#f6f7fb;opacity:.72}
+.rm.got{background:#f5fbee}
+.rm input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:#78c800;cursor:pointer}
+.rm input[type=checkbox]:checked{outline:2px solid #78c800;outline-offset:1px;border-radius:3px}
+.rm .nm{flex:none;width:68px;font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .nm em{margin-left:3px;font-style:normal;font-size:11.5px;font-weight:800;color:#5f7a37}
+.rm .mt{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.35;font-weight:600;color:var(--ink-2)}
+.rm .tags{flex:none;display:flex;gap:4px}
+.rm .tag{height:20px;padding:0 6px;font-size:12px}
+.rm-act{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rm-cap{font-size:12.5px;font-weight:600;color:var(--ink-3);line-height:1.4}
+
+.result .act.bulk{border-top:1px solid var(--line-2);background:#fafcf3}
+.bigbtn.bulkbtn{background:var(--navy-800);color:var(--cream);box-shadow:none}
+.bigbtn.bulkbtn:disabled{background:#e7ecf6;color:var(--ink-3)}
+
+@media (max-width:720px){
+  .pass-room b{font-size:23px}
+  .rm .mt{font-size:12px}
+  .rm .tags{flex-direction:column;align-items:flex-end;gap:3px}
+  .result .act.bulk .txt b{font-size:14px}
+}
+
+/* 객실 카드키 — 선물 수령 표시 */
+.room .occ span.gift-ok::after{content:'●';margin-left:2px;font-size:7px;vertical-align:super;color:#78c800}

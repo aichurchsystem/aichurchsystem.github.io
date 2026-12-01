@@ -210,11 +210,16 @@
   /* ---------------------------------------------------------------- 참가자 */
   function onParts(eid, snap) {
     var first = !firstParts[eid];
-    firstParts[eid] = true;
     var docs = [];
     snap.forEach(function (d) { docs.push(d.id); });
     var boot = loadBoot();
     var hasDoc = !!(shadow[eid] && shadow[eid].hasDoc);
+
+    /* 처음 여는 기기(캐시가 빈 기기)에서 서버 응답 전에 빈 캐시 결과가 먼저 올 수 있다.
+       그것을 "서버에 명단이 없다"로 오해해 이 기기의 옛 명단을 올리면 다른 기기의 출석·배부를 덮어쓴다.
+       → 캐시에서 온 빈 결과는 무시하고 서버 응답을 기다린다. */
+    if (first && !ready[eid] && !docs.length && snap.metadata && snap.metadata.fromCache) return;
+    firstParts[eid] = true;
 
     if (first && !ready[eid]) {
       if (!docs.length && !boot[eid] && !hasDoc) {
@@ -241,14 +246,24 @@
         var server = {};
         snap.forEach(function (d) { var v = d.data(); v.id = d.id; server[d.id] = v; });
         var merged = [];
+        var lastCheckin = state.lastCheckin;   // 이 기기에서 방금 누른 출석(아직 서버에 안 올라갔을 수 있음)
         Object.keys(server).forEach(function (id) {
           var s = server[id], loc = byId[id];
+          var pristine = projPart(s);          // 서버 원본(전송 비교 기준)
           if (loc) {
             var ch = changedFields(eid, loc);
             if (ch && ch.length) ch.forEach(function (k) { s[k] = loc[k]; });
+            /* 이 기기에서 한 출석이 아직 서버에 반영되지 않은 경우(전송 중에 화면을 옮긴 경우 등)
+               서버의 빈 값에 덮어 잃어버리지 않도록 이 기기 값을 남겨 다시 올린다. */
+            if (lastCheckin && lastCheckin.pid === id && loc.attendedAt && !s.attendedAt) {
+              s.attendedAt = loc.attendedAt;
+              if (loc.touchedAt) s.touchedAt = loc.touchedAt;
+              if (loc.attendSource) s.attendSource = loc.attendSource;
+              pendingPids[id] = true;
+            }
           }
           merged.push(s);
-          sh.parts[id] = projPart(server[id]);   // 비교 기준은 서버 값 → 바뀐 필드만 다음에 전송됨
+          sh.parts[id] = pristine;   // 비교 기준은 서버 값 → 바뀐 필드만 다음에 전송됨
         });
         list.forEach(function (p) {
           if (server[p.id]) return;

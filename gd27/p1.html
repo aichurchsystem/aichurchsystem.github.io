@@ -43,17 +43,15 @@
       </div>
 
       <h2 class="sec">참가자 확인</h2>
-      <p class="hint" id="hint">신청서에 적어 주신 번호로 본인을 찾습니다. 번호를 입력하면 자동으로 확인됩니다.</p>
+      <p class="hint" id="hint">이름과 휴대폰 번호를 두 칸 모두 입력하면 명단에서 본인을 확인합니다. 두 칸이 모두 맞아야 등록됩니다.</p>
 
-      <div class="seg" id="seg">
-        <button class="on" data-mode="phone">휴대폰 번호</button>
-        <button data-mode="name">이름 + 번호</button>
-      </div>
-
-      <div class="field" id="fieldName" style="display:none">
+      <div class="field" id="fieldName">
         <label for="nm">이름</label>
-        <div class="inp">
+        <div class="inp" id="nmBox">
           <input id="nm" placeholder="홍길동" autocomplete="name">
+          <span class="okmark" id="nmMark" style="display:none">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          </span>
         </div>
       </div>
 
@@ -74,6 +72,7 @@
         <div class="who">
           <b><span id="mName">김민수</span><em class="role" id="mRole">전도사</em></b>
           <span id="mChurch">서울강동노회 · 은혜교회</span>
+          <span class="m-room" id="mRoom">파로스 804호</span>
         </div>
         <span class="reg" id="mReg">GD27-0142</span>
       </div>

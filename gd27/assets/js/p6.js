@@ -370,7 +370,7 @@
   function importFile(file) {
     UI.readTable(file).then(function (rows) {
       if (!rows.length) { UI.toast('행이 없습니다. 양식을 확인해 주세요', 'warn'); return; }
-      var added = 0, dup = 0, skipped = 0;
+      var added = 0, dup = 0, skipped = 0, roomed = 0, roomMiss = [];
       rows.forEach(function (r) {
         var name = pick(r, ['이름', '성명', 'name', 'Name']);
         if (!name) { skipped++; return; }
@@ -384,12 +384,21 @@
           phone: phone, birth: pick(r, ['생년', '출생', 'birth']),
           gender: pick(r, ['성별', 'gender'])
         });
-        if (res.ok) added++; else skipped++;
+        if (!res.ok) { skipped++; return; }
+        added++;
+        // 명단에 적힌 배정 객실(방 호수)까지 그대로 반영한다
+        var roomTxt = pick(r, ['객실', '객실명', '방', '방호수', '객실호수', '호실', 'room', 'Room']);
+        if (!roomTxt) return;
+        var rm = Store.roomByLabel(roomTxt);
+        if (rm && Store.setRoom(res.p.id, rm.id, { force: true }).ok) roomed++;
+        else roomMiss.push(name + '(' + roomTxt + ')');
       });
       var m = UI.modal({
         title: '명단 업로드 결과',
         body: '<div class="m-list">' +
           '<div class="li"><div><b>추가 ' + added + '명</b><div class="sub">등록번호는 신청 순번으로 자동 발급</div></div></div>' +
+          '<div class="li"><div><b>객실 배정 ' + roomed + '명</b><div class="sub">명단의 방 호수로 바로 배정</div></div></div>' +
+          (roomMiss.length ? '<div class="li"><div><b>객실 확인 ' + roomMiss.length + '명</b><div class="sub">' + UI.esc(roomMiss.slice(0, 6).join(', ')) + (roomMiss.length > 6 ? ' 외' : '') + ' · 객실 관리에서 직접 지정해 주세요</div></div></div>' : '') +
           '<div class="li"><div><b>중복 번호 ' + dup + '명</b><div class="sub">이미 등록된 연락처는 건너뜀</div></div></div>' +
           '<div class="li"><div><b>건너뜀 ' + skipped + '명</b><div class="sub">이름이 비었거나 형식이 맞지 않음</div></div></div>' +
           '</div><p class="m-note">' + UI.esc(file.name) + '</p>',

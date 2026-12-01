@@ -82,7 +82,7 @@
     var tb = $('rows');
     tb.innerHTML = '';
     if (!slice.length) {
-      tb.innerHTML = '<tr><td colspan="7"><div class="empty"><b>해당하는 참가자가 없습니다</b>검색어나 필터를 바꿔 보세요.</div></td></tr>';
+      tb.innerHTML = '<tr><td colspan="8"><div class="empty"><b>해당하는 참가자가 없습니다</b>검색어나 필터를 바꿔 보세요.</div></td></tr>';
     }
     slice.forEach(function (p) {
       var tr = document.createElement('tr');
@@ -95,7 +95,8 @@
         '<td>' + UI.esc(Store.teamName(ev, p.team)) + '</td>' +
         '<td>' + (room ? '<span class="tag room">' + UI.esc(room) + '</span>' : '<span class="tag no">미배정</span>') + '</td>' +
         '<td>' + (p.attendedAt ? '<span class="tag ok"><i class="dot"></i>' + UI.fmtTime(p.attendedAt) + ' 출석</span>' : '<span class="tag no">미출석</span>') + '</td>' +
-        '<td>' + (p.key && p.key.at ? '<span class="tag key">수령 ' + UI.fmtTime(p.key.at) + '</span>' : '<span class="tag no">' + (p.room ? '미수령' : '—') + '</span>') + '</td>';
+        '<td>' + (p.key && p.key.at ? '<span class="tag key">수령 ' + UI.fmtTime(p.key.at) + '</span>' : '<span class="tag no">' + (p.room ? '미수령' : '—') + '</span>') + '</td>' +
+        '<td>' + (p.gifts && Object.keys(p.gifts).length ? '<span class="tag ok">수령 ' + UI.fmtTime(Object.values(p.gifts)[0].at) + '</span>' : '<span class="tag no">미수령</span>') + '</td>';
       tr.addEventListener('click', function () { selId = p.id; renderRows(); renderDetail(); });
       tb.appendChild(tr);
     });
@@ -139,6 +140,8 @@
       (p.attendedAt ? UI.fmtTime(p.attendedAt) + ' · ' + (p.attendSource || 'QR 스캔') : '미출석') + '</span></div>' +
       '<div class="row"><span class="k">카드키</span><span class="v" style="color:' + (p.key && p.key.at ? '#3f6b06' : 'var(--ink-3)') + '">' +
       (p.key && p.key.at ? UI.fmtTime(p.key.at) + ' 수령' : '미수령') + '</span></div>' +
+      '<div class="row"><span class="k">선물</span><span class="v" style="color:' + (p.gifts && Object.keys(p.gifts).length ? '#3f6b06' : 'var(--ink-3)') + '">' +
+      (p.gifts && Object.keys(p.gifts).length ? UI.fmtTime(Object.values(p.gifts)[0].at) + ' 수령' + (Store.giftsDone(p, ev) ? '' : ' (일부)') : '미수령') + '</span></div>' +
       '</div>' +
       '<div class="box"><span class="lbl">객실 지정</span>' +
       '<select class="fin" id="roomSel" aria-label="객실 지정">' + roomOpts + '</select>' +
