@@ -600,11 +600,13 @@
       '<div class="h-stat">' + fireIcon() + ' <b>' + streak() + '</b>일 연속</div></div></section>';
 
     html += '<div class="weekstrip">' + ws.map(function (x) {
-      var st = x.st, cls = st === 'done' ? 'done' : st === 'today' ? 'today' : st === 'miss' ? 'miss' : '';
-      var label = st === 'done' ? '완료' : st === 'today' ? '오늘' : st === 'miss' ? '밀림' : st === 'later' ? '보류' : (x.ch + '장');
+      var st = x.st, cls = st === 'done' ? 'done' : st === 'today' ? 'today' : st === 'miss' ? 'miss' : st === 'out' ? 'out' : '';
+      var label = st === 'done' ? '완료' : st === 'today' ? '오늘' : st === 'miss' ? '밀림' : st === 'later' ? '보류' : st === 'out' ? '시작 전' : (x.ch + '장');
       var chk = st === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + ICON.check + '</svg>' : '';
-      return '<button class="wd ' + cls + '" data-act="day-open" data-day="' + x.n + '"><div class="wd-n">' + x.wd + '</div>' +
-        '<div class="wd-d">' + x.md + chk + '</div><div class="wd-l">' + label + '</div></button>';
+      var tag = x.n ? 'button data-act="day-open" data-day="' + x.n + '"' : 'div';
+      var close = x.n ? 'button' : 'div';
+      return '<' + tag + ' class="wd ' + cls + '"><div class="wd-n">' + x.wd + '</div>' +
+        '<div class="wd-d">' + x.md + chk + '</div><div class="wd-l">' + label + '</div></' + close + '>';
     }).join('') + '</div>';
 
     html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>오늘의 한 절</div>' +

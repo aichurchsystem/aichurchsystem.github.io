@@ -269,6 +269,8 @@ body::before{
 .wd.today .wd-d{background:linear-gradient(160deg,#22456B,#0D1C30);border-color:#2A4C74;color:#FFF9EA;box-shadow:0 0 0 2.5px rgba(198,160,82,.30)}
 .wd.miss .wd-d{background:var(--clay-pale);border:1px dashed #D9AF9A;color:#A9583C}
 .wd .wd-l{font-size:11px;font-weight:640;color:var(--muted-2);letter-spacing:.02em}
+.wd.out .wd-d{opacity:.45;background:transparent;border-color:var(--line-2);color:var(--muted-2)}
+.wd.out .wd-n,.wd.out .wd-l{opacity:.5}
 .wd.done .wd-l{color:var(--gold-dp)}
 .wd.today .wd-l{color:var(--navy-ink);font-weight:750}
 
