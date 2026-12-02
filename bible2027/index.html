@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>성경 1년 1독 · 글로벌비전교회</title>
+<meta name="description" content="2027년 1월 1일부터 365일, 1,189장. 같은 방에서 함께 읽고 묵상하는 성경 1년 1독 공동체 앱입니다.">
+<meta name="theme-color" content="#0B1728">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon-64.png" sizes="64x64">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#F6E4B8"/><stop offset="0.55" stop-color="#D8B36A"/><stop offset="1" stop-color="#B0873C"/>
+</linearGradient>
+<linearGradient id="mg" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#F0DCB0"/><stop offset=".5" stop-color="#C6A052"/><stop offset="1" stop-color="#A07C34"/></linearGradient>
+<linearGradient id="mb" x1="11" y1="14" x2="29" y2="27"><stop stop-color="#FAEDD0"/><stop offset="1" stop-color="#DFC387"/></linearGradient>
+</defs></svg>
+
+<div class="app" id="app">
+  <aside class="rail-l" id="railL"></aside>
+  <div class="col">
+    <header class="appbar" id="appbar"></header>
+    <main class="view" id="view"></main>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+  <aside class="rail-r" id="railR"></aside>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-dim" id="sheetDim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/vendor/firebase-app-compat.js"></script>
+<script src="assets/vendor/firebase-auth-compat.js"></script>
+<script src="assets/vendor/firebase-firestore-compat.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
