@@ -179,6 +179,7 @@ bash tools/run.sh tools/shape-e2e.py  # 사진 모양 4종·내 이미지·80장
 python3 tools/offline-e2e.py          # USB용 HTML 90개 항목(file:// 한 파일만)
 python3 tools/usb-export-e2e.py       # [USB 파일 저장] 103개 항목(온라인판·USB판 → 새 PC에서 열기까지)
 python3 tools/stale-demo-e2e.py       # 다른 PC에 남은 예전 데모가 새 내보내기 파일을 가리지 않는지 44개 항목
+ONLINE_BASE=https://aichurchsystem.github.io/mosaic-player/ python3 tools/stale-demo-e2e.py   # 내보내기를 라이브에서
 python3 tools/legacy-e2e.py           # 예전 판 사진 자동 정리(원본 → 화면용) 확인 6개 항목
 python3 tools/stress.py               # 24MP 사진 80장 대량 업로드 스트레스(오프라인 + 온라인) 22개 항목
 ```
