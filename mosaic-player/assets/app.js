@@ -1144,6 +1144,9 @@ async function collectPackagedData(onProgress) {
   return {
     app: 'mosaic-player',
     version: 1,
+    // 이 내보내기 한 벌을 알아보는 고유 표시 — 다른 PC 에 이 파일을 처음 열었는지,
+    // 같은 파일을 다시 연 것인지 가르는 데 쓴다(예전 판이 남긴 표시와 헷갈리지 않게).
+    exportId: uid() + '-' + Date.now(),
     exportedAt: new Date().toISOString(),
     lockHash: state.lockHash || pwHash(DEFAULT_PW),
     settings: { ...state.settings },
@@ -1239,14 +1242,30 @@ async function exportUsbFile() {
 }
 
 /* -------- 내보낸 파일을 처음 여는 PC: 담긴 사진·설정·암호를 그대로 되살린다 -------- */
-/** 이 PC 에 아직 시작 암호 기록이 없으면 내보낸 시점의 암호를 그대로 쓴다 */
+/** 내보낸 파일 한 벌의 고유 표시 — 새 파일은 exportId, 예전 판은 exportedAt + 사진 수 */
+function packagedStamp() {
+  if (!PACKAGED) return '';
+  const id = String(PACKAGED.exportId || '');
+  if (id) return id;
+  const at = String(PACKAGED.exportedAt || '');
+  const n = Array.isArray(PACKAGED.photos) ? PACKAGED.photos.length : 0;
+  return at + ':' + n;
+}
+
+/** 시작 암호 — 이 파일을 처음 여는 PC 면 내보낸 시점의 암호를 따르고,
+ *  사용자가 그 PC에서 직접 바꾼 암호가 있으면(그 파일에서 바꾼 경우가 아니라) 그대로 둔다. */
 function adoptPackagedLock() {
   if (!PACKAGED || !PACKAGED.lockHash) return;
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (e) { rec = null; }
-  if (rec && typeof rec.hash === 'string' && rec.hash) return;
+  const hash = String(PACKAGED.lockHash);
+  const stamp = packagedStamp();
+  const local = !!(rec && typeof rec.hash === 'string' && rec.hash);
+  const fromPackaged = local && rec.from === 'packaged';
+  if (local && !fromPackaged) return;                 // 사용자가 직접 정한 암호 — 덮어쓰지 않는다
+  if (fromPackaged && rec.hash === hash && rec.stamp === stamp) return;   // 같은 파일을 다시 열었다
   try {
-    localStorage.setItem(LOCK_KEY, JSON.stringify({ hash: String(PACKAGED.lockHash), at: Date.now(), from: 'packaged' }));
+    localStorage.setItem(LOCK_KEY, JSON.stringify({ hash, at: Date.now(), from: 'packaged', stamp }));
   } catch (e) { /* 저장하지 못하면 이번 실행에만 적용 */ }
 }
 
@@ -1254,18 +1273,33 @@ let packagedImported = false;
 
 async function importPackaged() {
   if (!PACKAGED) return false;
+  const stamp = packagedStamp();
   let applied = null;
   try { applied = await dbGet('meta', USB_DATA_KEY); } catch (e) { applied = null; }
-  if (applied) return false;                              // 이 PC 에서 이미 한 번 되살렸다
-  const existing = await dbGetAll('photos');
-  if (existing.length) {                                  // 이 PC 에 사진이 있으면 그대로 둔다
-    await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), skipped: '이미 사진이 있음' } });
-    return false;
-  }
+  const mark = (applied && applied.value && typeof applied.value === 'object') ? applied.value : applied;
+  // **이 바로 그 파일**을 이 PC 에서 이미 불러온 뒤 새로고침한 경우만 건너뛴다.
+  // 예전 판이 남긴 표시(stamp 없음)나 다른 내보내기 파일이 남긴 표시는 새 파일을 막지 못한다.
+  if (mark && stamp && mark.stamp && mark.stamp === stamp) return false;
+
   const list = (Array.isArray(PACKAGED.photos) ? PACKAGED.photos : [])
     .filter(p => p && p.id && (p.view || p.thumb));
 
+  // 이 파일이 기준이다 — 이 PC 에 남아 있던 예전 데모 사진·이전 행사 사진·로고·모양·슬라이드
+  // 기록을 먼저 비우고, 담긴 자료로 통째로 바꿔 끼운다(남은 것 때문에 내 사진이 가려지지 않게).
   progressShow('담긴 사진·설정 불러오는 중', 0, Math.max(1, list.length));
+  try { await dbClear('photos'); } catch (e) { /* 비우지 못해도 아래에서 이 파일 자료로 채운다 */ }
+  for (const key of ['logo', 'customShape']) {
+    try { await dbDel('meta', key); } catch (e) { /* 없으면 그만 */ }
+  }
+  state.photos = [];
+  state.photoMap = new Map();
+  state.order = [];
+  state.slides = [];
+  state.selection.clear();
+  state.target = 'new';
+  state.logo = null;
+  state.customShape = null;
+
   let n = 0;
   for (const p of list) {
     try {
@@ -1300,11 +1334,14 @@ async function importPackaged() {
   if (PACKAGED.customShape && PACKAGED.customShape.data) {
     state.customShape = { ...PACKAGED.customShape };
     await dbPut('meta', { key: 'customShape', value: state.customShape });
+  } else if (state.settings.shape === 'custom') {
+    state.settings.shape = 'off';                       // 그림 없이 '내 이미지' 모양만 담긴 파일
   }
   saveSettings();
-  await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), count: n } });
+  await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), count: n, stamp } });
   progressHide(200);
-  return n > 0;
+  // 사진이 0장인 파일이라도 '이 파일의 상태로 정리했다'를 알린다 — 예전 데모 사진이 남지 않게
+  return n >= 0;
 }
 
 /** 담긴 슬라이드 배치를 그대로 되살린다(사진이 없어진 칸은 건너뛴다) */
