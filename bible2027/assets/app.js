@@ -428,12 +428,15 @@
   function scheduleRender() {
     if (renderQueued) return;
     renderQueued = true;
-    requestAnimationFrame(function () {
+    setTimeout(function () {
       renderQueued = false;
       var ae = document.activeElement;
-      if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && $('#view').contains(ae)) return; // 입력 중이면 보류
+      if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && $('#view').contains(ae)) {
+        setTimeout(scheduleRender, 1200);   // 입력 중이면 잠시 뒤 다시 그린다
+        return;
+      }
       render();
-    });
+    }, 40);
   }
 
   function mark() {
@@ -1416,5 +1419,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__bible = { S: S, render: render };
+  window.__bible = {
+    S: S, render: render,
+    stopSync: function () {
+      (FB.unsub || []).forEach(function (f) { try { f(); } catch (e) {} });
+      FB.unsub = []; FB.ready = false;
+    }
+  };
 })();
