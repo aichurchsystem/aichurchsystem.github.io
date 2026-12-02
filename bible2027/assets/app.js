@@ -648,7 +648,7 @@
         '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + readers.length + '명</span></div></div><div class="rowlist">' +
         readers.slice(0, 6).map(function (m) {
           return '<div class="row"><div class="av ' + avClass(m.id) + '" style="width:28px;height:28px;font-size:10.5px;margin:0">' + esc(firstName(m.name)) + '</div>' +
-            '<div class="rng"><b>' + esc(m.name) + (m.me ? ' <span style="color:#8C6C2E">(나)</span>' : '') + '</b><span>' + esc(m.dept || '공동체') + '</span></div>' +
+            '<div class="rng"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b><span>' + esc(m.dept || '공동체') + '</span></div>' +
             '<div class="state ok">' + fmtTime(m.done[curDay()]) + '</div></div>';
         }).join('') + '</div></section>';
     }
@@ -827,7 +827,7 @@
       var p = planOf(+m.day);
       html += '<section class="card feed" style="padding:11px 13px 9px"><div class="feed-hd">' +
         '<div class="av ' + avClass(m.owner || m.name) + '" style="margin:0;width:32px;height:32px">' + esc(firstName(m.name)) + '</div>' +
-        '<div class="who"><b>' + esc(m.name || '성도') + (mine ? ' <span style="color:#8C6C2E;font-size:10.5px">(나)</span>' : '') + '</b>' +
+        '<div class="who"><b>' + esc(m.name || '성도') + (mine ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
         '<span>' + esc(m.dept || '공동체') + ' · ' + fmtTime(m.at) + '</span></div>' +
         '<span class="rngchip">' + esc(p ? p.label : '') + '</span></div>' +
         '<p>' + esc(m.text) + '</p>' +
