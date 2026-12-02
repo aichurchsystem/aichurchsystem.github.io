@@ -57,7 +57,10 @@ const DEFAULT_SETTINGS = {
   logoPos: 'tr',        // tl · tr · bl · br
   logoScale: 10,        // 로고 가로 크기(% of 화면 가로)
   brightness: true,
-  loop: true
+  loop: true,
+  shape: 'off',         // off(일반 모자이크) · jesus · shepherd · cross · custom
+  shapeCut: 0,          // '내 이미지' 경계 보정 (-25 ~ 25, 0 = 자동)
+  shapeInvert: false    // '내 이미지' 배경 반전
 };
 
 /* 자막 글씨 크기 프리셋 — h2 기준 2.55cqw × 배율 */
@@ -268,7 +271,8 @@ const state = {
   ready: false,
   unlocked: false,
   lockHash: null,
-  logo: null            // {data,w,h,mime,bytes,name,at} — IndexedDB meta 'logo'
+  logo: null,           // {data,w,h,mime,bytes,name,at} — IndexedDB meta 'logo'
+  customShape: null     // {name,w,h,data,at} — '내 이미지' 모양의 원본(IndexedDB meta 'customShape')
 };
 
 const SEQ_BASE = [5, 4, 6, 3, 4, 5, 6, 3];
@@ -307,6 +311,9 @@ function normalizeSettings() {
   s.loop = s.loop !== false;
   s.kicker = typeof s.kicker === 'string' ? s.kicker : DEFAULT_SETTINGS.kicker;
   s.title = typeof s.title === 'string' ? s.title : DEFAULT_SETTINGS.title;
+  if (!SHAPE_IDS.includes(s.shape)) s.shape = 'off';
+  s.shapeCut = clamp(Number(s.shapeCut) || 0, -25, 25);
+  s.shapeInvert = s.shapeInvert === true;
 }
 
 function capScaleName(v) {
@@ -506,6 +513,13 @@ function buildSlides() {
   let order = state.order.filter(id => byId.has(id));
   state.photos.forEach(p => { if (!order.includes(p.id)) order.unshift(p.id); });
   state.order = order;
+
+  // 모양 모자이크 — 보관함의 모든 사진을 한 화면의 격자에 섞어 채운다.
+  // 모양은 화면 전체에 하나이므로 슬라이드는 한 장이고, 재생 중 칸의 사진이 조금씩 바뀐다.
+  if (isShapeOn()) {
+    state.slides = order.length ? [makeShapeSlide(order)] : [];
+    return;
+  }
 
   const queue = order.map(id => byId.get(id));
   const slides = [];
@@ -992,7 +1006,7 @@ function updateLogoOverlay() {
    그 파일을 다른 PC에서 열면 IndexedDB 가 비어 있어도 담긴 사진으로 시작한다.
    ========================================================= */
 const USB_DATA_KEY = 'packagedApplied';
-const exportCache = { css: null, js: null, icon: null };
+const exportCache = { css: null, js: null, icon: null, shape: null };
 
 function bytesToBase64(u8) {
   let out = '';
@@ -1085,6 +1099,18 @@ async function exportIconUri() {
   return exportCache.icon;
 }
 
+/** 모양 자산(마스크·명암·카드 썸네일) — USB 파일에도 함께 담아 오프라인에서 그대로 그린다 */
+async function exportShapeText() {
+  if (exportCache.shape !== null) return exportCache.shape;
+  let js = '';
+  if (typeof window !== 'undefined' && window.MOSAIC_SHAPES) {
+    js = 'window.MOSAIC_SHAPES=' + JSON.stringify(window.MOSAIC_SHAPES) + ';\n' +
+         'window.MOSAIC_SHAPE_EXTRA=' + JSON.stringify(window.MOSAIC_SHAPE_EXTRA || {}) + ';';
+  }
+  exportCache.shape = js;
+  return js;
+}
+
 /** 화면 상태 → 내보낼 자료 한 벌 (사진은 화면용·썸네일 모두 data URL 로) */
 async function collectPackagedData(onProgress) {
   const list = state.photos;
@@ -1109,8 +1135,10 @@ async function collectPackagedData(onProgress) {
   }
   const keep = new Set(photos.map(p => p.id));
   const slides = state.slides
-    .map(s => ({ pattern: s.pattern, photos: (s.photos || []).filter(id => keep.has(id)) }))
-    .filter(s => s.photos.length && PATTERNS[s.pattern]);
+    .map(s => isShapeSlide(s)
+      ? { pattern: 'shape', shape: s.shape || state.settings.shape, photos: [] }
+      : { pattern: s.pattern, photos: (s.photos || []).filter(id => keep.has(id)) })
+    .filter(s => s.pattern === 'shape' || (s.photos.length && PATTERNS[s.pattern]));
   const order = state.order.filter(id => keep.has(id));
   photos.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
   return {
@@ -1122,6 +1150,7 @@ async function collectPackagedData(onProgress) {
     fixedPattern: state.fixedPattern || null,
     seq: (state.seq || []).slice(),
     logo: (state.logo && state.logo.data) ? { ...state.logo } : null,
+    customShape: (state.customShape && state.customShape.data) ? { ...state.customShape } : null,
     photos,
     slides,
     order
@@ -1136,7 +1165,7 @@ const escapeJsonLess = (s) => String(s).replace(/</g, '\\u003c');
  *  사진 수십 장이어도 한 덩어리 문자열을 만들지 않고 조각으로 이어 붙인다. */
 async function buildUsbBlob(data) {
   if (!TEMPLATE_HTML) throw new Error('이 브라우저에서는 템플릿을 만들지 못했습니다');
-  const [css, js, icon] = await Promise.all([exportCssText(), exportJsText(), exportIconUri()]);
+  const [css, js, icon, shapeJs] = await Promise.all([exportCssText(), exportJsText(), exportIconUri(), exportShapeText()]);
 
   const head = '<style>\n' + escapeTagEnd(css) + '\n</style>' +
                (icon ? '\n<link rel="icon" href="' + icon + '">' : '');
@@ -1153,7 +1182,9 @@ async function buildUsbBlob(data) {
   data.photos.forEach((p, i) => {
     parts.push((i ? ',' : '') + escapeJsonLess(JSON.stringify(p)));
   });
-  parts.push(']};<\/script>\n<script>\n', escapeTagEnd(js), '\n<\/script>\n', suffix);
+  parts.push(']};<\/script>\n',
+    shapeJs ? ('<script>\n' + escapeTagEnd(shapeJs) + '\n<\/script>\n') : '',
+    '<script>\n', escapeTagEnd(js), '\n<\/script>\n', suffix);
   return new Blob(parts, { type: 'text/html;charset=utf-8' });
 }
 
@@ -1266,6 +1297,10 @@ async function importPackaged() {
     state.logo = PACKAGED.logo;
     await dbPut('meta', { key: 'logo', value: PACKAGED.logo });
   }
+  if (PACKAGED.customShape && PACKAGED.customShape.data) {
+    state.customShape = { ...PACKAGED.customShape };
+    await dbPut('meta', { key: 'customShape', value: state.customShape });
+  }
   saveSettings();
   await dbPut('meta', { key: USB_DATA_KEY, value: { at: Date.now(), count: n } });
   progressHide(200);
@@ -1278,7 +1313,13 @@ function restorePackagedSlides() {
   const ids = new Set(state.photos.map(p => p.id));
   const slides = [];
   (Array.isArray(PACKAGED.slides) ? PACKAGED.slides : []).forEach(s => {
-    if (!s || !PATTERNS[s.pattern] || !Array.isArray(s.photos)) return;
+    if (!s || !Array.isArray(s.photos)) return;
+    if (s.pattern === 'shape') {
+      const ids = state.photos.map(p => p.id);
+      if (ids.length) slides.push(makeShapeSlide(ids));
+      return;
+    }
+    if (!PATTERNS[s.pattern]) return;
     const photos = s.photos.filter(id => ids.has(id));
     if (!photos.length) return;
     slides.push({ id: uid(), pattern: s.pattern, photos });
@@ -1361,40 +1402,55 @@ function recoverImage(img) {
   setTimeout(() => { if (again && img.src !== again) img.src = again; }, 700 * (tries + 1));
 }
 
-function slideNode(slide, index) {
+function slideNode(slide, index, big) {
   const s = state.settings;
-  const pat = PATTERNS[slide.pattern] || PATTERNS.p2;
   const el = document.createElement('div');
   el.className = 'slide';
   el.dataset.index = String(index);
 
-  const mosaic = document.createElement('div');
-  mosaic.className = 'mosaic';
-  const g = gridCSS(pat);
-  mosaic.style.gridTemplateColumns = g.cols;
-  mosaic.style.gridTemplateRows = g.rows;
-  mosaic.style.gridTemplateAreas = g.areas;
+  if (isShapeSlide(slide)) {
+    // 모양 모자이크는 칸(DOM) 대신 캔버스 한 장에 사진 타일과 모양을 함께 그린다
+    const box = document.createElement('div');
+    box.className = 'mosaic';
+    box.style.background = '#04060A';
+    const res = shapeResFor(s.ratio, !!big);
+    const cv = document.createElement('canvas');
+    cv.className = 'shape-canvas';
+    cv.width = res.w;
+    cv.height = res.h;
+    box.appendChild(cv);
+    el.appendChild(box);
+    try { el._shapeView = new ShapeView(cv, slide); } catch (e) { console.warn('모양 화면을 그리지 못했습니다:', e); }
+  } else {
+    const pat = PATTERNS[slide.pattern] || PATTERNS.p2;
+    const mosaic = document.createElement('div');
+    mosaic.className = 'mosaic';
+    const g = gridCSS(pat);
+    mosaic.style.gridTemplateColumns = g.cols;
+    mosaic.style.gridTemplateRows = g.rows;
+    mosaic.style.gridTemplateAreas = g.areas;
 
-  const letters = lettersOf(pat);
-  slide.photos.forEach((pid, k) => {
-    const p = state.photoMap.get(pid);
-    if (!p) return;
-    const cell = document.createElement('div');
-    cell.className = 'cell';
-    cell.style.gridArea = letters[k] || 'auto';
-    const img = document.createElement('img');
-    img.dataset.full = p.url || p.thumbUrl || '';
-    img.dataset.thumb = p.thumbUrl || p.url || '';
-    img.src = img.dataset.thumb;   // 처음에는 가벼운 썸네일로 두고, 보이는 슬라이드만 원본급으로 올린다
-    img.dataset.hot = '0';
-    img.alt = '';
-    img.decoding = 'async';
-    img.draggable = false;
-    img.addEventListener('error', () => recoverImage(img));
-    cell.appendChild(img);
-    mosaic.appendChild(cell);
-  });
-  el.appendChild(mosaic);
+    const letters = lettersOf(pat);
+    slide.photos.forEach((pid, k) => {
+      const p = state.photoMap.get(pid);
+      if (!p) return;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.gridArea = letters[k] || 'auto';
+      const img = document.createElement('img');
+      img.dataset.full = p.url || p.thumbUrl || '';
+      img.dataset.thumb = p.thumbUrl || p.url || '';
+      img.src = img.dataset.thumb;   // 처음에는 가벼운 썸네일로 두고, 보이는 슬라이드만 원본급으로 올린다
+      img.dataset.hot = '0';
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.addEventListener('error', () => recoverImage(img));
+      cell.appendChild(img);
+      mosaic.appendChild(cell);
+    });
+    el.appendChild(mosaic);
+  }
 
   if (s.caption) {
     const scrim = document.createElement('div');
@@ -1455,6 +1511,7 @@ class Slideshow {
     this.nodes = [];
     this.hotIdx = null;
     this.coolTimer = 0;
+    this.shapeTimer = 0;
     this.advances = 0;
     this.lastAdvanceAt = 0;
   }
@@ -1481,7 +1538,7 @@ class Slideshow {
   /** 슬라이드 한 장을 화면에 붙인다(창 모드) */
   mount(i) {
     if (this.nodeMap.has(i)) return this.nodeMap.get(i);
-    const n = slideNode(state.slides[i], i);
+    const n = slideNode(state.slides[i], i, !!this.win);
     n.dataset.index = String(i);
     const logo = this.host.querySelector('.logo-layer');
     this.host.insertBefore(n, logo);                 // 로고는 항상 맨 위에 남긴다
@@ -1506,6 +1563,25 @@ class Slideshow {
   }
   /** 슬라이드 번호로 DOM 찾기 */
   nodeAt(i) { return this.win ? this.nodeMap.get(i) : this.nodes[i]; }
+  /** 모양 슬라이드의 캔버스를 지금 자산으로 다시 그린다 */
+  repaintShapes() {
+    this.each((n) => {
+      const v = n && n._shapeView;
+      if (v) v.paint();
+    });
+  }
+  /** 모양 모자이크 — 몇 초마다 지금 장의 일부 칸 사진을 바꾼다 */
+  armShapeBeat() {
+    clearInterval(this.shapeTimer);
+    this.shapeTimer = 0;
+    if (!state.slides.some(sl => isShapeSlide(sl))) return;
+    this.shapeTimer = setInterval(() => {
+      if (this.paused) return;
+      const n = this.nodeAt(this.idx);
+      const v = n && n._shapeView;
+      if (v) v.beat();
+    }, SHAPE_BEAT_MS);
+  }
   /** 붙어 있는 슬라이드만 돌며 처리 */
   each(fn) {
     if (this.win) this.nodeMap.forEach((n, i) => fn(n, i));
@@ -1552,8 +1628,9 @@ class Slideshow {
     clearTimeout(this.timer);
     clearTimeout(this.warmTimer);
     clearInterval(this.watch);
+    clearInterval(this.shapeTimer);
     cancelAnimationFrame(this.raf);
-    this.timer = 0; this.warmTimer = 0; this.watch = 0; this.raf = 0;
+    this.timer = 0; this.warmTimer = 0; this.watch = 0; this.raf = 0; this.shapeTimer = 0;
   }
   stopTimers() { this.clearTimers(); }
   emit(p) { this.onProgress && this.onProgress(clamp(p, 0, 1), this.idx); }
@@ -1567,6 +1644,7 @@ class Slideshow {
     const left = Math.max(0, this.total - this.elapsed());
     this.timer = setTimeout(() => this.tick(), left + 8);
     this.watch = setInterval(() => this.tick(), 1000);
+    this.armShapeBeat();
     // 지금 장이 한창 보일 때 다음 장 사진을 미리 받아·디코딩해 둔다 —
     // 넘어가는 순간에 받으면 ”버퍼링”처럼 멈춰 보인다.
     this.warmTimer = setTimeout(() => this.warmNext(), Math.min(1200, left * 0.45));
@@ -1675,6 +1753,757 @@ class Slideshow {
 }
 
 /* =========================================================
+   8b. 모양 모자이크 — 사진 타일을 실루엣 안에 채운다
+   ---------------------------------------------------------
+   편집 스튜디오의 [사진 모양]에서 고른 모양(예수 인자 · 선한 목자 · 십자가 ·
+   내 이미지) 안에 사진 타일을 채워 한 화면을 만든다. 화면은 칸(DOM)이 아니라
+   캔버스 한 장에 그린다 — 디자인 시안(shots/shape-*.png)과 같은 결을 내기 위해서다.
+
+   그리는 순서는 시안과 같다.
+     field   : 사진 타일 20×12 격자(칸 간격 = 가로의 0.375%)
+     바깥    : 같은 격자를 흐리고 어둡게 깔아 배경이 비지 않게
+     alpha   : 모양이 차지하는 정도 → destination-in 으로 잘라 낸다
+     mul     : 안쪽 밝기 배율(가장자리 그늘·위쪽 빛·십자가 홈) → multiply
+     add     : 안쪽에 더하는 빛(후광·얼굴 빛) → lighter
+     rim     : 테두리 금선·잔광 → lighter
+     vignette: 네 귀퉁이를 살짝 죽임
+
+   재생 중에는 몇 초마다 일부 칸의 사진만 바꾸고, 바뀐 화면을 아래에 달아 둔
+   버퍼에 다 그린 뒤 두 장을 겹쳐 바꾼다(더블 버퍼). 바뀌지 않은 칸은 두 장의
+   픽셀이 같으므로 가만히 있는 것처럼 보이고, 바뀐 칸만 부드럽게 녹아든다.
+   ========================================================= */
+const SHAPE_IDS = ['off', 'jesus', 'shepherd', 'cross', 'custom'];
+const SHAPE_BUILTIN = ['jesus', 'shepherd', 'cross'];
+const SHAPE_LABEL = { off: '일반 모자이크', jesus: '예수 인자', shepherd: '선한 목자', cross: '십자가', custom: '내 이미지' };
+const SHAPE_COLS = 20;         // 시안과 같은 가로 칸 수(세로는 화면 비율에 따라)
+const SHAPE_GAP = 0.00375;     // 칸 간격 — 시안 3200px 에서 12px
+const SHAPE_TARGET = 0.46;     // 칸 평균 밝기 목표(시안과 같음)
+const SHAPE_TILE_PX = 224;     // 사진 한 장을 이 크기로 줄여 칸마다 잘라 쓴다
+const SHAPE_BEAT_MS = 2600;    // 이 간격마다 일부 칸의 사진을 바꾼다
+const SHAPE_BEAT_RATIO = 0.3;  // 한 번에 바꾸는 칸 비율
+const SHAPE_FADE_MS = 900;     // 겹쳐 바꾸는 시간
+const SHAPE_CUSTOM_MAX = 12 * 1024 * 1024;
+
+const shapeAssets = { vignette: null, builtin: {}, custom: null, ready: false, loading: null };
+const tileCache = new Map();       // 사진 주소 → {canvas, ready}
+const shapeScratchCache = new Map();
+let shapeBeatBusy = false;
+let shapeRepaintTimer = 0;
+let shapeCutTimer = 0;
+
+function shapeData() {
+  return (typeof window !== 'undefined' && window.MOSAIC_SHAPES) || {};
+}
+function shapeExtra() {
+  return (typeof window !== 'undefined' && window.MOSAIC_SHAPE_EXTRA) || {};
+}
+function isShapeOn() { return !!state.settings.shape && state.settings.shape !== 'off'; }
+function isShapeSlide(sl) { return !!sl && sl.pattern === 'shape'; }
+function shapeLabel(id) { return SHAPE_LABEL[id] || SHAPE_LABEL.off; }
+function shapeRatio() { return RATIOS[state.settings.ratio] || RATIOS['5:3']; }
+
+/** 화면 비율에 맞는 격자 — 가로 20칸 고정, 세로는 비율에 맞춰(5:3 → 12칸) */
+function shapeGridFor(ratio) {
+  const r = RATIOS[ratio] || RATIOS['5:3'];
+  return { cols: SHAPE_COLS, rows: Math.max(6, Math.round(SHAPE_COLS * r.h / r.w)) };
+}
+
+/** 캔버스 해상도 — 미리보기는 작게, 전체화면은 크게(LED 화면 원본급) */
+function shapeResFor(ratio, big) {
+  const r = RATIOS[ratio] || RATIOS['5:3'];
+  const w = big ? 1920 : 1152;
+  return { w, h: Math.max(240, Math.round(w * r.h / r.w)) };
+}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+function shapeLoadImg(src) {
+  return new Promise((resolve, reject) => {
+    if (!src) { reject(new Error('이미지가 없습니다')); return; }
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('이미지를 읽지 못했습니다'));
+    im.src = src;
+  });
+}
+
+/** 기본 모양 3종의 마스크·명암 자산을 미리 받아 둔다(처음 한 번만) */
+function ensureShapeAssets() {
+  if (shapeAssets.loading) return shapeAssets.loading;
+  const jobs = [];
+  const data = shapeData();
+  const ex = shapeExtra();
+  SHAPE_BUILTIN.forEach(id => {
+    const d = data[id];
+    if (!d) return;
+    const slot = shapeAssets.builtin[id] = shapeAssets.builtin[id] || {};
+    ['alpha', 'mul', 'add', 'rim'].forEach(k => {
+      if (!d[k]) return;
+      jobs.push(shapeLoadImg(d[k]).then(im => { slot[k] = im; }).catch(() => {}));
+    });
+  });
+  if (ex._vignette) jobs.push(shapeLoadImg(ex._vignette).then(im => { shapeAssets.vignette = im; }).catch(() => {}));
+  shapeAssets.loading = Promise.all(jobs).then(() => {
+    shapeAssets.ready = true;
+    fillShapeThumbs();
+    shapeRepaintSoon(30);
+  });
+  return shapeAssets.loading;
+}
+
+/** 사진 한 장 → 칸에 바로 넣을 수 있는 작은 캔버스(밝기를 시안처럼 맞춰 둠) */
+function tileFor(url) {
+  if (!url) return null;
+  let rec = tileCache.get(url);
+  if (rec) return rec.ready ? rec : null;
+  rec = { ready: false, canvas: null };
+  tileCache.set(url, rec);
+  shapeLoadImg(url).then(im => {
+    const sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+    if (!sw || !sh) return;
+    const s = Math.min(1, SHAPE_TILE_PX / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
+    let mean = 0.5;
+    try {
+      const probe = makeCanvas(8, 8);
+      const pctx = probe.getContext('2d', { willReadFrequently: true });
+      pctx.drawImage(im, 0, 0, 8, 8);
+      const d = pctx.getImageData(0, 0, 8, 8).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      mean = sum / 64;
+    } catch (e) { /* 밝기를 못 재면 그대로 쓴다 */ }
+    const k = clamp(SHAPE_TARGET / Math.max(0.05, mean), 0.55, 1.9);
+    const c = makeCanvas(w, h);
+    const cx = c.getContext('2d');
+    try { cx.filter = 'brightness(' + k.toFixed(3) + ') saturate(1.06)'; } catch (e) {}
+    cx.drawImage(im, 0, 0, w, h);
+    rec.canvas = c;
+    rec.ready = true;
+    shapeRepaintSoon(140);
+  }).catch(() => { rec.error = true; });
+  return null;
+}
+
+function shapeRepaintSoon(ms) {
+  clearTimeout(shapeRepaintTimer);
+  shapeRepaintTimer = setTimeout(() => {
+    if (previewMount) previewMount.repaintShapes();
+    if (playerMount && el.player && !el.player.hidden) playerMount.repaintShapes();
+  }, clamp(ms || 120, 16, 2000));
+}
+
+/** 슬라이드 한 장의 격자를 새로 채운다 — 이웃한 칸에 같은 사진이 붙지 않게 */
+function fillShapeTiles(tiles, grid, ids) {
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      tiles[r * grid.cols + c] = shapeRandomTile(tiles, grid, r, c, ids);
+    }
+  }
+  return tiles;
+}
+
+/** 한 칸에 넣을 사진을 고른다 — 바로 옆 칸과 같은 사진은 피한다 */
+function shapeRandomTile(tiles, grid, r, c, ids) {
+  const ban = new Set();
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if (rr < 0 || cc < 0 || rr >= grid.rows || cc >= grid.cols) continue;
+      const t = tiles[rr * grid.cols + cc];
+      if (t) ban.add(t.id);
+    }
+  }
+  let pool = ids.filter(id => !ban.has(id));
+  if (!pool.length) pool = ids.slice();
+  return {
+    id: pool[Math.floor(Math.random() * pool.length)],
+    zoom: 0.62 + Math.random() * 0.38,
+    ox: Math.random() * 2 - 1,
+    oy: Math.random() * 2 - 1
+  };
+}
+
+/** 모양 모드의 슬라이드 한 장 — 보관함의 모든 사진을 격자에 섞어 채운다 */
+function makeShapeSlide(ids) {
+  const grid = shapeGridFor(state.settings.ratio);
+  const tiles = new Array(grid.cols * grid.rows).fill(null);
+  fillShapeTiles(tiles, grid, ids);
+  return {
+    id: uid(), pattern: 'shape', shape: state.settings.shape,
+    cols: grid.cols, rows: grid.rows, tiles, photos: ids.slice()
+  };
+}
+
+function shapeScratch(W, H) {
+  const key = W + 'x' + H;
+  let s = shapeScratchCache.get(key);
+  if (!s) {
+    if (shapeScratchCache.size >= 3) shapeScratchCache.clear();   // 미리보기·전체화면 두 벌까지만
+    s = { field: makeCanvas(W, H), inside: makeCanvas(W, H), a: makeCanvas(W, H), b: makeCanvas(W, H) };
+    shapeScratchCache.set(key, s);
+  }
+  return s;
+}
+
+/** 지금 슬라이드가 쓸 명암 자산 — 기본 3종은 미리 만든 것, 내 이미지는 그때 만든 것 */
+function shapeLayersFor(slide) {
+  const id = slide.shape || state.settings.shape;
+  if (id === 'custom') {
+    const c = shapeAssets.custom;
+    return c && c.alpha ? c : null;
+  }
+  return shapeAssets.builtin[id] || null;
+}
+
+/** 사진 타일 격자 한 장을 ctx 에 그린다 */
+function paintShapeField(ctx, W, H, slide, grid) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#07090D';
+  ctx.fillRect(0, 0, W, H);
+  const gap = Math.max(1, W * SHAPE_GAP);
+  const tw = (W - (grid.cols + 1) * gap) / grid.cols;
+  const th = (H - (grid.rows + 1) * gap) / grid.rows;
+  const tiles = slide.tiles || [];
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const t = tiles[r * grid.cols + c];
+      if (!t) continue;
+      const p = state.photoMap.get(t.id);
+      const rec = p && tileFor(p.thumbUrl || p.url);
+      if (!rec || !rec.canvas) continue;
+      const img = rec.canvas;
+      const ta = tw / th, sa = img.width / img.height;
+      const z = t.zoom || 1;
+      let cw, ch;
+      if (sa > ta) { ch = img.height * z; cw = ch * ta; } else { cw = img.width * z; ch = cw / ta; }
+      const slackX = (img.width - cw) / 2, slackY = (img.height - ch) / 2;
+      const sx = slackX + (t.ox || 0) * slackX;
+      const sy = slackY + (t.oy || 0) * slackY;
+      ctx.drawImage(img, sx, sy, cw, ch,
+        gap + c * (tw + gap), gap + r * (th + gap), tw, th);
+    }
+  }
+}
+
+/** 모양 자산을 화면 안에 놓을 자리 — 기본 3종은 5:3 으로 만들어져 비율이 다르면 찌그러지지 않게 가운데 맞춤 */
+function shapeLayerRect(slide, W, H) {
+  const id = slide.shape || state.settings.shape;
+  if (id === 'custom') return { x: 0, y: 0, w: W, h: H };
+  const ar = 5 / 3;
+  const target = W / H;
+  if (target > ar) { const w = H * ar; return { x: (W - w) / 2, y: 0, w, h: H }; }
+  const h = W / ar;
+  return { x: 0, y: (H - h) / 2, w: W, h };
+}
+
+/** 슬라이드 한 장을 모양 모자이크로 ctx 에 그린다 */
+function composeShapeFrame(ctx, W, H, slide) {
+  const grid = { cols: slide.cols || SHAPE_COLS, rows: slide.rows || shapeGridFor(state.settings.ratio).rows };
+  const scr = shapeScratch(W, H);
+  const fctx = scr.field.getContext('2d');
+  paintShapeField(fctx, W, H, slide, grid);
+
+  const layers = shapeLayersFor(slide);
+  const box = shapeLayerRect(slide, W, H);
+  const ictx = scr.inside.getContext('2d');
+  ictx.setTransform(1, 0, 0, 1, 0, 0);
+  ictx.globalAlpha = 1;
+  ictx.globalCompositeOperation = 'source-over';
+  ictx.clearRect(0, 0, W, H);
+  ictx.fillStyle = '#07090D';
+  ictx.fillRect(0, 0, W, H);
+  ictx.drawImage(scr.field, 0, 0);
+  if (layers && layers.mul) { ictx.globalCompositeOperation = 'multiply'; ictx.drawImage(layers.mul, box.x, box.y, box.w, box.h); }
+  if (layers && layers.add) { ictx.globalCompositeOperation = 'lighter'; ictx.drawImage(layers.add, box.x, box.y, box.w, box.h); }
+  if (layers && layers.alpha) { ictx.globalCompositeOperation = 'destination-in'; ictx.drawImage(layers.alpha, box.x, box.y, box.w, box.h); }
+  ictx.globalCompositeOperation = 'source-over';
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#040609';
+  ctx.fillRect(0, 0, W, H);
+  // 모양 뒤의 따뜻한 빛 — 시안의 배경 글로우와 같은 결
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.42);
+  glow.addColorStop(0, 'rgba(66,46,27,0.55)');
+  glow.addColorStop(0.55, 'rgba(30,22,14,0.26)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // 모양 밖 — 같은 격자를 흐리고 어둡게 더해 바탕이 비지 않게(시안과 같은 처리)
+  ctx.save();
+  try {
+    ctx.filter = 'blur(' + Math.max(3, Math.round(W * 0.003)) + 'px) saturate(0.42) brightness(0.40)';
+  } catch (e) { /* 필터를 못 쓰면 그냥 어둡게만 */ }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.32;
+  ctx.drawImage(scr.field, 0, 0, W, H);
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+
+  ctx.drawImage(scr.inside, 0, 0);
+  if (layers && layers.rim) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(layers.rim, box.x, box.y, box.w, box.h);
+  }
+  if (shapeAssets.vignette) {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(shapeAssets.vignette, 0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+}
+
+/** 모양 슬라이드 한 장의 화면 — 칸(사진 파일)이 아니라 캔버스에 그린다 */
+class ShapeView {
+  constructor(canvas, slide) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.slide = slide;
+    this.W = canvas.width;
+    this.H = canvas.height;
+    this.anim = 0;
+    this.paint();
+  }
+  grid() {
+    return { cols: this.slide.cols || SHAPE_COLS, rows: this.slide.rows || shapeGridFor(state.settings.ratio).rows };
+  }
+  paint() {
+    try { composeShapeFrame(this.ctx, this.W, this.H, this.slide); } catch (e) { console.warn('모양 모자이크를 그리지 못했습니다:', e); }
+  }
+  /** 일부 칸의 사진을 바꾸고, 두 화면을 겹쳐 부드럽게 바꾼다 */
+  beat() {
+    if (shapeBeatBusy || !isShapeSlide(this.slide) || !this.slide.tiles) return;
+    const grid = this.grid();
+    const ids = state.photos.map(p => p.id);
+    if (ids.length < 2) return;
+    const n = grid.cols * grid.rows;
+    const tiles = this.slide.tiles.slice();
+    const change = Math.max(6, Math.round(n * SHAPE_BEAT_RATIO));
+    const picked = new Set();
+    let guard = 0;
+    while (picked.size < change && guard++ < change * 30) picked.add(Math.floor(Math.random() * n));
+    picked.forEach(i => {
+      const r = Math.floor(i / grid.cols), c = i % grid.cols;
+      tiles[i] = shapeRandomTile(tiles, grid, r, c, ids);
+    });
+    const scr = shapeScratch(this.W, this.H);
+    const actx = scr.a.getContext('2d'), bctx = scr.b.getContext('2d');
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    actx.globalAlpha = 1;
+    actx.globalCompositeOperation = 'source-over';
+    actx.clearRect(0, 0, this.W, this.H);
+    actx.drawImage(this.canvas, 0, 0);
+    const next = { ...this.slide, tiles };
+    composeShapeFrame(bctx, this.W, this.H, next);
+    this.slide.tiles = tiles;         // 다시 그릴 때도 새 배치를 쓴다
+    shapeBeatBusy = true;
+    const t0 = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - t0) / SHAPE_FADE_MS);
+      const g = this.ctx;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      g.drawImage(scr.a, 0, 0);
+      g.globalAlpha = t;
+      g.drawImage(scr.b, 0, 0);
+      g.globalAlpha = 1;
+      if (t < 1) this.anim = requestAnimationFrame(step);
+      else { this.anim = 0; shapeBeatBusy = false; }
+    };
+    step();
+  }
+  stop() {
+    if (this.anim) { cancelAnimationFrame(this.anim); this.anim = 0; shapeBeatBusy = false; }
+  }
+}
+
+/* ---------- 내 이미지 — 넣은 그림에서 모양(마스크)을 뽑아 낸다 ---------- */
+
+/** Otsu 자동 임계값(흑백 그림의 밝기 경계) */
+function otsuThreshold(hist, total) {
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, best = 0, bestVar = -1;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (!wB) continue;
+    const wF = total - wB;
+    if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > bestVar) { bestVar = v; best = t; }
+  }
+  return best / 255;
+}
+
+/** 테두리에 붙은 덩어리(배경)를 빼고 가장 큰 덩어리만 남긴다 */
+function keepMainBlob(mask, w, h) {
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  let total = 0;
+  for (let i = 0; i < w * h; i++) if (mask[i] > 0.5) total++;
+  if (!total) return mask;
+  let best = null, bestSize = 0;
+  for (let start = 0; start < w * h; start++) {
+    if (seen[start] || mask[start] <= 0.5) continue;
+    let touches = false, size = 0;
+    const cells = [];
+    stack.length = 0;
+    stack.push(start);
+    seen[start] = 1;
+    while (stack.length) {
+      const i = stack.pop();
+      cells.push(i);
+      size++;
+      const x = i % w, y = (i / w) | 0;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches = true;
+      if (x > 0 && !seen[i - 1] && mask[i - 1] > 0.5) { seen[i - 1] = 1; stack.push(i - 1); }
+      if (x < w - 1 && !seen[i + 1] && mask[i + 1] > 0.5) { seen[i + 1] = 1; stack.push(i + 1); }
+      if (y > 0 && !seen[i - w] && mask[i - w] > 0.5) { seen[i - w] = 1; stack.push(i - w); }
+      if (y < h - 1 && !seen[i + w] && mask[i + w] > 0.5) { seen[i + w] = 1; stack.push(i + w); }
+    }
+    if (!touches && size > bestSize) { bestSize = size; best = cells; }
+  }
+  if (!best || bestSize < total * 0.12) return mask;   // 깔끔히 못 가르면 그대로 둔다
+  const out = new Float32Array(w * h);
+  best.forEach(i => { out[i] = mask[i]; });
+  return out;
+}
+
+/** 안쪽까지의 거리(px) — 모양 가장자리 그늘을 만들 때 쓴다 */
+function distanceInside(mask, w, h) {
+  const INF = 1e6, a = 1, b = Math.SQRT2;
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) d[i] = mask[i] > 0.5 ? INF : 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (d[i] === 0) continue;
+      let v = d[i];
+      if (x > 0) v = Math.min(v, d[i - 1] + a);
+      if (y > 0) {
+        v = Math.min(v, d[i - w] + a);
+        if (x > 0) v = Math.min(v, d[i - w - 1] + b);
+        if (x < w - 1) v = Math.min(v, d[i - w + 1] + b);
+      }
+      d[i] = v;
+    }
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x;
+      if (d[i] === 0) continue;
+      let v = d[i];
+      if (x < w - 1) v = Math.min(v, d[i + 1] + a);
+      if (y < h - 1) {
+        v = Math.min(v, d[i + w] + a);
+        if (x < w - 1) v = Math.min(v, d[i + w + 1] + b);
+        if (x > 0) v = Math.min(v, d[i + w - 1] + b);
+      }
+      d[i] = v;
+    }
+  }
+  return d;
+}
+
+/** 넣은 그림에서 마스크(alpha)와 명암(mul)·빛(add)·테두리(rim)·카드 썸네일을 만든다 */
+async function buildCustomShape() {
+  const src = state && state.customShape && state.customShape.data;
+  if (!src) { shapeAssets.custom = null; return null; }
+  const r = shapeRatio();
+  const MW = 640;
+  const MH = Math.max(200, Math.round(MW * r.h / r.w));
+  const im = await shapeLoadImg(src);
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  if (!iw || !ih) throw new Error('이미지를 읽지 못했습니다');
+
+  const work = makeCanvas(MW, MH);
+  const wx = work.getContext('2d', { willReadFrequently: true });
+  const s = Math.min(MW / iw, MH / ih);
+  const dw = Math.max(1, Math.round(iw * s)), dh = Math.max(1, Math.round(ih * s));
+  wx.drawImage(im, Math.round((MW - dw) / 2), Math.round((MH - dh) / 2), dw, dh);
+  const px = wx.getImageData(0, 0, MW, MH).data;
+  const n = MW * MH;
+
+  // 투명 배경이면 그 알파를 그대로 모양으로 쓴다
+  let clear = 0;
+  for (let i = 3; i < px.length; i += 4) if (px[i] < 240) clear++;
+  const useAlpha = clear > n * 0.01;
+  const mask = new Float32Array(n);
+  if (useAlpha) {
+    for (let i = 0; i < n; i++) mask[i] = px[i * 4 + 3] / 255;
+  } else {
+    const lum = new Float32Array(n);
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < n; i++) {
+      const v = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255;
+      lum[i] = v;
+      hist[Math.min(255, Math.max(0, Math.round(v * 255)))]++;
+    }
+    const cut = (Number(state.settings.shapeCut) || 0) / 100;
+    const t = clamp(otsuThreshold(hist, n) + cut, 0.03, 0.97);
+    let bright = 0;
+    for (let i = 0; i < n; i++) if (lum[i] > t) bright++;
+    const brightIsShape = bright <= n * 0.5;         // 적은 쪽이 모양(그림)이다
+    for (let i = 0; i < n; i++) {
+      const on = brightIsShape ? lum[i] > t : lum[i] <= t;
+      mask[i] = on ? 1 : 0;
+    }
+  }
+  if (state.settings.shapeInvert) for (let i = 0; i < n; i++) mask[i] = 1 - mask[i];
+  const mask2 = (useAlpha && !state.settings.shapeInvert) ? mask : keepMainBlob(mask, MW, MH);
+
+  // 내용 경계 상자 → 화면 안에 90% 높이로 가운데 맞춤
+  let x0 = MW, y0 = MH, x1 = -1, y1 = -1;
+  for (let y = 0; y < MH; y++) {
+    for (let x = 0; x < MW; x++) {
+      if (mask2[y * MW + x] > 0.08) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < x0 || y1 < y0) throw new Error('모양을 찾지 못했습니다');
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+
+  const mimg = wx.createImageData(MW, MH);
+  for (let i = 0; i < n; i++) {
+    const a = Math.round(clamp(mask2[i], 0, 1) * 255);
+    mimg.data[i * 4] = 255;
+    mimg.data[i * 4 + 1] = 255;
+    mimg.data[i * 4 + 2] = 255;
+    mimg.data[i * 4 + 3] = a;
+  }
+  const msrc = makeCanvas(MW, MH);
+  msrc.getContext('2d').putImageData(mimg, 0, 0);
+
+  const fit = (ctx, W, H) => {
+    const k = Math.min((W * 0.94) / bw, (H * 0.9) / bh);
+    const w = bw * k, h = bh * k;
+    ctx.drawImage(msrc, x0, y0, bw, bh, (W - w) / 2, (H - h) / 2, w, h);
+  };
+
+  // alpha — 칸을 잘라 낼 마스크(가로 960)
+  const AW = 960, AH = Math.round(AW * MH / MW);
+  const alphaC = makeCanvas(AW, AH);
+  const actx = alphaC.getContext('2d');
+  fit(actx, AW, AH);
+
+  // 명암 계산용 작은 판
+  const shadeC = makeCanvas(MW, MH);
+  const shx = shadeC.getContext('2d', { willReadFrequently: true });
+  fit(shx, MW, MH);
+  const sdata = shx.getImageData(0, 0, MW, MH).data;
+  const bin = new Float32Array(n);
+  for (let i = 0; i < n; i++) bin[i] = sdata[i * 4 + 3] > 120 ? 1 : 0;
+  const inside = distanceInside(bin, MW, MH);
+  const inverted = new Float32Array(n);
+  for (let i = 0; i < n; i++) inverted[i] = bin[i] > 0.5 ? 0 : 1;
+  const outside = distanceInside(inverted, MW, MH);
+  const innerSoft = Math.max(10, Math.round(MH * 0.07));
+
+  const mulC = makeCanvas(MW, MH), addC = makeCanvas(MW, MH), rimC = makeCanvas(MW, MH);
+  const mulD = mulC.getContext('2d').createImageData(MW, MH);
+  const addD = addC.getContext('2d').createImageData(MW, MH);
+  const rimD = rimC.getContext('2d').createImageData(MW, MH);
+  for (let y = 0; y < MH; y++) {
+    for (let x = 0; x < MW; x++) {
+      const i = y * MW + x, o = i * 4;
+      const dep = inside[i];
+      const tl = 1 + 0.10 * clamp(1 - (y - MH * 0.04) / (MH * 0.9), 0, 1);
+      const base = (0.68 + 0.32 * Math.pow(clamp(dep / innerSoft, 0, 1), 0.7)) * tl;
+      const b = Math.round(clamp(base, 0, 1) * 255);
+      mulD.data[o] = b; mulD.data[o + 1] = b; mulD.data[o + 2] = b; mulD.data[o + 3] = 255;
+      addD.data[o] = 0; addD.data[o + 1] = 0; addD.data[o + 2] = 0; addD.data[o + 3] = 255;
+      // 테두리 금선(안쪽 2px) + 바깥쪽 잔광
+      const dOut = outside[i];
+      const edgeIn = bin[i] > 0.5 ? clamp(1 - dep / 2.2, 0, 1) : 0;
+      const gl = clamp(1 - dOut / (MH * 0.05), 0, 1) * (bin[i] > 0.5 ? 0 : 1);
+      const e = clamp(edgeIn, 0, 1) * 0.42 + gl * 0.10;
+      rimD.data[o] = Math.round(clamp(0.97 * e, 0, 1) * 255);
+      rimD.data[o + 1] = Math.round(clamp(0.86 * e, 0, 1) * 255);
+      rimD.data[o + 2] = Math.round(clamp(0.69 * e, 0, 1) * 255);
+      rimD.data[o + 3] = 255;
+    }
+  }
+  mulC.getContext('2d').putImageData(mulD, 0, 0);
+  addC.getContext('2d').putImageData(addD, 0, 0);
+  rimC.getContext('2d').putImageData(rimD, 0, 0);
+
+  // 카드 썸네일 — 금빛 실루엣
+  const thumbC = makeCanvas(320, 192);
+  const tx = thumbC.getContext('2d');
+  tx.fillStyle = '#0A0E15';
+  tx.fillRect(0, 0, 320, 192);
+  const gold = tx.createLinearGradient(0, 0, 0, 192);
+  gold.addColorStop(0, '#E7B36A');
+  gold.addColorStop(1, '#8C6A38');
+  tx.fillStyle = gold;
+  fit(tx, 320, 192);
+  let thumb = '';
+  try { thumb = thumbC.toDataURL('image/jpeg', 0.86); } catch (e) {}
+
+  shapeAssets.custom = { alpha: alphaC, mul: mulC, add: addC, rim: rimC, thumb };
+  state.customShape.thumb = thumb;
+  return shapeAssets.custom;
+}
+
+/** 화면을 새로 그린다 — 이미지 자산이 늦게 와도 이어서 채운다 */
+function refreshShapeViews() {
+  if (previewMount) previewMount.repaintShapes();
+  if (playerMount && el.player && !el.player.hidden) playerMount.repaintShapes();
+}
+
+/** 설정 패널의 [사진 모양] 을 화면에 맞춘다 */
+function refreshShapeUI() {
+  const s = state.settings;
+  if (el.shapeV) el.shapeV.textContent = shapeLabel(s.shape);
+  $$('.scard').forEach(b => {
+    const on = b.dataset.val === s.shape;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  if (el.customBox) el.customBox.hidden = s.shape !== 'custom';
+  const cs = state.customShape;
+  if (el.customName) el.customName.textContent = cs ? (cs.name || '내 이미지') : '이미지 없음';
+  if (el.customDim) {
+    el.customDim.textContent = cs
+      ? (cs.w + ' × ' + cs.h + 'px · ' + Math.max(1, Math.round(String(cs.data || '').length * 0.75 / 1024)) + 'KB')
+      : 'PNG · JPG · WebP · 12MB까지';
+  }
+  if (el.customPrev) {
+    el.customPrev.innerHTML = (cs && cs.data)
+      ? '<img src="' + cs.data + '" alt="내 이미지 미리보기">'
+      : '<svg width="15" height="15"><use href="#i-image"/></svg>';
+  }
+  if (el.shapeCustomThumb) {
+    el.shapeCustomThumb.innerHTML = (cs && cs.thumb)
+      ? '<img src="' + cs.thumb + '" alt="">'
+      : '<svg width="15" height="15"><use href="#i-image"/></svg>';
+    el.shapeCustomThumb.classList.toggle('ph', !(cs && cs.thumb));
+  }
+  if (el.btnShapeDel) el.btnShapeDel.disabled = !(cs && cs.data);
+  if (el.btnShapeAddT) el.btnShapeAddT.textContent = (cs && cs.data) ? '이미지 바꾸기' : '이미지 넣기';
+  if (el.shapeCut) setRange(el.shapeCut, Number(s.shapeCut) || 0, -25, 25);
+  if (el.shapeCutV) {
+    const v = Number(s.shapeCut) || 0;
+    el.shapeCutV.textContent = v === 0 ? '자동 (권장)' : (v > 0 ? '어둡게 ' : '밝게 ') + Math.abs(v) + '%';
+  }
+  $$('.tg[data-tg="shapeInvert"]').forEach(t => t.classList.toggle('on', !!s.shapeInvert));
+  if (el.shapeHint) {
+    const shapeOn = isShapeOn();
+    if (!shapeOn) el.shapeHint.textContent = '넣은 사진을 칸으로 나눠 그대로 이어 붙입니다';
+    else if (s.shape === 'custom' && !(cs && cs.data)) el.shapeHint.textContent = '이미지를 넣으면 그 모양대로 사진이 채워집니다';
+    else el.shapeHint.innerHTML = '사진을 <b>' + shapeLabel(s.shape) + '</b> 모양 안에 채웁니다 · 몇 초마다 칸의 사진이 바뀝니다';
+  }
+  const shapeOn = isShapeOn();
+  ['modeField', 'perSlideField'].forEach(k => el[k] && el[k].classList.toggle('dimmed', shapeOn));
+  $$('[data-seg="mode"] button, [data-seg="perSlide"] button').forEach(b => { b.disabled = shapeOn; });
+}
+
+/** 카드 썸네일 채우기 — 자산에 들어 있는 그림을 그대로 쓴다 */
+function fillShapeThumbs() {
+  const data = shapeData();
+  const ex = shapeExtra();
+  $$('.scard').forEach(b => {
+    const id = b.dataset.val;
+    const img = b.querySelector('.sthumb img');
+    if (!img) return;
+    const src = id === 'off' ? ex._mosaicThumb : (id === 'custom' ? null : (data[id] && data[id].thumb));
+    if (src) { img.src = src; img.parentNode.classList.remove('ph'); }
+  });
+}
+
+/** 모양을 고른다 — '내 이미지'인데 그림이 없으면 바로 파일을 묻는다 */
+async function pickShape(id) {
+  if (SHAPE_IDS.indexOf(id) < 0) return;
+  state.settings.shape = id;
+  state.settings.shapeCut = Number(state.settings.shapeCut) || 0;
+  saveSettings();
+  if (id !== 'off') await ensureShapeAssets();
+  if (id === 'custom') {
+    if (!(state.customShape && state.customShape.data)) el.shapeInput.click();
+    else { try { await buildCustomShape(); } catch (e) { toast('이미지에서 모양을 찾지 못했습니다'); } }
+  }
+  buildSlides();
+  refreshAll();
+  fillShapeThumbs();
+  refreshShapeUI();
+  if (id !== 'off') toast('사진 모양 · ' + shapeLabel(id) + ' 으로 바꿨습니다');
+  else toast('일반 모자이크로 되돌렸습니다');
+}
+
+/** 내 이미지 파일 넣기 */
+async function setCustomShapeFile(file) {
+  if (!file) return;
+  const okType = /^image\//.test(file.type || '') || /\.(png|jpe?g|webp)$/i.test(file.name || '');
+  if (!okType) { toast('PNG · JPG · WebP 이미지를 넣어 주세요'); return; }
+  if (file.size > SHAPE_CUSTOM_MAX) { toast('이미지가 너무 큽니다 (12MB까지)'); return; }
+  try {
+    const { img } = await decodeImage(file);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const k = Math.min(1, 900 / Math.max(1, iw, ih));
+    const w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
+    const c = makeCanvas(w, h);
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const keepAlpha = /\.(png|webp|gif|svg)$/i.test(file.name || '') || /png|webp|gif|svg/i.test(file.type || '');
+    let data = '';
+    try { data = c.toDataURL(keepAlpha ? 'image/png' : 'image/jpeg', 0.92); } catch (e) { data = ''; }
+    if (!data) data = c.toDataURL('image/jpeg', 0.9);
+    state.customShape = { name: file.name || '내 이미지', w, h, data, at: Date.now() };
+    try { await dbPut('meta', { key: 'customShape', value: { name: state.customShape.name, w, h, data, at: state.customShape.at } }); } catch (e) {}
+    state.settings.shape = 'custom';
+    saveSettings();
+    await ensureShapeAssets();
+    await buildCustomShape();
+    buildSlides();
+    refreshAll();
+    fillShapeThumbs();
+    refreshShapeUI();
+    toast('내 이미지 모양으로 채웠습니다 · 사진을 넣으면 그 모양대로 채워집니다');
+  } catch (e) {
+    console.warn('내 이미지를 처리하지 못했습니다:', e);
+    toast('이미지를 처리하지 못했습니다 — 다른 그림으로 해 보세요');
+  }
+}
+
+async function loadCustomShape() {
+  let rec = null;
+  try { rec = await dbGet('meta', 'customShape'); } catch (e) { rec = null; }
+  if (rec && rec.value && rec.value.data) state.customShape = { ...rec.value };
+  else if (rec && rec.data) state.customShape = { ...rec };
+  return state.customShape;
+}
+
+function clearCustomShape() {
+  state.customShape = null;
+  shapeAssets.custom = null;
+  try { dbDel('meta', 'customShape'); } catch (e) {}
+  if (state.settings.shape === 'custom') { state.settings.shape = 'off'; saveSettings(); }
+  buildSlides();
+  refreshAll();
+  fillShapeThumbs();
+  refreshShapeUI();
+  toast('내 이미지를 지웠습니다');
+}
+
+/* =========================================================
    9. UI 참조 & 렌더
    ========================================================= */
 const el = {};
@@ -1745,6 +2574,21 @@ function renderStrip() {
     </div>`;
 
   slides.forEach((sl, i) => {
+    if (isShapeSlide(sl)) {
+      const data = shapeData();
+      const thumb = sl.shape === 'custom'
+        ? (state.customShape && state.customShape.thumb)
+        : (data[sl.shape] && data[sl.shape].thumb);
+      html += `<button class="thumb" data-slide="${i}" title="${i + 1}번 슬라이드 · 사진 모양">
+      <div class="mini shape">
+        ${thumb ? `<img src="${thumb}" alt="">` : ''}
+        <span class="num">${i + 1}</span>
+        <span class="prog"><i></i></span>
+      </div>
+      <div class="cap"><b>${sl.photos.length}장</b><span>${esc(shapeLabel(sl.shape))}</span></div>
+    </button>`;
+      return;
+    }
     const pat = PATTERNS[sl.pattern] || PATTERNS.p2;
     const g = gridCSS(pat);
     const letters = lettersOf(pat);
@@ -1797,6 +2641,10 @@ function markStripActive(i) {
 function updateChips() {
   const s = state.settings;
   el.chipBright.classList.toggle('off', !s.brightness);
+  if (isShapeOn()) {
+    el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>사진 모양 · ${esc(shapeLabel(s.shape))}`;
+    return;
+  }
   if (s.mode === 'single') el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-image"/></svg>한 장씩`;
   else if (state.fixedPattern) el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>${PATTERNS[state.fixedPattern].name}`;
   else if (s.perSlide !== 'auto') el.chipCount.innerHTML = `<svg width="12" height="12"><use href="#i-layers"/></svg>${s.perSlide}장 고정`;
@@ -1891,6 +2739,10 @@ function updatePoolFooter() {
 function applySelection() {
   const ids = Array.from(state.selection).filter(id => state.photoMap.has(id));
   if (!ids.length) { toast('반영할 사진을 먼저 선택해 주세요'); return; }
+  if (isShapeOn()) {
+    toast('모양 모자이크에서는 보관함의 사진이 모양 안에 저절로 섞입니다');
+    return;
+  }
   let pat;
   if (ids.length === 1) pat = PATTERNS.p1;
   else {
@@ -1931,7 +2783,7 @@ function renderPresets() {
 
   // 자동 카드 다이어그램(현재 첫 슬라이드 패턴)
   const first = state.slides[0];
-  const diaPat = first ? PATTERNS[first.pattern] : PATTERNS.p5h;
+  const diaPat = (first && PATTERNS[first.pattern]) ? PATTERNS[first.pattern] : PATTERNS.p5h;
   applyDia(el.autoDia, diaPat, false);
 
   // 프리셋 목록
@@ -2021,6 +2873,7 @@ function renderSettingsUI() {
   if (el.capScaleV) el.capScaleV.textContent = capScaleLabel(cs);
 
   refreshLogoUI();
+  refreshShapeUI();
 
   el.loopRow.classList.toggle('off', !s.loop);
   updateChips();
@@ -2272,6 +3125,15 @@ function wire() {
         refreshViews({ mounts: true, strip: true, presets: true, settings: true, summary: true });
         return;
       }
+      else if (k === 'shapeInvert') {
+        s.shapeInvert = !s.shapeInvert;
+        saveSettings();
+        refreshShapeUI();
+        if (s.shape === 'custom' && state.customShape && state.customShape.data) {
+          buildCustomShape().then(refreshShapeViews).catch(() => {});
+        }
+        return;
+      }
       saveSettings();
       refreshViews({ mounts: true, strip: true, presets: true, settings: true, summary: true });
     });
@@ -2338,6 +3200,39 @@ function wire() {
     rafLogo = requestAnimationFrame(() => { saveSettings(); updateLogoOverlay(); });
   });
 
+  // 사진 모양 (예수 인자 · 선한 목자 · 십자가 · 내 이미지)
+  if (el.shapeGrid) {
+    $$('.scard', el.shapeGrid).forEach(b => b.addEventListener('click', () => pickShape(b.dataset.val)));
+  }
+  if (el.shapeInput) {
+    el.shapeInput.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) setCustomShapeFile(f);
+    });
+  }
+  if (el.btnShapeAdd) el.btnShapeAdd.addEventListener('click', () => el.shapeInput && el.shapeInput.click());
+  if (el.btnShapeDel) el.btnShapeDel.addEventListener('click', () => {
+    if (!(state.customShape && state.customShape.data)) { toast('넣어 둔 이미지가 없습니다'); return; }
+    clearCustomShape();
+  });
+  if (el.shapeCut) {
+    el.shapeCut.addEventListener('input', () => {
+      state.settings.shapeCut = clamp(Number(el.shapeCut.value) || 0, -25, 25);
+      setRange(el.shapeCut, state.settings.shapeCut, -25, 25);
+      if (el.shapeCutV) {
+        const v = state.settings.shapeCut;
+        el.shapeCutV.textContent = v === 0 ? '자동 (권장)' : (v > 0 ? '어둡게 ' : '밝게 ') + Math.abs(v) + '%';
+      }
+      saveSettings();
+      clearTimeout(shapeCutTimer);
+      shapeCutTimer = setTimeout(async () => {
+        if (state.settings.shape !== 'custom' || !(state.customShape && state.customShape.data)) return;
+        try { await buildCustomShape(); refreshShapeViews(); } catch (e) { /* 그림에서 모양을 못 찾으면 그대로 둔다 */ }
+      }, 180);
+    });
+  }
+
   // 시작 암호 변경
   el.btnEditPw.addEventListener('click', () => {
     const open = el.pwForm.hidden;
@@ -2368,6 +3263,7 @@ function wire() {
     saveSettings();
     buildSlides();
     refreshAll();
+    fillShapeThumbs();
     toast('재생 설정을 기본값으로 되돌렸습니다');
   });
 
@@ -2495,6 +3391,20 @@ function cacheEls() {
   el.btnLogoDel = $('#btnLogoDel');
   el.logoScaleRange = $('#logoScaleRange');
   el.logoScaleV = $('#logoScaleV');
+  el.shapeGrid = $('#shapeGrid');
+  el.shapeV = $('#shapeV');
+  el.shapeHint = $('#shapeHint');
+  el.shapeInput = $('#shapeInput');
+  el.customBox = $('#customBox');
+  el.customPrev = $('#customPrev');
+  el.customName = $('#customName');
+  el.customDim = $('#customDim');
+  el.btnShapeAdd = $('#btnShapeAdd');
+  el.btnShapeAddT = $('#btnShapeAddT');
+  el.btnShapeDel = $('#btnShapeDel');
+  el.shapeCustomThumb = $('#shapeCustomThumb');
+  el.shapeCut = $('#shapeCut');
+  el.shapeCutV = $('#shapeCutV');
   el.btnEditPw = $('#btnEditPw');
   el.pwForm = $('#pwForm');
   el.pwCur = $('#pwCur');
@@ -2591,6 +3501,13 @@ async function init() {
   } catch (e) {
     state.logo = null;
   }
+  try {
+    await loadCustomShape();
+    if (state.settings.shape !== 'off') await ensureShapeAssets();
+    if (state.settings.shape === 'custom' && state.customShape && state.customShape.data) await buildCustomShape();
+  } catch (e) {
+    console.warn('모양 자산을 준비하지 못했습니다:', e);
+  }
 
   if (!restorePackagedSlides()) {
     state.order = state.photos.map(p => p.id);
@@ -2607,6 +3524,7 @@ async function init() {
   updateChips();
   updateEmpty();
   refreshLogoUI();
+  fillShapeThumbs();
   if (!state.unlocked) previewMount.pause();   // 잠금 화면 뒤에서는 미리보기를 멈춰 둔다
   state.ready = true;
   requestAnimationFrame(updateZoom);

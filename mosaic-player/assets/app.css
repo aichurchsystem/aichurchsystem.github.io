@@ -160,6 +160,14 @@ svg{display:block}
 .fit-contain .cell img{object-fit:contain}
 .cell:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.045);pointer-events:none}
 
+/* 모양 모자이크 — 칸 대신 캔버스 한 장에 사진 타일과 모양을 함께 그린다 */
+.shape-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hi-bright .shape-canvas{filter:brightness(1.09) contrast(1.1) saturate(1.05)}
+.shape-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1cqw;color:#8C97AA;font-size:2.1cqw;font-weight:600;text-align:center}
+.shape-hint b{color:var(--gold2);font-weight:700}
+.thumb .mini.shape img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
 .scrim{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(4,6,10,.5) 55%,rgba(4,6,10,.88))}
 .caption{position:absolute;left:2.6cqw;bottom:2.2cqw;display:flex;flex-direction:column;gap:calc(.7cqw * var(--capScale,1));max-width:78%;pointer-events:none}
@@ -313,6 +321,35 @@ svg{display:block}
 .input input::placeholder{color:#4E586B}
 
 .divider{height:1px;background:var(--line);margin:1px 0;flex:0 0 auto}
+
+/* ---- 사진 모양 (모양 모자이크) ---- */
+.shapegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.scard{position:relative;display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);transition:.15s;text-align:center}
+.scard:hover{border-color:var(--line2)}
+.scard .sthumb{display:block;width:100%;aspect-ratio:5/3;border-radius:5px;overflow:hidden;background:#0A0E15;
+  border:1px solid rgba(255,255,255,.06)}
+.scard .sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.scard .sthumb.ph{display:flex;align-items:center;justify-content:center;color:var(--txt3);border-style:dashed}
+.scard .sthumb.ph img{object-fit:cover}
+.scard b{font-size:10px;font-weight:600;color:#AEB9CB;line-height:1.15;padding-bottom:1px}
+.scard.on{border-color:rgba(231,179,106,.55);background:var(--gold-soft);box-shadow:0 0 0 1px rgba(231,179,106,.3)}
+.scard.on b{color:var(--gold2)}
+.scard.on:after{content:"✓";position:absolute;left:4px;bottom:18px;width:13px;height:13px;border-radius:50%;
+  background:var(--gold);color:#1A1206;font-size:9px;font-weight:800;line-height:13px;text-align:center}
+.scard.off{opacity:.45;pointer-events:none}
+
+.custombox{display:flex;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;
+  background:rgba(255,255,255,.022);border:1px solid var(--line)}
+.custombox[hidden]{display:none}
+.customrow{display:flex;align-items:center;gap:8px}
+.custom-prev{width:48px;height:31px;flex:0 0 48px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:repeating-conic-gradient(#151B26 0% 25%,#0C1017 0% 50%) 50%/10px 10px;border:1px solid var(--line2);color:var(--txt3)}
+.custom-prev img{width:100%;height:100%;object-fit:contain}
+.custom-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.custom-meta b{font-size:10.5px;font-weight:600;color:#C3CDDD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custom-meta span{font-size:9px;color:var(--txt3);line-height:1.35}
+.field.dimmed{opacity:.45}
 
 /* ---- 로고 이미지 ---- */
 .logobox{display:flex;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;

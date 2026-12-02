@@ -62,6 +62,7 @@
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
+<input type="file" id="shapeInput" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
 
 <!-- ============ 시작 암호 잠금 ============ -->
 <div class="lock" id="lockGate" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
@@ -153,6 +154,37 @@
 
       <div class="set-body">
         <div class="field">
+          <div class="flabel">사진 모양 <span class="v" id="shapeV">일반 모자이크</span></div>
+          <div class="shapegrid" id="shapeGrid">
+            <button class="scard on" data-val="off" title="일반 모자이크"><span class="sthumb"><img alt=""></span><b>일반</b></button>
+            <button class="scard" data-val="jesus" title="예수 인자"><span class="sthumb"><img alt=""></span><b>예수 인자</b></button>
+            <button class="scard" data-val="shepherd" title="선한 목자"><span class="sthumb"><img alt=""></span><b>선한 목자</b></button>
+            <button class="scard" data-val="cross" title="십자가"><span class="sthumb"><img alt=""></span><b>십자가</b></button>
+            <button class="scard" data-val="custom" title="내 이미지"><span class="sthumb ph" id="shapeCustomThumb"><svg width="15" height="15"><use href="#i-image"/></svg></span><b>내 이미지</b></button>
+          </div>
+          <div class="hint"><svg width="11" height="11" class="gold"><use href="#i-spark"/></svg><span id="shapeHint">넣은 사진을 칸으로 나눠 그대로 이어 붙입니다</span></div>
+        </div>
+
+        <div class="custombox" id="customBox" hidden>
+          <div class="customrow">
+            <div class="custom-prev" id="customPrev"><svg width="15" height="15"><use href="#i-image"/></svg></div>
+            <div class="custom-meta"><b id="customName">이미지 없음</b><span id="customDim">PNG · JPG · WebP · 12MB까지</span></div>
+          </div>
+          <div class="logobtns">
+            <button class="btn btn-ghost tiny" id="btnShapeAdd"><svg width="12" height="12"><use href="#i-upload"/></svg><span id="btnShapeAddT">이미지 넣기</span></button>
+            <button class="btn btn-danger tiny" id="btnShapeDel" disabled><svg width="12" height="12"><use href="#i-trash"/></svg>삭제</button>
+          </div>
+          <div class="hint"><span>넣은 이미지의 <b>모양대로</b> 사진이 채워집니다</span></div>
+          <div class="flabel sub">모양 경계 <span class="v" id="shapeCutV">자동 (권장)</span></div>
+          <input type="range" class="range" id="shapeCut" min="-25" max="25" step="1" value="0" aria-label="모양 경계">
+          <div class="ticks"><span>밝게</span><span>자동</span><span>어둡게</span></div>
+          <div class="row">
+            <div class="rt"><div class="t">배경 반전</div><div class="s">밝은 배경 · 어두운 그림일 때</div></div>
+            <button class="tg" data-tg="shapeInvert" aria-label="배경 반전"><i></i></button>
+          </div>
+        </div>
+
+        <div class="field" id="modeField">
           <div class="flabel">재생 방식</div>
           <div class="seg" data-seg="mode">
             <button data-val="mosaic" class="on"><svg width="13" height="13"><use href="#i-layers"/></svg>모자이크 자동 묶음</button>
@@ -161,7 +193,7 @@
           <div class="hint"><svg width="11" height="11" class="gold"><use href="#i-spark"/></svg><span id="modeHint">사진 3~6장을 <b>자동으로 묶어</b> 슬라이드 구성</span></div>
         </div>
 
-        <div class="field">
+        <div class="field" id="perSlideField">
           <div class="flabel">한 슬라이드에 묶는 사진 수 <span class="v" id="perSlideV">자동 (3~6장)</span></div>
           <div class="seg small" data-seg="perSlide">
             <button data-val="auto" class="on">자동</button>
@@ -435,6 +467,7 @@
 </div>
 <div class="dropzone" id="dropzone"><div class="dz-inner"><svg width="30" height="30"><use href="#i-image"/></svg><div class="dz-t">여기에 사진을 놓으세요</div><div class="dz-s">여러 장을 한 번에 넣을 수 있습니다</div></div></div>
 
+<script src="assets/shape-data.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

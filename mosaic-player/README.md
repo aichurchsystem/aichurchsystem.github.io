@@ -33,6 +33,14 @@
    - **로고 이미지** — `로고 이미지`에서 표시를 켜고 `로고 이미지 업로드`로 PNG(투명 배경 권장)·JPG·WebP·SVG를 넣습니다.
      넣은 그림은 **긴 변 400px로 줄여**(투명 배경은 PNG로 보존) 그 PC에 저장하고, `위치`(좌상단·우상단·좌하단·우하단)와
      `크기`(화면 가로의 4~26%)를 정하면 미리보기·전체화면 사진 위에 표시됩니다. `삭제`로 지웁니다.
+   - **사진 모양** — `사진 모양`에서 `일반 · 예수 인자 · 선한 목자 · 십자가 · 내 이미지` 중에 고릅니다.
+     고르면 사진들이 화면을 꽉 채우는 대신 **그 모양 안에만** 채워지고 바깥은 어둡게 가라앉습니다.
+     재생 중에는 2~3초마다 일부 칸의 사진이 부드럽게 바뀌어 모양이 살아 움직입니다.
+     - `내 이미지`는 PNG·JPG·WebP(12MB까지)를 넣으면 그림의 실루엣을 스스로 찾아 모양으로 씁니다.
+       투명 배경 PNG는 알파를 그대로 쓰고, 흰/단색 배경 그림은 밝기 경계로 그림과 배경을 가릅니다.
+       경계가 애매하면 `모양 경계`(밝게~어둡게)와 `배경 반전`으로 다듬습니다.
+     - 모양은 모든 슬라이드에 함께 적용되고, `일반`으로 되돌리면 원래 모자이크로 돌아갑니다.
+     - 이때 보관함의 사진은 한 화면(20×12칸)에 모두 섞여 들어가므로 사진이 80장이어도 다 쓰입니다.
 4. **전체화면 재생** — `▶ 전체화면 재생`을 누르면 선택한 비율 그대로 화면을 채우고 무한 반복합니다.
    마우스를 움직이면 하단에 조작 막대가 잠깐 나타납니다(2.5초 뒤 자동 숨김).
    - **하단에 사진 전환 시간띠(진행 막대)는 표시하지 않습니다** — 전광판에 사진만 깨끗하게 나갑니다.
@@ -83,7 +91,7 @@
 `편집 스튜디오 → 재생 설정` 맨 아래 **[USB 파일 저장]** → `모자이크-플레이어-내사진-YYYYMMDD.html` 이 내려받아집니다.
 
 - 담기는 것: 사진(화면용 1920px + 썸네일 360px), 슬라이드 배치·순서, 자막 문구와 글씨 크기, 로고 이미지와 위치·크기,
-  화면 비율·전환 시간·효과·간격·배경·고휘도·무한 반복, **시작 암호 해시**(내보낸 시점의 암호. 기본 `1004`).
+  화면 비율·전환 시간·효과·간격·배경·고휘도·무한 반복, **사진 모양 선택과 내 이미지 그림**, **시작 암호 해시**(내보낸 시점의 암호. 기본 `1004`).
 - 담기는 방식: 앱이 처음 화면을 그리기 전에 떠 둔 **깨끗한 초기 마크업**(`__MOSAIC_TEMPLATE_HTML__` 역할)에
   스타일·스크립트·폰트·아이콘을 인라인하고, 자료는 `<script>window.MOSAIC_PACKAGED = {…}</script>` 로 심습니다.
   화면에 이미 그려진 슬라이드·토스트·입력값을 그대로 찍어 내지 않으므로, 몇 번을 다시 내보내도 파일이 깨끗합니다.
@@ -114,7 +122,7 @@ python3 tools/offline-e2e.py              # file:// 검증 90항목(USB 폴더�
 
 빌드가 하는 일: CSS/JS 인라인, Pretendard 4종 · 아이콘 data URI, 샘플 사진 15장을
 긴 변 1400px JPEG(data URI)로 내장, 본문 폰트 스택에 `Malgun Gothic`·`Apple SD Gothic Neo` 폴백 추가.
-현재 결과: **3.74 MB**, 외부 요청 0건, 콘솔 오류 0건(Chromium file:// 기준).
+현재 결과: **4.2 MB**, 외부 요청 0건, 콘솔 오류 0건(Chromium file:// 기준).
 
 - 사진·설정·로고 저장: IndexedDB(`file://`에서도 동작). 열지 못하는 브라우저에서는 메모리로 자동 전환되고,
   그때는 창을 닫으면 넣은 사진이 사라진다는 안내가 한 번 뜹니다.
@@ -127,12 +135,16 @@ python3 tools/offline-e2e.py              # file:// 검증 90항목(USB 폴더�
 index.html            앱 본체 (시작 암호 잠금 화면 포함)
 assets/app.css        디자인 시스템 + 화면 (잠금 화면·로고 겹·USB 저장 카드)
 assets/app.js         슬라이드 생성 엔진(패턴·비율 배정·재생·IndexedDB) + 시작 암호·자막 크기·로고
+                      + 사진 모양(모양 모자이크 캔버스 렌더러·내 이미지 마스크 추출)
                       + [USB 파일 저장] 내보내기/되살리기(MOSAIC_PACKAGED)
+assets/shape-data.js  사진 모양 자산(예수 인자·선한 목자·십자가의 마스크·명암·빛·테두리·썸네일, base64)
+assets/shapes/        같은 자산의 PNG/JPG 원본(빌드·확인용)
 assets/fonts/*.woff2  Pretendard
 assets/photos/*.jpg   샘플 사진 15장(제46차 바이블컨퍼런스 현장)
 assets/icon.svg        앱 아이콘
 tools/                검증 스크립트 (e2e.py, edge.py, viewports.py, smoke.py, shots.py, run.sh,
                       playback-e2e.py(전체화면 재생·깜박임·검은 화면), make-play-fixtures.py,
+                      shape-e2e.py(사진 모양 4종·80장·오프라인·내보내기),
                       build-offline.py, offline-e2e.py, usb-export-e2e.py, legacy-e2e.py, stress.py,
                       lockhelp.py — 검증 스크립트가 쓰는 잠금 해제 도우미,
                       make-logo-fixtures.py — 시험용 투명 PNG·SVG 로고)
@@ -156,6 +168,7 @@ EFFECT=slide SECONDS=30 COUNT=48 python3 tools/playback-e2e.py   # 전환 효과
 BASE=file:///workspace/downloads/모자이크-플레이어-USB용.html SHOT_PREFIX=offline-play- python3 tools/playback-e2e.py
 MODE=export python3 tools/playback-e2e.py            # [USB 파일 저장]으로 받은 단일 HTML로 재생 확인
 
+bash tools/run.sh tools/shape-e2e.py  # 사진 모양 4종·내 이미지·80장·오프라인·내보내기 50개 항목
 python3 tools/offline-e2e.py          # USB용 HTML 90개 항목(file:// 한 파일만)
 python3 tools/usb-export-e2e.py       # [USB 파일 저장] 101개 항목(온라인판·USB판 → 새 PC에서 열기까지)
 python3 tools/legacy-e2e.py           # 예전 판 사진 자동 정리(원본 → 화면용) 확인 6개 항목
