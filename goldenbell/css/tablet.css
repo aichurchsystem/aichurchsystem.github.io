@@ -633,3 +633,10 @@ html[data-layout="responsive"] .cover .jp-recent .rrow span{ display: none; }
   html[data-phone="1"] .cover .jp-recent .rrow b{ max-width: 120px; }
   html[data-phone="1"] .cover .c-feats{ display: none; }
 }
+
+/* 태블릿 세로(820·834 등): 내용을 세로 가운데로 모아 아래 빈 곳이 크게 남지 않게 */
+@media (min-width: 701px) and (orientation: portrait){
+  html[data-layout="responsive"] .cover .c-main{ justify-content: center; align-content: center; }
+  html[data-layout="responsive"] .cover .bellstage{ height: clamp(220px, 34vw, 340px); }
+  html[data-layout="responsive"] .cover .bellwrap{ width: clamp(220px, 34vw, 340px); }
+}
