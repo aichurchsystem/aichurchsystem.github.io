@@ -442,10 +442,10 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   transition:box-shadow .15s,transform .15s,border-color .15s;cursor:pointer}
 .ar-card:hover,.ar-card:focus-visible{border-color:#8FB4DE;box-shadow:0 8px 22px rgba(16,50,100,.12);transform:translateY(-1px);outline:none}
 .ar-card .dd{flex:none;width:74px;text-align:center;border-right:1px solid var(--line2);padding-right:12px}
-.ar-card .dd b{display:block;font-size:29px;font-weight:900;color:var(--primary);line-height:1.05;letter-spacing:-.03em}
+.ar-card .dd b{display:block;font-size:27px;font-weight:900;color:var(--primary);line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
 .ar-card .dd span{display:block;font-size:13.5px;font-weight:700;color:var(--ink3);margin-top:3px}
 .ar-card .bd{min-width:0;flex:1}
-.ar-card .bd > span{display:block;min-width:0;max-width:100%}
+.ar-card .bd > span:not(.tag){display:block;min-width:0;max-width:100%}
 .ar-card .tag{display:inline-block;font-size:13.5px;font-weight:800;color:#fff;background:var(--navy);padding:1px 9px;border-radius:999px;margin-right:6px}
 .ar-card .tag.season{background:var(--gold);color:#3A2600}
 .ar-card .tt{font-size:17.5px;font-weight:800;color:#0B2A5C;line-height:1.4;margin-top:6px;
@@ -537,8 +537,8 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   .ar-sort button{font-size:14.5px;padding:7px 13px}
   .ar-month h2{font-size:21px}
   .ar-card{padding:13px 13px;gap:12px}
-  .ar-card .dd{width:58px;padding-right:9px}
-  .ar-card .dd b{font-size:24px}
+  .ar-card .dd{width:70px;padding-right:10px}
+  .ar-card .dd b{font-size:22px}
   .ar-card .tt{font-size:16.5px}
   .ar-card .go{display:none}
   .v-head{padding:18px 16px}
