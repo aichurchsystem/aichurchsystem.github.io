@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="박재용 목사">
 <meta name="theme-color" content="#0C1A2C">
-<link rel="manifest" href="manifest.webmanifest?v=20261206d">
+<link rel="manifest" href="manifest.webmanifest?v=20261206f">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="골든벨">
 <title>성경 골든벨 | 글로벌비전교회</title>
+<link rel="preload" as="image" href="assets/bell.webp" type="image/webp">
 <script>
 /* 화면 폭·손가락 기기를 먼저 보고 배치를 정한다 (첫 그리기 전에) */
 (function(){var r=document.documentElement,c=false;try{c=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0}catch(e){}
@@ -21,9 +22,9 @@ r.dataset.layout=(c||innerWidth<=1280)?'responsive':'fixed';
 r.dataset.orient=innerHeight>=innerWidth?'portrait':'landscape';
 r.dataset.phone=innerWidth<700?'1':'0';})();
 </script>
-<link rel="stylesheet" href="css/goldenbell.css?v=20261206d">
-<link rel="stylesheet" href="css/app.css?v=20261206d">
-<link rel="stylesheet" href="css/tablet.css?v=20261206d">
+<link rel="stylesheet" href="css/goldenbell.css?v=20261206f">
+<link rel="stylesheet" href="css/app.css?v=20261206f">
+<link rel="stylesheet" href="css/tablet.css?v=20261206f">
 </head>
 <body>
 
@@ -37,7 +38,6 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
 <section class="stage cover on" data-screen="1">
   <div class="bg"></div><div class="glow g1"></div><div class="glow g2"></div><div class="grain"></div>
-  <svg class="waterbell" aria-hidden="true"><use href="#i-bell"/></svg>
   <div class="frameline"></div>
 
   <header class="c-top">
@@ -46,7 +46,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
       <div><b data-brand="name">글로벌비전교회</b><span data-brand="name-en">GLOBAL VISION CHURCH</span></div>
     </div>
     <div class="c-top-right">
-      <span class="season">2026 겨울 · 성경 골든벨</span>
+      <span class="season">2026 겨울 · <b data-brand="event">성경 골든벨</b></span>
       <button class="btn ghost sm" onclick="location.href='host.html?admin=1'"><svg><use href="#i-lock"/></svg>관리자</button>
     </div>
   </header>
@@ -54,7 +54,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
   <main class="c-main">
     <div class="c-left">
       <div class="c-kicker"><i></i>말씀으로 겨루는 성경 퀴즈<i></i></div>
-      <h1 class="c-title" data-brand="event" data-brand-size>성경 <em>골든벨</em></h1>
+      <h1 class="c-title" data-brand="event" data-brand-size>성경 골든벨</h1>
       <p class="c-sub">온 교회가 함께 모여 말씀을 겨루는 시간</p>
       <div class="c-rule"><span></span><i>◆</i><span></span></div>
       <figure class="verse">
@@ -62,30 +62,52 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
         <blockquote>“주의 말씀은 내 발에 등이요<br>내 길에 빛이니이다”</blockquote>
         <cite>시편 119:105</cite>
       </figure>
+      <ul class="c-feats">
+        <li><i></i>말씀 범위 선택</li>
+        <li><i></i>실시간 순위</li>
+        <li><i></i>QR 한 번으로 입장</li>
+      </ul>
     </div>
 
     <aside class="c-right">
-      <div class="panel joinpanel">
-        <div class="jp-head">
-          <span class="kicker">진행자</span>
-          <h2>새 방 만들기</h2>
+      <div class="bellstage" aria-hidden="true">
+        <div class="beam"></div>
+        <div class="cord"></div>
+        <div class="bellwrap">
+          <div class="rays"></div><div class="halo"></div>
+          <picture>
+            <source media="(max-width: 700px)" srcset="assets/bell-640.webp" type="image/webp">
+            <source srcset="assets/bell.webp" type="image/webp">
+            <img class="bell" src="assets/bell.png" alt="" width="900" height="900">
+          </picture>
+          <div class="plat"></div>
         </div>
-        <button class="btn gold xl wide" onclick="location.href='host.html'">
-          방 만들기
-          <svg><use href="#i-arrow"/></svg>
-        </button>
-        <div class="phone-note"><svg style="width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;margin-top:2px"><use href="#i-lock"/></svg><span><b>방 만들기는 태블릿·노트북</b>에서 하세요. 휴대폰은 참가자 화면으로 바로 들어갑니다.</span></div>
-        <div class="jp-div"><span>참가자</span></div>
-        <div class="cover-join">
-          <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리">
-          <button class="btn gold" id="joinGo" style="height:66px;padding:0 24px">참여</button>
-        </div>
-        <p class="note" style="margin-top:12px">진행자가 띄운 QR을 찍으면 코드를 넣지 않아도 됩니다.</p>
       </div>
 
-      <div class="recent">
-        <div class="recent-h"><span>최근 방</span></div>
-        <div class="recent-list" id="recentList"></div>
+      <div class="panel joinpanel">
+        <div class="join-cols">
+          <div class="jp-host">
+            <span class="kicker">진행자</span>
+            <button class="btn gold xl wide" onclick="location.href='host.html'">
+              방 만들기
+              <svg><use href="#i-arrow"/></svg>
+            </button>
+            <div class="phone-note"><svg style="width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;margin-top:2px"><use href="#i-lock"/></svg><span><b>방 만들기는 태블릿·노트북</b>에서 하세요. 휴대폰은 참가자 화면으로 바로 들어갑니다.</span></div>
+          </div>
+          <div class="jp-sep" aria-hidden="true"></div>
+          <div class="jp-guest">
+            <span class="kicker">참가자</span>
+            <div class="cover-join">
+              <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리" aria-label="방 코드 6자리">
+              <button class="btn gold" id="joinGo">참여</button>
+            </div>
+            <p class="note">진행자가 띄운 QR을 찍으면 코드를 넣지 않아도 됩니다.</p>
+          </div>
+        </div>
+        <div class="jp-recent">
+          <span class="recent-h">최근 방</span>
+          <div class="recent-list" id="recentList"></div>
+        </div>
       </div>
     </aside>
   </main>
@@ -98,11 +120,11 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
   </footer>
 </section>
 
-<script src="js/common.js?v=20261206d"></script>
-<script src="js/fit.js?v=20261206d"></script>
-<script src="js/credit.js?v=20261206d"></script>
-<script src="js/pwa.js?v=20261206d"></script>
-<script src="js/brand.js?v=20261206d"></script>
+<script src="js/common.js?v=20261206f"></script>
+<script src="js/fit.js?v=20261206f"></script>
+<script src="js/credit.js?v=20261206f"></script>
+<script src="js/pwa.js?v=20261206f"></script>
+<script src="js/brand.js?v=20261206f"></script>
 <script>
 (function(){
   const { $, esc } = GB;
@@ -111,10 +133,9 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
   const list = GB.recent.list();
   $('#recentList').innerHTML = list.length ? list.map(r => `
     <button class="rrow" data-code="${esc(r.code)}">
-      <b>${esc(r.title || '성경 골든벨')}</b>
       <em>${esc(r.code)}</em>
+      <b>${esc(r.title || '성경 골든벨')}</b>
       <span>${new Date(r.when).toLocaleDateString('ko-KR', {month:'numeric',day:'numeric'})} · ${r.n}문항</span>
-      <svg><use href="#i-chev"/></svg>
     </button>`).join('') : '<p class="recent-empty">아직 만든 방이 없습니다</p>';
   document.querySelectorAll('.rrow').forEach(b => b.onclick = () => location.href = 'host.html?c=' + b.dataset.code);
 
