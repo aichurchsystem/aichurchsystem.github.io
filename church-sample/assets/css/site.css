@@ -465,3 +465,9 @@ html[data-th="b"] .notice svg{color:var(--warm)}
 
 /* 한 줄에 한 단어만 남는 어색한 줄바꿈 줄이기 */
 p,.lead,.hero__lead,.sermon__title,.bulletin__title,.h2,.h3,li{text-wrap:pretty}
+
+/* 주보 카드 안의 짧은 목록 */
+.bnote{margin-top:10px;display:grid;gap:5px}
+.bnote li{position:relative;padding-left:10px;font-family:var(--sans);font-size:12.5px;line-height:1.55;color:var(--muted)}
+.bnote li::before{content:"";position:absolute;left:0;top:.62em;width:3px;height:3px;border-radius:50%;background:var(--accent)}
+html[data-th="b"] .bnote li::before{background:var(--warm)}
