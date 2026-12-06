@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>웹주보 · 글로벌비전교회</title>
+<meta name="description" content="글로벌비전교회 웹주보 — 예배순서·교우소식·교회안내·UUPG·성경공부·교회비전·오시는 길">
+<meta name="theme-color" content="#082A63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="웹주보">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="글로벌비전교회 웹주보 첫 화면">
+      <img src="img/logo-mark.png" alt="" width="30" height="30">
+      <span class="brand-t"><b>웹주보</b><i>글로벌비전교회</i></span>
+    </a>
+    <nav class="appnav" aria-label="주보 메뉴">
+      <a href="#top" class="on">웹주보</a>
+      <button type="button" id="archBtn">지난 주보</button>
+      <button type="button" id="installBtn">앱 설치</button>
+      <a href="manage-jb7q2k9x.html">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-in">
+    <div class="hero-main">
+      <p class="denom"><span class="wbb">웹주보</span><span id="hDenom">대한예수교 장로회</span></p>
+      <h1 id="hName">글로벌비전교회</h1>
+      <p class="hen" id="hEn">Global Vision Presbyterian Church</p>
+      <p class="hverse" id="hVerse"></p>
+      <div class="hero-mark">
+        <span class="sola">Sola Scriptura</span>
+        <p class="hmotto" id="hMotto">말씀으로 무장하고 무릎으로 승부하라</p>
+      </div>
+      <div class="hmeta" id="hMeta"></div>
+    </div>
+    <figure class="hero-cover">
+      <img id="hCover" src="img/cover.jpg" alt="이번 주 주보 표지">
+      <figcaption>이번 주 표지</figcaption>
+    </figure>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="주보 차례">
+  <div class="tabs-in" id="tabsIn">
+    <a href="#order">예배순서</a>
+    <a href="#notice">교우소식</a>
+    <a href="#guide">교회안내</a>
+    <a href="#uupg">UUPG</a>
+    <a href="#study">성경공부</a>
+    <a href="#vision">교회비전</a>
+    <a href="#location">오시는 길</a>
+  </div>
+</nav>
+
+<main class="sheet" id="sheet" aria-live="polite">
+  <div class="loading" id="loading">주보를 불러오는 중…</div>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <b id="fName">글로벌비전교회</b>
+      <span id="fLine">담임목사 박재용</span>
+    </div>
+    <div class="foot-info">
+      <span id="fAddr"></span>
+      <span id="fTel"></span>
+      <span id="fHome"></span>
+    </div>
+    <p class="foot-motto" id="fMotto">말씀으로 무장하고 무릎으로 승부하라</p>
+  </div>
+</footer>
+
+<!-- 지난 주보 -->
+<div class="sheet-bd" id="archSheet" role="dialog" aria-modal="true" aria-label="지난 주보">
+  <div class="sheetx">
+    <div class="sheetx-hd"><h3>지난 주보</h3><button type="button" class="x" data-close>닫기 ✕</button></div>
+    <div id="archList"></div>
+    <p class="sheetx-hint">주보는 주차별 파일(<code>data/날짜.json</code>)로 보관됩니다. 관리자 화면에서 새 주보를 저장해 내려받은 뒤 <code>data</code> 폴더에 넣고 <code>data/index.json</code>에 날짜를 더하면 이 목록과 첫 화면에 함께 나타납니다.</p>
+  </div>
+</div>
+
+<!-- 앱 설치 안내 -->
+<div class="sheet-bd" id="installSheet" role="dialog" aria-modal="true" aria-label="앱 설치">
+  <div class="sheetx">
+    <div class="sheetx-hd"><h3>폰에 웹주보 설치</h3><button type="button" class="x" data-close>닫기 ✕</button></div>
+    <div id="installBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
