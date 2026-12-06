@@ -393,3 +393,8 @@ body.ad-body .btn-line{background:var(--paper);border-color:var(--line);color:va
 .roster-row2 .nm b .scm{font-style:normal;font-size:9.5px;font-weight:800;color:#7C5D1F;
   background:#FBF1D9;border:1px solid #E7D3A2;border-radius:5px;padding:0 4px;margin-left:3px;vertical-align:1px;letter-spacing:0}
 #quizDrop{margin-top:2px}
+
+@media (max-width:1023px){
+  .anav{grid-template-columns:repeat(4,1fr)}
+  .anav button span{font-size:9.5px;white-space:nowrap}
+}

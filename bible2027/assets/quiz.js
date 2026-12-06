@@ -236,12 +236,17 @@
     var v = Number(n || 0);
     return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
   }
+  function fmtNum(n, d) {
+    var s = fmt(n, d == null ? 1 : d).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s.join('.');
+  }
   function pct(v, max) { return Math.max(0, Math.min(100, (Number(v || 0) / max) * 100)); }
 
   window.BQ = {
     P: P, CH: CH, OT: OT,
     bank: B, normBook: normBook, normQ: normQ, load: load, setCustom: setCustom,
     ranges: ranges, pick: pick, quizScore: quizScore, dayScore: dayScore,
-    fmt: fmt, pct: pct, hash: hash, chapOf: chapOf
+    fmt: fmt, fmtNum: fmtNum, pct: pct, hash: hash, chapOf: chapOf
   };
 })();

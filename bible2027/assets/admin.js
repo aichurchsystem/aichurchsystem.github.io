@@ -190,7 +190,7 @@
     return out;
   }
   function scoreOf(x) { return x && x.scores ? (+x.scores.total || 0) : 0; }
-  function fmt1(v) { return (Math.round((+v || 0) * 10) / 10).toFixed(1); }
+  function fmt1(v) { return (window.BQ && BQ.fmtNum) ? BQ.fmtNum(v, 1) : (Math.round((+v || 0) * 10) / 10).toFixed(1); }
   function stats(rows) {
     var today = realDay();
     var todayN = rows.filter(function (x) { return x.today; }).length;

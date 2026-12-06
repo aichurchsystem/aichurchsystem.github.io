@@ -238,7 +238,7 @@
     return { read: read, med: med, quiz: quiz, total: read + med + quiz,
       rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit };
   }
-  function scoreText(v) { return BQ.fmt(v, 1); }
+  function scoreText(v) { return BQ.fmtNum(v, 1); }
   function maxScoreText() { var r = myScores().rounds; return r > 1 ? (1000 * r).toLocaleString('ko-KR') : '1,000'; }
 
   /* ---------------------------------------------------------------- 공동체 계산 */
@@ -1758,7 +1758,10 @@
     return out;
   }
   function obPct(v, max) { var p = Math.max(0, Math.min(1, (v || 0) / max)); return (p * 100).toFixed(1) + '%'; }
-  function obNum1(v) { return String(Math.round((+v || 0) * 10) / 10); }
+  function obNum1(v) {
+    var n = Math.round((+v || 0) * 10) / 10;
+    return n % 1 === 0 ? n.toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
   function obRenderBoard() {
     var box = $('#obBoard'); if (!box) return;
     var list = obMembers();
