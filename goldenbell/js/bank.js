@@ -16,7 +16,7 @@ window.GB = window.GB || {};
   async function load(force) {
     if (S.loaded && !force) return S;
     try {
-      const res = await fetch('data/questions.json?v=20261206c', { cache: 'no-cache' });
+      const res = await fetch('data/questions.json?v=20261206d', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       S.topics = data.subjects || data.topics || [];
