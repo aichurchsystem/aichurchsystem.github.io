@@ -212,7 +212,7 @@
           '</div>' +
           '<div class="blk">' +
             '<div class="band-h">담임목사 스케줄</div>' +
-            '<div class="body">' + schedule + '</div>' +
+            '<div class="body schedule">' + schedule + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="gift" style="margin-top:26px">' +

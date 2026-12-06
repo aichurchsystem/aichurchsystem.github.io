@@ -139,16 +139,15 @@ table.ord td.by{text-align:right;color:var(--ink2);font-weight:700;white-space:n
 table.ord tr.hi td.ti{color:var(--primary);font-weight:800}
 table.ord tr.raw td.ti{color:var(--ink2);font-weight:600}
 .duty-wrap{overflow-x:auto}
-table.duty{width:100%;border-collapse:collapse;table-layout:fixed}
-table.duty th,table.duty td{border-bottom:1px solid var(--line2);padding:9px 8px;font-size:15.5px;text-align:left;vertical-align:middle;word-break:keep-all}
+table.duty{width:100%;border-collapse:collapse}
+table.duty th,table.duty td{border-bottom:1px solid var(--line2);padding:9px 7px;font-size:15px;text-align:left;vertical-align:middle;white-space:nowrap}
 table.duty th{background:var(--soft);color:var(--primary);font-weight:800;font-size:14.5px;white-space:nowrap}
 table.duty td{color:var(--ink2)}
-table.duty td.dt{font-weight:800;color:var(--ink);white-space:nowrap;width:11%}
+table.duty td.dt{font-weight:800;color:var(--ink);white-space:nowrap}
 table.duty td.pg{color:var(--ink);font-weight:700}
 @media (max-width:560px){
-  table.duty th,table.duty td{padding:8px 5px;font-size:13.5px}
-  table.duty th{font-size:12.5px}
-  table.duty td.dt{width:12%}
+  table.duty th,table.duty td{padding:8px 5px;font-size:13px}
+  table.duty th{font-size:12px}
 }
 .ord-note{font-size:15px;color:var(--ink3);margin-top:12px}
 .wcard{background:linear-gradient(168deg,#0A3D87 0%,#0A52B4 62%,#1467C8 100%);color:#fff;border-radius:14px;padding:22px 22px 18px;box-shadow:0 10px 26px rgba(10,60,130,.18)}
@@ -209,17 +208,19 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .kv .v .sub{display:block;font-size:14.5px;font-weight:600;color:var(--ink3);margin-top:1px}
 .kv .v .nm{display:inline-block;margin-left:4px}
 .servants .kv .v{font-weight:600}
+.schedule .kv{padding:2px 0;font-size:15.5px;line-height:1.35}
+.schedule .kv:last-child{border-bottom:0}
 .pastor-edu{list-style:none}
 .pastor-edu li{font-size:16px;line-height:1.6;padding:6px 0 6px 16px;position:relative;border-bottom:1px solid var(--line2);color:#1B2E45}
 .pastor-edu li:before{content:'';position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
 .pastor-edu li:last-child{border-bottom:0}
 .pastor-edu .deg{font-weight:800;color:var(--primary)}
-.yt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:8px}
-.yt-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;transition:box-shadow .15s,border-color .15s}
+.yt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;margin-top:6px}
+.yt-card{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;transition:box-shadow .15s,border-color .15s}
 .yt-card:hover{border-color:#9FC0E6;box-shadow:0 6px 16px rgba(16,50,100,.10)}
-.yt-card img{width:38px;height:27px;flex:none}
-.yt-card b{display:block;font-size:16.5px;color:var(--ink);line-height:1.35}
-.yt-card span{display:block;font-size:14.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.yt-card img{width:30px;height:21px;flex:none}
+.yt-card b{display:block;font-size:15.5px;color:var(--ink);line-height:1.3}
+.yt-card span{display:block;font-size:13.5px;color:var(--ink3);margin-top:1px;line-height:1.35}
 .yt-card .go{margin-left:auto;font-size:14.5px;font-weight:800;color:var(--primary);white-space:nowrap}
 .youth{margin-top:28px}
 .youth figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
