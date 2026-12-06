@@ -1303,3 +1303,115 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#D8B36A 50%),l
 
 /* 온보딩 중에는 뒤의 앱 껍데기를 감춰 사진만 바탕으로 보이게 */
 body.ob-open .app{visibility:hidden}
+
+/* ============================================================
+   2026-12-06 · 1,000점 배점 · 성경 퀴즈 · 독수 화면
+   ============================================================ */
+/* 오늘 카드의 독수 선택 */
+.hero .rounds{display:flex;align-items:center;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.09)}
+.rounds .rl{font-size:10.5px;color:#A9B7C9;font-weight:750;letter-spacing:.02em}
+.rchip{height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:750;color:#CBD6E2;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13)}
+.rchip.on{color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052);border-color:#C6A052}
+.rounds .rn{margin-left:auto;font-size:10px;font-weight:650;color:#8FA0B4;white-space:nowrap}
+
+/* 오늘의 성경 퀴즈 카드 */
+.card.quiz{padding:11px 12px 11px}
+.qz-bar{display:flex;align-items:center;gap:9px}
+.qz-ico{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(230,204,149,.18),rgba(198,160,82,.05));border:1px solid rgba(216,179,106,.32);color:#E6CC95}
+.qz-tx{flex:1;min-width:0}
+.qz-tx b{display:block;font-size:12.6px;font-weight:750;color:#F3EDE0;letter-spacing:-.02em}
+.qz-tx span{display:block;font-size:10.6px;color:#8FA0B4;font-weight:650;margin-top:2px}
+.qzn{text-align:right;flex:0 0 auto}
+.qzn b{font-family:var(--serif);font-size:21px;color:#E6CC95;line-height:1;font-weight:700}
+.qzn small{font-size:10px;color:#8FA0B4;font-weight:650;margin-left:1px}
+.qz-progl{height:5px;border-radius:3px;background:rgba(255,255,255,.10);margin-top:9px;overflow:hidden}
+.qz-progl i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E09B75,#B86A44)}
+
+/* 퀴즈 시트 */
+.qz-hd{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#A9B7C9}
+.qz-step b{color:#F3E5BE;font-size:13px;font-family:var(--serif)}
+.qz-meta{margin-left:auto;color:#8FA0B4;font-size:10.5px}
+.qz-now{color:#E6CC95;font-size:10.5px;font-weight:750}
+.qz-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden;margin:8px 0 12px}
+.qz-prog i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E6CC95,#C6A052);transition:width .25s ease}
+.qz-q .qz-ref{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8FA0B4;font-weight:700}
+.qtag{padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.01em}
+.qtag.in{color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052)}
+.qtag.bk{color:#B9C7D8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13)}
+.qz-q p{font-family:var(--serif);font-size:16.5px;line-height:1.52;color:#FFFCF3;margin-top:8px;font-weight:700;letter-spacing:-.02em}
+.qz-opts{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+.qz-opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;text-align:left;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+  font-size:13px;font-weight:650;color:#EDE7DA;line-height:1.4}
+.qz-opt b{flex:0 0 auto;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;
+  background:rgba(255,255,255,.08);font-size:11px}
+.qz-opt:active{background:rgba(216,179,106,.14)}
+.qz-opt.right{background:rgba(120,190,150,.16);border-color:rgba(120,190,150,.52);color:#F2FBF4}
+.qz-opt.right b{background:rgba(120,190,150,.35)}
+.qz-opt.wrong{background:rgba(224,138,98,.18);border-color:rgba(224,138,98,.55);color:#FDEFE7}
+.qz-opt.wrong b{background:rgba(224,138,98,.4)}
+.qz-opt.dim{opacity:.45}
+.qz-fb{margin-top:11px;padding:10px 12px;border-radius:11px;font-size:12px;line-height:1.55}
+.qz-fb.ok{background:rgba(120,190,150,.12);border:1px solid rgba(120,190,150,.35)}
+.qz-fb.no{background:rgba(224,138,98,.12);border:1px solid rgba(224,138,98,.38)}
+.qz-fb b{display:block;font-size:12.5px;margin-bottom:3px;color:#FFFCF3}
+.qz-fb span{color:#D8DEE6}
+.qz-fb em{display:block;margin-top:5px;font-style:normal;color:#E6CC95;font-weight:750;font-size:11px}
+.qz-result{text-align:center;padding:6px 0 2px}
+.qz-rlabel{font-size:11px;color:#A9B7C9;font-weight:750;letter-spacing:.06em}
+.qz-rtop b{font-family:var(--serif);font-size:46px;color:#F3E5BE;line-height:1.05;display:block;margin:4px 0 0;font-weight:700}
+.qz-rtop small{font-size:12px;color:#8FA0B4;font-weight:650}
+.qz-rpts{font-family:var(--serif);font-size:22px;color:#E6CC95;font-weight:700;margin-top:8px}
+.qz-rpts small{font-size:11px;font-family:var(--sans);color:#A9B7C9;margin-left:2px;font-weight:650}
+.qz-rnote{font-size:10.8px;color:#8FA0B4;margin-top:7px;line-height:1.55}
+.qz-list{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto}
+.qz-row{display:flex;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.qz-row .n{flex:0 0 auto;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:800;
+  background:rgba(255,255,255,.08);color:#CBD6E2}
+.qz-row.ok .n{background:rgba(120,190,150,.35);color:#EAFBF0}
+.qz-row.no .n{background:rgba(224,138,98,.4);color:#FDEFE7}
+.qz-row b{display:block;font-size:11.3px;color:#EDE7DA;font-weight:650;line-height:1.42}
+.qz-row span{display:block;font-size:10.3px;color:#8FA0B4;margin-top:2px;line-height:1.4}
+
+/* 내 기록 · 점수 카드 */
+.scorecard{padding:12px 13px 11px;background:linear-gradient(155deg,rgba(230,204,149,.11),rgba(198,160,82,.02))}
+.sc-top{display:flex;align-items:center}
+.sc-k{font-size:11px;font-weight:750;color:#C9B98F;display:flex;align-items:center;gap:6px;letter-spacing:.02em}
+.sc-k .bar{width:14px;height:2px;background:#C9B98F;display:block}
+.sc-round{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#2A1E06;
+  background:linear-gradient(160deg,#F3DFAC,#C6A052)}
+.sc-main{margin-top:5px;display:flex;align-items:baseline;gap:5px}
+.sc-main b{font-family:var(--serif);font-size:33px;font-weight:700;color:#FFFCF3;letter-spacing:-.04em;line-height:1.05}
+.sc-main small{font-size:12px;color:#8FA0B4;font-weight:650}
+.sc-bars{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.sc-row{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:#A9B7C9}
+.sc-l{flex:0 0 50px}
+.sc-row i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden}
+.sc-row i b{display:block;height:100%;border-radius:3px;min-width:2px}
+.sc-row.br i b{background:linear-gradient(90deg,#E6CC95,#C6A052)}
+.sc-row.bm i b{background:linear-gradient(90deg,#8FD0C4,#5C9E93)}
+.sc-row.bq i b{background:linear-gradient(90deg,#E09B75,#B86A44)}
+.sc-v{flex:0 0 62px;text-align:right;color:#EDE7DA;font-weight:750}
+.sc-v em{font-style:normal;color:#7E8C9E;font-weight:650;font-size:9.5px}
+.sc-foot{display:flex;gap:9px;margin-top:9px;font-size:10.5px;color:#8FA0B4;font-weight:650;flex-wrap:wrap}
+.sc-note{margin-top:7px;font-size:10px;line-height:1.5;color:#7E8C9E;font-weight:600}
+
+/* 함께 · 이름 옆 독수 표시 */
+.p-round{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-style:normal;
+  font-size:8.5px;font-weight:800;color:#0B1728;background:#8FD0C4;vertical-align:1px}
+
+/* 날짜 시트 · 이 날 점수 */
+.day-score{display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 11px;border-radius:11px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(216,179,106,.22)}
+.day-score b{display:block;font-size:12px;color:#F3EDE0;font-weight:750}
+.day-score span{display:block;font-size:10.5px;color:#8FA0B4;font-weight:650;margin-top:1px}
+.day-score .ds-v{margin-left:auto;font-family:var(--serif);font-size:20px;color:#E6CC95;font-weight:700}
+.day-score .ds-v small{font-family:var(--sans);font-size:10px;color:#A9B7C9;margin-left:2px;font-weight:650}
+
+@media (max-width:359px){
+  .qz-tx span{font-size:10px}
+  .sc-l{flex:0 0 44px}
+  .rounds .rn{display:none}
+}

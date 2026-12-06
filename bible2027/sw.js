@@ -1,11 +1,13 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.2.0-bg';
+var VERSION = 'bible2027-v1.3.0-quiz';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
   'assets/app.js',
+  'assets/quiz.js',
+  'assets/quiz/bank.json',
   'assets/admin.css',
   'assets/admin.js',
   'assets/config.js',

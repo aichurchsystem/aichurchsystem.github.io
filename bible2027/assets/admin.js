@@ -12,7 +12,13 @@
 (function () {
   'use strict';
 
-  var ROOM = 'gvch';
+  var ROOM = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('room');
+      if (q && /^[a-z0-9_-]{2,32}$/i.test(q)) return q.toLowerCase();
+    } catch (e) {}
+    return 'gvch';
+  })();
   var TOTAL_CH = 1189;
   var TOTAL_DAYS = 365;
   var START = '2027-01-01';
@@ -23,6 +29,7 @@
 
   var A = {
     plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
+    quizBank: [], quizUpload: null,
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
     tries: 0, lockUntil: 0, ready: false, conn: 'connecting', connText: '연결 중',
@@ -141,11 +148,17 @@
     var streak = 0, n = done[today] ? today : today - 1;
     while (n >= 1 && done[n]) { streak++; n--; }
     var startS = minDay ? dateOfDay(minDay) : ((m && m.joinedAt) ? String(m.joinedAt).slice(0, 10) : (r && r.addedAt ? String(r.addedAt).slice(0, 10) : ''));
+    var sc = (m && m.scores && typeof m.scores === 'object') ? m.scores : {};
+    var scRead = +sc.read || 0, scMed = +sc.med || 0, scQuiz = +sc.quiz || 0;
+    var rounds = Math.max(1, Math.round(+(m && m.rounds) || 1));
+    var ri = (m && m.roundsInfo) || {};
     return {
       key: r ? 'r:' + r.id : 'm:' + (m && m.id), roster: r || null, member: m || null, uid: uidv,
       name: name, role: role, done: done, days: days, chapters: chs,
       pct: Math.min(100, chs / TOTAL_CH * 100), start: startS, lastDay: maxDay, lastAt: lastAt,
-      week: week, streak: streak, today: !!done[today], inRoster: !!r
+      week: week, streak: streak, today: !!done[today], inRoster: !!r,
+      scores: { read: scRead, med: scMed, quiz: scQuiz, total: +sc.total || (scRead + scMed + scQuiz) },
+      rounds: rounds, days2: +ri.days2 || 0, days3: +ri.days3 || 0, quizDays: +(m && m.quizDays) || 0
     };
   }
   function people() {
@@ -176,6 +189,8 @@
     });
     return out;
   }
+  function scoreOf(x) { return x && x.scores ? (+x.scores.total || 0) : 0; }
+  function fmt1(v) { return (Math.round((+v || 0) * 10) / 10).toFixed(1); }
   function stats(rows) {
     var today = realDay();
     var todayN = rows.filter(function (x) { return x.today; }).length;
@@ -224,6 +239,8 @@
       A.roster = Array.isArray(d.roster) ? d.roster : [];
       A.admin = (d.admin && typeof d.admin === 'object') ? d.admin : {};
       A.adminChecks = Array.isArray(d.adminChecks) ? d.adminChecks : [];
+      A.quizBank = Array.isArray(d.quizBank) ? d.quizBank : [];
+      if (window.BQ) window.BQ.setCustom(A.quizBank);
       A.room = d;
       A.adminLoaded = true;
       if (A._adminRes) { var res0 = A._adminRes; A._adminRes = null; res0(); }
@@ -272,6 +289,7 @@
     if (!A.ready) {
       $('#scroll').innerHTML = '<div class="card"><div class="cbody" style="padding:26px 16px;text-align:center;color:var(--muted);font-size:12px;font-weight:650">교인 명부와 진도 기록을 불러오는 중입니다…</div></div>';
     } else if (A.route === 'upload') $('#scroll').innerHTML = viewUpload();
+    else if (A.route === 'quiz') $('#scroll').innerHTML = viewQuiz();
     else if (A.route === 'manage') $('#scroll').innerHTML = viewManage();
     else $('#scroll').innerHTML = viewBoard();
     renderChrome();
@@ -280,7 +298,7 @@
   function renderChrome() {
     var rows = people();
     var st = stats(rows);
-    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', manage: '통독 <b>› 진도·비밀번호</b>' }[A.route];
+    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>' }[A.route];
     var tb = $('#crumb'); if (tb) tb.innerHTML = crumb;
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
@@ -331,7 +349,8 @@
           (x.role ? '<span class="rk-role">' + esc(x.role) + '</span>' : '') +
           '<span class="rk-pct">' + x.pct.toFixed(1) + '%</span></div>' +
           '<div class="rk-bar"><i style="width:' + Math.max(x.pct, 0).toFixed(2) + '%"></i></div>' +
-          '<div class="rk-meta"><span>시작 <b>' + fmtMD(x.start) + '</b></span><span>연속 <b>' + x.streak + '일</b></span><span>' + x.chapters.toLocaleString('ko-KR') + '장</span></div>' +
+          '<div class="rk-meta"><span>점수 <b>' + fmt1(scoreOf(x)) + '점</b></span><span>시작 <b>' + fmtMD(x.start) + '</b></span><span>연속 <b>' + x.streak + '일</b></span><span>' + x.chapters.toLocaleString('ko-KR') + '장</span>' +
+          (x.rounds > 1 ? '<span>' + x.rounds + '독</span>' : '') + '</div>' +
           '</div>';
       });
     }
@@ -349,6 +368,38 @@
       });
       html += '</div></div></section>';
     }
+
+    /* 독수 현황 — 퀴즈·묵상을 안 해도 몇 독 했는지는 따로 모아 본다 */
+    var r1 = rows.filter(function (x) { return x.rounds === 1 && x.days > 0; }).length;
+    var r2 = rows.filter(function (x) { return x.rounds === 2; }).length;
+    var r3 = rows.filter(function (x) { return x.rounds >= 3; }).length;
+    var multi = rows.filter(function (x) { return x.rounds > 1; }).sort(function (a, b) { return b.rounds - a.rounds || scoreOf(b) - scoreOf(a); });
+    html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>독수(몇 독) 현황</h3>' +
+      '<span class="right">퀴즈·묵상을 안 해도 읽은 독수는 그대로 쌓입니다</span></div><div class="cbody" style="padding-top:4px">' +
+      '<div class="mini" style="margin-bottom:6px">' +
+      '<div class="m"><span>1독</span><b>' + r1 + '<i>명</i></b></div>' +
+      '<div class="m"><span>2독</span><b>' + r2 + '<i>명</i></b></div>' +
+      '<div class="m"><span>3독 이상</span><b>' + r3 + '<i>명</i></b></div>' +
+      '<div class="m hi"><span>최고 독수</span><b>' + (multi.length ? multi[0].rounds + '<i>독</i>' : '—') + '</b>' +
+      (multi.length ? '<em class="nm2">' + esc(multi[0].name) + '</em>' : '') + '</div></div>' +
+      (multi.length ? '<div class="rlist">' + multi.slice(0, 8).map(function (x) {
+        return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 84px 52px">' +
+          '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + '</span></div>' +
+          '<div class="rr-p">' + x.rounds + '독<span>' + x.days2 + '일 2독' + (x.days3 ? ' · ' + x.days3 + '일 3독' : '') + '</span></div>' +
+          '<div class="rr-s"><b>' + fmt1(scoreOf(x)) + '점</b>' + x.days + '일</div></div>';
+      }).join('') + '</div>' : '<div style="padding:8px 2px 10px;font-size:11px;color:var(--muted);font-weight:640">아직 2독 이상 표시한 교인이 없습니다.</div>') +
+      '</div></section>';
+
+    /* 퀴즈 문제은행 현황 */
+    var qstat = quizStats();
+    html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>성경 퀴즈 문제은행</h3>' +
+      '<span class="right">' + (qstat.ready ? '본문 맞춤 ' + qstat.cover + '/365일' : '문제은행 불러오는 중') + '</span></div>' +
+      '<div class="cbody" style="padding-top:4px"><div class="sumrow"><span class="k">기본 문제</span><span class="v">' + qstat.base + '문항</span></div>' +
+      '<div class="sumrow"><span class="k">관리자가 올린 문제</span><span class="v g">' + qstat.user + '문항</span></div>' +
+      '<div class="sumrow"><span class="k">본문 문제가 있는 날</span><span class="v">' + qstat.cover + '일</span></div>' +
+      '<div class="actions" style="margin-top:7px"><button class="btn btn-line" data-route="quiz">문제은행 열기</button></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">문제는 그날 본문(책·장)에 맞춰 최대 10개가 나갑니다. 본문 문제가 모자란 날은 같은 책 복습으로 채우고, 여기에 문제은행을 올리면 본문 문제로 바뀝니다.</div>' +
+      '</div></section>';
 
     /* 명부 */
     var extra = rows.length - A.roster.length;
@@ -585,6 +636,165 @@
     return html;
   }
 
+  /* ---------------------------------------------------------------- 성경 퀴즈 문제은행 */
+  function quizStats() {
+    var B = window.BQ;
+    if (!B || !B.bank) return { ready: false, base: 0, user: 0, cover: 0 };
+    var base = (B.bank.bank || []).length, user = Math.max(0, ((B.bank.all || []).length) - base);
+    var cover = 0, total = 0;
+    if (A.plan && A.plan.length && B.ranges) {
+      A.plan.forEach(function (p) {
+        var rs = B.ranges(p);
+        var hit = (B.bank.all || []).some(function (q) {
+          for (var i = 0; i < rs.length; i++) if (q.b === rs[i].b && q.c >= rs[i].c1 && q.c <= rs[i].c2) return true;
+          return false;
+        });
+        if (hit) cover++;
+        total++;
+      });
+    }
+    return { ready: true, base: base, user: user, cover: cover, days: total };
+  }
+  function viewQuiz() {
+    var st = quizStats();
+    var B = window.BQ || {};
+    var userList = (B.bank && B.bank.custom) || [];
+    var up = A.quizUpload;
+    var html = '<div class="page-hd"><div><h1>성경 퀴즈 문제은행</h1>' +
+      '<p>교인 앱의 오늘 퀴즈는 <b>그날 본문(책·장)</b>에 맞춰 최대 10문제가 나갑니다. 여기에 문제를 올리면 기본 문제은행과 합쳐 함께 씁니다.</p></div>' +
+      '<div class="right"><button class="btn btn-line btn-sm" data-act="quiz-template">양식 내려받기</button></div></div>';
+
+    html += '<div class="mini">' +
+      '<div class="m"><span>기본 문제</span><b>' + st.base + '<i>문항</i></b></div>' +
+      '<div class="m"><span>올린 문제</span><b>' + st.user + '<i>문항</i></b></div>' +
+      '<div class="m hi"><span>본문 맞춤 커버리지</span><b>' + st.cover + '<i>/365일</i></b></div>' +
+      '<div class="m"><span>본문 없이 복습으로</span><b>' + Math.max(0, 365 - st.cover) + '<i>일</i></b></div></div>';
+
+    html += '<div class="grid"><div class="colL">';
+    html += '<section class="card"><div class="chd"><h3>문제은행 파일 올리기</h3><span class="right">JSON · CSV · 엑셀에서 CSV로 저장</span></div>' +
+      '<div class="cbody" style="padding-top:4px">' +
+      '<div class="adn info">' + ico('info', 14) + '<span><b>성경 문제만</b> 넣어 주세요. 한 문항은 <b>책 · 장 · 성구 · 문제 · 보기 4개 · 정답 번호 · 해설</b>입니다. 양식을 내려받아 그대로 채우면 됩니다.</span></div>' +
+      '<div class="drop" id="quizDrop">' + ico('upload', 22) + '<span><b>문제은행 파일을 여기에 끌어다 놓으세요.</b><br>' +
+      (up ? esc(up.name) + ' · ' + up.n + '문항 읽음' : 'JSON 또는 CSV · 양식과 같은 머리글이면 열 순서는 달라도 됩니다') + '</span>' +
+      '<button class="btn btn-gold btn-sm" data-act="quiz-pick">파일 고르기</button>' +
+      '<input type="file" id="quizFile" accept=".json,.csv,text/csv,application/json" hidden></div>' +
+      '<div class="actions" style="margin-top:9px"><button class="btn btn-line" data-act="quiz-template">CSV 양식 내려받기</button>' +
+      '<button class="btn btn-gold" data-act="quiz-save"' + (up && up.rows.length ? '' : ' disabled') + '>' + (up ? up.rows.length + '문항 저장하기' : '파일을 먼저 골라 주세요') + '</button></div>' +
+      '<div class="cfoot" style="margin:12px -14px -14px;padding-left:14px;padding-right:14px">올린 문제는 이 방(bible2027/' + ROOM + ')의 quizBank에만 저장되어 같은 방의 교인 앱이 함께 씁니다. 기존에 올린 문제를 지우지 않고 이어 붙입니다.</div>' +
+      '</div></section>';
+
+    if (userList.length) {
+      html += '<section class="card"><div class="chd"><h3>올린 문제</h3><span class="right">' + userList.length + '문항</span></div>' +
+        '<div class="cbody" style="padding-top:4px"><div class="rlist" style="max-height:330px;overflow:auto">' +
+        userList.slice(0, 60).map(function (q) {
+          return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 74px"><div class="rr-nm"><b>' + esc(q.q) + '</b><span>' + esc(q.b) + ' ' + (q.c || '') + '장 · ' + esc(q.r || '') + '</span></div>' +
+            '<div class="rr-s"><b>정답 ' + (q.a + 1) + '번</b>' + esc((q.o && q.o[q.a]) || '') + '</div></div>';
+        }).join('') + '</div>' +
+        '<div class="actions" style="margin-top:8px"><button class="btn btn-line" data-act="quiz-clear">올린 문제 모두 지우기</button></div></div></section>';
+    }
+    html += '</div><div class="colR">';
+
+    html += '<section class="card"><div class="chd"><h3>어떻게 출제되나</h3></div><div class="cbody" style="padding-top:2px">' +
+      '<div class="sumrow"><span class="k">하루 퀴즈 배점</span><span class="v">200/365 = 0.5479점</span></div>' +
+      '<div class="sumrow"><span class="k">2독 표시한 날</span><span class="v">그날 점수 × 2</span></div>' +
+      '<div class="sumrow"><span class="k">읽기 · 묵상</span><span class="v">600 · 200점</span></div>' +
+      '<div class="sumrow"><span class="k">1독 만점</span><span class="v g">1,000점</span></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">본문 문제가 모자라는 날은 <b>같은 책 → 같은 약속(구약·신약)</b> 순서로 복습 문제를 붙여 최대 10문제를 채웁니다. 문항 수가 적은 날은 그 문항만으로 하루 배점을 나누므로, 다 맞히면 하루 만점은 같습니다.</div></div></section>';
+
+    html += '<section class="card"><div class="chd"><h3>본문 맞춤이 빈 날</h3><span class="right">여기에 문제를 채우면 좋습니다</span></div>' +
+      '<div class="cbody" style="padding-top:4px"><div class="rlist" style="max-height:300px;overflow:auto">' +
+      (A.plan.filter(function (p) {
+        var rs = B.ranges ? B.ranges(p) : [];
+        return !(B.bank && B.bank.all || []).some(function (q) {
+          for (var i = 0; i < rs.length; i++) if (q.b === rs[i].b && q.c >= rs[i].c1 && q.c <= rs[i].c2) return true;
+          return false;
+        });
+      }).slice(0, 24).map(function (p) {
+        return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 90px"><div class="rr-nm"><b>' + esc(p.label) + '</b><span>' + p.md + ' (' + p.wd + ')</span></div><div class="rr-s"><b>' + esc(p.title) + '</b></div></div>';
+      }).join('') || '<div style="padding:10px 2px;font-size:11px;color:var(--green,#3E6B38);font-weight:700">모든 날에 본문 문제가 있습니다.</div>') +
+      '</div><div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">앞 24일만 보입니다. 같은 책 복습 문제로 채워져 지금도 10문제는 나갑니다.</div></div></section>';
+    html += '</div></div>';
+    return html;
+  }
+
+  var QUIZ_HEAD = {
+    book: ['책', '성경책', 'book'], ch: ['장', 'chapter', 'ch'],
+    ref: ['성구', '구절', 'ref', 'reference'], q: ['문제', '질문', 'question', 'q'],
+    a: ['정답', 'answer', 'a'], e: ['해설', '설명', 'explain', 'explanation', 'e']
+  };
+  function qHeadKey(h) {
+    var n = String(h || '').replace(/\s+/g, '').toLowerCase();
+    if (/^보기[1-6]$/.test(n)) return 'o' + n.slice(2);
+    for (var k in QUIZ_HEAD) if (QUIZ_HEAD[k].indexOf(n) >= 0) return k;
+    return '';
+  }
+  function quizRowsFromCSV(text) {
+    var rows = parseCSV(text);
+    if (rows.length < 2) return [];
+    var head = rows[0].map(function (h) { return String(h).trim(); });
+    var idx = {};
+    head.forEach(function (h, i) { var k = qHeadKey(h); if (k) idx[k] = i; });
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      var o = [];
+      for (var k = 1; k <= 4; k++) o.push(idx['o' + k] != null ? String(row[idx['o' + k]] || '').trim() : '');
+      var ans = idx.a != null ? String(row[idx.a] || '').trim() : '';
+      var aNum = +String(ans).replace(/[^0-9]/g, '') - 1;
+      if (!(aNum >= 0 && aNum < 4) && o.indexOf(ans) >= 0) aNum = o.indexOf(ans);
+      out.push({
+        b: idx.book != null ? String(row[idx.book] || '').trim() : '',
+        c: idx.ch != null ? String(row[idx.ch] || '').trim() : '',
+        r: idx.ref != null ? String(row[idx.ref] || '').trim() : '',
+        q: idx.q != null ? String(row[idx.q] || '').trim() : '',
+        o: o, a: aNum, e: idx.e != null ? String(row[idx.e] || '').trim() : ''
+      });
+    }
+    return out;
+  }
+  function quizRowsFromJSON(text) {
+    var d = JSON.parse(text);
+    var arr = Array.isArray(d) ? d : (d.questions || d.bank || []);
+    return (arr || []).map(function (x) {
+      var o = x.o || x.options || x['보기'] || [];
+      if (!Array.isArray(o)) o = [];
+      var a = x.a != null ? x.a : (x.answer != null ? x.answer : x['정답']);
+      if (typeof a === 'string' && o.indexOf(a) >= 0) a = o.indexOf(a);
+      return {
+        b: x.b || x.book || x['성경책'] || '', c: x.c != null ? x.c : (x.ch || x.chapter || ''),
+        r: x.r || x.ref || x['성구'] || '', q: x.q || x.question || x['문제'] || '',
+        o: o.slice(0, 4), a: Math.round(+a || 0), e: x.e || x.explain || x['해설'] || ''
+      };
+    });
+  }
+  function handleQuizFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var rows = [];
+      try {
+        rows = /\.json$/i.test(file.name) ? quizRowsFromJSON(reader.result) : quizRowsFromCSV(reader.result);
+      } catch (err) { toast('파일을 읽지 못했습니다. 양식을 확인해 주세요'); return; }
+      rows = rows.filter(function (r) { return r.q && r.b && Array.isArray(r.o) && r.o.filter(function (x) { return x; }).length >= 2; });
+      if (!rows.length) { toast('문제를 찾지 못했습니다. 책·문제·보기 열을 확인해 주세요'); return; }
+      A.quizUpload = { name: file.name, n: rows.length, rows: rows };
+      render();
+      toast(rows.length + '문항을 읽었습니다', true);
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  function downloadQuizTemplate() {
+    var rows = [['책', '장', '성구', '문제', '보기1', '보기2', '보기3', '보기4', '정답', '해설'],
+      ['창세기', '1', '창 1:1', '태초에 하나님이 지으신 것은?', '천지', '바다', '해와 달', '사람', '1', '창세기 1:1'],
+      ['요한복음', '3', '요 3:16', '하나님이 세상을 이처럼 사랑하사 주신 것은?', '독생자', '천사', '율법', '땅', '1', '요한복음 3:16']];
+    var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = '성경퀴즈-문제은행-양식.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('문제은행 양식을 내려받았습니다');
+  }
+
   /* ---------------------------------------------------------------- 시트 */
   function openSheet(html) {
     var w = $('#sheetWrap'), s = $('#sheet');
@@ -817,7 +1027,7 @@
     $('#gate').hidden = true;
     $('#adminRoot').hidden = false;
     var h = (location.hash || '').replace('#', '');
-    if (['board', 'upload', 'manage'].indexOf(h) >= 0) A.route = h;
+    if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0) A.route = h;
     render();
   }
   /* 관리자 암호는 Firestore에서 먼저 읽어야 대조할 수 있습니다.
@@ -1023,6 +1233,40 @@
       location.reload();
       return;
     }
+    if (act === 'quiz-pick') { var qf = $('#quizFile'); if (qf) qf.click(); return; }
+    if (act === 'quiz-template') { downloadQuizTemplate(); return; }
+    if (act === 'quiz-save') {
+      var up = A.quizUpload;
+      if (!up || !up.rows.length || A.busy) return;
+      var B = window.BQ;
+      var add = up.rows.map(function (x) { return B ? B.normQ(x, 'user') : null; }).filter(Boolean);
+      var have = {};
+      A.quizBank.forEach(function (x) { have[String(x.q || '').replace(/\s+/g, '')] = 1; });
+      var merged = A.quizBank.slice(), added = 0;
+      add.forEach(function (x) {
+        var k = String(x.q || '').replace(/\s+/g, '');
+        if (have[k]) return;
+        have[k] = 1; merged.push(x); added++;
+      });
+      if (!added && add.length) { toast('이미 올린 문제입니다'); return; }
+      A.busy = true;
+      saveField('quizBank', merged).then(function () {
+        A.quizBank = merged; A.quizUpload = null; A.busy = false;
+        if (window.BQ) window.BQ.setCustom(merged);
+        render(); toast(added + '문항을 더했습니다 (모두 ' + merged.length + '문항)', true);
+      }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
+      return;
+    }
+    if (act === 'quiz-clear') {
+      confirmSheet('올린 문제를 모두 지울까요?', '관리자가 올린 문제은행만 지웁니다. 기본 문제은행과 교인 기록은 그대로입니다.', '모두 지우기', 'quiz-clear-do', true);
+      return;
+    }
+    if (act === 'quiz-clear-do') {
+      saveField('quizBank', []).then(function () {
+        A.quizBank = []; closeSheet(); if (window.BQ) window.BQ.setCustom([]); render(); toast('올린 문제를 지웠습니다');
+      }).catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
     if (act === 'refresh') { location.reload(); return; }
   });
 
@@ -1056,11 +1300,19 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t && t.id === 'fileInput' && t.files && t.files[0]) handleFile(t.files[0]);
+    if (!t) return;
+    if (t.id === 'fileInput' && t.files && t.files[0]) handleFile(t.files[0]);
+    if (t.id === 'quizFile' && t.files && t.files[0]) handleQuizFile(t.files[0]);
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSheet();
     if (e.key === 'Enter' && e.target && e.target.id === 'gatePw') doLogin(e.target.value);
+  });
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace('#', '');
+    if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0 && h !== A.route) {
+      A.route = h; closeSheet(); render();
+    }
   });
   ['dragenter', 'dragover'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
@@ -1072,7 +1324,14 @@
     var d = $('#dropZone'); if (d) d.classList.remove('hot');
   });
   document.addEventListener('drop', function (e) {
-    if (!e.target.closest || !e.target.closest('#dropZone')) return;
+    if (!e.target.closest) return;
+    var qd = e.target.closest('#quizDrop');
+    if (qd) {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleQuizFile(e.dataTransfer.files[0]);
+      return;
+    }
+    if (!e.target.closest('#dropZone')) return;
     e.preventDefault();
     var d = $('#dropZone'); if (d) d.classList.remove('hot');
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
@@ -1084,8 +1343,9 @@
       .then(function (p) { A.plan = p; }).catch(function () { A.plan = []; })
       .then(function () {
         initFirebase();
+        if (window.BQ) window.BQ.load().then(function () { if (A.ready) render(); });
         var h = (location.hash || '').replace('#', '');
-        if (['board', 'upload', 'manage'].indexOf(h) >= 0) A.route = h;
+        if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0) A.route = h;
         try { if (sessionStorage.getItem(SESSION_KEY) === '1') openAdmin(); } catch (e) {}
         $('#gateForm').addEventListener('submit', function (e) {
           e.preventDefault();

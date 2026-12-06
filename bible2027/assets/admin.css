@@ -388,3 +388,8 @@ body.ad-body .seg button{color:var(--muted)}
 body.ad-body .seg button.on{background:var(--paper);color:var(--navy-ink);box-shadow:0 1px 3px rgba(18,30,48,.14)}
 body.ad-body .chip{background:var(--paper-2);border-color:var(--line);color:var(--ink-2)}
 body.ad-body .btn-line{background:var(--paper);border-color:var(--line);color:var(--ink-2)}
+
+/* 2026-12-06 · 점수·독수 표시 */
+.roster-row2 .nm b .scm{font-style:normal;font-size:9.5px;font-weight:800;color:#7C5D1F;
+  background:#FBF1D9;border:1px solid #E7D3A2;border-radius:5px;padding:0 4px;margin-left:3px;vertical-align:1px;letter-spacing:0}
+#quizDrop{margin-top:2px}
