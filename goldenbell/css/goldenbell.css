@@ -249,6 +249,7 @@ kbd{
   animation:bellspin 110s linear infinite;
 }
 @keyframes bellspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .bellwrap .rays{animation:none} }
 .bellwrap .plat{
   position:absolute;left:50%;bottom:1%;transform:translateX(-50%);width:72%;height:38px;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse,rgba(201,169,109,.3),rgba(201,169,109,0) 70%);filter:blur(8px);
