@@ -1,0 +1,24 @@
+{
+  "name": "성경 골든벨 | 글로벌비전교회",
+  "short_name": "골든벨",
+  "description": "교회 화면에 문제를 띄우고 성도는 휴대폰으로 답하는 성경 퀴즈. 방 코드·QR 입장, 정답 해설, 순위와 결과 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07101C",
+  "theme_color": "#0C1A2C",
+  "categories": ["education", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "진행자 — 방 만들기", "short_name": "진행자", "url": "./host.html" },
+    { "name": "참가자 — 방 코드 입력", "short_name": "참가자", "url": "./play.html" },
+    { "name": "전광판", "short_name": "전광판", "url": "./board.html" }
+  ]
+}

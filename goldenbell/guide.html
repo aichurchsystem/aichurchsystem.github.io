@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성경 골든벨 — 진행자 안내 (1장)</title>
+<link rel="manifest" href="manifest.webmanifest?v=20261206c">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="author" content="박재용 목사">
 <style>
 @font-face{font-family:'Pretendard';src:url('assets/fonts/Pretendard-sub.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
 @font-face{font-family:'NotoSerifKR';src:url('assets/fonts/NotoSerifKR-sub.woff2') format('woff2');font-weight:200 900;font-display:swap}
@@ -31,6 +34,15 @@ td.k{white-space:nowrap;font-weight:650;color:#0C1A2C}
 .warn h2{border-left-color:#C08050}
 .foot{margin-top:10px;border-top:1px solid #D7DCE3;padding-top:6px;display:flex;justify-content:space-between;font-size:7.8pt;color:#7A8492}
 kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9CFD8;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#F7F8FA}
+@media screen and (max-width:900px){
+  body{padding:10px}
+  .sheet{width:100%;min-height:0;padding:20px 16px}
+  .cols{grid-template-columns:1fr;gap:16px}
+  .head{flex-wrap:wrap;gap:8px}
+  .head h1{font-size:22pt}
+  .head .meta{text-align:left}
+  table{font-size:9pt}
+}
 @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0;width:auto;min-height:auto;padding:12mm 12mm 8mm}@page{size:A4;margin:0}}
 </style>
 </head>
@@ -104,7 +116,8 @@ kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9C
 
   <div class="foot">
     <span>글로벌비전교회 · 성경 골든벨</span>
-    <span>문제 출처: 백석총회 종합고시문제집 11판 개정증보(2026) · 2026-12-06</span>
+    <span style="display:flex;gap:14px;align-items:baseline"><span>문제 출처: 백석총회 종합고시문제집 11판 개정증보(2026) · 2026-12-06</span><!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span></span>
   </div>
 </div>
 </body>

@@ -25,6 +25,15 @@ window.GB = window.GB || {};
     }).join(' ');
   };
 
+  /* 정답 인덱스 — 문항에 alt(함께 인정할 보기)가 있으면 모두 정답 */
+  G.corrects = q => {
+    const list = [q && q.a];
+    (q && Array.isArray(q.alt) ? q.alt : []).forEach(i => { if (list.indexOf(i) < 0) list.push(i); });
+    return list.filter(i => i >= 0 && i < 4);
+  };
+  G.isCorrect = (q, k) => G.corrects(q).indexOf(k) >= 0 && k >= 0;
+  G.answerLabel = q => G.corrects(q).map(i => `${'①②③④'[i] || (i + 1)} ${(q.o || [])[i] || ''}`).join(' · ');
+
   /* 방 코드 6자리 */
   G.newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 
@@ -121,9 +130,10 @@ window.GB = window.GB || {};
   G.shuffleOptions = q => {
     const idx = q.o.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const alt = (Array.isArray(q.alt) ? q.alt : []).map(x => idx.indexOf(x)).filter(x => x >= 0 && x !== idx.indexOf(q.a));
     return {
       id: q.id, topic: q.topic, book: q.book || null, unit: q.unit || null,
-      lv: q.lv || '중', q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a),
+      lv: q.lv || '중', q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a), alt,
       e: q.e || '', r: q.r || '', src: q.src || ''
     };
   };

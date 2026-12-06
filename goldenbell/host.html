@@ -4,9 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="author" content="박재용 목사">
+<meta name="theme-color" content="#0C1A2C">
+<link rel="manifest" href="manifest.webmanifest?v=20261206c">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="골든벨">
 <title>성경 골든벨 — 진행자</title>
-<link rel="stylesheet" href="css/goldenbell.css">
-<link rel="stylesheet" href="css/app.css">
+<script>
+/* 화면 폭·손가락 기기를 먼저 보고 배치를 정한다 (첫 그리기 전에) */
+(function(){var r=document.documentElement,c=false;try{c=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0}catch(e){}
+r.dataset.page='host';
+r.dataset.layout=(c||innerWidth<=1280)?'responsive':'fixed';
+r.dataset.orient=innerHeight>=innerWidth?'portrait':'landscape';
+r.dataset.phone=innerWidth<700?'1':'0';})();
+</script>
+<link rel="stylesheet" href="css/goldenbell.css?v=20261206c">
+<link rel="stylesheet" href="css/app.css?v=20261206c">
+<link rel="stylesheet" href="css/tablet.css?v=20261206c">
 </head>
 <body>
 
@@ -38,7 +55,7 @@
 <section class="stage" data-screen="2" data-title="방 만들기">
   <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b data-brand="name">글로벌비전교회</b><span data-brand="tagline">성경 골든벨</span></div></div>
     <div class="crumb"><i class="dot"></i>방 만들기<em>1 / 3</em></div>
     <div class="topright">
       <div class="codechip"><span>관리자</span><b>Church</b></div>
@@ -136,7 +153,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Space</kbd> 선택 <i></i> <kbd>Enter</kbd> 방 열기</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -144,7 +163,7 @@
 <section class="stage" data-screen="8" data-title="출제 범위">
   <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b data-brand="name">글로벌비전교회</b><span data-brand="tagline">성경 골든벨</span></div></div>
     <div class="crumb"><i class="dot"></i>출제 범위 · 주제와 성경책<em>2 / 3</em></div>
     <div class="topright">
       <div class="seg" style="width:360px">
@@ -194,7 +213,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>↑↓</kbd> 이동 <i></i> <kbd>Space</kbd> 선택·펼치기 <i></i> <kbd>Enter</kbd> 적용</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -202,7 +223,7 @@
 <section class="stage" data-screen="3" data-title="참가자 입장">
   <div class="bg"></div><div class="glow g1"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="lobbyTitle">수요 성경퀴즈</b><span>참가자 입장</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b id="lobbyTitle" data-brand="room-title">수요 성경퀴즈</b><span>참가자 입장</span></div></div>
     <div class="crumb"><i class="dot"></i>참가자 입장<em>2 / 3</em></div>
     <div class="topright">
       <div class="codechip"><span>방 코드</span><b id="lobbyCode">------</b></div>
@@ -244,7 +265,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>F5</kbd> 게임 시작 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 설정으로</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -252,7 +275,7 @@
 <section class="stage" data-screen="4" data-title="문제">
   <div class="bg"></div><div class="glow g4"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="quizTitle">수요 성경퀴즈</b><span id="qProg">1 / 10 문제</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b id="quizTitle" data-brand="room-title">수요 성경퀴즈</b><span id="qProg">1 / 10 문제</span></div></div>
     <div class="crumb"><i class="dot"></i><span id="qBadge">창세기 · 보통</span><em>진행자</em></div>
     <div class="topright">
       <div class="codechip"><span>방 코드</span><b id="quizCode">------</b></div>
@@ -293,7 +316,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>Enter</kbd> 정답 공개 <i></i> <kbd>Space</kbd> 건너뛰기 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -301,7 +326,7 @@
 <section class="stage" data-screen="5" data-title="정답">
   <div class="bg"></div><div class="glow g4"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="fbTitleBrand">수요 성경퀴즈</b><span id="fProg">1 / 10 문제</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b id="fbTitleBrand" data-brand="room-title">수요 성경퀴즈</b><span id="fProg">1 / 10 문제</span></div></div>
     <div class="crumb"><i class="dot"></i><span id="fBadge">창세기 · 보통</span><em>정답 공개</em></div>
     <div class="topright">
       <div class="codechip"><span>방 코드</span><b id="fbCode">------</b></div>
@@ -343,7 +368,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>Space</kbd> 다음 문제 <i></i> <kbd>R</kbd> 순위 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -351,7 +378,7 @@
 <section class="stage" data-screen="6" data-title="결과">
   <div class="bg"></div><div class="glow g2"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="resTitle">수요 성경퀴즈</b><span id="resMeta"></span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b id="resTitle" data-brand="room-title">수요 성경퀴즈</b><span id="resMeta"></span></div></div>
     <div class="crumb"><i class="dot"></i>최종 결과<em id="resJoin">0명 참가</em></div>
     <div class="topright">
       <button class="btn ghost sm" id="saveBtn"><svg><use href="#i-save"/></svg>결과 저장 (엑셀)<kbd>S</kbd></button>
@@ -388,7 +415,9 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>S</kbd> 엑셀 저장 <i></i> <kbd>R</kbd> 다시 하기 <i></i> <kbd>Esc</kbd> 처음으로</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
@@ -396,11 +425,14 @@
 <section class="stage" data-screen="9" data-title="관리자">
   <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar adm">
-    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>문제 은행 관리</b><span>글로벌비전교회 · 성경 골든벨</span></div></div>
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b>문제 은행 관리</b><span data-brand="name-inline">글로벌비전교회 · 성경 골든벨</span></div></div>
     <nav class="adm-tabs">
       <span class="on">문제 목록</span><span id="admToSetup">방 만들기</span>
     </nav>
-    <div class="topright"><div class="acct"><svg><use href="#i-lock"/></svg><span>Church · 기본 계정</span></div></div>
+    <div class="topright">
+      <button class="btn ghost sm" id="pwaInstall" hidden><svg><use href="#i-save"/></svg>홈 화면에 추가</button>
+      <div class="acct"><svg><use href="#i-lock"/></svg><span>Church · 기본 계정</span></div>
+    </div>
   </header>
 
   <main class="main admin">
@@ -423,6 +455,9 @@
           <label><span>보기 3</span><input id="fO3" maxlength="80"></label>
           <label><span>보기 4</span><input id="fO4" maxlength="80"></label>
           <label><span>정답</span><select id="fAnswer"><option value="0">보기 1</option><option value="1">보기 2</option><option value="2">보기 3</option><option value="3">보기 4</option></select></label>
+          <label class="full"><span>정답으로 함께 인정할 보기 <em style="font-style:normal;color:rgba(232,206,154,.6)">— 성경 역본에 따라 표기가 갈릴 때 (예: 잣나무·고페르 나무)</em></span>
+            <div class="altpick" id="fAlt"></div>
+          </label>
           <label><span>성경구절·근거</span><input id="fRef" placeholder="예: 창세기 6:14" maxlength="40"></label>
           <label><span>출처</span><input id="fSrc" placeholder="예: 우리 교회 자체 출제" maxlength="40"></label>
           <label class="full"><span>해설</span><textarea id="fExplain" maxlength="220" placeholder="정답 해설을 적어 주세요"></textarea></label>
@@ -487,19 +522,37 @@
 
   <footer class="botbar">
     <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Ctrl+Enter</kbd> 저장 <i></i> <kbd>Esc</kbd> 방 만들기로</div>
-    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
 </section>
 
 <div class="gb-loading" id="loading"><div><div class="spin"></div>문제 은행을 불러오는 중입니다</div></div>
 <div class="gb-toast" id="gbToast"></div>
 
-<script src="vendor/firebase-app-compat.js"></script>
-<script src="vendor/firebase-firestore-compat.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="js/common.js"></script>
-<script src="js/sync.js"></script>
-<script src="js/bank.js"></script>
-<script src="js/host.js"></script>
+<!-- 휴대폰으로 진행자 화면을 열었을 때 (태블릿·노트북 안내) -->
+<div class="host-phone" id="hostPhone">
+  <img class="hp-mark" src="assets/gv-mark.png" alt="" data-brand="logo-phone">
+  <h2>진행자 화면은<br>태블릿이나 노트북에서 열어 주세요</h2>
+  <p>휴대폰에서는 문제와 진행 버튼을 한 화면에 담기 어렵습니다.<br>태블릿을 <b>가로</b>로 들고 열면 화면을 꽉 채워 진행하실 수 있습니다.</p>
+  <div class="hp-box">
+    <b data-brand="name-phone">글로벌비전교회</b>
+    <span>참가자는 휴대폰으로 <b>방 코드</b>나 QR을 찍어 들어옵니다. 이 화면에서 바로 참가자로 들어갈 수도 있습니다.</span>
+  </div>
+  <button class="btn gold" onclick="location.href='play.html'">참가자로 들어가기</button>
+  <p style="font-size:12.5px;color:rgba(232,224,209,.45)">같은 주소를 태블릿에서 열면 방을 만들 수 있습니다</p>
+</div>
+
+<script src="vendor/firebase-app-compat.js?v=20261206c"></script>
+<script src="vendor/firebase-firestore-compat.js?v=20261206c"></script>
+<script src="vendor/qrcode.js?v=20261206c"></script>
+<script src="js/common.js?v=20261206c"></script>
+<script src="js/fit.js?v=20261206c"></script>
+<script src="js/credit.js?v=20261206c"></script>
+<script src="js/pwa.js?v=20261206c"></script>
+<script src="js/sync.js?v=20261206c"></script>
+<script src="js/bank.js?v=20261206c"></script>
+<script src="js/host.js?v=20261206c"></script>
 </body>
 </html>

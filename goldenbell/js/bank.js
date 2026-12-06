@@ -15,7 +15,7 @@ window.GB = window.GB || {};
   async function load(force) {
     if (S.loaded && !force) return S;
     try {
-      const res = await fetch('data/questions.json?v=20261206b', { cache: 'no-cache' });
+      const res = await fetch('data/questions.json?v=20261206c', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       S.topics = data.subjects || data.topics || [];
@@ -39,13 +39,15 @@ window.GB = window.GB || {};
   /* 예전 형식(s/u)도 받아 준다 */
   function normalize(q) {
     const topic = q.topic || q.s;
+    const alt = Array.isArray(q.alt) ? q.alt.filter(i => Number.isInteger(i) && i >= 0 && i < 4) : [];
     const bible = BIBLE.indexOf(topic) >= 0;
     return Object.assign({
       lv: '중', tgt: 'c', e: '', r: '', src: ''
     }, q, {
       topic: topic,
       book: bible ? (q.book || q.u || null) : null,
-      unit: bible ? null : (q.unit || q.u || null)
+      unit: bible ? null : (q.unit || q.u || null),
+      alt: alt
     });
   }
 

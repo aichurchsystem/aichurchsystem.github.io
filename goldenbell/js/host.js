@@ -41,12 +41,8 @@
   window.H = H;
 
   /* ---------- 화면 ---------- */
-  const fit = () => {
-    const st = $('.stage.on');
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    document.documentElement.style.setProperty('--s', s);
-    if (st) st.style.setProperty('--s', s);
-  };
+  /* 1920×1080 축소(노트북)와 반응형 배치(태블릿)를 js/fit.js 가 함께 맡는다 */
+  const fit = () => { if (GB.fit) GB.fit(); };
   const show = n => {
     H.screen = n;
     $$('.stage').forEach(el => el.classList.toggle('on', +el.dataset.screen === n));
@@ -339,7 +335,8 @@
           qStartedAt: 0,
           revealedAt: 0,
           stats: null,
-          dist: null
+          dist: null,
+          credit: !!(GB.Credit && GB.Credit.on)
         };
         try { await GB.Sync.createRoom(code, candidate); room = candidate; }
         catch (e) {
@@ -376,6 +373,8 @@
         return;
       }
       const prev = H.room;
+      // 방 문서가 잠깐 일부만 도착해도 문제 목록을 잃지 않게 한다
+      if (!room.questions && prev && prev.questions) room = Object.assign({}, room, { questions: prev.questions, count: prev.count || prev.questions.length });
       H.room = room;
       // 다른 창/새로고침에서 상태가 바뀐 경우 따라간다
       if (!prev || prev.state !== room.state || prev.qIndex !== room.qIndex) followState(prev, room);
@@ -420,6 +419,7 @@
   async function startGame() {
     if (!H.room) return;
     await GB.Sync.updateRoom(H.code, { state: 'quiz', qIndex: 0, qStartedAt: Date.now(), startedAt: Date.now(), stats: null, dist: null });
+    show(4);
     toast(`게임을 시작합니다 · ${H.players.length}명 참가`);
   }
   $('#startGame').onclick = startGame;
@@ -439,11 +439,11 @@
   };
 
   /* ---------- 문제 화면 ---------- */
-  const curQ = () => (H.room && H.room.questions[H.room.qIndex]) || null;
+  const curQ = () => { const qs = (H.room && H.room.questions) || []; return qs[H.room.qIndex] || null; };
   const answeredOf = idx => H.players.filter(p => p.answers && p.answers[idx]);
 
   function renderQuiz() {
-    const q = curQ(); if (!q) return;
+    const q = curQ(); if (!q) { $('#qText').textContent = '문제를 불러오는 중입니다…'; return; }
     const R = H.room;
     $('#quizTitle').textContent = R.title;
     $('#quizCode').textContent = H.code;
@@ -524,7 +524,7 @@
         let correct = 0, late = false;
         if (a) {
           late = a.t > deadline;
-          if (!late && a.c === q.a) { correct = 1; ok++; dist[a.c]++; } else { no++; if (a.c >= 0) dist[a.c]++; }
+          if (!late && GB.isCorrect(q, a.c)) { correct = 1; ok++; dist[a.c]++; } else { no++; if (a.c >= 0) dist[a.c]++; }
         } else {
           no++;
         }
@@ -579,18 +579,18 @@
     $('#fbCode').textContent = H.code;
     $('#fProg').textContent = `${R.qIndex + 1} / ${R.count} 문제`;
     $('#fBadge').textContent = `${q.book || q.unit || ''} · ${GB.LVLABEL[q.lv] || '보통'}`;
-    $('#fbAnswerNo').textContent = q.a + 1;
+    $('#fbAnswerNo').textContent = GB.corrects(q).map(i => i + 1).join('·');
     $('#fbQuestion').textContent = q.q;
     $('#fbRef').textContent = q.r || '';
     $('#fbExplain').textContent = q.e || '';
     $('#fbOptions').innerHTML = q.o.map((o, i) => {
-      const cls = i === q.a ? 'opt correct' : 'opt dim';
+      const cls = GB.isCorrect(q, i) ? 'opt correct' : 'opt dim';
       return `<button class="${cls}"><i>${i + 1}</i><span>${esc(o)}</span><svg class="tick"><use href="#i-check"/></svg></button>`;
     }).join('');
     const d = R.dist || [0, 0, 0, 0];
     const sum = d.reduce((a, b) => a + b, 0) || 1;
     $('#fbDist').innerHTML = q.o.map((o, i) =>
-      `<div class="drow ${i === q.a ? 'correct' : ''}"><span>${i + 1} ${esc(o)}</span><div class="track"><i style="width:${Math.round(d[i] / sum * 100)}%"></i></div><span class="n">${d[i]}명</span></div>`).join('');
+      `<div class="drow ${GB.isCorrect(q, i) ? 'correct' : ''}"><span>${i + 1} ${esc(o)}</span><div class="track"><i style="width:${Math.round(d[i] / sum * 100)}%"></i></div><span class="n">${d[i]}명</span></div>`).join('');
     renderFeedbackLive();
   }
   function renderFeedbackLive() {
@@ -600,7 +600,9 @@
     $('#fbOk').textContent = st.ok;
     $('#fbNo').textContent = st.no;
     $('#fbTitle').textContent = st.pct >= 70 ? '정답입니다' : st.pct >= 40 ? '절반이 넘게 맞혔습니다' : '어려운 문제였습니다';
-    $('#fbSub').innerHTML = `정답은 <b>${(R.questions[R.qIndex].a + 1)}번 ${esc(R.questions[R.qIndex].o[R.questions[R.qIndex].a])}</b> · 정답 <b>${st.ok}명</b>`;
+    const qq = R.questions[R.qIndex];
+    const multi = GB.corrects(qq).length > 1;
+    $('#fbSub').innerHTML = `${multi ? '정답은' : '정답은'} <b>${esc(GB.answerLabel(qq))}</b> · 정답 <b>${st.ok}명</b>`;
     renderRank('#rankFb', 7);
     $('#nextBtn').innerHTML = (R.qIndex + 1 >= R.count) ? '결과 보기 <kbd>Space</kbd>' : '다음 문제 <kbd>Space</kbd>';
   }
@@ -692,7 +694,17 @@
     }
   }
 
+  function renderAltPick(checked) {
+    const box = $('#fAlt'); if (!box) return;
+    const on = new Set(Array.isArray(checked) ? checked : []);
+    box.innerHTML = [0, 1, 2, 3].map(i =>
+      `<label class="altbox${on.has(i) ? ' on' : ''}" data-i="${i}"><span class="bx"></span>보기 ${i + 1}</label>`).join('');
+    $$('#fAlt .altbox').forEach(el => el.onclick = () => el.classList.toggle('on'));
+  }
+  const altPicked = () => $$('#fAlt .altbox.on').map(el => +el.dataset.i);
+
   function renderAdmin() {
+    if ($('#fAlt') && !$('#fAlt').children.length) renderAltPick([]);
     const ts = $('#fTopic');
     if (!ts.options.length) { ts.innerHTML = topicSelectHtml(); }
     syncTopicFields();
@@ -745,6 +757,7 @@
     $('#fId').value = '';
     ['#fQ', '#fO1', '#fO2', '#fO3', '#fO4', '#fExplain', '#fRef', '#fSrc'].forEach(x => $(x).value = '');
     $('#fAnswer').value = '0';
+    renderAltPick([]);
     $('#adminSaved').textContent = '';
   }
 
@@ -763,6 +776,7 @@
     $('#fQ').value = q.q;
     ['#fO1', '#fO2', '#fO3', '#fO4'].forEach((sel, i) => $(sel).value = q.o[i] || '');
     $('#fAnswer').value = String(q.a || 0);
+    renderAltPick(q.alt || []);
     $('#fRef').value = q.r || '';
     $('#fSrc').value = q.src || '';
     $('#fExplain').value = q.e || '';
@@ -792,13 +806,16 @@
     const unit = bible ? '' : ($('#fUnit').value.trim() || '미분류');
     if (!q) { toast('문제를 입력해 주세요', 'error'); return; }
     if (o.some(x => !x)) { toast('보기 4개를 모두 입력해 주세요', 'error'); return; }
+    const ans = +$('#fAnswer').value;
     const item = {
       id: A.editing || ('cus' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4)),
       topic: t, book: bible ? book : null, unit: bible ? null : unit,
-      lv: $('#fLevel').value, q: q, o: o, a: +$('#fAnswer').value,
+      lv: $('#fLevel').value, q: q, o: o, a: ans,
       e: $('#fExplain').value.trim(), r: $('#fRef').value.trim(),
       src: $('#fSrc').value.trim() || '직접 등록', tgt: 'c'
     };
+    const alt = altPicked().filter(i => i !== ans);
+    if (alt.length) item.alt = alt;
     let next;
     if (A.editing) {
       next = GB.Bank.state.custom.map(x => x.id === A.editing ? item : x);
@@ -893,12 +910,13 @@
   $('#bulkClear').onclick = () => { $('#bulkText').value = ''; };
 
   /* ---------- CSV · 내보내기 ---------- */
-  const CSV_HEAD = ['문제', '보기1', '보기2', '보기3', '보기4', '정답번호', '해설', '성경구절', '주제', '성경책', '단원', '난이도'];
+  const CSV_HEAD = ['문제', '보기1', '보기2', '보기3', '보기4', '정답번호', '해설', '성경구절', '주제', '성경책', '단원', '난이도', '복수정답'];
 
   function csvRowsOf(list) {
     return [CSV_HEAD].concat(list.map(x => [
       x.q, x.o[0], x.o[1], x.o[2], x.o[3], (x.a || 0) + 1, x.e || '', x.r || '',
-      GB.Bank.topicShort(x.topic), x.book || '', x.unit || '', x.lv || '중'
+      GB.Bank.topicShort(x.topic), x.book || '', x.unit || '', x.lv || '중',
+      (x.alt || []).map(i => i + 1).join(' ')
     ]));
   }
 
@@ -947,6 +965,8 @@
         lv: (r[11] || '중').trim() || '중', q: r[0].trim(), o: o, a: aNum - 1,
         e: (r[6] || '').trim(), r: (r[7] || '').trim(), src: 'CSV 등록', tgt: 'c'
       });
+      const alt = String(r[12] || '').split(/[\s,;]+/).map(x => parseInt(x, 10) - 1).filter(i => i >= 0 && i < 4 && i !== aNum - 1);
+      if (alt.length) added[added.length - 1].alt = alt;
     });
     if (!added.length) { toast('형식에 맞는 줄이 없습니다', 'error'); return; }
     const next = GB.Bank.state.custom.concat(added);

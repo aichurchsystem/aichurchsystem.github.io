@@ -100,11 +100,15 @@ window.GB = window.GB || {};
 
   function watchRoom(code, cb, onErr) {
     if (mode === 'local') {
-      const emit = () => cb(L.read(code, 'room', null));
+      const emit = () => { const r = L.read(code, 'room', null); if (G.Credit) G.Credit.fromRoom(r); cb(r); };
       const off1 = L.on(code, emit); emit();
       return off1;
     }
-    return roomDoc(code).onSnapshot(s => cb(s.exists ? s.data() : null), e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
+    return roomDoc(code).onSnapshot(s => {
+      const room = s.exists ? s.data() : null;
+      if (G.Credit) G.Credit.fromRoom(room);   // 진행자가 켜고 끈 제작자 표기 상태를 함께 따른다
+      cb(room);
+    }, e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
   }
 
   async function updateRoom(code, patch) {
@@ -240,6 +244,7 @@ window.GB = window.GB || {};
   }
 
   async function writePlayers(code, list) {
+    if (!list || !list.length) return;   // 참가자가 없으면 쓸 것도 없다
     if (mode === 'local') {
       const m = L.read(code, 'players', {}) || {};
       list.forEach(x => { m[x.id] = Object.assign({}, m[x.id], x.data); });

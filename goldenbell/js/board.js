@@ -7,11 +7,7 @@
   const { $, esc } = GB;
   const B = { code: '', room: null, players: [], timer: null };
 
-  const fit = () => {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    document.querySelector('.stage').style.setProperty('--s', s);
-  };
-  addEventListener('resize', fit);
+  const fit = () => { if (GB.fit) GB.fit(); };
 
   function showBlock(id) {
     ['bLobby', 'bQuiz', 'bFb', 'bResult'].forEach(x => { $('#' + x).hidden = x !== id; });
@@ -48,7 +44,7 @@
       return;
     }
 
-    const q = R.questions[i];
+    const q = (R.questions || [])[i];
     if (!q) return;
     $('#bNo').textContent = `${i + 1}번 문제`;
     $('#bRange').textContent = `${q.book || q.unit || ''} · ${GB.LVLABEL[q.lv] || '보통'}`;
@@ -71,7 +67,7 @@
       showBlock('bFb');
       $('#bFbQ').textContent = q.q;
       $('#bFbOpts').innerHTML = q.o.map((o, k) =>
-        `<div class="b-opt ${k === q.a ? 'correct' : 'dim'}"><i>${k + 1}</i>${esc(o)}</div>`).join('');
+        `<div class="b-opt ${GB.isCorrect(q, k) ? 'correct' : 'dim'}"><i>${k + 1}</i>${esc(o)}</div>`).join('');
       $('#bExplain').innerHTML = `<b>${esc(q.r || '')}</b> · ${esc(q.e || '')}`;
       const st = R.stats || { pct: 0 };
       $('#bFbPct').innerHTML = `${st.pct}<span style="font-size:40px">%</span>`;

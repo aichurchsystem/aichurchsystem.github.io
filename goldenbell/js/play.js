@@ -108,7 +108,8 @@
 
   /* ---------- 문제 ---------- */
   function renderQuiz() {
-    const R = P.room, p = P.player, i = R.qIndex, q = R.questions[i];
+    const R = P.room, p = P.player, i = R.qIndex, q = (R.questions || [])[i];
+    if (!q) { show('scrWait'); return; }
     P.shownIdx = i;
     const mine = p.answers && p.answers[i];
     if (mine) {
@@ -224,7 +225,8 @@
 
   /* ---------- 정답 확인 ---------- */
   function renderFeedback() {
-    const R = P.room, p = P.player, i = R.qIndex, q = R.questions[i];
+    const R = P.room, p = P.player, i = R.qIndex, q = (R.questions || [])[i];
+    if (!q) { show('scrWait'); return; }
     const a = (p.answers && p.answers[i]) || null;
     const correct = !!(a && a.ok);
     $('#fbNo').textContent = `${i + 1}번 문제`;
@@ -233,14 +235,14 @@
     $('#fbQ').textContent = q.q;
     $('#fbOpts').innerHTML = q.o.map((o, k) => {
       let cls = '';
-      if (k === q.a) cls = 'ok';
+      if (GB.isCorrect(q, k)) cls = 'ok';
       else if (a && a.c === k) cls = 'no';
       else cls = 'dim';
       return `<button disabled class="${cls}"><i>${k + 1}</i><span>${esc(o)}</span></button>`;
     }).join('');
     $('#fbLine').innerHTML = correct
       ? `정답 <b>+10점</b>${a && a.hint ? ' · 힌트 −2점' : ''}`
-      : a ? `내가 고른 답은 ${a.c + 1}번 · 정답은 <b>${q.a + 1}번</b>` : `정답에 응답하지 않았습니다`;
+      : a ? `내가 고른 답은 ${a.c + 1}번 · 정답은 <b>${esc(GB.answerLabel(q))}</b>` : `정답에 응답하지 않았습니다`;
     $('#fbScore').textContent = p.score || 0;
     $('#fbRank').textContent = myRank() ? myRank() + '위' : '—';
     $('#fbMsg').textContent = q.e || '';
@@ -290,5 +292,7 @@
     show('scrEnter');
     $('#inName').focus();
   }
+  /* 다른 앱을 다녀와도 화면을 다시 맞춘다 */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && P.room && P.player) render(); });
   document.addEventListener('DOMContentLoaded', boot);
 })();

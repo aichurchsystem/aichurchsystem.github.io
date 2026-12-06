@@ -4,16 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="author" content="박재용 목사">
 <title>성경 골든벨 — 전광판</title>
-<link rel="stylesheet" href="css/goldenbell.css">
-<link rel="stylesheet" href="css/app.css">
+<script>
+(function(){var r=document.documentElement,c=false;try{c=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0}catch(e){}
+r.dataset.page='board';
+r.dataset.layout='fixed';
+r.dataset.orient=innerHeight>=innerWidth?'portrait':'landscape';
+r.dataset.phone=innerWidth<700?'1':'0';})();
+</script>
+<link rel="stylesheet" href="css/goldenbell.css?v=20261206c">
+<link rel="stylesheet" href="css/app.css?v=20261206c">
+<link rel="stylesheet" href="css/tablet.css?v=20261206c">
+<link rel="manifest" href="manifest.webmanifest?v=20261206c">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="골든벨">
 </head>
 <body>
 <section class="stage board on" data-screen="7">
   <div class="bg board-bg"></div><div class="glow gb"></div><div class="grain"></div>
 
   <div class="b-top">
-    <div class="b-brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="b-brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b data-brand="name">글로벌비전교회</b><span data-brand="tagline">성경 골든벨</span></div></div>
     <div class="b-meta">
       <div><span>방 코드</span><b id="bCode">------</b></div>
       <div><span>접속</span><b id="bJoin">0<small>명</small></b></div>
@@ -98,14 +113,19 @@
   <div class="b-foot">
     <div class="b-keys"><span id="bHintText">글로벌비전교회 · 성경 골든벨</span></div>
     <span class="b-main" id="bStatus">연결 중…</span>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </div>
 </section>
 
-<script src="vendor/firebase-app-compat.js"></script>
-<script src="vendor/firebase-firestore-compat.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="js/common.js"></script>
-<script src="js/sync.js"></script>
-<script src="js/board.js"></script>
+<script src="vendor/firebase-app-compat.js?v=20261206c"></script>
+<script src="vendor/firebase-firestore-compat.js?v=20261206c"></script>
+<script src="vendor/qrcode.js?v=20261206c"></script>
+<script src="js/common.js?v=20261206c"></script>
+<script src="js/fit.js?v=20261206c"></script>
+<script src="js/credit.js?v=20261206c"></script>
+<script src="js/pwa.js?v=20261206c"></script>
+<script src="js/sync.js?v=20261206c"></script>
+<script src="js/board.js?v=20261206c"></script>
 </body>
 </html>
