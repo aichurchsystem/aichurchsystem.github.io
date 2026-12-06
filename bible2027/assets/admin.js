@@ -16,7 +16,7 @@
   var TOTAL_CH = 1189;
   var TOTAL_DAYS = 365;
   var START = '2027-01-01';
-  var DEFAULT_PW = String(window.ADMIN_DEFAULT_PW || '1004');
+  var DEFAULT_PW = String(window.ADMIN_DEFAULT_PW || 'Church0515');
   var SESSION_KEY = 'bible2027.admin.session';
   var ROLE_SUGGEST = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
   var IGNORE_COLS = ['구역', '셀', '소속', '교구', '목장', '주소', '등록일', '세례일', '사진파일명', '번호'];
@@ -633,12 +633,12 @@
       '<button class="btn btn-gold" data-act="save-add">명부에 추가</button></div>');
   }
   function sheetAdminPw() {
-    openSheet('<div class="sh-top"><div><h2>관리자 암호 변경</h2><p>4자리 숫자로 정해 주세요. 변경 이력은 저장하지 않습니다.</p></div>' +
+    openSheet('<div class="sh-top"><div><h2>관리자 암호 변경</h2><p>4자 이상(영문·숫자)으로 정해 주세요. 변경 이력은 저장하지 않습니다.</p></div>' +
       '<button class="x" data-act="sheet-close">' + ico('close', 14) + '</button></div>' +
       '<div class="sh-body">' +
-      '<div class="field"><label>지금 암호</label><input class="inp" id="pwCur" type="password" inputmode="numeric" maxlength="6"></div>' +
-      '<div class="field"><label>새 암호 (4자리)</label><input class="inp" id="pwNew" type="password" inputmode="numeric" maxlength="4"></div>' +
-      '<div class="field"><label>새 암호 확인</label><input class="inp" id="pwNew2" type="password" inputmode="numeric" maxlength="4"></div>' +
+      '<div class="field"><label>지금 암호</label><input class="inp" id="pwCur" type="password" autocomplete="current-password" maxlength="16"></div>' +
+      '<div class="field"><label>새 암호 (4자 이상)</label><input class="inp" id="pwNew" type="password" autocomplete="new-password" maxlength="16"></div>' +
+      '<div class="field"><label>새 암호 확인</label><input class="inp" id="pwNew2" type="password" autocomplete="new-password" maxlength="16"></div>' +
       '<div class="sheet-note">잊으셨다면 이 화면을 만든 사람에게 초기값을 확인해 주세요. 초기값은 화면에 표시하지 않습니다.</div>' +
       '</div><div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
       '<button class="btn btn-gold" data-act="save-admin-pw">저장</button></div>');
@@ -1001,7 +1001,7 @@
       var cur = (($('#pwCur') || {}).value || '').trim();
       var n1 = (($('#pwNew') || {}).value || '').trim();
       var n2 = (($('#pwNew2') || {}).value || '').trim();
-      if (!/^[0-9]{4}$/.test(n1)) { toast('새 암호는 숫자 4자리로 정해 주세요'); return; }
+      if (!/^[A-Za-z0-9]{4,16}$/.test(n1)) { toast('새 암호는 영문·숫자 4자 이상으로 정해 주세요'); return; }
       if (n1 !== n2) { toast('새 암호가 서로 다릅니다'); return; }
       waitAdmin().then(function () {
       var stored = A.admin && A.admin.pwh;

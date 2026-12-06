@@ -18,8 +18,14 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
+/* 관리자 기본값 — 2026-12-07 박재용 목사님 확정
+   · 아이디 칸이 있는 앱은 아이디 'Church'
+   · 이 배포(서울강동노회 인명부)는 노회에 건네는 납품본 → 비밀번호 '1004'
+     (노회 관리자가 첫 로그인 뒤 [기본 설정]에서 자기 비밀번호로 바꿉니다)
+   · 목사님 본인 기기만 따로 쓰실 때는 OWNER_DEPLOY=true → 'Church0515' */
+const OWNER_DEPLOY = false;
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = '1004';
+const DEFAULT_ADMIN_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;

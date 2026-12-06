@@ -6,8 +6,13 @@
 
   var KEY = 'gd27.state.v2';
   var AUTH_KEY = 'gd27.auth.v2';
+  /* 스태프 로그인 기본값 — 2026-12-07 박재용 목사님 확정
+     · 아이디 칸이 있는 앱은 아이디 'Church'
+     · 이 배포(강도사고시 접수 · 목사님 운영)는 목사님 본인용 → 'Church0515'
+     · 납품본은 OWNER_DEPLOY=false → '1004' (첫 로그인 뒤 바꿉니다) */
+  var OWNER_DEPLOY = true;
   var DEFAULT_USER = 'Church';
-  var DEFAULT_PW = '1004';
+  var DEFAULT_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
   var state = null;
   var listeners = [];
   var memoryOnly = false;

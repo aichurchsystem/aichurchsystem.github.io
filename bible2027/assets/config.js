@@ -12,5 +12,9 @@ window.FIREBASE_CONFIG = {
 
 /* 관리자 화면(admin.html)의 처음 암호 — 화면에는 인쇄하지 않고 이 값으로만 관리합니다.
    관리자가 admin.html에서 직접 바꾼 암호는 Firestore(bible2027/gvch 의 admin.pwh)에 해시로 저장되고,
-   그 뒤로는 이 초기값 대신 저장된 암호를 씁니다. */
-window.ADMIN_DEFAULT_PW = '1004';
+   그 뒤로는 이 초기값 대신 저장된 암호를 씁니다.
+
+   2026-12-07 박재용 목사님 확정 — 암호는 이 한 줄에서만 바꿉니다.
+   · 목사님 본인용 배포(글로벌비전교회 · aichurchsystem.github.io/bible2027): 'Church0515'
+   · 판매·납품본: '1004'  (구매 교회가 첫 로그인 뒤 자기 암호로 바꿉니다) */
+window.ADMIN_DEFAULT_PW = 'Church0515';

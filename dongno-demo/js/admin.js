@@ -18,8 +18,12 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings'];
+/* 관리자 기본값 — 2026-12-07 박재용 목사님 확정
+   · 아이디 칸이 있는 앱은 아이디 'Church'
+   · 이 배포는 데모·납품본 → 비밀번호 '1004' (첫 로그인 뒤 자기 비밀번호로 바꿉니다) */
+const OWNER_DEPLOY = false;
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = '1004';
+const DEFAULT_ADMIN_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
