@@ -437,6 +437,11 @@
     if (CFG.pastor && d.worship && d.worship.preacher && /목사$/.test(d.worship.preacher)) {
       d.worship.preacher = CFG.pastor + ' 목사';
     }
+    if (CFG.worshipTimes && CFG.worshipTimes.length) {
+      d.order.times = CFG.worshipTimes;
+      var sunday = CFG.worshipTimes.filter(function (t) { return /주일/.test(t.k); })[0];
+      if (sunday && sunday.v) d.worship.time = sunday.v;
+    }
   }
 
   function render(d) {
