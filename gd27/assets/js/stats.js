@@ -73,8 +73,31 @@
   $('dlBtn').onclick = function () {
     var rows = Store.rows('all', ev);
     if (!rows.length) { UI.toast('내려받을 데이터가 없습니다', 'warn'); return; }
-    UI.download(ev.code + '_전체결과_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.csv', UI.csv(rows), 'text/csv;charset=utf-8');
-    UI.toast('전체 결과 CSV를 내려받았습니다', 'ok');
+    var c = Store.counts(ev);
+    var title = (ev.name || ev.code) + (ev.place ? ' · ' + ev.place : '');
+    var sheet = UI.sheetOf(rows, '전체 결과');
+    sheet.title = title + ' · 전체 결과 ' + c.total + '명';
+    sheet.dateColumns = sheet.header.map(function (h, i) { return /일시|시각|일자/.test(h) ? i : -1; }).filter(function (i) { return i >= 0; });
+    UI.xlsx(ev.code + '_전체결과_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.xlsx', [
+      {
+        name: '요약',
+        header: ['항목', '값'],
+        rows: [
+          ['행사', title],
+          ['행사 코드', ev.code],
+          ['등록 인원', c.total],
+          ['출석', c.attended],
+          ['출석률', (c.rate || 0) + '%'],
+          ['배부', c.gifted],
+          ['카드키 수령', c.keyed],
+          ['객실 사용', c.roomsUsed + ' / ' + c.rooms + '실'],
+          ['저장 시각', UI.stampText()]
+        ],
+        widths: [16, 40]
+      },
+      sheet
+    ]);
+    UI.toast('전체 결과를 엑셀 파일로 내려받았습니다', 'ok');
   };
 
   document.addEventListener('store:change', render);

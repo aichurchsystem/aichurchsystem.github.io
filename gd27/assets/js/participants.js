@@ -172,8 +172,13 @@
 
   $('dlBtn').onclick = function () {
     var rows = Store.rows('all', ev);
-    UI.download(ev.code + '_참가자명단_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.csv', UI.csv(rows), 'text/csv;charset=utf-8');
-    UI.toast('명단 CSV를 내려받았습니다', 'ok');
+    if (!rows.length) { UI.toast('내려받을 데이터가 없습니다', 'warn'); return; }
+    var title = (ev.name || ev.code) + (ev.place ? ' · ' + ev.place : '');
+    var sheet = UI.sheetOf(rows, '참가자 명단');
+    sheet.title = title + ' · 참가자 ' + rows.length + '명';
+    sheet.dateColumns = sheet.header.map(function (h, i) { return /일시|시각|일자/.test(h) ? i : -1; }).filter(function (i) { return i >= 0; });
+    UI.xlsx(ev.code + '_참가자명단_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.xlsx', [sheet]);
+    UI.toast('참가자 명단을 엑셀 파일로 내려받았습니다', 'ok');
   };
 
   $('q').addEventListener('input', UI.debounce(function () { query = this.value.trim(); page = 0; renderRows(); }, 150));

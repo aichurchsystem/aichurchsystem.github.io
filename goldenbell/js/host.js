@@ -667,16 +667,61 @@
 
   function saveResult() {
     const R = H.room; if (!R) return;
-    const rows = [['순위', '이름', '정답수', '점수', '힌트', '참가시각']];
-    sortedPlayers().forEach((p, i) => rows.push([i + 1, p.name, p.correct || 0, p.score || 0, p.hint || 0, new Date(p.joinedAt || 0).toLocaleString('ko-KR')]));
-    rows.push([]);
-    rows.push(['문제', '단원', '난이도', '정답', '정답률']);
-    R.questions.forEach((q, i) => {
-      const ok = H.players.filter(p => p.answers && p.answers[i] && p.answers[i].ok).length;
-      rows.push([q.q, q.book || q.unit || '', q.lv, `${q.a + 1}번 ${q.o[q.a]}`, H.players.length ? Math.round(ok / H.players.length * 100) + '%' : '-']);
+    const players = sortedPlayers();
+    const list = H.players;
+    const answeredTotal = list.length * R.count;
+    const correctTotal = list.reduce((a, p) => a + (p.correct || 0), 0);
+    const rate = answeredTotal ? Math.round(correctTotal / answeredTotal * 100) : 0;
+    const best = list.length ? Math.max.apply(null, list.map(p => p.correct || 0)) : 0;
+    const avg = list.length ? (correctTotal / list.length).toFixed(1) : '0';
+
+    const playerRows = players.map((p, i) => [
+      i + 1, p.name, p.correct || 0, p.score || 0, p.hint || 0, GB.stamp(p.joinedAt)
+    ]);
+    const questionRows = R.questions.map((q, i) => {
+      const ok = list.filter(p => p.answers && p.answers[i] && p.answers[i].ok).length;
+      return [
+        i + 1, q.q, q.book || q.unit || '', q.lv || '중',
+        `${q.a + 1}번 ${q.o[q.a]}`, ok, list.length,
+        list.length ? Math.round(ok / list.length * 100) + '%' : '-'
+      ];
     });
-    GB.downloadCSV(`성경골든벨-결과-${H.code}-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-    toast('결과를 엑셀(CSV)로 저장했습니다');
+
+    GB.xlsx(`성경골든벨-결과-${H.code}-${new Date().toISOString().slice(0, 10)}.xlsx`, [
+      {
+        name: '참가자 결과',
+        title: `성경 골든벨 결과 · 방 ${H.code}`,
+        header: ['순위', '이름', '정답수', '점수', '힌트', '참가시각'],
+        rows: playerRows,
+        numColumns: [0, 2, 3, 4], dateColumns: [5],
+        widths: [7, 16, 9, 9, 8, 20]
+      },
+      {
+        name: '문제별 정답률',
+        title: `출제 문항 ${R.questions.length}개 · 정답률 ${rate}%`,
+        header: ['번호', '문제', '단원', '난이도', '정답', '정답자', '풀이 인원', '정답률'],
+        rows: questionRows,
+        numColumns: [0, 5, 6],
+        widths: [6, 52, 16, 8, 24, 8, 9, 8]
+      },
+      {
+        name: '요약',
+        title: '성경 골든벨 결과 요약',
+        header: ['항목', '값'],
+        rows: [
+          ['방 코드', H.code],
+          ['주제', R.topicLabel || R.topic || ''],
+          ['출제 문항', R.questions.length],
+          ['참가자', list.length],
+          ['평균 정답', avg],
+          ['최고 정답', best],
+          ['전체 정답률', rate + '%'],
+          ['저장 시각', GB.stamp()]
+        ],
+        widths: [16, 26]
+      }
+    ]);
+    toast('결과를 엑셀 파일(.xlsx)로 저장했습니다');
   }
   $('#saveBtn').onclick = saveResult;
   $('#saveBtn2').onclick = saveResult;
@@ -987,13 +1032,42 @@
   }
 
   $('#csvTemplate').onclick = () => {
-    GB.downloadCSV('성경골든벨-문제-양식.csv', [CSV_HEAD, ['예수님이 태어나신 곳은 어디입니까?', '베들레헴', '나사렛', '예루살렘', '갈릴리', '1', '예수께서는 유대 베들레헴에서 나셨습니다.', '마태복음 2:1', '구약', '', '마태복음', '중']]);
-    toast('CSV 양식을 내려받았습니다');
+    GB.xlsx('성경골든벨-문제양식.xlsx', [
+      {
+        name: '문제',
+        header: CSV_HEAD,
+        rows: [['[예시] 예수님이 태어나신 곳은 어디입니까?', '베들레헴', '나사렛', '예루살렘', '갈릴리', 1, '예수께서는 유대 베들레헴에서 나셨습니다.', '마태복음 2:1', '구약', '', '마태복음', '중', '']],
+        widths: [46, 14, 14, 14, 14, 10, 40, 18, 10, 12, 14, 8, 10]
+      },
+      {
+        name: '작성안내',
+        header: ['칸 이름', '쓰는 법'],
+        rows: [
+          ['문제', '문제 본문. 필수.'],
+          ['보기1~4', '보기 네 개. 모두 채워야 합니다.'],
+          ['정답번호', '1~4 가운데 정답 번호.'],
+          ['해설', '정답 공개 때 보여 줄 설명.'],
+          ['성경구절', '예) 마태복음 2:1'],
+          ['주제', '구약 · 신약 · 조직신학 · 교회사 · 일반상식 가운데 하나.'],
+          ['성경책', '성경 문제일 때 책 이름. 예) 창세기, 이사야서, 마태복음'],
+          ['단원', '성경이 아닌 문제의 단원. 비우면 미분류.'],
+          ['난이도', '상 · 중 · 하'],
+          ['복수정답', '정답으로 함께 인정할 보기 번호. 없으면 비웁니다. 예) 1 3']
+        ],
+        widths: [12, 60]
+      }
+    ]);
+    toast('엑셀 양식을 내려받았습니다');
   };
   $('#expCsv').onclick = () => {
     if (!GB.Bank.state.custom.length) { toast('내보낼 문항이 없습니다', 'error'); return; }
-    GB.downloadCSV(`성경골든벨-내문항-${new Date().toISOString().slice(0, 10)}.csv`, csvRowsOf(GB.Bank.state.custom));
-    toast('내 문항을 CSV로 내보냈습니다');
+    GB.xlsx(`성경골든벨-내문항-${new Date().toISOString().slice(0, 10)}.xlsx`, [{
+      name: '내 문항',
+      header: CSV_HEAD,
+      rows: csvRowsOf(GB.Bank.state.custom).slice(1),
+      widths: [46, 14, 14, 14, 14, 10, 40, 18, 10, 12, 14, 8, 10]
+    }]);
+    toast('내 문항을 엑셀 파일로 내보냈습니다');
   };
   $('#expJson').onclick = () => {
     if (!GB.Bank.state.custom.length) { toast('내보낼 문항이 없습니다', 'error'); return; }
@@ -1009,13 +1083,24 @@
   $('#csvUpload').onclick = () => $('#csvFile').click();
   $('#csvFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    const text = await f.text();
-    const rows = parseCSV(text);
-    if (!rows.length) { toast('읽을 수 있는 줄이 없습니다', 'error'); return; }
+    let rows;
+    try {
+      // 엑셀(.xlsx)은 그대로 읽고, CSV는 지금까지처럼 읽는다 — 내려받은 양식을 그대로 올릴 수 있다
+      rows = /\.xlsx$/i.test(f.name) && window.XlsxExport
+        ? await XlsxExport.read(f)
+        : parseCSV(await f.text());
+    } catch (err) {
+      toast(err.message || '파일을 읽지 못했습니다', 'error');
+      e.target.value = '';
+      return;
+    }
+    if (!rows.length) { toast('읽을 수 있는 줄이 없습니다', 'error'); e.target.value = ''; return; }
     const added = [];
+    let exampleRows = 0;
     const stamp = Date.now().toString(36);
     rows.forEach((r, i) => {
       if (i === 0 && /문제/.test(r[0] || '')) return;
+      if (/^\s*\[?예시/.test(String((r && r[0]) || ''))) { exampleRows += 1; return; }   // 내려받은 양식의 예시 줄
       if (!r || r.length < 6 || !r[0]) return;
       const o = [r[1], r[2], r[3], r[4]].map(x => (x || '').trim());
       const aNum = parseInt(r[5], 10);
@@ -1034,7 +1119,11 @@
       const alt = String(r[12] || '').split(/[\s,;]+/).map(x => parseInt(x, 10) - 1).filter(i => i >= 0 && i < 4 && i !== aNum - 1);
       if (alt.length) added[added.length - 1].alt = alt;
     });
-    if (!added.length) { toast('형식에 맞는 줄이 없습니다', 'error'); return; }
+    if (!added.length) {
+      toast(exampleRows ? '예시 줄만 있습니다. 예시를 지우고 실제 문항을 넣어 주세요' : '형식에 맞는 줄이 없습니다', 'error');
+      e.target.value = '';
+      return;
+    }
     const next = GB.Bank.state.custom.concat(added);
     const inRoom = await persist(next, added.length);
     toast(`${added.length}문항을 더했습니다${inRoom ? ' · 지금 방에 더했습니다' : ''}`);

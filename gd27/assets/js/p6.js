@@ -337,16 +337,41 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-dl]'), function (b) {
     b.onclick = function () {
       var kind = b.dataset.dl;
+      var label = { attend: '출석결과', gift: '배부결과', key: '카드키수령', all: '전체결과' }[kind] || kind;
+      var evTitle = (ev.name || ev.code) + (ev.place ? ' · ' + ev.place : '');
       if (kind === 'template') {
-        UI.download('명단양식_' + ev.code + '.csv', UI.csv(Store.templateRows()), 'text/csv;charset=utf-8');
+        UI.xlsx('명단양식_' + ev.code + '.xlsx', [{
+          name: '명단',
+          header: ['이름', '직분', '노회', '교회', '연락처', '생년', '성별', '객실'],
+          rows: [['홍길동', '전도사', '서울강동노회', '은혜교회', '010-0000-0000', 1990, '남', '파로스 804호']],
+          numColumns: [5],
+          widths: [14, 10, 16, 18, 16, 8, 6, 18]
+        }, {
+          name: '작성안내',
+          header: ['칸 이름', '쓰는 법'],
+          rows: [
+            ['이름', '필수. 같은 이름과 같은 연락처가 이미 있으면 중복으로 봅니다.'],
+            ['직분', '목사 · 강도사 · 전도사 · 장로 · 권사 · 집사 등'],
+            ['노회', '예) 서울강동노회'],
+            ['교회', '목록에 없으면 자동으로 추가됩니다.'],
+            ['연락처', '010-0000-0000 형식. 두 번째 줄 예시는 지우고 쓰세요.'],
+            ['생년', '태어난 해 네 자리. 예) 1990'],
+            ['성별', '남 또는 여'],
+            ['객실', '예) 파로스 804호. 비우면 미배정으로 들어갑니다.']
+          ],
+          widths: [12, 62]
+        }]);
         UI.toast('명단 양식을 내려받았습니다', 'ok');
         return;
       }
       var rows = Store.rows(kind, ev);
       if (!rows.length) { UI.toast('내려받을 데이터가 없습니다', 'warn'); return; }
-      var label = { attend: '출석결과', gift: '배부결과', key: '카드키수령', all: '전체결과' }[kind] || kind;
-      UI.download(ev.code + '_' + label + '_' + stamp() + '.csv', UI.csv(rows), 'text/csv;charset=utf-8');
-      UI.toast(label + ' CSV를 내려받았습니다 (' + rows.length + '명)', 'ok');
+      var sheet = UI.sheetOf(rows, label);
+      sheet.title = evTitle + ' · ' + label;
+      sheet.dateColumns = sheet.header.map(function (h, i) { return /일시|시각|일자/.test(h) ? i : -1; }).filter(function (i) { return i >= 0; });
+      sheet.numColumns = sheet.header.map(function (h, i) { return /번호|수량|인원/.test(h) ? i : -1; }).filter(function (i) { return i >= 0; });
+      UI.xlsx(ev.code + '_' + label + '_' + stamp() + '.xlsx', [sheet]);
+      UI.toast(label + ' 엑셀 파일을 내려받았습니다 (' + rows.length + '명)', 'ok');
     };
   });
 
@@ -513,7 +538,7 @@
     var d = new Date();
     d.setDate(d.getDate() + 30);
     var at = d.getFullYear() + '-' + UI.pad(d.getMonth() + 1) + '-' + UI.pad(d.getDate());
-    UI.confirm('참가자 개인정보를 <b>' + at + '</b>에 파기 예약합니다.<br>결과 CSV는 미리 내려받아 두세요.',
+    UI.confirm('참가자 개인정보를 <b>' + at + '</b>에 파기 예약합니다.<br>결과 엑셀 파일은 미리 내려받아 두세요.',
       { ok: '예약', danger: true }).then(function (ok) {
       if (!ok) return;
       Store.updateEvent(ev.id, { disposeAt: at });

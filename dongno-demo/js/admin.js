@@ -5,16 +5,15 @@
 
 import { filterMembers, sortMembers, initialOf, distinctValues } from './search.js';
 import {
-  COLUMNS, TEMPLATE_GUIDE_ROWS, templateCsv, templateSheetRows,
-  parseTable, tableToCandidates, membersToCsv, downloadText, downloadBytes
+  COLUMNS, TEMPLATE_GUIDE_ROWS, templateSheetRows,
+  parseTable, tableToCandidates, downloadText, downloadBytes
 } from './csv.js';
-import { buildXlsx, readXlsx } from './xlsx.js';
+import { readXlsx } from './xlsx.js';
 import { buildOfflineHtml } from './offline.js';
 import {
   $, $$, escapeHtml, debounce, toast, confirmDialog, formatDateTime, copyText, lockScroll
 } from './util.js';
 
-const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings'];
@@ -791,26 +790,31 @@ export function setupAdmin(ctx) {
 
   function downloadTemplateXlsx() {
     try {
-      const bytes = buildXlsx({
+      if (!window.XlsxExport) throw new Error('엑셀 저장 부품을 찾지 못했습니다. 새로고침해 주세요.');
+      const rows = templateSheetRows(org().presbytery || '노회');
+      XlsxExport.save({
+        filename: `${fileBase()}등록양식.xlsx`,
         sheets: [
           {
             name: '인명부등록양식',
-            rows: templateSheetRows(org().presbytery || '노회'),
-            widths: [9, 11, 8, 13, 17, 15, 14, 14, 13, 13, 22, 14, 32, 16, 26, 9]
+            title: rows[0][0],
+            header: rows[1],
+            rows: [rows[2]],
+            widths: [9, 11, 8, 13, 17, 15, 14, 14, 13, 13, 22, 14, 32, 16, 26, 9, 26, 9]
           },
-          { name: '작성안내', rows: TEMPLATE_GUIDE_ROWS, widths: [30, 78] }
+          {
+            name: '작성안내',
+            title: '작성안내',
+            header: TEMPLATE_GUIDE_ROWS[0],
+            rows: TEMPLATE_GUIDE_ROWS.slice(1),
+            widths: [30, 78]
+          }
         ]
       });
-      downloadBytes(`${fileBase()}등록양식.xlsx`, bytes, MIME_XLSX);
       toast('엑셀 양식을 내려받았습니다.');
     } catch (err) {
       toast(err.message || '양식을 만들지 못했습니다.');
     }
-  }
-
-  function downloadTemplateCsv() {
-    downloadText(`${fileBase()}등록양식.csv`, templateCsv());
-    toast('CSV 양식을 내려받았습니다.');
   }
 
   function currentMemberIndex() {
@@ -982,7 +986,7 @@ export function setupAdmin(ctx) {
     excelPreview = null;
     $('#excel-result').hidden = true;
     $('#excel-file').value = '';
-    $('#excel-file-label').textContent = '엑셀(.xlsx) 또는 CSV 파일 고르기';
+    $('#excel-file-label').textContent = '엑셀(.xlsx) 파일 고르기';
     toast(`등록했습니다. 지금 ${state.members.length}명입니다.`);
   }
 
@@ -1253,10 +1257,52 @@ export function setupAdmin(ctx) {
 
   /* ── 내보내기 ──────────────────────────────────── */
 
-  function exportCsv() {
+  /** 인명부 전체를 진짜 엑셀 파일(.xlsx)로 — 머리글 서식·틀 고정·날짜 서식 */
+  function exportXlsx() {
     const members = sortMembers(state.members, 'name');
-    downloadText(`${fileBase()}${stamp()}.csv`, membersToCsv(members));
-    toast('CSV를 내려받았습니다.');
+    const header = COLUMNS.map((c) => c.label);
+    const rows = members.map((m) => COLUMNS.map((c) => {
+      if (c.key === 'consent') return m.consent === false ? 'N' : 'Y';
+      return m[c.key] == null ? '' : m[c.key];
+    }));
+    const dateColumns = COLUMNS
+      .map((c, i) => (/Date$/.test(c.key) || c.key === 'birth' ? i : -1))
+      .filter((i) => i >= 0);
+    const orgName = org().presbytery || '노회';
+    const churchCount = new Set(members.map((m) => m.church).filter(Boolean)).size;
+    try {
+      if (!window.XlsxExport) throw new Error('엑셀 저장 부품을 찾지 못했습니다. 새로고침해 주세요.');
+      XlsxExport.save({
+        filename: `${fileBase()}${stamp()}.xlsx`,
+        sheets: [
+          {
+            name: '인명부',
+            title: `${orgName} 인명부 · ${members.length}명`,
+            header,
+            rows,
+            dateColumns,
+            widths: [10, 12, 9, 14, 18, 16, 15, 15, 13, 12, 13, 13, 13, 13, 13, 22, 14, 32, 16, 26, 10]
+          },
+          {
+            name: '요약',
+            title: `${orgName} 인명부 요약`,
+            header: ['항목', '값'],
+            rows: [
+              ['노회', orgName],
+              ['기준일', org().asOf || ''],
+              ['인명', `${members.length}명`],
+              ['교회', `${churchCount}곳`],
+              ['정보 동의', `${members.filter((m) => m.consent !== false).length}명`],
+              ['내려받은 시각', new Date().toLocaleString('ko-KR')]
+            ],
+            widths: [16, 34]
+          }
+        ]
+      });
+      toast('엑셀 파일을 내려받았습니다.');
+    } catch (err) {
+      toast(err.message || '엑셀 파일을 만들지 못했습니다.');
+    }
   }
 
   function exportReleaseJson() {
@@ -2107,7 +2153,6 @@ export function setupAdmin(ctx) {
 
     // 엑셀 등록
     $('#template-xlsx').addEventListener('click', downloadTemplateXlsx);
-    $('#template-csv').addEventListener('click', downloadTemplateCsv);
     $('#excel-file').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2183,7 +2228,7 @@ export function setupAdmin(ctx) {
       $('#backup-file-label').textContent = file.name;
       restoreFromFile(file);
     });
-    $('#export-csv').addEventListener('click', exportCsv);
+    $('#export-csv').addEventListener('click', exportXlsx);
     $('#reset-local')?.addEventListener('click', resetLocal);
     $('#danger-word').addEventListener('input', (e) => {
       $('#delete-all').disabled = e.target.value.trim() !== '삭제';

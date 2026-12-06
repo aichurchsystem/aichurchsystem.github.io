@@ -210,6 +210,32 @@
     rows.forEach(function (r) { out.push(keys.map(function (k) { return cell(r[k]); }).join(',')); });
     return '\ufeff' + out.join('\r\n');
   }
+
+  /* 오브젝트 배열 → 엑셀 시트(머리글이 첫 줄) */
+  function sheetOf(rows, name) {
+    if (!rows || !rows.length) return { name: name || '결과', header: ['내용'], rows: [['내려받을 자료가 없습니다']] };
+    var keys = Object.keys(rows[0]);
+    return {
+      name: name || '결과',
+      header: keys,
+      rows: rows.map(function (r) {
+        return keys.map(function (k) { return r[k] == null ? '' : r[k]; });
+      })
+    };
+  }
+
+  /* 엑셀(.xlsx) 파일로 내려받는다 — 진짜 엑셀 서식(굵은 머리글·틀 고정·열 너비) */
+  function xlsx(name, sheets) {
+    if (!window.XlsxExport) { toast('엑셀 저장 부품을 찾지 못했습니다. 새로고침해 주세요.', 'warn'); return; }
+    return XlsxExport.save({ filename: name, sheets: sheets });
+  }
+
+  function stampText(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   function readTable(file) {
     return new Promise(function (resolve, reject) {
       var name = (file.name || '').toLowerCase();
@@ -433,6 +459,7 @@
     ic: ic, esc: esc, fmtTime: fmtTime, fmtPhone: fmtPhone, hyphens: hyphens, debounce: debounce,
     toast: toast, modal: modal, confirm: confirmBox, qrCanvas: qrCanvas, qrImg: qrImg,
     download: download, downloadCanvas: downloadCanvas, csv: csv, readTable: readTable,
+    xlsx: xlsx, sheetOf: sheetOf, stampText: stampText,
     Scanner: Scanner, shell: shell, sidebar: sidebar, guard: guard, now: greeting, pad: pad
   };
 })(window);

@@ -95,14 +95,19 @@ window.GB = window.GB || {};
     t._h = setTimeout(() => { t.className = 'gb-toast'; }, 2600);
   };
 
-  /* CSV 저장 */
-  G.downloadCSV = (name, rows) => {
-    const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  /* 엑셀(.xlsx) 저장 — 표를 진짜 엑셀 파일로 만든다(vendor/xlsx-export.js).
+     시트마다 제목·머리글 서식·틀 고정·열 너비가 붙는다. */
+  G.xlsx = (name, sheets) => {
+    if (!window.XlsxExport) { G.toast('엑셀 저장 부품을 찾지 못했습니다. 새로고침해 주세요.', 'error'); return null; }
+    return XlsxExport.save({ filename: name, sheets });
+  };
+
+  /* 엑셀에 넣을 날짜·시각 — 'YYYY-MM-DD HH:mm' (엑셀이 날짜로 알아본다) */
+  G.stamp = ts => {
+    const d = ts ? new Date(ts) : new Date();
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 
   /* 참가자 주소 — 배포 주소/로컬 어디서 열든 같은 위치의 play.html */
