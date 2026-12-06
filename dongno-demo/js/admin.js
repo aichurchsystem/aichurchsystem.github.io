@@ -151,7 +151,9 @@ export function setupAdmin(ctx) {
     if (!id || !pw) return;
     let credential = await appStorage().getCredential(tenant());
     let ok = credential && (await ctx.verifyCredential(credential, id, pw));
-    if (!ok && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
+    /* 기본값은 '아직 관리자 계정을 만들지 않은 기기'에서만 받는다.
+       한 번 바꾼 비밀번호를 기본값이 덮어쓰지 않게 한다(2026-12-07). */
+    if (!ok && !credential && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
       credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
       credential.isDefault = true;
       await appStorage().saveCredential(tenant(), credential);
