@@ -17,7 +17,7 @@ import {
 const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
-const TABS = ['members', 'excel', 'churches', 'texts', 'data', 'settings'];
+const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
 const DEFAULT_ADMIN_ID = 'Church';
 const DEFAULT_ADMIN_PW = '1004';
 
@@ -37,6 +37,8 @@ export function setupAdmin(ctx) {
   let pendingHero = null;
   let officersDraft = [];
   let educationDraft = [];
+  let sachalDraft = [];
+  let sachalConfirmedDelete = new Set();
   let excelPreview = null;
   let selectedFont = '보통';
 
@@ -271,6 +273,7 @@ export function setupAdmin(ctx) {
     }
     fillSettings();
     fillTexts();
+    fillSachal();
     renderMembers();
     renderChurches();
     updateAdminMeta();
@@ -1035,6 +1038,92 @@ export function setupAdmin(ctx) {
 
   /* ── 배포 링크 ──────────────────────────────────── */
 
+  const PUBLISH_BASE_DEFAULT = 'https://aichurchsystem.github.io/dongno/';
+
+  /** 배포 주소의 기준 — 설정에 넣어 두면 그 값을, 없으면 기본 주소를 쓴다. */
+  function publishBase() {
+    const custom = String(org().publishBase || '').trim();
+    const base = custom || PUBLISH_BASE_DEFAULT;
+    return base.endsWith('/') ? base : `${base}/`;
+  }
+
+  /** 회원이 눌러 바로 여는 주소. 잠금 배포본은 주소만, 열린 배포본은 노회 코드를 붙인다. */
+  function memberAddress() {
+    const base = publishBase();
+    if (window.__LOCKED_DEPLOY__) return base;
+    const code = state.code || '';
+    return code ? new URL(`index.html?org=${encodeURIComponent(code)}`, base).href : base;
+  }
+
+  /** 링크만 있으면 바로 열리는 주소 — 비밀번호를 주소 뒤(#pw=)에 붙인다. */
+  function openAddress(password) {
+    return `${memberAddress()}#pw=${encodeURIComponent(password)}`;
+  }
+
+  function renderPublishCard() {
+    const link = memberAddress();
+    const locked = $('#pub-locked-url');
+    if (locked) locked.textContent = link;
+    const open = $('#pub-open-url');
+    if (open) open.textContent = `${link}#pw=••••`;
+    const qr = $('#pub-qr-url');
+    if (qr) qr.textContent = link;
+  }
+
+  async function copyAddress(link, message) {
+    const ok = await copyText(link);
+    toast(
+      ok ? (message || '주소를 복사했습니다. 문자나 카카오톡에 붙여넣어 보내세요.')
+        : '복사하지 못했습니다. 주소를 길게 눌러 직접 복사해 주세요.',
+      ok ? 2800 : 4200
+    );
+  }
+
+  async function shareAddress(link) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${org().presbytery || '노회'} 인명부`, url: link });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyAddress(link);
+  }
+
+  /** 비밀번호 칸의 값을 읽어 '바로 열리는 주소'를 만든다. 화면에는 값을 남기지 않는다. */
+  function openLinkFromField() {
+    const input = $('#pub-open-pw');
+    const password = (input && input.value ? input.value : '').trim();
+    if (!password) {
+      toast('회원 비밀번호를 먼저 넣어 주세요. 그 비밀번호가 들어간 주소를 만들어 드립니다.');
+      if (input) input.focus();
+      return '';
+    }
+    return openAddress(password);
+  }
+
+  function openPublishQr() {
+    renderPublishCard();
+    const layer = $('#pub-qr-layer');
+    if (layer) layer.hidden = false;
+  }
+
+  function closePublishQr() {
+    const layer = $('#pub-qr-layer');
+    if (layer) layer.hidden = true;
+  }
+
+  function printPublishQr() {
+    document.body.classList.add('is-printing');
+    const done = () => {
+      document.body.classList.remove('is-printing');
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    try { window.print(); } catch (err) { done(); }
+  }
+
   async function makePublishLink() {
     const input = $('#publish-code');
     const value = input.value.trim();
@@ -1050,7 +1139,7 @@ export function setupAdmin(ctx) {
       state.org = await appStorage().saveOrg(tenant(), { publishHash: digest });
     }
     const consented = state.members.filter((m) => m.consent !== false).length;
-    const link = new URL(`get.html?org=${encodeURIComponent(state.code)}&r=${Date.now().toString(36)}`, window.location.href).href;
+    const link = memberAddress();
     $('#publish-text').innerHTML = `<b>${consented}명</b> 배포 링크를 만들었습니다. 아래 링크를 회원에게 보내 주세요.`;
     $('#publish-link').textContent = link;
     $('#publish-link').dataset.href = link;
@@ -1600,6 +1689,401 @@ export function setupAdmin(ctx) {
     toast('관리자 계정을 바꿨습니다.');
   }
 
+  /* ── 시찰 설정 ──────────────────────────────────── */
+
+  /** 관리자가 정한 시찰 목록 — 자료에만 있는 시찰도 뒤에 붙여 보여 준다. */
+  function sachalNames() {
+    const configured = ((state.org && state.org.sachals) || [])
+      .map((v) => String(v || '').trim())
+      .filter(Boolean);
+    const extra = distinctValues(state.members, 'sachal')
+      .filter((v) => !configured.includes(v));
+    return Array.from(new Set(configured.concat(extra)));
+  }
+
+  function memberCountFor(sachal) {
+    const name = String(sachal || '').trim();
+    if (!name) return 0;
+    return (state.members || []).filter((m) => String(m.sachal || '').trim() === name).length;
+  }
+
+  function fillSachal() {
+    const configured = ((state.org && state.org.sachals) || [])
+      .map((v) => String(v || '').trim())
+      .filter(Boolean);
+    const list = sachalNames();
+    sachalDraft = list.map((name) => ({ orig: configured.includes(name) ? name : '', name }));
+    sachalConfirmedDelete = new Set();
+    renderSachalEditor();
+    fillSachalSummary();
+    fillDistScope();
+  }
+
+  function renderSachalEditor() {
+    const node = $('#sachal-editor');
+    if (!node) return;
+    if (!sachalDraft.length) {
+      node.innerHTML = '<p class="panel-note dim">등록된 시찰이 없습니다. [+ 시찰 하나 추가]로 넣어 주세요.</p>';
+      return;
+    }
+    node.innerHTML = sachalDraft
+      .map((row, i) => `
+        <div class="sachal-row" data-i="${i}">
+          <span class="sachal-order">${i + 1}</span>
+          <input class="sachal-name" type="text" value="${escapeHtml(row.name)}" placeholder="예: 동부시찰" autocomplete="off" aria-label="${i + 1}번째 시찰 이름">
+          <span class="moves">
+            <button type="button" data-move="up" aria-label="위로 올리기">↑</button>
+            <button type="button" data-move="down" aria-label="아래로 내리기">↓</button>
+            <button type="button" class="del" data-move="del" aria-label="이 시찰 지우기">✕</button>
+          </span>
+        </div>`)
+      .join('');
+
+    Array.from(node.querySelectorAll('.sachal-row')).forEach((rowEl, i) => {
+      const input = rowEl.querySelector('.sachal-name');
+      if (input) {
+        input.addEventListener('input', () => {
+          if (!sachalDraft[i]) return;
+          sachalDraft[i].name = input.value;
+          fillSachalSummary();
+        });
+        input.addEventListener('change', () => {
+          if (!sachalDraft[i]) return;
+          sachalDraft[i].name = input.value;
+          fillSachalSummary();
+        });
+      }
+      rowEl.querySelectorAll('button[data-move]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const action = button.dataset.move;
+          const row = sachalDraft[i];
+          if (!row) return;
+          if (action === 'del') {
+            const count = memberCountFor(row.orig || row.name);
+            if (count > 0 && !sachalConfirmedDelete.has(row.orig || row.name)) {
+              const ok = await confirmDialog({
+                title: '시찰 지우기',
+                message: `'${row.name || row.orig}'에 속한 회원 ${count}명의 시찰이 '미지정'으로 비워집니다. 회원 정보는 지워지지 않습니다. 계속할까요?`,
+                okLabel: '지우기'
+              });
+              if (!ok) return;
+              sachalConfirmedDelete.add(row.orig || row.name);
+            }
+            sachalDraft.splice(i, 1);
+          } else if (action === 'up' && i > 0) {
+            [sachalDraft[i - 1], sachalDraft[i]] = [sachalDraft[i], sachalDraft[i - 1]];
+          } else if (action === 'down' && i < sachalDraft.length - 1) {
+            [sachalDraft[i + 1], sachalDraft[i]] = [sachalDraft[i], sachalDraft[i + 1]];
+          } else {
+            return;
+          }
+          renderSachalEditor();
+          fillSachalSummary();
+        });
+      });
+    });
+  }
+
+  function fillSachalSummary() {
+    const node = $('#sachal-summary');
+    if (!node) return;
+    const rows = sachalDraft
+      .map((row) => ({ name: String(row.name || '').trim(), count: memberCountFor(row.orig || row.name) }))
+      .filter((row) => row.name);
+    if (!rows.length) {
+      node.textContent = '';
+      return;
+    }
+    const total = rows.reduce((sum, row) => sum + row.count, 0);
+    const unassigned = (state.members || []).filter((m) => !String(m.sachal || '').trim()).length;
+    node.textContent = `시찰 ${rows.length}개 · ${rows.map((row) => `${row.name} ${row.count}명`).join(' · ')}`
+      + (unassigned ? ` · 시찰 미지정 ${unassigned}명` : '')
+      + ` (합계 ${total}명)`;
+  }
+
+  function fillDistScope() {
+    const select = $('#dist-scope');
+    if (!select) return;
+    const current = select.value;
+    const names = sachalNames();
+    select.innerHTML = '<option value="">전체 시찰</option>'
+      + names.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    select.value = names.includes(current) ? current : '';
+  }
+
+  async function submitSachal(event) {
+    event.preventDefault();
+    const error = $('#sachal-error');
+    error.hidden = true;
+
+    const rows = sachalDraft.map((row) => ({
+      orig: String(row.orig || '').trim(),
+      name: String(row.name || '').trim()
+    }));
+    const names = [];
+    const seen = new Set();
+    for (const row of rows) {
+      if (!row.name) continue;
+      if (seen.has(row.name)) {
+        error.textContent = `'${row.name}'이 두 번 있습니다. 이름을 다르게 해 주세요.`;
+        error.hidden = false;
+        return;
+      }
+      seen.add(row.name);
+      names.push(row.name);
+    }
+    if (!names.length) {
+      error.textContent = '시찰을 하나 이상 넣어 주세요.';
+      error.hidden = false;
+      return;
+    }
+
+    const before = ((state.org && state.org.sachals) || [])
+      .map((v) => String(v || '').trim())
+      .filter(Boolean);
+    const renames = rows.filter((row) => row.orig && row.name && row.orig !== row.name);
+    const kept = new Set(rows.map((row) => row.orig).filter(Boolean));
+    const removed = before.filter((name) => !kept.has(name) && !names.includes(name));
+
+    // 지운 시찰에 회원이 남아 있으면 한 번 더 확인한다.
+    for (const name of removed) {
+      const count = memberCountFor(name);
+      if (!count || sachalConfirmedDelete.has(name)) continue;
+      const ok = await confirmDialog({
+        title: '시찰 지우기',
+        message: `'${name}'에 속한 회원 ${count}명의 시찰이 '미지정'으로 비워집니다. 회원 정보는 지워지지 않습니다. 계속할까요?`,
+        okLabel: '지우기'
+      });
+      if (!ok) return;
+      sachalConfirmedDelete.add(name);
+    }
+
+    try {
+      // 이름을 바꾼 시찰은 회원·교회의 시찰 값도 함께 바꾼다.
+      for (const rename of renames) {
+        const affected = state.members.filter((m) => String(m.sachal || '').trim() === rename.orig);
+        for (const member of affected) {
+          await appStorage().upsertMember(tenant(), { ...member, sachal: rename.name, updatedAt: new Date().toISOString() });
+        }
+        const churches = state.churches.filter((c) => String(c.sachal || '').trim() === rename.orig);
+        for (const church of churches) {
+          await appStorage().upsertChurch(tenant(), { ...church, sachal: rename.name });
+        }
+      }
+      // 지운 시찰의 회원·교회는 '미지정'으로 비운다.
+      for (const name of removed) {
+        const affected = state.members.filter((m) => String(m.sachal || '').trim() === name);
+        for (const member of affected) {
+          await appStorage().upsertMember(tenant(), { ...member, sachal: '', updatedAt: new Date().toISOString() });
+        }
+        const churches = state.churches.filter((c) => String(c.sachal || '').trim() === name);
+        for (const church of churches) {
+          await appStorage().upsertChurch(tenant(), { ...church, sachal: '' });
+        }
+      }
+      state.org = await appStorage().saveOrg(tenant(), { sachals: names });
+    } catch (err) {
+      error.textContent = err.message || '시찰 설정을 저장하지 못했습니다.';
+      error.hidden = false;
+      return;
+    }
+
+    await ctx.reloadMembers();
+    ctx.applyOrg(state.org);
+    afterDataChange();
+    fillSachal();
+    toast(`시찰 설정을 저장했습니다. (시찰 ${names.length}개)`);
+  }
+
+  /* ── 시찰원 배포용 파일 ─────────────────────────── */
+
+  const STATE_ID = 'inyeong-state-init';
+  /* 표식은 반드시 두 조각으로 나눠 쓴다 — 코드 안에 통짜로 적으면
+     이 코드 자신이 indexOf 에 먼저 걸려 스크립트 속에 스크립트가 박힌다. */
+  const STATE_MARK = '<!--' + 'INYEONG_STATE-->';
+  const EXPORT_OMIT_ORG = ['adminSetupCode', 'adminPassword', 'adminHash', 'adminId', 'session', 'sample'];
+
+  function isSingleFile() {
+    const root = document.documentElement;
+    return location.protocol === 'file:'
+      || root.hasAttribute('data-offline')
+      || root.hasAttribute('data-dist')
+      || !!document.getElementById('app-module');
+  }
+
+  /** 배포용 파일에 넣을 자료 — 관리자 설정 코드·비밀번호는 뺀다. */
+  function exportSeed(scope) {
+    const allNames = ((state.org && state.org.sachals) || [])
+      .map((v) => String(v || '').trim())
+      .filter(Boolean);
+    const members = (state.members || []).filter((m) => !scope || String(m.sachal || '').trim() === scope);
+    const churchNames = new Set(members.map((m) => m.church).filter(Boolean));
+    const churches = (state.churches || []).filter((c) => !scope
+      || String(c.sachal || '').trim() === scope
+      || churchNames.has(c.name));
+
+    const orgCopy = {};
+    Object.keys(org() || {}).forEach((key) => {
+      if (EXPORT_OMIT_ORG.includes(key)) return;
+      const value = org()[key];
+      if (value == null) return;
+      orgCopy[key] = value;
+    });
+    if (scope) {
+      orgCopy.sachals = [scope];
+    } else {
+      const extra = distinctValues(members, 'sachal').filter((v) => !allNames.includes(v));
+      const list = allNames.concat(extra);
+      if (list.length) orgCopy.sachals = list;
+      else delete orgCopy.sachals;
+    }
+    return {
+      // 파일마다 다른 열쇠 — 같은 기기에서 예전 파일을 열어 둔 자료와 섞이지 않게 한다.
+      orgId: `export${Date.now().toString(36)}`,
+      updatedAt: new Date().toISOString(),
+      org: orgCopy,
+      members: members.map((m) => ({ ...m })),
+      churches: churches.map((c) => ({ ...c }))
+    };
+  }
+
+  function stateScript(seed) {
+    const json = JSON.stringify(seed)
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    return `<script id="${STATE_ID}">window.__INMYEONG_STATE__=${json};</script>`;
+  }
+
+  /** 표식 자리에 지금 자료를 넣는다. 표식은 지우지 않고 그 뒤에 넣어 다시 저장해도 자리를 찾는다. */
+  function injectState(html, seed) {
+    const script = stateScript(seed);
+    let out = String(html).replace(new RegExp(`<script id="${STATE_ID}">[\\s\\S]*?<\\/script>`, 'g'), '');
+    const i = out.indexOf(STATE_MARK);
+    if (i >= 0) {
+      const at = i + STATE_MARK.length;
+      return out.slice(0, at) + '\n' + script + out.slice(at);
+    }
+    // 표식이 없는 옛 파일 — <head> 끝에 넣는다(replace 대신 slice 로 자른다).
+    const head = out.search(/<\/head>/i);
+    if (head >= 0) return out.slice(0, head) + script + out.slice(head);
+    const body = /<body[^>]*>/i.exec(out);
+    if (body) {
+      const at = body.index + body[0].length;
+      return out.slice(0, at) + script + out.slice(at);
+    }
+    return out;
+  }
+
+  /** 지금 화면(파일 하나로 열린 배포본)을 그대로 복사해 처음 상태로 되돌린다. */
+  function selfHtml() {
+    const root = document.documentElement.cloneNode(true);
+    root.removeAttribute('data-unlocked');
+    const oldState = root.querySelector(`#${STATE_ID}`);
+    if (oldState) oldState.remove();
+
+    // 지금 화면에 그려 둔 명단·칩은 파일에 남기지 않는다 — 열 때 다시 그린다.
+    ['#member-list', '#cover-suggest', '#admin-list', '#church-list', '#check-groups', '#excel-table',
+      '#sachal-editor', '#officers-editor', '#education-editor', '#detail-info', '#officers', '#education',
+      '#cover-officers-list', '#cover-facts'].forEach((selector) => {
+      const node = root.querySelector(selector);
+      if (node) node.innerHTML = '';
+    });
+    root.querySelectorAll('.layer').forEach((node) => node.setAttribute('hidden', ''));
+    root.querySelectorAll('.tab-panel').forEach((node) => { node.hidden = node.id !== 'tab-members'; });
+    root.querySelectorAll('.tab').forEach((tab, i) => {
+      tab.classList.toggle('is-on', i === 0);
+      tab.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    });
+
+    // 내보내는 도중에 찍힌 단추 글자·잠금/진행 상태는 되돌린다.
+    const distButton = root.querySelector('#dist-build');
+    if (distButton) { distButton.removeAttribute('disabled'); distButton.textContent = '시찰원 배포용 파일 저장'; }
+    const distNote = root.querySelector('#dist-note-text');
+    if (distNote) distNote.textContent = '파일에는 지금 명단이 그대로 담깁니다. 시찰원에게만 나눠 주세요.';
+    const offlineButton = root.querySelector('#offline-build');
+    if (offlineButton) { offlineButton.removeAttribute('disabled'); offlineButton.textContent = '회원용 오프라인 파일 만들기'; }
+    const offlineNote = root.querySelector('#offline-note-text');
+    if (offlineNote) offlineNote.textContent = '만들기 시작하면 파일 크기와 진행 상태가 여기에 나옵니다.';
+    ['#check-result', '#publish-result', '#excel-result'].forEach((selector) => {
+      const node = root.querySelector(selector);
+      if (node) node.setAttribute('hidden', '');
+    });
+
+    // 잠금 화면은 다시 처음처럼 보이게 한다.
+    const lock = root.querySelector('#lock');
+    if (lock) {
+      lock.removeAttribute('hidden');
+      lock.classList.remove('is-done', 'is-opening');
+      lock.style.removeProperty('opacity');
+    }
+    const progress = root.querySelector('#lock-progress');
+    if (progress) progress.setAttribute('hidden', '');
+    const pw = root.querySelector('#lock-pw');
+    if (pw) { pw.setAttribute('value', ''); pw.removeAttribute('value'); }
+    const lockError = root.querySelector('#lock-error');
+    if (lockError) { lockError.setAttribute('hidden', ''); lockError.textContent = ''; }
+    const lockSubmit = root.querySelector('#lock-submit');
+    if (lockSubmit) lockSubmit.setAttribute('disabled', '');
+    const toastNode = root.querySelector('#toast');
+    if (toastNode) { toastNode.setAttribute('hidden', ''); toastNode.textContent = ''; }
+    const install = root.querySelector('#install-app');
+    if (install) install.setAttribute('hidden', '');
+    const body = root.querySelector('body');
+    if (body) {
+      body.removeAttribute('style');
+      body.removeAttribute('data-page');
+      body.classList.remove('no-scroll', 'is-locked');
+    }
+
+    return `<!DOCTYPE html>\n${root.outerHTML}`;
+  }
+
+  async function buildDistributionHtml(seed) {
+    if (isSingleFile()) return injectState(selfHtml(), seed);
+    let html = '';
+    try {
+      const res = await fetch(new URL('dist-template.html', window.location.href).href, { cache: 'no-store' });
+      if (res.ok) html = await res.text();
+    } catch (_) { html = ''; }
+    if (!html) {
+      throw new Error('배포용 바탕 파일을 받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
+    }
+    return injectState(html, seed);
+  }
+
+  async function exportDistribution() {
+    const button = $('#dist-build');
+    const note = $('#dist-note-text');
+    if (!button) return;
+    const scope = ($('#dist-scope') && $('#dist-scope').value) || '';
+    const original = button.textContent;
+    button.disabled = true;
+    button.textContent = '만드는 중…';
+    if (note) note.textContent = '지금 명단과 사진을 파일에 담는 중입니다. 잠시만 기다려 주세요.';
+    try {
+      const seed = exportSeed(scope);
+      if (!seed.members.length) throw new Error('내보낼 회원이 없습니다.');
+      const html = await buildDistributionHtml(seed);
+      const safePresbytery = String(org().presbytery || '노회').replace(/[\\/:*?"<>|]/g, '');
+      const safeSachal = String(scope || '').replace(/[\\/:*?"<>|]/g, '');
+      const fileName = `${safePresbytery}_인명부${safeSachal ? '_' + safeSachal : ''}_배포용.html`;
+      downloadText(fileName, html, 'text/html;charset=utf-8');
+      const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
+      if (note) {
+        note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
+          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금과 같은 1004입니다.';
+      }
+      toast('시찰원 배포용 파일을 만들었습니다.');
+    } catch (err) {
+      if (note) note.textContent = err.message || '배포용 파일을 만들지 못했습니다.';
+      toast(err.message || '배포용 파일을 만들지 못했습니다.', 4200);
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }
+
   /* ── 탭 ────────────────────────────────────────── */
 
   function selectTab(name) {
@@ -1609,10 +2093,12 @@ export function setupAdmin(ctx) {
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     TABS.forEach((key) => { $(`#tab-${key}`).hidden = key !== name; });
-    if (name === 'data') updateMetaNote();
+    if (name === 'data') { updateMetaNote(); renderPublishCard(); }
+    if (name !== 'data') { const pw = $('#pub-open-pw'); if (pw) pw.value = ''; }
     if (name === 'settings') fillSettings();
     if (name === 'texts') fillTexts();
     if (name === 'churches') renderChurches();
+    if (name === 'sachal') fillSachal();
   }
 
   /* ── 붙이기 ─────────────────────────────────────── */
@@ -1626,6 +2112,18 @@ export function setupAdmin(ctx) {
     $('#reset-form')?.addEventListener('submit', submitReset);
     $('#reset-back')?.addEventListener('click', () => showLogin());
     $('#texts-form')?.addEventListener('submit', submitTexts);
+    $('#sachal-form')?.addEventListener('submit', submitSachal);
+    $('#sachal-add')?.addEventListener('click', () => {
+      if (sachalDraft.length >= 40) { toast('시찰은 40개까지 넣을 수 있습니다.'); return; }
+      sachalDraft.push({ orig: '', name: '' });
+      renderSachalEditor();
+      fillSachalSummary();
+      const rows = $$('#sachal-editor .sachal-row');
+      const last = rows[rows.length - 1];
+      const input = last && last.querySelector('.sachal-name');
+      if (input) input.focus();
+    });
+    $('#dist-build')?.addEventListener('click', exportDistribution);
     $('#officers-add')?.addEventListener('click', () => {
       officersDraft.push({ role: '', name: '' });
       renderListEditor('#officers-editor', officersDraft);
@@ -1750,6 +2248,20 @@ export function setupAdmin(ctx) {
     // 자료 관리
     $('#check-run').addEventListener('click', runCheck);
     $('#publish-build').addEventListener('click', makePublishLink);
+    $('#pub-locked-copy')?.addEventListener('click', () => copyAddress(memberAddress()));
+    $('#pub-locked-share')?.addEventListener('click', () => shareAddress(memberAddress()));
+    $('#pub-locked-qr')?.addEventListener('click', openPublishQr);
+    $('#pub-open-copy')?.addEventListener('click', async () => {
+      const link = openLinkFromField();
+      if (link) await copyAddress(link, '비밀번호가 들어간 주소를 복사했습니다. 받은 사람이 다시 넘기면 그 사람도 열 수 있습니다.');
+    });
+    $('#pub-open-share')?.addEventListener('click', async () => {
+      const link = openLinkFromField();
+      if (link) await shareAddress(link);
+    });
+    $('#pub-qr-close')?.addEventListener('click', closePublishQr);
+    $('#pub-qr-print')?.addEventListener('click', printPublishQr);
+    $('#pub-qr-layer')?.addEventListener('click', (e) => { if (e.target === $('#pub-qr-layer')) closePublishQr(); });
     $('#publish-copy').addEventListener('click', async () => {
       const link = $('#publish-link').dataset.href || $('#publish-link').textContent;
       const ok = await copyText(link);

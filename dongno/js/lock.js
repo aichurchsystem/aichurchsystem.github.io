@@ -78,6 +78,8 @@
   }
 
   async function startApp(seed) {
+    // 관리자가 '시찰원 배포용 파일'로 저장할 때 넣은 자료가 있으면 그것을 쓴다.
+    seed = window.__INMYEONG_STATE__ || seed;
     window.__SEED_BASE__ = seed;
     window.__DIRECTORY_SEED__ = seed;
     window.__LOCKED_DEPLOY__ = true;
@@ -128,10 +130,27 @@
 
   async function unlockWithBits(bits, sealed, remember) {
     const seed = await decryptSeed(bits, sealed);
+    forgetLinkPassword();
     if (remember) {
       try { localStorage.setItem(KEY_STORE, toB64(bits)); } catch (_) { /* 저장 못 해도 이번에는 열린다 */ }
     }
     await startApp(await withSheet(seed));
+  }
+
+  /* ── 주소에 비밀번호가 들어 있는 링크(#pw=…) ─────────
+   * 관리자 화면의 '링크만 있으면 바로 열리는 주소'로 받은 경우,
+   * 비밀번호를 넣지 않아도 열리고 주소창에서는 곧 지워진다.
+   */
+
+  function linkPassword() {
+    const raw = (location.hash || '').replace(/^#/, '');
+    if (!raw) return '';
+    try { return (new URLSearchParams(raw).get('pw') || '').trim(); } catch (_) { return ''; }
+  }
+
+  function forgetLinkPassword() {
+    if (!location.hash) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { /* 무시 */ }
   }
 
   /* ── 설치 단추(beforeinstallprompt) ─────────────── */
@@ -213,14 +232,30 @@
   (async () => {
     let saved = null;
     try { saved = localStorage.getItem(KEY_STORE); } catch (_) { /* 무시 */ }
-    if (!saved) return;
-    setBusy(true, '명단을 여는 중입니다…');
+    if (saved) {
+      setBusy(true, '명단을 여는 중입니다…');
+      try {
+        await unlockWithBits(fromB64(saved), sealed, false);
+        return;
+      } catch (err) {
+        try { localStorage.removeItem(KEY_STORE); } catch (_) { /* 무시 */ }
+        setBusy(false, '');
+        if (input) input.focus();
+      }
+    }
+
+    // 받은 주소에 비밀번호가 들어 있으면(#pw=) 넣지 않아도 바로 연다.
+    const linked = linkPassword();
+    if (!linked) return;
+    if (input) input.value = linked;
+    setBusy(true, '받은 주소로 명단을 여는 중입니다…');
     try {
-      await unlockWithBits(fromB64(saved), sealed, false);
+      const bits = await deriveKeyBits(linked, fromB64(sealed.salt), sealed.iterations);
+      await unlockWithBits(bits, sealed, true);
     } catch (err) {
-      try { localStorage.removeItem(KEY_STORE); } catch (_) { /* 무시 */ }
       setBusy(false, '');
-      if (input) input.focus();
+      if (input) { input.value = ''; input.focus(); }
+      showError('받은 주소의 비밀번호가 지금 인명부와 맞지 않습니다. 노회에 새 비밀번호를 문의해 주세요.');
     }
   })();
 
