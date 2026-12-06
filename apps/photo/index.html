@@ -16,7 +16,7 @@
 @font-face{font-family:'Noto Serif KR';src:url('../assets/fonts/NotoSerifKR.woff2') format('woff2'), url('./assets/fonts/NotoSerifKR.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('../assets/fonts/Pretendard.woff2') format('woff2'), url('./assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;font-display:swap}
 </style>
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -80,8 +80,10 @@
       사진은 서버로 보내지 않습니다. 이 폰 안에서만 처리합니다.
     </p>
     <p class="firstrun" id="firstRunNote" hidden>처음 한 번만 처리 도구(약 13MB)를 내려받습니다.</p>
-    <button id="btnResume" class="resume-btn" hidden>이전에 넣은 사진 이어서 편집</button>
-    <button id="btnClear" class="link-btn" hidden>이 폰에 남은 사진 모두 지우기</button>
+    <div class="linkrow">
+      <button id="btnResume" class="link-btn" hidden>이전 사진 이어서 편집</button>
+      <button id="btnClear" class="link-btn" hidden>이 폰에 남은 사진 모두 지우기</button>
+    </div>
   </section>
 
   <!-- ───── 편집 화면 ───── -->
@@ -141,6 +143,7 @@
           <button class="mini" id="btnZoomIn" aria-label="크게">+</button>
           <button class="mini ghost" id="btnReset" aria-label="처음 위치로">되돌리기</button>
         </div>
+        <div class="remove-row"><button id="btnRemove" class="remove-btn">이 사진 빼기</button></div>
       </div>
     </div>
 

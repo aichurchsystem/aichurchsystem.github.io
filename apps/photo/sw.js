@@ -1,5 +1,5 @@
 /* 바로사진 서비스 워커 — 앱 껍데기는 미리 받아 두고, 처리 모델은 처음 쓸 때 받아 캐시에 둔다 */
-const APP_CACHE = 'photo-app-v3';
+const APP_CACHE = 'photo-app-v4';
 const MODEL_CACHE = 'photo-models-v1';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './engine.js', './export.js', './specs.js',

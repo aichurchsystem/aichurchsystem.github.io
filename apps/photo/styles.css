@@ -92,11 +92,17 @@ body::before{
 .firstrun{margin:6px 0 0; font-size:10px; color:var(--red); text-align:center}
 .link-btn{display:block; margin:8px auto 0; background:none; border:none; color:var(--faint); font-size:10.5px;
   text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-family:inherit; padding:4px}
-.resume-btn{display:flex; align-items:center; justify-content:center; gap:7px; margin:10px auto 0;
-  background:var(--white); border:1px solid var(--line); border-radius:999px; padding:8px 15px;
-  color:var(--stone); font-size:11px; font-weight:600; letter-spacing:-.01em; cursor:pointer; font-family:inherit}
-.resume-btn::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--red)}
-.resume-btn:active{background:var(--sand)}
+/* 저장된 사진이 있을 때만 나오는 한 줄 — 그때만 위 여백을 조금 줄여 한 화면에 들어오게 */
+#viewStart.has-saved .three{margin-top:12px}
+#viewStart.has-saved .cta{padding-top:12px}
+#viewStart.has-saved .privacy{margin-top:8px}
+/* 저장된 사진이 있을 때만 나오는 한 줄 (이어서 편집 · 모두 지우기) */
+.linkrow{display:flex; align-items:center; justify-content:center; gap:0; margin-top:2px; flex-wrap:wrap}
+.linkrow .link-btn{margin:0; padding:3px 5px; font-size:10.5px}
+#btnResume{color:var(--red-deep); font-weight:700; text-decoration:none}
+#btnResume::before{content:''; display:inline-block; width:5px; height:5px; margin-right:6px;
+  border-radius:50%; background:var(--red); vertical-align:1px}
+#btnClear::before{content:'·'; margin-right:5px; color:#B9AFA2}
 
 /* ── 큰 보기 ── */
 .modal{position:fixed; inset:0; z-index:70; background:rgba(30,27,24,.86); backdrop-filter:blur(6px);
@@ -138,7 +144,8 @@ body::before{
 #viewEdit.is-empty .stage-bad,
 #viewEdit.is-empty .filmstrip,
 #viewEdit.is-empty .panel,
-#viewEdit.is-empty .savebar{display:none !important}
+#viewEdit.is-empty .savebar,
+#viewEdit.is-empty .remove-row{display:none !important}
 .stage-empty{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; padding:16px 18px}
 .es-frame{width:min(58%, 196px); aspect-ratio:35/45; border-radius:16px; background:var(--white);
@@ -187,6 +194,9 @@ input[type=range]::-moz-range-thumb{width:20px; height:20px; border:2px solid #f
   color:var(--ink); font-size:14px; line-height:1; cursor:pointer; font-family:inherit}
 .mini:active{background:var(--sand)}
 .mini.ghost{width:auto; padding:0 10px; font-size:10.5px; color:var(--stone)}
+.remove-row{display:flex; justify-content:flex-end; padding:3px 2px 0}
+.remove-btn{background:none; border:0; padding:2px 0; color:var(--faint); font-family:inherit; font-size:10.5px;
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
 .savebar{display:flex; gap:8px; padding:10px 0 2px; margin-top:auto}
 .savebar .btn-primary{flex:1}

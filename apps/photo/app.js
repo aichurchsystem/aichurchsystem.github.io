@@ -128,7 +128,7 @@ async function onFiles(fileList) {
     }
   }
   busy(false);
-  $('btnClear').hidden = false;
+  syncSavedUI();
   showEdit();
   selectPhoto(S.photos.length - added.length);   // 방금 넣은 첫 사진
   saveStore();
@@ -161,8 +161,19 @@ function showEdit() {
 function showStart() {
   $('viewEdit').hidden = true;
   $('viewStart').hidden = false;
-  $('btnClear').hidden = S.photos.length === 0;
+  syncSavedUI();
   saveStore();
+}
+/* 저장된 사진이 있을 때만 첫 화면에 «이전 사진 이어서 편집 · 모두 지우기» 한 줄을 보여 준다 */
+function syncSavedUI() {
+  const has = S.photos.length > 0;
+  $('btnClear').hidden = !has;
+  const resume = $('btnResume');
+  if (resume) {
+    resume.hidden = !has;
+    if (has) resume.textContent = `이전 사진 ${S.photos.length}장 이어서 편집`;
+  }
+  $('viewStart').classList.toggle('has-saved', has);
 }
 
 /* ───────── 규격 칩 ───────── */
@@ -512,13 +523,26 @@ function bind() {
     S.previewCache = null;
     await clearStore();
     buildFilmstrip();
-    $('btnClear').hidden = true;
-    const resume = $('btnResume'); if (resume) resume.hidden = true;
+    syncSavedUI();
     renderEmpty();
     toast('이 폰의 사진을 모두 지웠습니다');
   };
   const resume = $('btnResume');
   if (resume) resume.onclick = () => { if (S.photos.length) { showEdit(); selectPhoto(0); } };
+  // 편집 화면에서 지금 사진을 빼기 — 마지막 한 장을 빼면 빈 증명사진 틀로 돌아간다
+  $('btnRemove').onclick = async () => {
+    const p = photo(); if (!p) return;
+    if (!confirm('이 사진을 뺄까요? 저장한 파일은 그대로 있습니다.')) return;
+    const was = S.cur;
+    S.photos.splice(was, 1);
+    S.previewCache = null;
+    if (p.bitmap && p.bitmap.close) try { p.bitmap.close(); } catch (_) {}
+    await saveStore();
+    buildFilmstrip();
+    syncSavedUI();
+    if (S.photos.length) selectPhoto(Math.min(was, S.photos.length - 1));
+    else { S.cur = -1; renderEmpty(); toast('사진을 뺐습니다'); }
+  };
   $('btnSave').onclick = () => openSaveSheet();
   $('btnSaveJpg').onclick = () => openSaveSheet();
   $('saveSheet').addEventListener('click', (e) => {
@@ -604,12 +628,7 @@ async function restore() {
     // 첫 화면에 "이어서 편집" 버튼만 띄운다. 누를 때만 편집 화면을 연다.
     if (S.photos.length) {
       S.specId = S.photos[0].specId || S.specId;
-      $('btnClear').hidden = false;
-      const resume = $('btnResume');
-      if (resume) {
-        resume.textContent = `이전에 넣은 사진 ${S.photos.length}장 이어서 편집`;
-        resume.hidden = false;
-      }
+      syncSavedUI();
     }
   } catch (e) { busy(false); console.warn(e); }
 }
