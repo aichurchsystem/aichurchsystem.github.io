@@ -345,6 +345,18 @@ html[data-layout="responsive"] .admin{
   grid-template-columns: 1fr; gap: 12px; padding: 10px var(--pad);
   overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
+/* 태블릿 가로에서는 폼과 목록을 나란히 — 아래로 길게 내리지 않게 */
+@media (min-width: 1000px){
+  html[data-layout="responsive"] .admin{
+    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  html[data-layout="responsive"] .adm-left{ overflow-y: auto; }
+  html[data-layout="responsive"] .adm-right{ min-height: 0; display: flex; flex-direction: column; }
+  html[data-layout="responsive"] .bank-table{ max-height: none; flex: 1; min-height: 0; }
+}
+html[data-layout="responsive"] .qrow.hd span:nth-child(7){ display: none; }
+html[data-layout="responsive"] .qrow select.lvsel{ width: 100%; max-width: 52px; font-size: 12.5px; padding: 0 2px; }
 html[data-layout="responsive"] .admin-form{ gap: 8px; }
 html[data-layout="responsive"] .admin-form label span{ font-size: 11.5px; }
 html[data-layout="responsive"] .admin-form input,
@@ -352,7 +364,7 @@ html[data-layout="responsive"] .admin-form select{ height: 46px; font-size: 15px
 html[data-layout="responsive"] .admin-form textarea{ height: 62px; font-size: 14px; }
 html[data-layout="responsive"] .adm-tabs span{ height: 40px; padding: 0 12px; font-size: 14px; }
 html[data-layout="responsive"] .acct{ display: none; }
-html[data-layout="responsive"] .qrow{ grid-template-columns: 34px 60px 62px 54px minmax(0, 1fr) 40px; height: 54px; font-size: 13px; gap: 6px; }
+html[data-layout="responsive"] .qrow{ grid-template-columns: 26px 32px 52px 52px 52px minmax(0, 1fr) 34px; height: 54px; font-size: 13px; gap: 4px; }
 html[data-layout="responsive"] .qrow .row-acts button{ width: 40px; height: 40px; }
 html[data-layout="responsive"] .qrow.hd{ height: 26px; font-size: 10.5px; }
 html[data-layout="responsive"] .qrow .src{ display: none; }
@@ -475,3 +487,5 @@ html[data-layout="responsive"][data-phone="1"] body.play .phone{ padding-top: 12
 /* 토스트가 하단 버튼을 가리지 않게 */
 html[data-layout="responsive"] .gb-toast{ bottom: 84px; font-size: 16px; padding: 12px 20px; }
 html[data-layout="responsive"][data-phone="1"] .gb-toast{ bottom: 24px; }
+html[data-layout="responsive"] .qrow .df{ min-width: 0; }
+html[data-layout="responsive"] .qrow .df select.lvsel{ width: 54px; min-width: 0; max-width: 54px; flex: 0 0 auto; }

@@ -36,7 +36,8 @@
     editing: '',
     adminPage: 1,
     adminFilter: 'all',
-    adminSearch: ''
+    adminSearch: '',
+    adminSel: new Set()
   };
   window.H = H;
 
@@ -722,15 +723,36 @@
     const list = GB.Bank.all().filter(x =>
       (H.adminFilter === 'all' || (H.adminFilter === 'custom' ? x.custom : x.topic === H.adminFilter)) &&
       (!q || (x.q + ' ' + (x.book || '') + ' ' + (x.unit || '') + ' ' + (x.r || '')).includes(q)));
+
+    /* 난이도 분포 — 지금 걸러진 목록과 전체를 함께 보여 준다 */
+    const lvCount = arr => ({ 하: arr.filter(x => x.lv === '하').length, 중: arr.filter(x => x.lv === '중').length, 상: arr.filter(x => x.lv === '상').length });
+    const cur = lvCount(list), allc = lvCount(GB.Bank.all());
+    $('#lvSummary').innerHTML =
+      `<span class="lvs-t">${H.adminFilter === 'all' && !q ? '전체' : '이 목록'}</span> ` +
+      ['하', '중', '상'].map(k => `<b class="lvs-${k}">${k} ${cur[k]}</b>`).join(' · ') +
+      (H.adminFilter === 'all' && !q ? '' : ` <span class="lvs-all">전체 — 하 ${allc.하} · 중 ${allc.중} · 상 ${allc.상}</span>`);
+
+    const ids = list.map(x => x.id);
+    const picked = ids.filter(id => H.adminSel.has(id));
+    const allOn = ids.length && picked.length === ids.length;
+    $('#lvBar').innerHTML = `
+      <label class="chk"><span class="bx${allOn ? ' on' : picked.length ? ' part' : ''}"></span>${allOn ? '전체 해제' : '이 목록 전부'} <em>${list.length}문항</em></label>
+      <span class="lvbar-n">선택 <b>${picked.length}</b>개</span>
+      <select id="lvTarget" aria-label="바꿀 난이도">
+        <option value="하">쉬움(하)</option><option value="중">보통(중)</option><option value="상">어려움(상)</option>
+      </select>
+      <button class="btn gold sm" id="lvApply" ${picked.length ? '' : 'disabled'}>선택 문항 난이도 바꾸기</button>`;
+
     const per = 20, pages = Math.max(1, Math.ceil(list.length / per));
     H.adminPage = Math.min(H.adminPage, pages);
     const page = list.slice((H.adminPage - 1) * per, H.adminPage * per);
-    $('#bankTable').innerHTML = `<div class="qrow hd"><span>번호</span><span>주제</span><span>범위</span><span>난이도</span><span>문제</span><span>출처</span><span></span></div>` +
+    $('#bankTable').innerHTML = `<div class="qrow hd"><span></span><span>번호</span><span>주제</span><span>범위</span><span>난이도</span><span>문제</span><span>출처</span><span></span></div>` +
       page.map(x => `<div class="qrow ${x.custom ? 'custom' : ''}">
+        <span class="pick"><span class="bx${H.adminSel.has(x.id) ? ' on' : ''}" data-pick="${x.id}"></span></span>
         <span class="no">${x.custom ? 'MY' : esc(String(x.id).replace(/^[a-z]+/, ''))}</span>
         <span><span class="tg c">${esc(GB.Bank.topicShort(x.topic))}</span></span>
         <span class="bk">${esc(x.book || x.unit || '')}</span>
-        <span class="df">${esc(x.lv)}</span>
+        <span class="df"><select class="lvsel" data-lv-id="${x.id}" aria-label="난이도 바로 고치기"><option value="하"${x.lv === '하' ? ' selected' : ''}>하</option><option value="중"${x.lv === '중' ? ' selected' : ''}>중</option><option value="상"${x.lv === '상' ? ' selected' : ''}>상</option></select></span>
         <span class="qq" title="${esc(x.q)}">${esc(x.q)}</span>
         <span class="src">${esc((x.src || '').slice(0, 16))}</span>
         <span class="row-acts">${x.custom ? `
@@ -745,6 +767,42 @@
 
     $$('#bankTable [data-del]').forEach(b => b.onclick = () => deleteCustom(b.dataset.del));
     $$('#bankTable [data-edit]').forEach(b => b.onclick = () => startEdit(b.dataset.edit));
+    $$('#bankTable [data-pick]').forEach(b => b.onclick = () => {
+      const id = b.dataset.pick;
+      if (H.adminSel.has(id)) H.adminSel.delete(id); else H.adminSel.add(id);
+      renderAdmin();
+    });
+    const chk = $('#lvBar .chk');
+    if (chk) chk.onclick = () => {
+      if (allOn) ids.forEach(id => H.adminSel.delete(id));
+      else ids.forEach(id => H.adminSel.add(id));
+      renderAdmin();
+    };
+    const apply = $('#lvApply');
+    if (apply) apply.onclick = () => setLevels(ids.filter(id => H.adminSel.has(id)), $('#lvTarget').value);
+    $$('#bankTable .lvsel').forEach(sel => sel.onchange = () => setLevels([sel.dataset.lvId], sel.value, true));
+  }
+
+  /* ---------- 난이도 바꾸기 (기본 문항은 기기 저장값으로 덮어쓴다) ---------- */
+  async function setLevels(ids, lv, quiet) {
+    if (!ids.length) { toast('바꿀 문항을 먼저 골라 주세요'); return; }
+    const custom = [], override = Object.assign({}, GB.Bank.state.lvOverride);
+    GB.Bank.all().forEach(x => {
+      if (ids.indexOf(x.id) < 0) return;
+      if (x.custom) custom.push(x.id); else override[x.id] = lv;
+    });
+    // 내장 문항 — 기기 저장값만 바꾼다 (data/questions.json 은 건드리지 않음)
+    GB.Bank.saveLvOverride(override);
+    // 직접 등록 문항 — 기존 저장 경로를 그대로 쓴다
+    if (custom.length) {
+      const next = GB.Bank.state.custom.map(x => custom.indexOf(x.id) >= 0 ? Object.assign({}, x, { lv }) : x);
+      GB.Bank.saveLocal(next);
+      try { await GB.Sync.saveCustom(next); } catch (e) { console.warn(e); }
+      GB.Bank.state.custom = next;
+    }
+    if (!quiet) H.adminSel.clear();
+    toast(`${ids.length}개 저장됨 · 난이도 ${GB.LVLABEL[lv] || lv}`, 'ok');
+    renderAdmin();
   }
 
   $('#fTopic').addEventListener('change', () => syncTopicFields());

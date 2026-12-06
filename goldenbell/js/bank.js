@@ -9,7 +9,8 @@ window.GB = window.GB || {};
 (function (G) {
   'use strict';
 
-  const S = { topics: [], questions: [], custom: [], loaded: false, error: '', meta: {} };
+  const S = { topics: [], questions: [], custom: [], loaded: false, error: '', meta: {}, lvOverride: {} };
+  const LVKEY = 'gb.lvOverride.v1';
   const BIBLE = ['sg_ot', 'sg_nt'];
 
   async function load(force) {
@@ -26,6 +27,7 @@ window.GB = window.GB || {};
       S.topics = [];
       S.questions = [];
     }
+    loadLvOverride();
     try { S.custom = (await G.Sync.loadCustom()).map(normalize); } catch (e) { S.custom = []; }
     try {
       const local = JSON.parse(localStorage.getItem('gb.custom.v1') || '[]').map(normalize);
@@ -51,7 +53,19 @@ window.GB = window.GB || {};
     });
   }
 
-  const all = () => S.questions.concat(S.custom.map(q => Object.assign({ custom: true, tgt: 'c', lv: '중' }, q)));
+  /* 기본 문항의 난이도를 관리자가 바꾼 값(기기 저장) — 내장 JSON은 건드리지 않는다 */
+  function loadLvOverride() {
+    try { S.lvOverride = JSON.parse(localStorage.getItem(LVKEY) || '{}') || {}; } catch (e) { S.lvOverride = {}; }
+  }
+  function saveLvOverride(next) {
+    S.lvOverride = next || {};
+    try { localStorage.setItem(LVKEY, JSON.stringify(S.lvOverride)); } catch (e) { }
+  }
+  const lvOf = q => (q.custom ? (q.lv || '중') : (S.lvOverride[q.id] || q.lv || '중'));
+
+  const all = () => S.questions
+    .map(q => (S.lvOverride[q.id] && S.lvOverride[q.id] !== q.lv) ? Object.assign({}, q, { lv: S.lvOverride[q.id] }) : q)
+    .concat(S.custom.map(q => Object.assign({ custom: true, tgt: 'c' }, q)));
 
   const topicLabel = k => (S.topics.find(s => s.k === k) || {}).label || k;
   const topicShort = k => (S.topics.find(s => s.k === k) || {}).short || k;
@@ -108,7 +122,7 @@ window.GB = window.GB || {};
   }
 
   G.Bank = {
-    load, all, filter, draw, units, countBy, saveLocal,
+    load, all, filter, draw, units, countBy, saveLocal, saveLvOverride, lvOf,
     topicLabel, topicShort, isBible, normalize,
     BIBLE, state: S
   };

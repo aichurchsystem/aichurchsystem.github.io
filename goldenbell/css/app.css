@@ -350,3 +350,32 @@ html[data-layout="responsive"] .altbox{ height: 44px; font-size: 14px; }
 #pwaGuide .btn{ width: 100%; margin-top: 16px; }
 .pwa-key{ display: inline-block; padding: 1px 7px; border-radius: 6px; background: rgba(201,169,109,.2);
   border: 1px solid rgba(226,205,162,.35); color: #F6E4BB; font-weight: 700; }
+
+/* ── 관리자: 난이도 요약·일괄 변경 ───────────────────────── */
+.lv-summary{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:2px 2px 6px;
+  font-size:13.5px; color:rgba(232,224,209,.7); }
+.lv-summary .lvs-t{ color:rgba(232,206,154,.85); font-weight:700; letter-spacing:.04em; }
+.lv-summary b{ font-weight:700; }
+.lv-summary .lvs-하{ color:#9FD0B0; }
+.lv-summary .lvs-중{ color:#EBD5A2; }
+.lv-summary .lvs-상{ color:#E8B79B; }
+.lv-summary .lvs-all{ margin-left:auto; font-size:12.5px; color:var(--muted-2); }
+.lv-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 0 10px;
+  border-bottom:1px solid var(--line-2); margin-bottom:4px; }
+.lv-bar .chk{ display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 12px;
+  border:1px solid var(--line-2); border-radius:9px; font-size:14px; color:rgba(236,228,213,.85); cursor:pointer; }
+.lv-bar .chk .bx{ width:16px; height:16px; border:1px solid rgba(226,205,162,.4); border-radius:4px; }
+.lv-bar .chk .bx.on{ background:linear-gradient(160deg,#F0DCA9,#C9A05A); border-color:#D9BC7E; }
+.lv-bar .chk .bx.part{ background:rgba(201,169,109,.45); border-color:#D9BC7E; }
+.lv-bar .chk em{ font-style:normal; font-size:12px; color:var(--muted-2); }
+.lvbar-n{ font-size:13px; color:var(--muted-2); }
+.lvbar-n b{ color:#F6E4BB; }
+.lv-bar select{ height:36px; padding:0 10px; border-radius:9px; border:1px solid var(--line);
+  background:rgba(255,255,255,.05); color:#EFE6D5; font-size:14px; }
+.lv-bar .btn{ height:36px; min-height:36px; padding:0 14px; font-size:14px; }
+.qrow .pick{ display:grid; place-items:center; }
+.qrow .pick .bx{ width:18px; height:18px; border:1px solid rgba(226,205,162,.35); border-radius:5px; cursor:pointer; }
+.qrow .pick .bx.on{ background:linear-gradient(160deg,#F0DCA9,#C9A05A); border-color:#D9BC7E; }
+.qrow select.lvsel{ height:32px; width:58px; padding:0 4px; border-radius:7px; border:1px solid var(--line-2);
+  background:rgba(255,255,255,.05); color:#EFE6D5; font-size:13px; }
+.qrow .df{ display:flex; align-items:center; }

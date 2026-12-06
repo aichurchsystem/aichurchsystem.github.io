@@ -698,7 +698,7 @@ kbd{
 .bank-filters .bf.on{background:rgba(201,169,109,.16);border-color:rgba(226,205,162,.4);color:#F7E7C3}
 .bank-filters .bf b{font-weight:700;color:#EFDDB4}
 .bank-table{flex:1;min-height:0;display:flex;flex-direction:column}
-.qrow{display:grid;grid-template-columns:52px 82px 92px 52px minmax(0,1fr) 58px 76px;align-items:center;gap:10px;height:64px;border-bottom:1px solid rgba(226,205,162,.08);font-size:16px}
+.qrow{display:grid;grid-template-columns:38px 50px 82px 92px 64px minmax(0,1fr) 58px 76px;align-items:center;gap:10px;height:64px;border-bottom:1px solid rgba(226,205,162,.08);font-size:16px}
 .qrow.hd{height:34px;font-size:13px;letter-spacing:.08em;color:rgba(232,224,209,.4);border-bottom-color:var(--line-2)}
 .qrow .no{color:rgba(232,206,154,.6);font-variant-numeric:tabular-nums;text-align:center}
 .tg{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid transparent}
