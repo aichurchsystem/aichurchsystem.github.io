@@ -297,3 +297,8 @@ body.play .grain { position: fixed; }
 .admin-form input, .admin-form select { height: 50px; }
 .admin-form textarea { height: 66px; }
 .bank-table .qrow .src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 초성 힌트 — 긴 정답도 한 줄 안에 */
+.hintchip { max-width: 620px; min-width: 0; }
+.hintchip b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+.hintchip .lbl { white-space: nowrap; color: rgba(235,220,184,.9); }

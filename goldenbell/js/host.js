@@ -394,7 +394,8 @@
       `<button class="opt" data-i="${i}"><i>${i + 1}</i><span>${esc(o)}</span><span class="cnt" data-cnt="${i}"></span></button>`).join('');
     const hintEl = $('#hintChip');
     hintEl.style.display = (R.hint ? 'inline-flex' : 'none');
-    $('#hintText').textContent = R.hint ? initial(q.o[q.a]) : '';
+    const ansText = q.o[q.a] || '';
+    $('#hintText').textContent = R.hint ? initial(ansText.slice(0, 12)) + (ansText.length > 12 ? ' …' : '') : '';
     $('#timeLimitLabel').textContent = `제한 시간 ${R.time}초`;
     startTimer();
     renderQuizLive();

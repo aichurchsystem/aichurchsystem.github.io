@@ -127,7 +127,8 @@
       const p2 = document.createElement('div');
       p2.id = 'qHint';
       p2.className = 'p-hintline';
-      p2.innerHTML = `초성 힌트 <b>${esc(initial(q.o[q.a]))}</b> · −2점`;
+      const at = q.o[q.a] || '';
+      p2.innerHTML = `초성 힌트 <b>${esc(initial(at.slice(0, 12)))}${at.length > 12 ? ' …' : ''}</b> · −2점`;
       $('#qOpts').after(p2);
     }
     $('#quizMsg').textContent = '';
@@ -208,7 +209,8 @@
     const p2 = document.createElement('div');
     p2.id = 'qHint';
     p2.className = 'p-hintline';
-    p2.innerHTML = `초성 힌트 <b>${esc(initial(q.o[q.a]))}</b> · −2점`;
+    const at = q.o[q.a] || '';
+    p2.innerHTML = `초성 힌트 <b>${esc(initial(at.slice(0, 12)))}${at.length > 12 ? ' …' : ''}</b> · −2점`;
     $('#qOpts').after(p2);
     toast('힌트를 사용했습니다 · 이번 문제는 −2점');
   };
