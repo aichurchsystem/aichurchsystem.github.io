@@ -127,7 +127,7 @@ b,strong{font-weight:800}
 .today .lb{display:inline-block;font-size:15px;font-weight:800;color:var(--primary);letter-spacing:.02em}
 .today .s{display:block;font-size:clamp(20px,2.4vw,24px);font-weight:800;color:#0B2A5C;line-height:1.35;margin-top:3px}
 .today .by{display:block;font-size:15.5px;color:var(--ink2);margin-top:4px}
-.worship-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:30px;align-items:start}
+.worship-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
 table.ord{width:100%;border-collapse:collapse}
 table.ord td{padding:11px 2px;border-bottom:1px solid var(--line2);font-size:16.5px;line-height:1.5;vertical-align:top}
 table.ord tr.grp td{background:var(--primary);color:#fff;font-weight:800;font-size:17px;padding:8px 12px;border:0;border-radius:6px 6px 0 0}
@@ -155,6 +155,7 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .wcard h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .wcard h3 span{display:block;font-size:15px;font-weight:600;color:#BFD8F6;margin-top:3px}
 .wcard h4{font-size:16px;font-weight:800;color:var(--gold);margin:18px 0 4px;letter-spacing:.01em}
+.wcard-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
 .wcard .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:16px}
 .wcard .row .k{color:#D6E6FA}
 .wcard .row .v{font-weight:700;text-align:right}
@@ -378,6 +379,7 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   table.ord td .en{display:block;margin:2px 0 0;font-size:14px}
   table.ord td.by{font-size:15px}
   .wcard{padding:18px 16px}
+  .wcard-cols{grid-template-columns:1fr;gap:0}
   .nlist li{font-size:16px}
   .gift-row{font-size:15.5px;flex-direction:column;gap:2px}
   .gift-row b{min-width:0}

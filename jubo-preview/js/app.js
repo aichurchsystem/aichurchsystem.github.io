@@ -89,8 +89,10 @@
           '</div>' +
           '<aside class="wcard">' +
             '<h3>' + esc(w.title || '주일예배') + '<span>' + esc(w.time) + ' · ' + esc(w.place) + '</span></h3>' +
-            '<h4>예배 시간</h4>' + times +
-            '<h4>평일 예배 · 집회</h4>' + weekday +
+            '<div class="wcard-cols">' +
+              '<div><h4>예배 시간</h4>' + times + '</div>' +
+              '<div><h4>평일 예배 · 집회</h4>' + weekday + '</div>' +
+            '</div>' +
           '</aside>' +
         '</div>' +
       '</section>';
