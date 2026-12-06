@@ -462,3 +462,6 @@ html[data-th="b"] .notice svg{color:var(--warm)}
   .topbar__dot{display:none}
   .topbar__in{height:34px}
 }
+
+/* 한 줄에 한 단어만 남는 어색한 줄바꿈 줄이기 */
+p,.lead,.hero__lead,.sermon__title,.bulletin__title,.h2,.h3,li{text-wrap:pretty}
