@@ -537,7 +537,7 @@
   function render() {
     if (!S.ready) return;
     var onboard = $('#onboard');
-    if (!S.me.name) { showOnboard(); return; }
+    if (!S.me.name) { showOnboard(); obRenderBoard(); return; }
     if (onboard) onboard.hidden = true;
 
     renderAppbar(); renderTabbar(); renderRails();
@@ -572,7 +572,7 @@
       '<button class="icon-btn" data-act="settings" aria-label="설정">' + ico('gear') + '</button>';
     var html;
     if (S.tab === 'today') {
-      html = '<div class="brand">' + mark() + '<div class="brand-txt"><div class="brand-name">성경 1년 1독</div>' +
+      html = '<div class="brand"><div class="brand-txt"><div class="brand-name">성경 1년 1독</div>' +
         '<div class="brand-sub">' + esc(S.roomName) + ' · 2027</div></div></div><div class="spacer"></div>' + right;
     } else {
       html = '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div><div class="spacer"></div>' + right;
@@ -639,6 +639,10 @@
     var myMed = myMedForDay(n);
 
     var html = '';
+
+    // 상단 사진 띠 — 헬라어 신약 사본 사진이 크게 보이는 자리
+    html += '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>365일 · 1,189장 · 66권</span><span>2027</span></div></section>';
+
     if (isPreviewing() || isBeforeStart()) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
         (isBeforeStart() ? '2027년 1월 1일 시작 · 지금은 <b>' + n + '일차</b> 미리보기입니다' : '미리보기 <b>' + n + '일차</b> · 기록은 그대로 저장됩니다') +
@@ -679,7 +683,7 @@
     if (myMed && !draft.open) {
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
         '<span class="chip ' + (myMed.public ? 'gold' : '') + '">' + (myMed.public ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
-        '<div class="w-body" style="padding:10px 11px"><p style="font-size:12.8px;line-height:1.66;color:#2C3543;white-space:pre-wrap">' + esc(myMed.text) + '</p></div>' +
+        '<div class="w-body" style="padding:10px 11px"><p style="font-size:12.8px;line-height:1.66;color:#E6DFD0;white-space:pre-wrap">' + esc(myMed.text) + '</p></div>' +
         '<div class="w-tools">' + (myMed.tags || []).map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') +
         '<span class="w-meta">' + fmtTime(myMed.at) + ' 저장됨</span></div></section>';
       html += '<button class="btn btn-line" data-act="edit-med" data-day="' + n + '" style="width:100%;height:36px;margin-top:-2px">묵상 고쳐 쓰기</button>';
@@ -813,10 +817,10 @@
       '<span><i class="n"></i>오늘</span><span style="margin-left:auto">' + monthTotal + '일 중 ' + monthCh + '장 읽음</span></div>';
 
     if (missed.length) {
-      html += '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 9px;border-radius:10px;background:linear-gradient(100deg,#FBEDE4,#FAF3EA);border:1px solid #EBD5C6">' +
-        '<div style="flex:1;min-width:0"><div style="font-size:11.6px;font-weight:750;color:#8E4527;letter-spacing:-.02em">밀린 ' + missed.length + '일 · ' +
+      html += '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 9px;border-radius:10px;background:linear-gradient(100deg,rgba(224,138,98,.18),rgba(224,138,98,.07));border:1px solid rgba(224,138,98,.42)">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:11.6px;font-weight:750;color:#F2B69A;letter-spacing:-.02em">밀린 ' + missed.length + '일 · ' +
         esc(planOf(missed[0]).label.split('–')[0]) + (missed.length > 1 ? '–' + esc(planOf(missed[missed.length - 1]).label.split('–').slice(-1)[0]) : '') + '</div>' +
-        '<div style="font-size:11px;color:#9A6A52;font-weight:620;margin-top:1px">' + missedCh + '장 · 약 ' + missedMin + '분이면 따라잡습니다</div></div>' +
+        '<div style="font-size:11px;color:#D8A88E;font-weight:620;margin-top:1px">' + missedCh + '장 · 약 ' + missedMin + '분이면 따라잡습니다</div></div>' +
         '<button class="btn btn-gold btn-sm" data-act="missed">모아 읽기</button></div>';
     }
     html += '</section>';
@@ -830,7 +834,7 @@
         var p = planOf(x.n), st = dayState(x.n);
         var state = st === 'done' ? '<div class="state ok">' + ico('check', 13) + '완료</div>' :
           st === 'today' ? '<div class="state now">오늘</div>' :
-            st === 'later' ? '<div class="state" style="color:#8C6C2E">보류</div>' :
+            st === 'later' ? '<div class="state" style="color:#D9BB7E">보류</div>' :
               st === 'miss' ? '<div class="state miss">밀림</div>' : '<div class="state" style="color:#98A0AC">예정</div>';
         return '<div class="row" data-act="day-open" data-day="' + x.n + '"><div class="dt" style="width:34px"><b style="font-size:12.5px">' + parseISO(p.date).getDate() + '</b><span>' + p.wd + '</span></div>' +
           '<div class="rng' + (st === 'miss' ? ' over' : '') + '"><b>' + esc(p.label) + '</b><span>' + p.chapters + '장 · ' + esc(p.title) + '</span></div>' + state + '</div>';
@@ -909,7 +913,7 @@
     });
 
     if (S.feed.length > today.length && today.length) {
-      html += '<button class="btn btn-line" style="width:100%;height:34px;background:rgba(255,252,245,.7)" data-act="feed-all">' +
+      html += '<button class="btn btn-line" style="width:100%;height:34px;background:rgba(255,255,255,.07)" data-act="feed-all">' +
         (S.feedAll ? '오늘 묵상만 보기' : '지난 묵상 ' + (all.length - today.length) + '편 더 보기') + '</button>';
       if (S.feedAll) {
         all.filter(function (m) { return +m.day !== n; }).slice(0, 40).forEach(function (m) {
@@ -1046,14 +1050,14 @@
           '<div class="p-t"><b>' + esc(m.name) + '</b><span>' + dc + '일 · ' + chs + '장</span></div>' +
           (st ? '<span class="fire">' + fireIcon() + st + '</span>' : '<span class="fire none">–</span>') + '</button>';
       }).join('') +
-      (people.length > 12 ? '<div class="person" style="border-style:dashed;background:rgba(255,252,245,.6)"><div class="p-t" style="text-align:center"><b style="color:#8C6C2E">+ ' + (people.length - 12) + '명</b><span>오늘도 함께</span></div></div>' : '') +
-      '</div>' + (people.length ? '<div style="font-size:10.8px;color:#8C9298;font-weight:650;text-align:center;margin-top:8px">사람을 누르면 응원을 보냅니다</div>' : '') + '</section>';
+      (people.length > 12 ? '<div class="person" style="border-style:dashed;background:rgba(255,255,255,.06)"><div class="p-t" style="text-align:center"><b style="color:#E4C88E">+ ' + (people.length - 12) + '명</b><span>오늘도 함께</span></div></div>' : '') +
+      '</div>' + (people.length ? '<div style="font-size:10.8px;color:#8FA0B4;font-weight:650;text-align:center;margin-top:8px">사람을 누르면 응원을 보냅니다</div>' : '') + '</section>';
 
-    html += '<section class="card" style="padding:11px 12px 10px;background:linear-gradient(110deg,#FFFDF7,#FAF0DC)">' +
+    html += '<section class="card" style="padding:11px 12px 10px;background:linear-gradient(110deg,rgba(216,179,106,.16),rgba(216,179,106,.06))">' +
       '<div style="display:flex;gap:10px;align-items:center">' +
-      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A8823A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' + ICON.heart + '</svg>' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D8B36A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' + ICON.heart + '</svg>' +
       '<div style="flex:1"><div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--navy-ink);letter-spacing:-.02em">순위를 매기지 않습니다</div>' +
-      '<div style="font-size:11.2px;line-height:1.55;color:#4A5464;margin-top:2px">앞선 사람과 뒤처진 사람이 아니라, 같은 말씀 앞에 함께 서 있는 사람들입니다.</div></div>' +
+      '<div style="font-size:11.2px;line-height:1.55;color:#D9D3C4;margin-top:2px">앞선 사람과 뒤처진 사람이 아니라, 같은 말씀 앞에 함께 서 있는 사람들입니다.</div></div>' +
       '<button class="btn btn-gold btn-sm" style="flex:0 0 auto" data-act="cheer-all">응원 보내기</button></div></section>';
     return html;
   }
@@ -1142,7 +1146,7 @@
 
     // 내 묵상
     html += '<section class="card" style="padding:10px 12px 4px"><div class="card-hd" style="margin-bottom:2px"><h3 style="font-size:13.5px">내 묵상 모아보기</h3>' +
-      '<div class="right"><span style="font-size:11px;color:#8C6C2E;font-weight:700">전체 ' + meds.length + '편</span></div></div>';
+      '<div class="right"><span style="font-size:11px;color:#E4C88E;font-weight:700">전체 ' + meds.length + '편</span></div></div>';
     if (!meds.length) {
       html += '<div style="padding:14px 4px 16px;font-size:11.6px;color:#767F8E;font-weight:620;line-height:1.6">아직 남긴 묵상이 없습니다. 오늘 탭에서 첫 묵상을 적어 보세요.</div>';
     } else {
@@ -1150,7 +1154,7 @@
         var p = planOf(+m.day);
         return '<div class="row" data-act="day-open" data-day="' + m.day + '" style="align-items:flex-start;padding:7px 0">' +
           '<div class="dt" style="width:34px"><b style="font-size:12.5px">' + parseISO(p.date).getDate() + '</b><span>' + p.wd + '</span></div>' +
-          '<div class="rng"><b>' + esc(p.label) + ' ' + (m.public ? '' : '<span style="color:#8C9298;font-size:10.5px">· 나만 보기</span>') + '</b>' +
+          '<div class="rng"><b>' + esc(p.label) + ' ' + (m.public ? '' : '<span style="color:#8FA0B4;font-size:10.5px">· 나만 보기</span>') + '</b>' +
           '<span style="font-size:11px;color:#5A6472;margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(m.text) + '</span></div>' +
           '<div class="state ok" style="margin-top:1px">아멘 ' + amenCount(m.id) + '</div></div>';
       }).join('') + '</div>';
@@ -1192,9 +1196,10 @@
     S.sheet = (opts && opts.name) || 'sheet';
   }
   function closeSheet() {
-    var w = $('#sheetWrap'); if (w) w.hidden = true;
+    var w = $('#sheetWrap'); if (w) { w.hidden = true; w.classList.remove('ob-sheet'); }
     var s = $('#sheet'); if (s) s.innerHTML = '';
-    document.body.style.overflow = '';
+    var ob = $('#onboard');
+    document.body.style.overflow = (ob && !ob.hidden) ? 'hidden' : '';
     S.sheet = null;
   }
 
@@ -1246,7 +1251,7 @@
       '<p>' + esc(p.md) + ' ' + p.wd + '요일 · ' + p.chapters + '장 · 약 ' + p.minutes + '분 · ' + label + '</p></div>' +
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body">' +
-      '<div class="card verse" style="box-shadow:none;background:linear-gradient(180deg,#FFFDF7,#FDF8EC)">' +
+      '<div class="card verse" style="box-shadow:none;background:rgba(16,26,40,.92)">' +
       '<div class="v-top"><div class="kicker"><span class="bar"></span>' + esc(p.title) + '</div><div class="ref">' + esc(p.ref) + '</div></div>' +
       '<p>' + esc(p.verse) + '</p></div>' +
       (med ? '<div class="sheet-note" style="white-space:pre-wrap">내 묵상 · ' + (med.public ? '공개' : '나만 보기') + '\n' + esc(med.text) + '</div>' : '') +
@@ -1360,6 +1365,7 @@
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
     saveLocal();
     var el = $('#onboard'); if (el) el.hidden = true;
+    document.body.classList.remove('ob-open');
     document.body.style.overflow = '';
     if (FB.uid && FB.ready) pushMine(); else if (FB.auth && FB.auth.currentUser) { FB.uid = FB.auth.currentUser.uid; }
     render();
@@ -1391,18 +1397,24 @@
       el = document.createElement('div');
       el.className = 'onboard'; el.id = 'onboard';
       document.body.appendChild(el);
-      var tags = DEPTS.map(function (d) { return '<button type="button" data-ob-dept="' + esc(d) + '">' + esc(d) + '</button>'; }).join('');
-      el.innerHTML = '<div class="ob-card">' + mark().replace('class="mark"', 'class="mark ob-mark"') +
-        '<h1>성경 1년 1독</h1><p class="ob-sub">2027년 1월 1일부터 365일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.</p>' +
+      el.innerHTML = '<div class="ob-card">' +
+        '<div class="ob-brand">' + mark().replace('class="mark"', 'class="mark ob-mark"') +
+        '<h1>성경 1년 1독</h1><p class="ob-sub">2027년 1월 1일부터 365일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.</p></div>' +
         '<div class="ob-fields">' +
         '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="예: 이서연" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
-        '<div class="field"><label for="obDept">직분 <span class="hint">(선택 · 직접 입력)</span></label>' +
-        '<input class="inp" id="obDept" data-focus="obDept" placeholder="예: 장로 · 권사 · 청년부">' +
-        '<div class="ob-tags">' + tags + '</div></div>' +
+        '<div class="field"><label>직분 <span class="hint">(선택)</span></label>' +
+        '<button type="button" class="ob-dept" id="obDeptBtn" data-act="ob-dept-open" aria-haspopup="dialog">' +
+        '<span id="obDeptTxt">직분 선택</span>' + ico('right', 15) + '</button>' +
+        '<input type="hidden" id="obDept"></div>' +
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
         '<div class="ob-note">회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.</div>' +
+        '<section class="ob-board"><div class="ob-hd"><h3>진도·점수 순위 <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · 1,000점 만점</span></div>' +
+        '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기</span><span><i class="lg-med"></i>묵상 나눔</span><span><i class="lg-quiz"></i>성경 퀴즈</span></div>' +
+        '<div id="obBoard"></div></section>' +
+        '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
+        '<div id="obPeople"></div></section>' +
         '<a class="ob-admin" href="admin.html">관리자 화면</a></div>';
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
@@ -1410,24 +1422,143 @@
         if (!name) { $('#obName').focus(); toast('이름을 적어 주세요'); return; }
         waitRoster().then(function () { obSubmit(name, dept); });
       });
-      $$('.ob-tags button', el).forEach(function (b) {
-        b.addEventListener('click', function () {
-          var v = b.getAttribute('data-ob-dept');
-          var inp = $('#obDept');
-          inp.value = v;
-          $$('.ob-tags button', el).forEach(function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
-          obRenderMatch();
-        });
+      // 명단에서 내 이름을 고르면 그 이름·직분으로 채워 준다
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ob-name]');
+        if (!b) return;
+        var nm = $('#obName'), dp = $('#obDept');
+        if (nm) nm.value = b.getAttribute('data-ob-name') || '';
+        obSetDept(b.getAttribute('data-ob-dept') || '');
+        obRenderMatch(); obRenderPw();
+        if (nm) nm.focus();
+        toast('이 이름으로 시작합니다');
       });
       $('#obName').addEventListener('input', obRenderMatch);
       $('#obDept').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#obStart').click(); });
       $('#obName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (obNeedPw() && $('#obPw')) $('#obPw').focus(); else $('#obDept').focus(); } });
     }
     el.hidden = false;
+    document.body.classList.add('ob-open');
     document.body.style.overflow = 'hidden';
     obRenderMatch();
     obRenderPw();
+    obRenderBoard();
+  }
+
+
+  /* ---------------------------------------------------------------- 온보딩 · 직분·순위 */
+  function obSetDept(v) {
+    v = String(v || '').slice(0, 24);
+    var inp = $('#obDept'); if (inp) inp.value = v;
+    var t = $('#obDeptTxt'); if (t) t.textContent = v || '직분 선택';
+    var b = $('#obDeptBtn'); if (b) b.classList.toggle('has', !!v);
+  }
+  function obDeptSheet() {
+    var cur = $('#obDept') ? $('#obDept').value : '';
+    var tags = DEPTS.map(function (d) {
+      return '<button type="button" class="tag' + (d === cur ? ' on' : '') + '" data-act="ob-dept-pick" data-dept="' + esc(d) + '">' + esc(d) + '</button>';
+    }).join('');
+    openSheet(
+      '<div class="sh-top"><div><h2>직분 선택</h2><p>이름표에 함께 보이는 값입니다. 없으면 건너뛰어도 됩니다.</p></div>' +
+      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
+      '<div class="sh-body"><div class="ob-tags ob-tags-sheet">' + tags + '</div>' +
+      '<div class="field"><label for="obDeptFree">직접 입력</label>' +
+      '<input class="inp" id="obDeptFree" maxlength="24" placeholder="예: 장로 · 권사 · 청년부" value="' + esc(cur) + '"></div></div>' +
+      '<div class="sh-foot"><button class="btn btn-line" data-act="ob-dept-clear">선택 안 함</button>' +
+      '<button class="btn btn-gold" data-act="ob-dept-ok">확인</button></div>',
+      { name: 'obDept' });
+    var w = $('#sheetWrap'); if (w) w.classList.add('ob-sheet');
+  }
+  function obNum(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+  function obScore(m) {
+    var sc = (m && m.scores && typeof m.scores === 'object') ? m.scores : {};
+    var read = obNum(m.readScore), med = obNum(m.medScore), quiz = obNum(m.quizScore), total = obNum(m.score);
+    if (read == null) read = obNum(sc.read); if (read == null) read = obNum(sc.reading);
+    if (med == null) med = obNum(sc.med); if (med == null) med = obNum(sc.meditation);
+    if (quiz == null) quiz = obNum(sc.quiz);
+    if (total == null) total = obNum(sc.total); if (total == null) total = obNum(m.points); if (total == null) total = obNum(m.totalScore);
+    var has = (read != null || med != null || quiz != null || total != null);
+    if (read == null) read = 0; if (med == null) med = 0; if (quiz == null) quiz = 0;
+    if (total == null) total = read + med + quiz;
+    return { read: read, med: med, quiz: quiz, total: total, has: has };
+  }
+  /* 데모 — 실제 방 데이터와 섞지 않는다. 화면 표시용 상수 */
+  var OB_DEMO = [
+    { name: '베드로', dept: '제자', days: 40, ch: 160, read: 600, med: 200, quiz: 200, twice: false },
+    { name: '요한', dept: '제자', days: 38, ch: 152, read: 540, med: 200, quiz: 200, twice: false },
+    { name: '야고보', dept: '제자', days: 36, ch: 144, read: 510, med: 180, quiz: 180, twice: false },
+    { name: '안드레', dept: '제자', days: 34, ch: 136, read: 480, med: 160, quiz: 160, twice: false },
+    { name: '도마', dept: '제자', days: 22, ch: 180, read: 410, med: 200, quiz: 0, twice: true },
+    { name: '마태', dept: '제자', days: 31, ch: 124, read: 340, med: 120, quiz: 80, twice: false },
+    { name: '빌립', dept: '제자', days: 28, ch: 112, read: 300, med: 100, quiz: 70, twice: false },
+    { name: '바돌로매', dept: '제자', days: 24, ch: 96, read: 250, med: 80, quiz: 60, twice: false },
+    { name: '다대오', dept: '제자', days: 20, ch: 80, read: 200, med: 60, quiz: 40, twice: false },
+    { name: '셀롯인 시몬', dept: '제자', days: 16, ch: 64, read: 150, med: 40, quiz: 20, twice: false },
+    { name: '맛디아', dept: '제자', days: 12, ch: 48, read: 90, med: 20, quiz: 10, twice: false },
+    { name: '알패오의 야고보', dept: '제자', days: 8, ch: 32, read: 50, med: 10, quiz: 0, twice: false }
+  ];
+  function obDemoList() {
+    return OB_DEMO.map(function (m, i) {
+      return { id: 'demo' + i, name: m.name, dept: m.dept, days: m.days, ch: m.ch, read: m.read, med: m.med, quiz: m.quiz,
+        total: m.read + m.med + m.quiz, has: true, twice: !!m.twice, demo: true };
+    });
+  }
+  function obMembers() {
+    var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
+    var out = [];
+    Object.keys(S.members).forEach(function (id) {
+      var m = S.members[id];
+      if (!m || !m.name || hid.indexOf(id) >= 0) return;
+      var d = m.done || {}, days = 0, ch = 0;
+      for (var k in d) { if (d[k]) { days++; var p = planOf(+k); if (p) ch += p.chapters; } }
+      var sc = obScore(m);
+      out.push({ id: id, name: m.name, dept: m.dept || '', days: days, ch: ch, read: sc.read, med: sc.med, quiz: sc.quiz, total: sc.total, has: sc.has });
+    });
+    out.sort(function (a, b) {
+      if (b.total !== a.total) return b.total - a.total;
+      if (b.days !== a.days) return b.days - a.days;
+      return b.ch - a.ch;
+    });
+    // 아직 이 방에 들어온 사람이 없으면, 화면을 보여 드리기 위한 데모(열두 제자)를 쓴다.
+    // 저장·전송하지 않고 온보딩 화면에만 그린다.
+    if (!out.length) out = obDemoList();
+    return out;
+  }
+  function obPct(v, max) { var p = Math.max(0, Math.min(1, (v || 0) / max)); return (p * 100).toFixed(1) + '%'; }
+  function obRenderBoard() {
+    var box = $('#obBoard'); if (!box) return;
+    var list = obMembers();
+    if (!list.length) {
+      box.innerHTML = '<div class="ob-empty">아직 함께하는 분이 없습니다 · 첫 번째로 시작해 보세요</div>';
+      return;
+    }
+    var isDemo = !!list[0].demo;
+    $('#obDemoTag') && ($('#obDemoTag').hidden = !isDemo);
+    var anyScore = list.some(function (m) { return m.total > 0; });
+    var html = (isDemo ? '<div class="ob-demo-note">예시로 보여 드리는 화면입니다 · 이름을 누르면 실제로 시작합니다</div>' : '') +
+      '<ol class="ob-rank">' + list.slice(0, 10).map(function (m, i) {
+      var rk = i + 1, cls = rk <= 3 ? ' rk' + rk : '';
+      return '<li class="ob-row' + cls + '">' +
+        '<div class="rk-top"><span class="rk-b">' + rk + '</span>' +
+        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+        '<span class="nm"><b>' + esc(m.name) + (m.twice ? '<i class="dbl">2독</i>' : '') + '</b><span>' + esc(m.dept || '공동체') + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
+        '<span class="tot"><b>' + m.total + '</b><small>점</small></span></div>' +
+        '<div class="ob-bars">' +
+        '<div class="bcol br"><span class="bl">읽기 <b>' + m.read + '</b></span><i><b style="width:' + obPct(m.read, 600) + '"></b></i></div>' +
+        '<div class="bcol bm"><span class="bl">묵상 <b>' + m.med + '</b></span><i><b style="width:' + obPct(m.med, 200) + '"></b></i></div>' +
+        '<div class="bcol bq"><span class="bl">퀴즈 <b>' + m.quiz + '</b></span><i><b style="width:' + obPct(m.quiz, 200) + '"></b></i></div>' +
+        '</div></li>';
+    }).join('') + '</ol>';
+    if (!anyScore) html += '<div class="ob-hint">1월 1일부터 점수가 쌓입니다</div>';
+    box.innerHTML = html;
+
+    var ppl = $('#obPeople'); if (!ppl) return;
+    var n = $('#obPeopleN'); if (n) n.textContent = list.length + '명';
+    ppl.innerHTML = '<div class="ob-people-grid">' + list.map(function (m) {
+      return '<button type="button" class="ob-person" data-ob-name="' + esc(m.name) + '" data-ob-dept="' + esc(m.dept) + '">' +
+        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+        '<span class="pt"><b>' + esc(m.name) + '</b><span>' + esc(m.dept || '공동체') + '</span></span></button>';
+    }).join('') + '</div>';
   }
 
   /* ---------------------------------------------------------------- 이벤트 */
@@ -1451,6 +1582,10 @@
 
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
     if (act === 'settings') { sheetSettings(); return; }
+    if (act === 'ob-dept-open') { obDeptSheet(); return; }
+    if (act === 'ob-dept-pick') { obSetDept(t.getAttribute('data-dept') || ''); closeSheet(); return; }
+    if (act === 'ob-dept-clear') { obSetDept(''); closeSheet(); return; }
+    if (act === 'ob-dept-ok') { var df = $('#obDeptFree'); obSetDept(df ? df.value : ''); closeSheet(); return; }
     if (act === 'ob-pick') {
       var rid = t.getAttribute('data-id');
       var pr = S.roster.filter(function (x) { return x.id === rid; })[0];
@@ -1556,7 +1691,7 @@
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
         '<div class="sh-body"><div class="sheet-note">되돌릴 수 없습니다. 시작 전 연습 기록을 지우거나, 처음부터 다시 시작할 때만 사용하세요.</div></div>' +
         '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
-        '<button class="btn" style="background:#F6E6DD;border:1px solid #E0B9A6;color:#8E4527" data-act="reset-do">초기화</button></div>');
+        '<button class="btn" style="background:rgba(224,138,98,.16);border:1px solid rgba(224,138,98,.45);color:#F2B69A" data-act="reset-do">초기화</button></div>');
       return;
     }
     if (act === 'leave') {
@@ -1660,7 +1795,7 @@
       S.ready = true;
       render();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261206bg').catch(function () {});
       }
       initFirebase();
     }).catch(function (err) {

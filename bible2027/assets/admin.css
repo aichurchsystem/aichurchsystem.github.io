@@ -13,7 +13,7 @@ body.ad-body{
   background-size:cover,cover;
   background-position:center top,50% 30%;
   background-repeat:no-repeat,no-repeat;
-  background-attachment:fixed,fixed;
+  background-attachment:scroll,scroll;
 }
 @media (min-width:760px){
   body.ad-body{background-image:
@@ -359,3 +359,32 @@ body.ad-body{
 .drop.big{padding:26px 16px;flex-direction:column;justify-content:center;text-align:center;gap:9px;line-height:1.6}
 .drop.big .btn{margin:2px 0 0}
 .drop.big svg{width:26px;height:26px}
+
+
+/* ============================================================
+   앱(app.css)이 사진 바탕 + 다크 글래스로 바뀌어도
+   관리자 화면은 표·명부를 읽기 좋은 밝은 양피지 톤을 유지한다.
+   ============================================================ */
+body.ad-body{
+  --ivory:#F5F0E3; --paper:#FFFCF5; --paper-2:#FBF6EA;
+  --ink:#131C29; --ink-2:#3A4557; --muted:#767F8E; --muted-2:#98A0AC;
+  --line:#E6DBC4; --line-2:#EFE7D6; --clay:#A9583C; --clay-pale:#F6E6DD;
+  --navy-ink:#0A1523; --gold-dp:#8C6C2E;
+  --shadow-1:0 1px 1px rgba(18,30,48,.04),0 10px 24px -16px rgba(18,30,48,.30);
+}
+body.ad-body .inp{background:#fff;border-color:var(--line);color:var(--ink)}
+body.ad-body .inp::placeholder{color:#98A0AC}
+body.ad-body .inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,160,82,.16)}
+body.ad-body .card{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow-1)}
+body.ad-body .empty{background:var(--paper);border-color:var(--line);color:var(--muted)}
+body.ad-body .empty b{color:var(--ink-2)}
+body.ad-body .sheet{background:var(--paper);border-color:var(--line);box-shadow:0 -20px 50px -20px rgba(11,23,40,.6)}
+body.ad-body .sheet .sh-top h2{color:var(--navy-ink)}
+body.ad-body .sheet .sh-top p{color:var(--muted)}
+body.ad-body .sheet .sh-top .x{background:var(--paper-2);border-color:var(--line);color:var(--muted)}
+body.ad-body .sheet-note{background:var(--paper-2);border-color:var(--line);color:var(--muted)}
+body.ad-body .seg{background:var(--paper-2);border-color:var(--line)}
+body.ad-body .seg button{color:var(--muted)}
+body.ad-body .seg button.on{background:var(--paper);color:var(--navy-ink);box-shadow:0 1px 3px rgba(18,30,48,.14)}
+body.ad-body .chip{background:var(--paper-2);border-color:var(--line);color:var(--ink-2)}
+body.ad-body .btn-line{background:var(--paper);border-color:var(--line);color:var(--ink-2)}
