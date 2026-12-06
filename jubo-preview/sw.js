@@ -5,7 +5,7 @@
 const CACHE = 'gv-jubo-navy-v11';
 const ASSETS = [
   './', './index.html',
-  './css/style.css?v=10', './js/app.js?v=10',
+  './css/style.css?v=12', './js/app.js?v=10',
   './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
   './data/index.json', './data/2026-12-06.json',
   './img/logo-icon.png', './img/logo-mark.png', './img/yt-logo.svg',
