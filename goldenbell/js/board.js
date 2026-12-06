@@ -51,7 +51,7 @@
     const q = R.questions[i];
     if (!q) return;
     $('#bNo').textContent = `${i + 1}번 문제`;
-    $('#bRange').textContent = `${q.u} · ${GB.LVLABEL[q.lv] || '보통'}`;
+    $('#bRange').textContent = `${q.book || q.unit || ''} · ${GB.LVLABEL[q.lv] || '보통'}`;
     $('#bProg').style.width = `${(i + 1) / R.count * 100}%`;
     $('#bCount').textContent = `${i + 1} / ${R.count}`;
 

@@ -54,10 +54,10 @@
       </div>
 
       <div class="row-field">
-        <label>과목</label>
+        <label>주제</label>
         <div>
           <div class="subj-chips" id="subjChips"></div>
-          <p class="note" id="subjNote">문제집 6과목에서 골라 출제합니다 · 여러 과목을 함께 낼 수 있습니다</p>
+          <p class="note" id="subjNote">성경(구약·신약)·헌법·조직신학·교회사·일반상식 · 여러 주제를 함께 낼 수 있습니다</p>
         </div>
       </div>
 
@@ -145,10 +145,10 @@
   <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
   <header class="topbar">
     <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
-    <div class="crumb"><i class="dot"></i>출제 범위<em>2 / 3</em></div>
+    <div class="crumb"><i class="dot"></i>출제 범위 · 주제와 성경책<em>2 / 3</em></div>
     <div class="topright">
       <div class="seg" style="width:360px">
-        <button class="on" data-range-tab="subject">과목·단원</button>
+        <button class="on" data-range-tab="subject">주제·범위</button>
         <button data-range-tab="pick">문항 직접 고르기</button>
       </div>
       <button class="btn ghost sm" id="rangeBack"><svg><use href="#i-back"/></svg>방 만들기로</button>
@@ -405,40 +405,72 @@
 
   <main class="main admin">
     <div class="adm-left">
-      <div class="panel" style="padding:18px 24px 20px">
-        <div class="up-head" style="margin-bottom:14px">
+      <div class="panel" style="padding:16px 22px 18px">
+        <div class="up-head" style="margin-bottom:12px">
           <span class="up-ico"><svg><use href="#i-plus"/></svg></span>
-          <div><b>새 문항 등록</b><span>보기 4개와 정답을 넣으면 바로 출제 대상이 됩니다</span></div>
+          <div><b id="formTitle">새 문항 등록</b><span>보기 4개와 정답을 넣으면 바로 출제 대상이 됩니다</span></div>
           <span class="note" id="adminSaved" style="font-size:14px"></span>
         </div>
+        <input type="hidden" id="fId">
         <div class="admin-form">
-          <label><span>과목</span><select id="fSubject"></select></label>
-          <label><span>단원·범위</span><input id="fUnit" placeholder="예: 창세기 / 신론" maxlength="20"></label>
-          <label class="full"><span>문제</span><input id="fQ" placeholder="문제를 입력하세요" maxlength="120"></label>
-          <label><span>보기 1</span><input id="fO1" maxlength="60"></label>
-          <label><span>보기 2</span><input id="fO2" maxlength="60"></label>
-          <label><span>보기 3</span><input id="fO3" maxlength="60"></label>
-          <label><span>보기 4</span><input id="fO4" maxlength="60"></label>
-          <label><span>정답</span><select id="fAnswer"><option value="0">보기 1</option><option value="1">보기 2</option><option value="2">보기 3</option><option value="3">보기 4</option></select></label>
+          <label><span>주제</span><select id="fTopic"></select></label>
+          <label id="bookWrap"><span>성경책</span><select id="fBook"></select></label>
+          <label id="unitWrap"><span>단원·범위</span><input id="fUnit" placeholder="예: 신론 / 권징 / 경제" maxlength="20"></label>
           <label><span>난이도</span><select id="fLevel"><option value="중">보통</option><option value="상">어려움</option><option value="하">쉬움</option></select></label>
+          <label class="full"><span>문제</span><input id="fQ" placeholder="문제를 입력하세요" maxlength="160"></label>
+          <label><span>보기 1</span><input id="fO1" maxlength="80"></label>
+          <label><span>보기 2</span><input id="fO2" maxlength="80"></label>
+          <label><span>보기 3</span><input id="fO3" maxlength="80"></label>
+          <label><span>보기 4</span><input id="fO4" maxlength="80"></label>
+          <label><span>정답</span><select id="fAnswer"><option value="0">보기 1</option><option value="1">보기 2</option><option value="2">보기 3</option><option value="3">보기 4</option></select></label>
           <label><span>성경구절·근거</span><input id="fRef" placeholder="예: 창세기 6:14" maxlength="40"></label>
-          <label class="full"><span>해설</span><textarea id="fExplain" maxlength="200" placeholder="정답 해설을 적어 주세요"></textarea></label>
+          <label><span>출처</span><input id="fSrc" placeholder="예: 우리 교회 자체 출제" maxlength="40"></label>
+          <label class="full"><span>해설</span><textarea id="fExplain" maxlength="220" placeholder="정답 해설을 적어 주세요"></textarea></label>
         </div>
         <div class="admin-actions">
-          <button class="btn ghost" id="clearForm">입력 지우기</button>
-          <button class="btn gold" id="addQ">문항 저장 <kbd>Ctrl+Enter</kbd></button>
+          <button class="btn ghost" id="newQ">새 문항</button>
+          <button class="btn ghost" id="delQ" hidden>이 문항 삭제</button>
+          <button class="btn gold" id="saveQ">문항 저장 <kbd>Ctrl+Enter</kbd></button>
         </div>
-        <p class="admin-hint">저장한 문항은 이 교회 문제 은행(클라우드)에 남아 다음 방에서도 쓸 수 있습니다.</p>
+        <p class="admin-hint">저장한 문항은 문제 은행(클라우드 + 이 브라우저)에 남아 다음 방에서도 쓸 수 있습니다. 방을 열어 둔 상태(입장 대기)라면 그 방에 바로 더해집니다.</p>
       </div>
 
       <div class="panel up" style="padding:16px 22px">
         <div class="up-head">
           <span class="up-ico alt"><svg><use href="#i-sheet"/></svg></span>
-          <div><b>엑셀(CSV)로 한꺼번에 넣기</b><span>번호 · 과목 · 단원 · 난이도 · 문제 · 보기1~4 · 정답번호 · 해설 · 성경구절</span></div>
+          <div><b>여러 문항 붙여넣기</b><span>문제집에서 복사한 문항을 한 번에 등록합니다 · 위에서 고른 주제·성경책·난이도가 함께 적용됩니다</span></div>
+        </div>
+        <textarea id="bulkText" style="width:100%;height:120px;margin-top:12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:rgba(255,255,255,.03);color:#EFE6D5;font-size:15px;line-height:1.5;resize:vertical"
+          placeholder="문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답번호 | 해설 | 성경구절
+(빈 줄로 문항을 구분)
+
+또는
+문제
+1) 보기1
+2) 보기2
+3) 보기3
+4) 보기4
+정답: 2
+해설: ...
+성구: 창세기 6:14"></textarea>
+        <div class="admin-actions">
+          <button class="btn ghost" id="bulkClear">지우기</button>
+          <button class="btn gold" id="bulkAdd">붙여넣은 문항 등록</button>
+        </div>
+      </div>
+
+      <div class="panel up" style="padding:16px 22px">
+        <div class="up-head">
+          <span class="up-ico alt"><svg><use href="#i-upload"/></svg></span>
+          <div><b>CSV 파일로 등록</b><span>문제, 보기1~4, 정답번호(1~4), 해설, 성경구절, 주제, 성경책</span></div>
           <button class="btn line sm" id="csvUpload">CSV 선택</button>
           <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
         </div>
-        <p class="up-cols">정답번호는 1~4입니다. 저장하면 문항이 문제 은행에 더해집니다.</p>
+        <div class="admin-actions" style="margin-top:12px">
+          <button class="btn line sm" id="csvTemplate">CSV 양식 내려받기</button>
+          <button class="btn line sm" id="expCsv">내 문제 CSV 내보내기</button>
+          <button class="btn line sm" id="expJson">내 문제 JSON 내보내기</button>
+        </div>
       </div>
     </div>
 

@@ -116,7 +116,7 @@
       return;
     }
     const left = Math.max(0, Math.ceil(((R.qStartedAt || 0) + R.time * 1000 - Date.now()) / 1000));
-    $('#qLabel').textContent = `${i + 1}번 문제 · ${q.u}`;
+    $('#qLabel').textContent = `${i + 1}번 문제 · ${q.book || q.unit || ''}`;
     $('#qText').textContent = q.q;
     const used = !!P.hintUsed[i];
     const hintLine = $('#qHint');

@@ -1,6 +1,8 @@
 /* ============================================================
    성경 골든벨 — 진행자 화면
-   방 만들기 → 참가자 입장 → 문제 → 정답 → 결과, 그리고 관리자
+   방 만들기 → 참가자 입장 → 문제 → 정답 → 결과, 그리고 문제 관리
+   주제(성경 구약/신약·헌법·조직신학·교회사·일반상식)와
+   성경책(창세기 … 이사야 … 요한계시록) 단위로 범위를 고른다.
    ============================================================ */
 (function () {
   'use strict';
@@ -16,12 +18,12 @@
     timer: null,
     remaining: 0,
     revealing: false,
-    prevRank: {},
-    lastDist: null,
     settings: {
       title: '수요 성경퀴즈',
-      subjects: ['sg_ot', 'sg_nt', 'const', 'theo', 'hist', 'gen'],
+      topics: ['sg_ot', 'sg_nt', 'const', 'theo', 'hist', 'gen'],
+      books: [],
       units: [],
+      off: false,
       picks: [],
       level: '전체',
       target: 'c',
@@ -30,6 +32,8 @@
       hint: true
     },
     rangeOpen: new Set(['sg_ot']),
+    rangeTab: 'subject',
+    editing: '',
     adminPage: 1,
     adminFilter: 'all',
     adminSearch: ''
@@ -58,19 +62,48 @@
   addEventListener('resize', fit);
 
   /* ---------- 설정 저장 ---------- */
-  const SKEY = 'gb.settings.v1';
+  const SKEY = 'gb.settings.v2';
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(H.settings)); } catch (e) { } };
   const loadSettings = () => {
     try {
       const s = JSON.parse(localStorage.getItem(SKEY) || 'null');
-      if (s && s.subjects) H.settings = Object.assign(H.settings, s, { picks: s.picks || [], units: s.units || [] });
+      if (s) H.settings = Object.assign(H.settings, s, { picks: s.picks || [], books: s.books || [], units: s.units || [] });
+    } catch (e) { }
+    // 예전(subjects) 설정을 주제로 옮긴다
+    try {
+      const old = JSON.parse(localStorage.getItem('gb.settings.v1') || 'null');
+      if (old && !localStorage.getItem(SKEY)) {
+        H.settings = Object.assign(H.settings, old, { topics: old.subjects || H.settings.topics, books: [], units: old.units || [] });
+      }
     } catch (e) { }
   };
 
   /* ---------- 설정 화면 ---------- */
-  function poolCount() {
+  const poolFilter = () => ({ topics: H.settings.topics, books: H.settings.books, units: H.settings.units, off: H.settings.off, level: H.settings.level, target: H.settings.target, ids: H.settings.picks });
+  const poolCount = () => GB.Bank.filter(poolFilter()).length;
+
+  function summaryText() {
     const s = H.settings;
-    return GB.Bank.filter({ subjects: s.subjects, units: s.units, level: s.level, target: s.target, ids: s.picks }).length;
+    if (s.picks.length) return `직접 고른 ${s.picks.length}문항`;
+    if (s.off) return '선택 없음';
+    const parts = [];
+    s.topics.forEach(k => {
+      if (GB.Bank.isBible(k)) {
+        const books = GB.Bank.units(k);
+        const sel = s.books.length ? books.filter(b => s.books.includes(b.name)) : books;
+        const all = books.length && sel.length === books.length;
+        parts.push(sel.length === 0 ? GB.Bank.topicShort(k) + ' 없음'
+          : all ? GB.Bank.topicShort(k) : (sel.slice(0, 2).map(b => b.name).join(' · ') + (sel.length > 2 ? ` 외 ${sel.length - 2}권` : '')));
+      } else {
+        const us = GB.Bank.units(k);
+        const sel = s.units.length ? us.filter(u => s.units.includes(u.name)) : us;
+        const all = us.length && sel.length === us.length;
+        parts.push(sel.length === 0 ? GB.Bank.topicShort(k) + ' 없음'
+          : all ? GB.Bank.topicShort(k) : (sel.slice(0, 2).map(u => u.name).join(' · ') + (sel.length > 2 ? ` 외` : '')));
+      }
+    });
+    if (s.topics.length === GB.Bank.state.topics.length && !s.books.length && !s.units.length) return '6주제 전체';
+    return parts.join(' · ') || '선택 없음';
   }
 
   function renderSetup() {
@@ -78,18 +111,17 @@
     $('#todayLabel').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 
     const counts = GB.Bank.countBy();
-    $('#subjChips').innerHTML = GB.Bank.state.subjects.map(s =>
-      `<button class="chip ${H.settings.subjects.includes(s.k) ? 'on' : ''}" data-subj="${s.k}">${esc(s.short)}<small>${counts[s.k] || 0}문항</small></button>`
+    $('#subjChips').innerHTML = GB.Bank.state.topics.map(t =>
+      `<button class="chip ${H.settings.topics.includes(t.k) ? 'on' : ''}" data-topic="${t.k}">${esc(t.short)}<small>${counts[t.k] || 0}</small></button>`
     ).join('');
     $$('#subjChips .chip').forEach(b => b.onclick = () => {
-      const k = b.dataset.subj;
-      const arr = H.settings.subjects;
-      const i = arr.indexOf(k);
-      if (i >= 0) { if (arr.length === 1) { toast('과목은 하나 이상 골라야 합니다'); return; } arr.splice(i, 1); }
+      const k = b.dataset.topic, arr = H.settings.topics, i = arr.indexOf(k);
+      if (i >= 0) { if (arr.length === 1) { toast('주제는 하나 이상 골라야 합니다'); return; } arr.splice(i, 1); }
       else arr.push(k);
-      // 지운 과목의 단원은 함께 정리
-      H.settings.units = H.settings.units.filter(u => GB.Bank.all().some(q => q.s === k ? false : q.u === u && arr.includes(q.s)));
-      H.settings.picks = H.settings.picks.filter(id => { const q = GB.Bank.all().find(x => x.id === id); return q && arr.includes(q.s); });
+      const unitsOf = GB.Bank.units(k).map(u => u.name);
+      H.settings.units = H.settings.units.filter(u => unitsOf.indexOf(u) < 0 || arr.some(t => GB.Bank.units(t).some(x => x.name === u)));
+      H.settings.books = H.settings.books.filter(b => arr.some(t => GB.Bank.isBible(t) && GB.Bank.units(t).some(x => x.name === b)));
+      H.settings.picks = H.settings.picks.filter(id => { const q = GB.Bank.all().find(x => x.id === id); return q && arr.includes(q.topic); });
       saveSettings(); renderSetup();
     });
 
@@ -113,21 +145,15 @@
 
     $('#hintToggle .sw').setAttribute('aria-checked', String(H.settings.hint));
 
-    // 범위 요약
-    const subjNames = H.settings.subjects.map(k => GB.Bank.subjectShort(k));
-    const sum = $('#rangeSummary');
-    if (H.settings.picks.length) sum.textContent = `직접 고른 ${H.settings.picks.length}문항`;
-    else if (H.settings.units.length) sum.textContent = H.settings.units.slice(0, 3).join(' · ') + (H.settings.units.length > 3 ? ` 외 ${H.settings.units.length - 3}` : '');
-    else if (H.settings.subjects.length === GB.Bank.state.subjects.length) sum.textContent = '6과목 전체';
-    else sum.textContent = subjNames.join(' · ');
     const pool = poolCount();
-    const take = H.settings.picks.length ? Math.min(H.settings.picks.length, H.settings.picks.length) : H.settings.count;
+    const take = H.settings.picks.length ? H.settings.picks.length : H.settings.count;
+    $('#rangeSummary').textContent = summaryText();
     $('#rangeCount').textContent = `${pool}문항`;
     $('#condCount').textContent = pool;
     $('#condPick').textContent = take;
     $('#condList').innerHTML = [
       H.settings.target === 'c' ? '전교인 공통' : GB.TLABEL[H.settings.target] + ' + 공통',
-      H.settings.subjects.length === GB.Bank.state.subjects.length ? '6과목 전체' : subjNames.join(' · '),
+      summaryText(),
       `난이도 ${H.settings.level === '전체' ? '전체' : GB.LVLABEL[H.settings.level]}`,
       `힌트 ${H.settings.hint ? '허용 (−2점)' : '없음'}`
     ].map(x => `<li>${esc(x)}</li>`).join('');
@@ -140,59 +166,74 @@
   }
 
   /* ---------- 범위 화면 ---------- */
-  let rangeTab = 'subject';
-  const allUnits = () => H.settings.subjects.reduce((a, sk) => a.concat(GB.Bank.units(sk).map(u => u.name)), []);
   function renderRange() {
-    $$('[data-range-tab]').forEach(b => b.classList.toggle('on', b.dataset.rangeTab === rangeTab));
-    $('#tree').hidden = rangeTab !== 'subject';
-    $('#pickPane').hidden = rangeTab !== 'pick';
+    $$('[data-range-tab]').forEach(b => b.classList.toggle('on', b.dataset.rangeTab === H.rangeTab));
+    $('#tree').hidden = H.rangeTab !== 'subject';
+    $('#pickPane').hidden = H.rangeTab !== 'pick';
 
-    if (rangeTab === 'subject') {
+    if (H.rangeTab === 'subject') {
       const s = H.settings;
-      const html = s.subjects.map(k => {
-        const units = GB.Bank.units(k);
-        const sel = units.filter(u => !s.units.length || s.units.includes(u.name));
-        const n = GB.Bank.filter({ subjects: [k], units: s.units, level: s.level, target: s.target }).length;
+      const html = s.topics.map(k => {
+        const items = GB.Bank.units(k);
+        const bible = GB.Bank.isBible(k);
+        const chosen = s.off ? []
+          : bible ? (s.books.length ? items.filter(x => s.books.includes(x.name)) : items)
+            : (s.units.length ? items.filter(x => s.units.includes(x.name)) : items);
+        const n = GB.Bank.filter({ topics: [k], books: s.books, units: s.units, off: s.off, level: s.level, target: s.target }).length;
+        const totalN = GB.Bank.filter({ topics: [k], level: s.level, target: s.target }).length;
         const open = H.rangeOpen.has(k);
-        const allOn = sel.length === units.length;
-        const rows = units.map(u => {
-          const on = !s.units.length || s.units.includes(u.name);
-          return `<button class="brow ${on ? 'on' : ''}" data-unit="${esc(u.name)}" data-s="${k}">
-            <span class="bx"><svg><use href="#i-check"/></svg></span>${esc(u.name)}<em>· ${u.n}</em></button>`;
+        const allOn = items.length && chosen.length === items.length;
+        const rows = items.map(it => {
+          const on = chosen.some(x => x.name === it.name);
+          return `<button class="brow ${on ? 'on' : ''}" data-item="${esc(it.name)}" data-topic="${k}">
+            <span class="bx"><svg><use href="#i-check"/></svg></span>${esc(it.name)}<em>· ${it.n}</em></button>`;
         }).join('');
         return `<div class="tgroup">
-          <div class="trow test ${allOn ? 'on' : (sel.length ? 'part' : '')} ${open ? 'open' : ''}" data-s="${k}">
+          <div class="trow test ${allOn ? 'on' : (chosen.length ? 'part' : '')} ${open ? 'open' : ''}" data-topic="${k}">
             <span class="tbox" data-select="1"><svg><use href="#i-check"/></svg></span>
-            <b data-select="1">${esc(GB.Bank.subjectLabel(k))}</b>
-            <span class="tmeta">${units.length}단원 · ${n}문항</span>
-            <span class="tcount">${sel.length}/${units.length}</span>
+            <b data-select="1">${esc(GB.Bank.topicLabel(k))}</b>
+            <span class="tmeta">${items.length}${bible ? '권' : '단원'} · ${totalN}문항${n !== totalN ? ` (선택 ${n})` : ''}</span>
+            <span class="tcount">${chosen.length}/${items.length}</span>
             <span class="ttoggle" data-open="1">${open ? '접기' : '펼치기'} <svg><use href="#i-down"/></svg></span>
           </div>
           <div class="tbooks ${open ? 'open' : ''}">${rows}</div>
         </div>`;
       }).join('');
-      $('#tree').innerHTML = `<button class="trow top on"><span class="tbox"><svg><use href="#i-check"/></svg></span><b>${s.subjects.length === GB.Bank.state.subjects.length ? '6과목 전체' : '선택한 과목'}</b><span class="tmeta">${poolCount()}문항</span><span class="tstate">선택됨</span></button>` + html;
+      $('#tree').innerHTML = `<button class="trow top on"><span class="tbox"><svg><use href="#i-check"/></svg></span><b>${s.topics.length === GB.Bank.state.topics.length ? '6주제 전체' : '선택한 주제'}</b><span class="tmeta">${poolCount()}문항</span><span class="tstate">선택됨</span></button>` + html;
 
-      $$('#tree [data-unit]').forEach(b => b.onclick = () => {
-        const name = b.dataset.unit;
-        const allUnitsOf = () => H.settings.subjects.reduce((a, sk) => a.concat(GB.Bank.units(sk).map(u => u.name)), []);
-        let cur = H.settings.units.length ? H.settings.units.slice() : allUnitsOf();
-        if (cur.includes(name)) cur = cur.filter(u => u !== name); else cur.push(name);
-        // 전체 단원이 선택되면 '전체'로 되돌린다
-        const allSelected = H.settings.subjects.every(sk => GB.Bank.units(sk).every(u => cur.includes(u.name)));
-        H.settings.units = allSelected ? [] : cur;
+      const allBooks = () => s.topics.filter(k => GB.Bank.isBible(k)).reduce((a, k) => a.concat(GB.Bank.units(k).map(u => u.name)), []);
+      const allUnits = () => s.topics.filter(k => !GB.Bank.isBible(k)).reduce((a, k) => a.concat(GB.Bank.units(k).map(u => u.name)), []);
+      $$('#tree [data-item]').forEach(b => b.onclick = () => {
+        const name = b.dataset.item, k = b.dataset.topic, bible = GB.Bank.isBible(k);
+        const wasOff = H.settings.off;
+        H.settings.off = false;
+        let cur = bible
+          ? (H.settings.books.length ? H.settings.books.slice() : (wasOff ? [] : allBooks()))
+          : (H.settings.units.length ? H.settings.units.slice() : (wasOff ? [] : allUnits()));
+        if (cur.includes(name)) cur = cur.filter(x => x !== name); else cur.push(name);
+        const every = bible
+          ? allBooks().every(x => cur.includes(x))
+          : allUnits().every(x => cur.includes(x));
+        if (bible) H.settings.books = every ? [] : cur;
+        else H.settings.units = every ? [] : cur;
         saveSettings(); renderRange();
       });
       $$('#tree .trow.test').forEach(row => {
-        const k = row.dataset.s;
+        const k = row.dataset.topic, bible = GB.Bank.isBible(k);
         row.querySelectorAll('[data-select]').forEach(el => el.onclick = e => {
           e.stopPropagation();
-          const units = GB.Bank.units(k).map(u => u.name);
-          let cur = H.settings.units.length ? H.settings.units.slice() : allUnits();
-          const allOn = units.every(u => cur.includes(u));
-          cur = allOn ? cur.filter(u => !units.includes(u)) : Array.from(new Set(cur.concat(units)));
-          const allSelected = H.settings.subjects.every(sk => GB.Bank.units(sk).every(u => cur.includes(u.name)));
-          H.settings.units = allSelected ? [] : cur;
+          const names = GB.Bank.units(k).map(u => u.name);
+          const kindAll = bible
+            ? H.settings.topics.filter(t => GB.Bank.isBible(t)).reduce((a, t) => a.concat(GB.Bank.units(t).map(u => u.name)), [])
+            : H.settings.topics.filter(t => !GB.Bank.isBible(t)).reduce((a, t) => a.concat(GB.Bank.units(t).map(u => u.name)), []);
+          H.settings.off = false;
+          const base = bible ? H.settings.books : H.settings.units;
+          let cur = base.length ? base.slice() : kindAll.slice();
+          const allOn = names.every(x => cur.includes(x));
+          cur = allOn ? cur.filter(x => names.indexOf(x) < 0) : Array.from(new Set(cur.concat(names)));
+          const every = kindAll.every(x => cur.includes(x));
+          if (bible) H.settings.books = every ? [] : cur;
+          else H.settings.units = every ? [] : cur;
           saveSettings(); renderRange();
         });
         row.querySelectorAll('[data-open]').forEach(el => el.onclick = e => {
@@ -206,14 +247,12 @@
     }
 
     const sel = H.settings;
-    const n = GB.Bank.filter({ subjects: sel.subjects, units: sel.units, level: sel.level, target: sel.target, ids: sel.picks }).length;
-    $('#selSummary').textContent = sel.picks.length ? `직접 고른 ${sel.picks.length}문항`
-      : sel.units.length ? sel.units.slice(0, 2).join(' · ') + (sel.units.length > 2 ? ` 외 ${sel.units.length - 2}단원` : '')
-        : sel.subjects.length === GB.Bank.state.subjects.length ? '6과목 전체' : sel.subjects.map(k => GB.Bank.subjectShort(k)).join(' · ');
-    $('#selChips').innerHTML = (sel.picks.length
-      ? [`직접 선택 ${sel.picks.length}문항`]
-      : sel.units.length ? sel.units.slice(0, 6) : sel.subjects.map(k => GB.Bank.subjectLabel(k))
-    ).map(t => `<span class="c">${esc(t)}</span>`).join('');
+    const n = GB.Bank.filter({ topics: sel.topics, books: sel.books, units: sel.units, off: sel.off, level: sel.level, target: sel.target, ids: sel.picks }).length;
+    $('#selSummary').textContent = summaryText();
+    const chips = sel.picks.length ? [`직접 선택 ${sel.picks.length}문항`]
+      : (sel.books.concat(sel.units)).length ? sel.books.concat(sel.units).slice(0, 6)
+        : sel.topics.map(k => GB.Bank.topicLabel(k));
+    $('#selChips').innerHTML = chips.map(t => `<span class="c">${esc(t)}</span>`).join('');
     $('#selCount').textContent = n;
     const need = sel.picks.length ? sel.picks.length : sel.count;
     const short = n < need;
@@ -221,21 +260,21 @@
     if (short) $('#rangeWarn').querySelector('b').textContent = `문항이 부족합니다 (${n}문항 / ${need}문항 필요)`;
     $('#selNote').textContent = sel.picks.length ? '직접 고른 문항으로 출제합니다'
       : `${GB.TLABEL[sel.target]} 기준 · ${short ? '문항이 모자랍니다' : `${sel.count}문항을 낼 수 있습니다`}`;
-    $('#selTargets').innerHTML = GB.Bank.state.subjects.map(s => {
-      const c = GB.Bank.filter({ subjects: [s.k], units: sel.units, level: sel.level, target: sel.target }).length;
-      return `<div><span>${esc(s.short)}</span><b class="${c ? '' : 'zero'}">${c}</b></div>`;
+    $('#selTargets').innerHTML = GB.Bank.state.topics.map(t => {
+      const c = GB.Bank.filter({ topics: [t.k], books: sel.books, units: sel.units, off: sel.off, level: sel.level, target: sel.target }).length;
+      return `<div><span>${esc(t.short)}</span><b class="${c ? '' : 'zero'}">${c}</b></div>`;
     }).join('');
     $('#pickCount').textContent = `${sel.picks.length}문항 선택`;
   }
 
   function renderPick() {
     const q = ($('#pickSearch').value || '').trim();
-    const list = GB.Bank.filter({ subjects: H.settings.subjects, units: H.settings.units, level: H.settings.level, target: H.settings.target })
-      .filter(x => !q || (x.q + ' ' + x.u + ' ' + (x.r || '')).includes(q));
+    const list = GB.Bank.filter({ topics: H.settings.topics, books: H.settings.books, units: H.settings.units, off: H.settings.off, level: H.settings.level, target: H.settings.target })
+      .filter(x => !q || (x.q + ' ' + (x.book || '') + ' ' + (x.unit || '') + ' ' + (x.r || '')).includes(q));
     $('#qpick').innerHTML = list.slice(0, 300).map(x => `
       <button class="qp ${H.settings.picks.includes(x.id) ? 'on' : ''}" data-id="${x.id}">
         <span class="bx"><svg><use href="#i-check"/></svg></span>
-        <span class="t">${esc(x.u)}</span>
+        <span class="t">${esc(x.book || x.unit || '')}</span>
         <span class="t">${esc(x.q)}</span>
         <span class="lv">${x.lv}</span>
       </button>`).join('') || '<p class="who-empty">조건에 맞는 문항이 없습니다</p>';
@@ -248,10 +287,16 @@
   }
   $('#pickSearch').addEventListener('input', () => renderPick());
   $('#pickClear').onclick = () => { H.settings.picks = []; saveSettings(); renderRange(); };
-  $$('[data-range-tab]').forEach(b => b.onclick = () => { rangeTab = b.dataset.rangeTab; renderRange(); });
+  $$('[data-range-tab]').forEach(b => b.onclick = () => { H.rangeTab = b.dataset.rangeTab; renderRange(); });
 
-  $('#selAll').onclick = () => { H.settings.units = []; H.settings.picks = []; saveSettings(); renderRange(); };
-  $('#selNone').onclick = () => { H.settings.picks = []; H.settings.units = GB.Bank.all().map(q => q.u); saveSettings(); renderRange(); };
+  $('#selAll').onclick = () => { H.settings.books = []; H.settings.units = []; H.settings.off = false; H.settings.picks = []; saveSettings(); renderRange(); };
+  $('#selNone').onclick = () => {
+    H.settings.picks = [];
+    H.settings.books = [];
+    H.settings.units = [];
+    H.settings.off = true;
+    saveSettings(); renderRange();
+  };
   $('#rangeBack').onclick = () => show(2);
   $('#rangeBtn').onclick = () => show(8);
   $('#applyRange').onclick = () => { show(2); toast('출제 범위를 적용했습니다'); };
@@ -271,7 +316,7 @@
 
     $('#loading').hidden = false;
     try {
-      const questions = GB.Bank.draw({ subjects: s.subjects, units: s.units, level: s.level, target: s.target, ids: s.picks, count: need });
+      const questions = GB.Bank.draw({ topics: s.topics, books: s.books, units: s.units, off: s.off, level: s.level, target: s.target, ids: s.picks, count: need });
       let code = H.code || newCode(), tries = 0, room = null;
       while (!room && tries < 8) {
         const candidate = {
@@ -285,7 +330,8 @@
           hint: s.hint,
           target: s.target,
           level: s.level,
-          subjects: s.subjects,
+          topics: s.topics,
+          books: s.books,
           units: s.units,
           picks: s.picks,
           questions: questions,
@@ -402,7 +448,7 @@
     $('#quizTitle').textContent = R.title;
     $('#quizCode').textContent = H.code;
     $('#qProg').textContent = `${R.qIndex + 1} / ${R.count} 문제`;
-    $('#qBadge').textContent = `${q.u} · ${GB.LVLABEL[q.lv] || '보통'}`;
+    $('#qBadge').textContent = `${q.book || q.unit || ''} · ${GB.LVLABEL[q.lv] || '보통'}`;
     $('#qNo').textContent = `${R.qIndex + 1}번 문제`;
     $('#qText').textContent = q.q;
     $('#qBar').style.width = `${(R.qIndex + 1) / R.count * 100}%`;
@@ -532,7 +578,7 @@
     $('#fbTitleBrand').textContent = R.title;
     $('#fbCode').textContent = H.code;
     $('#fProg').textContent = `${R.qIndex + 1} / ${R.count} 문제`;
-    $('#fBadge').textContent = `${q.u} · ${GB.LVLABEL[q.lv] || '보통'}`;
+    $('#fBadge').textContent = `${q.book || q.unit || ''} · ${GB.LVLABEL[q.lv] || '보통'}`;
     $('#fbAnswerNo').textContent = q.a + 1;
     $('#fbQuestion').textContent = q.q;
     $('#fbRef').textContent = q.r || '';
@@ -616,7 +662,7 @@
     rows.push(['문제', '단원', '난이도', '정답', '정답률']);
     R.questions.forEach((q, i) => {
       const ok = H.players.filter(p => p.answers && p.answers[i] && p.answers[i].ok).length;
-      rows.push([q.q, q.u, q.lv, `${q.a + 1}번 ${q.o[q.a]}`, H.players.length ? Math.round(ok / H.players.length * 100) + '%' : '-']);
+      rows.push([q.q, q.book || q.unit || '', q.lv, `${q.a + 1}번 ${q.o[q.a]}`, H.players.length ? Math.round(ok / H.players.length * 100) + '%' : '-']);
     });
     GB.downloadCSV(`성경골든벨-결과-${H.code}-${new Date().toISOString().slice(0, 10)}.csv`, rows);
     toast('결과를 엑셀(CSV)로 저장했습니다');
@@ -625,114 +671,291 @@
   $('#saveBtn2').onclick = saveResult;
   $('#againBtn').onclick = () => { H.room = null; H.code = newCode(); show(2); };
 
-  /* ---------- 관리자 ---------- */
+  /* ---------- 문제 관리 ---------- */
+  const A = { editing: '' };
+
+  function topicSelectHtml() {
+    return GB.Bank.state.topics.map(t => `<option value="${t.k}">${esc(t.label)}</option>`).join('');
+  }
+  function currentFormTopic() { return $('#fTopic').value || GB.Bank.state.topics[0].k; }
+
+  function syncTopicFields(keep) {
+    const t = currentFormTopic();
+    const bible = GB.Bank.isBible(t);
+    $('#bookWrap').hidden = !bible;
+    $('#unitWrap').hidden = bible;
+    if (bible) {
+      const books = GB.Bank.units(t).map(u => u.name);
+      const cur = keep || $('#fBook').value;
+      $('#fBook').innerHTML = books.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      if (cur && books.indexOf(cur) >= 0) $('#fBook').value = cur;
+    }
+  }
+
   function renderAdmin() {
-    const sel = $('#fSubject');
-    if (!sel.options.length) sel.innerHTML = GB.Bank.state.subjects.map(s => `<option value="${s.k}">${esc(s.label)}</option>`).join('');
+    const ts = $('#fTopic');
+    if (!ts.options.length) { ts.innerHTML = topicSelectHtml(); }
+    syncTopicFields();
+
     const total = GB.Bank.all().length;
     $('#bankTotal').textContent = `${total}문항`;
-    $('#bankFilters').innerHTML = [['all', '전체', total]].concat(
-      GB.Bank.state.subjects.map(s => [s.k, s.short, GB.Bank.all().filter(q => q.s === s.k).length])
-    ).concat([['custom', '직접 등록', GB.Bank.state.custom.length]]).map(([k, label, n]) =>
-      `<button class="bf ${H.adminFilter === k ? 'on' : ''}" data-f="${k}">${esc(label)}<b>${n}</b></button>`).join('');
+    const counts = GB.Bank.countBy();
+    $('#bankFilters').innerHTML = [['all', '전체', total]]
+      .concat(GB.Bank.state.topics.map(t => [t.k, t.short, counts[t.k] || 0]))
+      .concat([['custom', '직접 등록', GB.Bank.state.custom.length]])
+      .map(([k, label, n]) => `<button class="bf ${H.adminFilter === k ? 'on' : ''}" data-f="${k}">${esc(label)}<b>${n}</b></button>`).join('');
     $$('#bankFilters .bf').forEach(b => b.onclick = () => { H.adminFilter = b.dataset.f; H.adminPage = 1; renderAdmin(); });
 
     const q = H.adminSearch.trim();
-    let list = GB.Bank.all().filter(x =>
-      (H.adminFilter === 'all' || (H.adminFilter === 'custom' ? x.custom : x.s === H.adminFilter)) &&
-      (!q || (x.q + ' ' + x.u + ' ' + (x.r || '')).includes(q)));
+    const list = GB.Bank.all().filter(x =>
+      (H.adminFilter === 'all' || (H.adminFilter === 'custom' ? x.custom : x.topic === H.adminFilter)) &&
+      (!q || (x.q + ' ' + (x.book || '') + ' ' + (x.unit || '') + ' ' + (x.r || '')).includes(q)));
     const per = 20, pages = Math.max(1, Math.ceil(list.length / per));
     H.adminPage = Math.min(H.adminPage, pages);
     const page = list.slice((H.adminPage - 1) * per, H.adminPage * per);
-    $('#bankTable').innerHTML = `<div class="qrow hd"><span>번호</span><span>과목</span><span>범위</span><span>난이도</span><span>문제</span><span>출처</span><span></span></div>` +
+    $('#bankTable').innerHTML = `<div class="qrow hd"><span>번호</span><span>주제</span><span>범위</span><span>난이도</span><span>문제</span><span>출처</span><span></span></div>` +
       page.map(x => `<div class="qrow ${x.custom ? 'custom' : ''}">
-        <span class="no">${x.custom ? 'NEW' : esc(x.id.replace(/^[a-z]+/, ''))}</span>
-        <span><span class="tg c">${esc(GB.Bank.subjectShort(x.s))}</span></span>
-        <span class="bk">${esc(x.u)}</span>
+        <span class="no">${x.custom ? 'MY' : esc(String(x.id).replace(/^[a-z]+/, ''))}</span>
+        <span><span class="tg c">${esc(GB.Bank.topicShort(x.topic))}</span></span>
+        <span class="bk">${esc(x.book || x.unit || '')}</span>
         <span class="df">${esc(x.lv)}</span>
         <span class="qq" title="${esc(x.q)}">${esc(x.q)}</span>
-        <span class="src">${esc((x.src || '').slice(0, 14))}</span>
-        <span class="row-acts">${x.custom ? `<button data-del="${x.id}" class="del"><svg><use href="#i-trash"/></svg></button>` : ''}</span>
+        <span class="src">${esc((x.src || '').slice(0, 16))}</span>
+        <span class="row-acts">${x.custom ? `
+          <button data-edit="${x.id}" title="수정"><svg><use href="#i-edit"/></svg></button>
+          <button data-del="${x.id}" class="del" title="삭제"><svg><use href="#i-trash"/></svg></button>` : ''}</span>
       </div>`).join('') || '<p class="who-empty">조건에 맞는 문항이 없습니다</p>';
     $('#bankFoot').textContent = `${list.length}문항 중 ${Math.min((H.adminPage - 1) * per + 1, list.length)}–${Math.min(H.adminPage * per, list.length)}`;
     $('#bankPage').textContent = H.adminPage;
-    $$('#bankTable [data-del]').forEach(b => b.onclick = async () => {
-      if (!confirm('이 문항을 지울까요?')) return;
-      const id = b.dataset.del;
-      const next = GB.Bank.state.custom.filter(x => x.id !== id);
-      GB.Bank.saveLocal(next);
-      try { await GB.Sync.saveCustom(next); } catch (e) { }
-      GB.Bank.state.custom = next;
-      toast('문항을 지웠습니다'); renderAdmin();
-    });
-    $('#bankPage').parentElement.querySelectorAll('i')[0].onclick = () => { if (H.adminPage > 1) { H.adminPage--; renderAdmin(); } };
-    $('#bankPage').parentElement.querySelectorAll('i')[1].onclick = () => { if (H.adminPage < pages) { H.adminPage++; renderAdmin(); } };
-  }
-  $('#bankSearch').addEventListener('input', e => { H.adminSearch = e.target.value; H.adminPage = 1; renderAdmin(); });
+    const pager = $('#bankPage').parentElement.querySelectorAll('i');
+    pager[0].onclick = () => { if (H.adminPage > 1) { H.adminPage--; renderAdmin(); } };
+    pager[1].onclick = () => { if (H.adminPage < pages) { H.adminPage++; renderAdmin(); } };
 
-  async function addQuestion() {
-    const s = $('#fSubject').value;
+    $$('#bankTable [data-del]').forEach(b => b.onclick = () => deleteCustom(b.dataset.del));
+    $$('#bankTable [data-edit]').forEach(b => b.onclick = () => startEdit(b.dataset.edit));
+  }
+
+  $('#fTopic').addEventListener('change', () => syncTopicFields());
+  $('#newQ').onclick = () => resetForm();
+
+  function resetForm() {
+    A.editing = '';
+    $('#formTitle').textContent = '새 문항 등록';
+    $('#delQ').hidden = true;
+    $('#fId').value = '';
+    ['#fQ', '#fO1', '#fO2', '#fO3', '#fO4', '#fExplain', '#fRef', '#fSrc'].forEach(x => $(x).value = '');
+    $('#fAnswer').value = '0';
+    $('#adminSaved').textContent = '';
+  }
+
+  function startEdit(id) {
+    const q = GB.Bank.state.custom.find(x => x.id === id);
+    if (!q) return;
+    A.editing = id;
+    $('#formTitle').textContent = '문항 수정';
+    $('#delQ').hidden = false;
+    $('#fId').value = id;
+    $('#fTopic').value = q.topic;
+    syncTopicFields(q.book);
+    if (q.book) $('#fBook').value = q.book;
+    $('#fUnit').value = q.unit || '';
+    $('#fLevel').value = q.lv || '중';
+    $('#fQ').value = q.q;
+    ['#fO1', '#fO2', '#fO3', '#fO4'].forEach((sel, i) => $(sel).value = q.o[i] || '');
+    $('#fAnswer').value = String(q.a || 0);
+    $('#fRef').value = q.r || '';
+    $('#fSrc').value = q.src || '';
+    $('#fExplain').value = q.e || '';
+    $('#adminSaved').textContent = '수정 중: ' + q.q.slice(0, 16) + '…';
+    $('#fQ').focus();
+  }
+
+  async function persist(next, addedCount) {
+    GB.Bank.saveLocal(next);
+    try { await GB.Sync.saveCustom(next); } catch (e) { console.warn(e); }
+    GB.Bank.state.custom = next;
+    if (addedCount && H.room && H.room.state === 'lobby') {
+      const extra = next.slice(-addedCount).map(GB.shuffleOptions);
+      const qs = H.room.questions.concat(extra);
+      try { await GB.Sync.updateRoom(H.code, { questions: qs, count: qs.length }); } catch (e) { }
+      return extra.length;
+    }
+    return 0;
+  }
+
+  async function saveQuestion() {
     const q = $('#fQ').value.trim();
     const o = ['#fO1', '#fO2', '#fO3', '#fO4'].map(x => $(x).value.trim());
-    const a = +$('#fAnswer').value;
-    const u = $('#fUnit').value.trim() || '직접 등록';
+    const t = currentFormTopic();
+    const bible = GB.Bank.isBible(t);
+    const book = bible ? $('#fBook').value : '';
+    const unit = bible ? '' : ($('#fUnit').value.trim() || '미분류');
     if (!q) { toast('문제를 입력해 주세요', 'error'); return; }
     if (o.some(x => !x)) { toast('보기 4개를 모두 입력해 주세요', 'error'); return; }
     const item = {
-      id: 'cus' + Date.now().toString(36), s, u, lv: $('#fLevel').value, q, o, a,
-      e: $('#fExplain').value.trim(), r: $('#fRef').value.trim(), src: '직접 등록', tgt: 'c'
+      id: A.editing || ('cus' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4)),
+      topic: t, book: bible ? book : null, unit: bible ? null : unit,
+      lv: $('#fLevel').value, q: q, o: o, a: +$('#fAnswer').value,
+      e: $('#fExplain').value.trim(), r: $('#fRef').value.trim(),
+      src: $('#fSrc').value.trim() || '직접 등록', tgt: 'c'
     };
-    const next = GB.Bank.state.custom.concat([item]);
-    try {
-      GB.Bank.saveLocal(next);
-      try { await GB.Sync.saveCustom(next); } catch (e) { console.warn(e); }
-      GB.Bank.state.custom = next;
-      let inRoom = false;
-      if (H.room && H.room.state === 'lobby') {
-        const qs = H.room.questions.concat([GB.shuffleOptions(item)]);
-        await GB.Sync.updateRoom(H.code, { questions: qs, count: qs.length });
-        inRoom = true;
-      }
-      toast(inRoom ? '문항을 저장했습니다 · 지금 방에 바로 더했습니다' : '문항을 저장했습니다 · 다음 방부터 출제 대상입니다');
-      $('#adminSaved').textContent = `방금 저장: ${q.slice(0, 18)}…`;
-      ['#fQ', '#fO1', '#fO2', '#fO3', '#fO4', '#fExplain', '#fRef'].forEach(x => $(x).value = '');
-      renderAdmin();
-    } catch (e) {
-      toast('저장하지 못했습니다: ' + (e.message || e), 'error');
+    let next;
+    if (A.editing) {
+      next = GB.Bank.state.custom.map(x => x.id === A.editing ? item : x);
+    } else {
+      next = GB.Bank.state.custom.concat([item]);
     }
+    const added = await persist(next, A.editing ? 0 : 1);
+    toast(A.editing ? '문항을 수정했습니다' : (added ? '문항을 저장하고 지금 방에 더했습니다' : '문항을 저장했습니다'));
+    $('#adminSaved').textContent = (A.editing ? '수정: ' : '저장: ') + q.slice(0, 18) + '…';
+    resetForm();
+    renderAdmin();
   }
-  $('#addQ').onclick = addQuestion;
-  $('#clearForm').onclick = () => ['#fQ', '#fO1', '#fO2', '#fO3', '#fO4', '#fExplain', '#fRef', '#fUnit'].forEach(x => $(x).value = '');
-  document.addEventListener('keydown', e => {
-    if (H.screen === 9 && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addQuestion(); }
-  });
+  $('#saveQ').onclick = saveQuestion;
 
-  /* CSV 업로드 */
+  async function deleteCustom(id) {
+    if (!confirm('이 문항을 지울까요? 되돌릴 수 없습니다.')) return;
+    const next = GB.Bank.state.custom.filter(x => x.id !== id);
+    await persist(next, 0);
+    if (A.editing === id) resetForm();
+    toast('문항을 지웠습니다');
+    renderAdmin();
+  }
+  $('#delQ').onclick = () => { if (A.editing) deleteCustom(A.editing); };
+
+  /* ---------- 여러 문항 붙여넣기 ---------- */
+  function circled(ch) { return '①②③④'.indexOf(ch); }
+
+  function parseBulk(text) {
+    const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+    const out = [];
+    let skipped = 0;
+    blocks.forEach(block => {
+      const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      // 한 줄 형식: 문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답 | 해설 | 성구
+      if (lines.length === 1 && lines[0].split('|').length >= 6) {
+        const p = lines[0].split('|').map(x => x.trim());
+        const aNum = parseInt(p[5], 10);
+        if (!p[0] || !p[1] || !p[2] || !p[3] || !p[4] || !(aNum >= 1 && aNum <= 4)) { skipped++; return; }
+        out.push({ q: p[0], o: [p[1], p[2], p[3], p[4]], a: aNum - 1, e: p[6] || '', r: p[7] || '' });
+        return;
+      }
+      const item = { q: '', o: [], a: -1, e: '', r: '' };
+      let field = 'q';
+      lines.forEach(line => {
+        let m;
+        if ((m = line.match(/^[①②③④]\s*(.+)$/))) { item.o.push(m[1].trim()); field = 'o'; return; }
+        if ((m = line.match(/^[1-4][).]\s*(.+)$/)) || (m = line.match(/^보기\s*[1-4]\s*[:.)]\s*(.+)$/))) { item.o.push(m[1].trim()); field = 'o'; return; }
+        if ((m = line.match(/^정답\s*[:：]?\s*([1-4①-④])/))) { const c = circled(m[1]); item.a = c >= 0 ? c : (+m[1] - 1); field = 'a'; return; }
+        if ((m = line.match(/^해설\s*[:：]?\s*(.*)$/))) { item.e = m[1] || ''; field = 'e'; return; }
+        if ((m = line.match(/^(성구|성경구절|근거)\s*[:：]?\s*(.*)$/))) { item.r = m[2] || ''; field = 'r'; return; }
+        if (!item.q) { item.q = line; field = 'q'; return; }
+        // 이어지는 줄은 마지막 항목에 붙인다
+        if (field === 'e') item.e += ' ' + line;
+        else if (field === 'r') item.r += ' ' + line;
+        else if (field === 'o' && item.o.length) item.o[item.o.length - 1] += ' ' + line;
+        else item.q += ' ' + line;
+      });
+      // 문제 끝에 붙은 정답 표시(②) 처리
+      if (item.a < 0) {
+        const m = item.q.match(/([①②③④])\s*$/);
+        if (m) { item.a = circled(m[1]); item.q = item.q.replace(/\s*[①②③④]\s*$/, '').trim(); }
+      }
+      if (!item.q || item.o.length < 2 || item.a < 0 || item.a > 3) { skipped++; return; }
+      while (item.o.length < 4) item.o.push('—');
+      out.push(item);
+    });
+    return { items: out, skipped };
+  }
+
+  async function addBulk() {
+    const txt = $('#bulkText').value;
+    if (!txt.trim()) { toast('붙여넣은 문항이 없습니다', 'error'); return; }
+    const { items, skipped } = parseBulk(txt);
+    if (!items.length) { toast('읽을 수 있는 문항이 없습니다 · 형식을 확인해 주세요', 'error'); return; }
+    const t = currentFormTopic();
+    const bible = GB.Bank.isBible(t);
+    const book = bible ? $('#fBook').value : '';
+    const unit = bible ? '' : ($('#fUnit').value.trim() || '미분류');
+    const stamp = Date.now().toString(36);
+    const added = items.map((x, i) => ({
+      id: 'cus' + stamp + i, topic: t, book: bible ? book : null, unit: bible ? null : unit,
+      lv: $('#fLevel').value, q: x.q, o: x.o, a: x.a, e: x.e, r: x.r, src: '붙여넣기 등록', tgt: 'c'
+    }));
+    const next = GB.Bank.state.custom.concat(added);
+    const inRoom = await persist(next, added.length);
+    toast(`${added.length}문항을 등록했습니다${skipped ? ` (형식이 맞지 않아 건너뜀 ${skipped}건)` : ''}${inRoom ? ' · 지금 방에 더했습니다' : ''}`);
+    $('#bulkText').value = '';
+    renderAdmin();
+  }
+  $('#bulkAdd').onclick = addBulk;
+  $('#bulkClear').onclick = () => { $('#bulkText').value = ''; };
+
+  /* ---------- CSV · 내보내기 ---------- */
+  const CSV_HEAD = ['문제', '보기1', '보기2', '보기3', '보기4', '정답번호', '해설', '성경구절', '주제', '성경책', '단원', '난이도'];
+
+  function csvRowsOf(list) {
+    return [CSV_HEAD].concat(list.map(x => [
+      x.q, x.o[0], x.o[1], x.o[2], x.o[3], (x.a || 0) + 1, x.e || '', x.r || '',
+      GB.Bank.topicShort(x.topic), x.book || '', x.unit || '', x.lv || '중'
+    ]));
+  }
+
+  $('#csvTemplate').onclick = () => {
+    GB.downloadCSV('성경골든벨-문제-양식.csv', [CSV_HEAD, ['예수님이 태어나신 곳은 어디입니까?', '베들레헴', '나사렛', '예루살렘', '갈릴리', '1', '예수께서는 유대 베들레헴에서 나셨습니다.', '마태복음 2:1', '구약', '', '마태복음', '중']]);
+    toast('CSV 양식을 내려받았습니다');
+  };
+  $('#expCsv').onclick = () => {
+    if (!GB.Bank.state.custom.length) { toast('내보낼 문항이 없습니다', 'error'); return; }
+    GB.downloadCSV(`성경골든벨-내문항-${new Date().toISOString().slice(0, 10)}.csv`, csvRowsOf(GB.Bank.state.custom));
+    toast('내 문항을 CSV로 내보냈습니다');
+  };
+  $('#expJson').onclick = () => {
+    if (!GB.Bank.state.custom.length) { toast('내보낼 문항이 없습니다', 'error'); return; }
+    const blob = new Blob([JSON.stringify({ version: 'custom', exportedAt: new Date().toISOString(), questions: GB.Bank.state.custom }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `성경골든벨-내문항-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('내 문항을 JSON으로 내보냈습니다');
+  };
+
   $('#csvUpload').onclick = () => $('#csvFile').click();
   $('#csvFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
     const text = await f.text();
     const rows = parseCSV(text);
     if (!rows.length) { toast('읽을 수 있는 줄이 없습니다', 'error'); return; }
-    let added = 0;
-    const next = GB.Bank.state.custom.slice();
-    rows.forEach(r => {
-      if (!r || r.length < 10) return;
-      if (/번호|문제/.test(r[0]) && /대상|과목/.test(r[1])) return; // 머리글
-      const subj = GB.Bank.state.subjects.find(s => s.label === r[1] || s.short === r[1] || s.k === r[1]);
-      const o = [r[5], r[6], r[7], r[8]].map(x => (x || '').trim());
-      const aNum = parseInt(r[9], 10);
-      if (!subj || !r[4] || o.some(x => !x) || !(aNum >= 1 && aNum <= 4)) return;
-      next.push({ id: 'cus' + Date.now().toString(36) + added, s: subj.k, u: r[2] || 'CSV', lv: r[3] || '중', q: r[4], o, a: aNum - 1, e: r[10] || '', r: r[11] || '', src: 'CSV 등록', tgt: 'c' });
-      added++;
+    const added = [];
+    const stamp = Date.now().toString(36);
+    rows.forEach((r, i) => {
+      if (i === 0 && /문제/.test(r[0] || '')) return;
+      if (!r || r.length < 6 || !r[0]) return;
+      const o = [r[1], r[2], r[3], r[4]].map(x => (x || '').trim());
+      const aNum = parseInt(r[5], 10);
+      if (o.some(x => !x) || !(aNum >= 1 && aNum <= 4)) return;
+      const tName = (r[8] || '').trim();
+      const topic = GB.Bank.state.topics.find(t => t.label === tName || t.short === tName || t.k === tName);
+      const topicKey = topic ? topic.k : currentFormTopic();
+      const bible = GB.Bank.isBible(topicKey);
+      added.push({
+        id: 'cus' + stamp + i, topic: topicKey,
+        book: bible ? ((r[9] || '').trim() || null) : null,
+        unit: bible ? null : ((r[10] || '').trim() || '미분류'),
+        lv: (r[11] || '중').trim() || '중', q: r[0].trim(), o: o, a: aNum - 1,
+        e: (r[6] || '').trim(), r: (r[7] || '').trim(), src: 'CSV 등록', tgt: 'c'
+      });
     });
-    if (!added) { toast('형식에 맞는 줄이 없습니다', 'error'); return; }
-    await GB.Sync.saveCustom(next);
-    GB.Bank.state.custom = next;
-    toast(`${added}문항을 더했습니다`);
+    if (!added.length) { toast('형식에 맞는 줄이 없습니다', 'error'); return; }
+    const next = GB.Bank.state.custom.concat(added);
+    const inRoom = await persist(next, added.length);
+    toast(`${added.length}문항을 더했습니다${inRoom ? ' · 지금 방에 더했습니다' : ''}`);
     renderAdmin();
     e.target.value = '';
   });
+
   function parseCSV(text) {
     const rows = []; let row = [], cur = '', q = false;
     for (let i = 0; i < text.length; i++) {
@@ -752,6 +975,11 @@
     if (cur || row.length) { row.push(cur); rows.push(row); }
     return rows.filter(r => r.some(x => x.trim()));
   }
+
+  $('#bankSearch').addEventListener('input', e => { H.adminSearch = e.target.value; H.adminPage = 1; renderAdmin(); });
+  document.addEventListener('keydown', e => {
+    if (H.screen === 9 && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveQuestion(); }
+  });
 
   /* ---------- 키보드 ---------- */
   document.addEventListener('keydown', e => {

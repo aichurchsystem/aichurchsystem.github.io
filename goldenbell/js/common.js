@@ -121,7 +121,11 @@ window.GB = window.GB || {};
   G.shuffleOptions = q => {
     const idx = q.o.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    return { id: q.id, s: q.s, u: q.u, lv: q.lv, q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a), e: q.e, r: q.r, src: q.src };
+    return {
+      id: q.id, topic: q.topic, book: q.book || null, unit: q.unit || null,
+      lv: q.lv || '중', q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a),
+      e: q.e || '', r: q.r || '', src: q.src || ''
+    };
   };
   G.shuffle = arr => {
     const a = arr.slice();
