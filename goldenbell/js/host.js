@@ -975,8 +975,9 @@
   $('#bulkAdd').onclick = addBulk;
   $('#bulkClear').onclick = () => { $('#bulkText').value = ''; };
 
-  /* ---------- CSV · 내보내기 ---------- */
+  /* ---------- 엑셀 · CSV · 내보내기 ---------- */
   const CSV_HEAD = ['문제', '보기1', '보기2', '보기3', '보기4', '정답번호', '해설', '성경구절', '주제', '성경책', '단원', '난이도', '복수정답'];
+  const TEMPLATE_EXAMPLE = ['[예시] 예수님이 태어나신 곳은 어디입니까?', '베들레헴', '나사렛', '예루살렘', '갈릴리', '1', '예수께서는 유대 베들레헴에서 나셨습니다.', '마태복음 2:1', '성경', '', '마태복음', '중', ''];
 
   function csvRowsOf(list) {
     return [CSV_HEAD].concat(list.map(x => [
@@ -986,8 +987,25 @@
     ]));
   }
 
+  /* 머리글 줄은 건너뛰고, ‘[예시]’로 시작하는 예시 줄도 건너뛴다 */
+  function isExampleRow(r) {
+    return /^\s*\[?예시/.test(String((r && r[0]) || ''));
+  }
+
+  $('#csvTemplateXlsx').onclick = () => {
+    if (!window.ExcelTemplate) { $('#csvTemplate').click(); return; }
+    ExcelTemplate.download('성경골든벨-문제-양식.xlsx', {
+      sheets: [{
+        name: '문제은행',
+        header: CSV_HEAD,
+        rows: [TEMPLATE_EXAMPLE],
+        widths: [46, 13, 13, 13, 13, 9, 34, 16, 10, 11, 12, 8, 9]
+      }]
+    });
+    toast('엑셀 양식을 내려받았습니다 (예시 줄은 지우고 쓰세요)');
+  };
   $('#csvTemplate').onclick = () => {
-    GB.downloadCSV('성경골든벨-문제-양식.csv', [CSV_HEAD, ['예수님이 태어나신 곳은 어디입니까?', '베들레헴', '나사렛', '예루살렘', '갈릴리', '1', '예수께서는 유대 베들레헴에서 나셨습니다.', '마태복음 2:1', '구약', '', '마태복음', '중']]);
+    GB.downloadCSV('성경골든벨-문제-양식.csv', [CSV_HEAD, TEMPLATE_EXAMPLE]);
     toast('CSV 양식을 내려받았습니다');
   };
   $('#expCsv').onclick = () => {
@@ -1009,13 +1027,20 @@
   $('#csvUpload').onclick = () => $('#csvFile').click();
   $('#csvFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    const text = await f.text();
-    const rows = parseCSV(text);
-    if (!rows.length) { toast('읽을 수 있는 줄이 없습니다', 'error'); return; }
-    const added = [];
+    let rows;
+    try {
+      rows = await readTableFile(f);
+    } catch (err) {
+      toast(err.message || '파일을 읽지 못했습니다', 'error');
+      e.target.value = '';
+      return;
+    }
+    if (!rows.length) { toast('읽을 수 있는 줄이 없습니다', 'error'); e.target.value = ''; return; }
+    const added = [], skippedExamples = [];
     const stamp = Date.now().toString(36);
     rows.forEach((r, i) => {
       if (i === 0 && /문제/.test(r[0] || '')) return;
+      if (isExampleRow(r)) { skippedExamples.push(i); return; }
       if (!r || r.length < 6 || !r[0]) return;
       const o = [r[1], r[2], r[3], r[4]].map(x => (x || '').trim());
       const aNum = parseInt(r[5], 10);
@@ -1034,13 +1059,34 @@
       const alt = String(r[12] || '').split(/[\s,;]+/).map(x => parseInt(x, 10) - 1).filter(i => i >= 0 && i < 4 && i !== aNum - 1);
       if (alt.length) added[added.length - 1].alt = alt;
     });
-    if (!added.length) { toast('형식에 맞는 줄이 없습니다', 'error'); return; }
+    if (!added.length) {
+      toast(skippedExamples.length ? '예시 줄만 있습니다. 예시를 지우고 실제 문항을 넣어 주세요' : '형식에 맞는 줄이 없습니다', 'error');
+      e.target.value = '';
+      return;
+    }
     const next = GB.Bank.state.custom.concat(added);
     const inRoom = await persist(next, added.length);
-    toast(`${added.length}문항을 더했습니다${inRoom ? ' · 지금 방에 더했습니다' : ''}`);
+    toast(`${added.length}문항을 더했습니다${skippedExamples.length ? ` (예시 ${skippedExamples.length}줄 건너뜀)` : ''}${inRoom ? ' · 지금 방에 더했습니다' : ''}`);
     renderAdmin();
     e.target.value = '';
   });
+
+  /* 파일 하나를 표(행 배열)로 — 엑셀(.xlsx/.xls)은 첫 시트, CSV는 그대로 */
+  async function readTableFile(f) {
+    const name = String(f.name || '').toLowerCase();
+    const isExcel = /\.(xlsx|xls)$/.test(name) || /sheet|excel/.test(String(f.type || '').toLowerCase());
+    if (!isExcel) return parseCSV(await f.text());
+    if (typeof XLSX === 'undefined') throw new Error('엑셀 읽기 부품을 불러오지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요');
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    if (!ws) throw new Error('읽을 시트가 없습니다');
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false });
+    return aoa.map(row => (row || []).map(v => {
+      if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+      return v == null ? '' : String(v).trim();
+    })).filter(row => row.some(x => x !== ''));
+  }
 
   function parseCSV(text) {
     const rows = []; let row = [], cur = '', q = false;

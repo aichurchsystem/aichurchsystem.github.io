@@ -502,12 +502,13 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
       <div class="panel up" style="padding:16px 22px">
         <div class="up-head">
           <span class="up-ico alt"><svg><use href="#i-upload"/></svg></span>
-          <div><b>CSV 파일로 등록</b><span>문제, 보기1~4, 정답번호(1~4), 해설, 성경구절, 주제, 성경책</span></div>
-          <button class="btn line sm" id="csvUpload">CSV 선택</button>
-          <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+          <div><b>엑셀·CSV 파일로 등록</b><span>엑셀(.xlsx) 그대로 · 문제, 보기1~4, 정답번호(1~4), 해설, 성경구절, 주제, 성경책</span></div>
+          <button class="btn line sm" id="csvUpload">엑셀·CSV 선택</button>
+          <input type="file" id="csvFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
         </div>
         <div class="admin-actions" style="margin-top:12px">
-          <button class="btn line sm" id="csvTemplate">CSV 양식 내려받기</button>
+          <button class="btn line sm" id="csvTemplateXlsx">양식 내려받기(엑셀)</button>
+          <button class="btn line sm" id="csvTemplate">CSV 양식</button>
           <button class="btn line sm" id="expCsv">내 문제 CSV 내보내기</button>
           <button class="btn line sm" id="expJson">내 문제 JSON 내보내기</button>
         </div>
@@ -677,7 +678,10 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 <script src="js/brand.js?v=20261206m"></script>
 <script src="js/pwa.js?v=20261206m"></script>
 <script src="js/sync.js?v=20261206m"></script>
+<script src="vendor/xlsx.full.min.js?v=20261206n"></script>
+<script src="vendor/excel-template.js?v=20261206n"></script>
 <script src="js/bank.js?v=20261206m"></script>
 <script src="js/host.js?v=20261206m"></script>
+
 </body>
 </html>

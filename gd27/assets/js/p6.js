@@ -338,8 +338,22 @@
     b.onclick = function () {
       var kind = b.dataset.dl;
       if (kind === 'template') {
+        if (!window.ExcelTemplate) {
+          UI.download('명단양식_' + ev.code + '.csv', UI.csv(Store.templateRows()), 'text/csv;charset=utf-8');
+          UI.toast('명단 양식을 내려받았습니다', 'ok');
+          return;
+        }
+        var cols = Object.keys(Store.templateRows()[0]);
+        var widths = cols.map(function (k) { return ({ '이름': 12, '직분': 10, '노회': 16, '교회': 18, '연락처': 16, '생년': 8, '성별': 6, '객실': 18 })[k] || 12; });
+        window.ExcelTemplate.download('명단양식_' + ev.code + '.xlsx', {
+          sheets: [{ name: '참가자명단', header: cols, rows: Store.templateRows().map(function (r) { return cols.map(function (k) { return r[k]; }); }), widths: widths }]
+        });
+        UI.toast('엑셀 양식을 내려받았습니다', 'ok');
+        return;
+      }
+      if (kind === 'templateCsv') {
         UI.download('명단양식_' + ev.code + '.csv', UI.csv(Store.templateRows()), 'text/csv;charset=utf-8');
-        UI.toast('명단 양식을 내려받았습니다', 'ok');
+        UI.toast('CSV 양식을 내려받았습니다', 'ok');
         return;
       }
       var rows = Store.rows(kind, ev);
@@ -374,6 +388,7 @@
       rows.forEach(function (r) {
         var name = pick(r, ['이름', '성명', 'name', 'Name']);
         if (!name) { skipped++; return; }
+        if (/예시/.test(pick(r, ['비고', '메모', 'note']))) { skipped++; return; }
         var phone = pick(r, ['연락처', '전화', '휴대폰', 'phone', 'Phone', '휴대폰번호']);
         if (phone && Store.find(ev, { phone: phone })) { dup++; return; }
         var res = Store.addParticipant({

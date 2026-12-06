@@ -4,7 +4,8 @@
    · 네트워크 우선, 실패하면 캐시
    · Firestore 실시간 통신(googleapis.com)은 절대 가로채지도 캐시하지도 않는다
    ============================================================ */
-const VER = '2026-12-06m';
+const VER = '2026-12-06n';
+
 const SHELL = [
   './', './index.html', './host.html', './play.html', './board.html', './guide.html',
   './manifest.webmanifest',
@@ -12,6 +13,7 @@ const SHELL = [
   './js/common.js', './js/fit.js', './js/credit.js', './js/brand.js', './js/pwa.js', './js/sync.js', './js/bank.js',
   './js/host.js', './js/play.js', './js/board.js',
   './vendor/firebase-app-compat.js', './vendor/firebase-firestore-compat.js', './vendor/qrcode.js',
+  './vendor/xlsx.full.min.js', './vendor/excel-template.js',
   './data/questions.json',
   './assets/gv-mark.png', './assets/bell.webp', './assets/bell-640.webp', './assets/fonts/Pretendard-sub.woff2', './assets/fonts/NotoSerifKR-sub.woff2',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-512-maskable.png',
