@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지난 주보 · 2026 · 글로벌비전교회</title>
+<meta name="description" content="글로벌비전교회 2026년 주보 전체 보기 — 주차별 예배순서·설교·교우소식·섬김기·담임목사 사역 스케줄">
+<meta name="theme-color" content="#0A2455">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="글로벌비전">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css?v=21">
+</head>
+<body class="ar-body">
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./" aria-label="글로벌비전교회 웹주보 첫 화면"><span>웹주보</span></a>
+    <nav class="bar-nav" aria-label="주보 메뉴">
+      <a href="./">이번 주</a>
+      <button type="button" id="installBtn">앱 설치</button>
+    </nav>
+  </div>
+</header>
+
+<section class="ar-hero">
+  <div class="ar-hero-in">
+    <p class="kicker"><b>지난 주보</b><span>2026 Archive</span></p>
+    <h1>2026년 주보 전체 보기</h1>
+    <p class="ar-sub" id="arSub">주보를 불러오는 중…</p>
+    <div class="ar-years" id="arYears" role="tablist" aria-label="연도"><button type="button" class="on" role="tab" aria-selected="true">2026</button></div>
+    <p class="ar-note">주보 자료실에 올린 그 주 주보를 그대로 옮겼습니다. 교회 내부용 자료이니 밖으로 공유하지 마세요.</p>
+  </div>
+</section>
+
+<div class="ar-tools">
+  <div class="ar-search">
+    <label for="q">찾기</label>
+    <input id="q" type="search" autocomplete="off" placeholder="날짜 · 주차 · 설교 제목 · 본문">
+  </div>
+  <div class="ar-sort" role="group" aria-label="정렬">
+    <button type="button" data-sort="desc" class="on">최신순</button>
+    <button type="button" data-sort="asc">오래된순</button>
+  </div>
+</div>
+
+<main class="sheet ar-sheet" id="arList">
+  <div class="loading">주보 목록을 불러오는 중…</div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <b>글로벌비전교회</b>
+    <p class="foot-motto">말씀으로 무장하고 무릎으로 승부하라</p>
+    <p class="foot-line">담임목사 박재용</p>
+    <p class="foot-info"><span>서울 광진구 구의강변로3가길 33 상가 2층</span><span>Tel. 02-429-1318</span></p>
+  </div>
+</footer>
+
+<!-- 지난 주보 보기 -->
+<section class="ar-view" id="view" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+  <div class="ar-view-bar">
+    <button type="button" id="vBack" class="v-back">← 목록</button>
+    <div class="v-step">
+      <button type="button" id="vPrev">‹ 이전 주</button>
+      <button type="button" id="vNext">다음 주 ›</button>
+    </div>
+  </div>
+  <div class="ar-view-body" id="vBody"></div>
+</section>
+
+<!-- 앱 설치 안내 -->
+<div class="sheet-bd" id="installSheet" role="dialog" aria-modal="true" aria-label="앱 설치">
+  <div class="sheetx">
+    <div class="sheetx-hd"><h3>폰에 웹주보 설치</h3><button type="button" class="x" data-close>닫기 ✕</button></div>
+    <div id="installBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/archive.js?v=1"></script>
+</body>
+</html>

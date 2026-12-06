@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교회 정보 설정 — 웹주보 키트</title>
+<style>
+  :root{--primary:#0A52B4;--navy:#0A2455;--ink:#132032;--ink2:#2B3F5A;--ink3:#516887;--line:#D7E2EF;--bg:#F3F7FA;--gold:#F7C243}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.65}
+  header{background:var(--navy);color:#fff;padding:22px 18px}
+  header b{font-size:20px;display:block}
+  header span{color:rgba(255,255,255,.75);font-size:14px}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin-bottom:16px}
+  h2{font-size:18px;color:var(--primary);margin-bottom:4px}
+  p.lead{font-size:14.5px;color:var(--ink3);margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+  input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#F8FAFD}
+  input:focus{outline:none;border-color:var(--primary);background:#fff}
+  .btn{display:inline-block;background:var(--primary);color:#fff;font-weight:800;font-size:15px;padding:11px 18px;border-radius:10px;border:0;cursor:pointer}
+  .btn.gold{background:var(--gold);color:#3A2A00}
+  .btn.line{background:#fff;color:var(--primary);border:1.5px solid var(--line)}
+  pre{background:#0B1A30;color:#DCE8F8;font-size:13px;line-height:1.6;padding:14px;border-radius:12px;overflow:auto;max-height:320px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .note{font-size:13.5px;color:var(--ink3);margin-top:10px}
+  .ic{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .ic canvas{width:96px;height:96px;border-radius:18px;background:#eee;border:1px solid var(--line)}
+  @media (max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>교회 정보 설정</b>
+  <span>값을 고치면 아래에 설정 파일이 바로 만들어집니다. 내려받아 js/config.js 에 덮어쓰세요.</span>
+</header>
+<main>
+
+<section>
+  <h2>1. 교회 정보</h2>
+  <p class="lead">이 값 하나로 앱의 이름·주소·전화·지도가 모두 바뀝니다. 주보 내용(설교·광고)은 주차 파일에서 고칩니다.</p>
+  <div class="grid">
+    <div><label>교회 이름</label><input id="f-name" value="은혜교회"></div>
+    <div><label>영문 이름</label><input id="f-en" value="EUNHYE CHURCH"></div>
+    <div><label>교단</label><input id="f-denom" value="대한예수교 장로회"></div>
+    <div><label>담임목사 성함</label><input id="f-pastor" value="한사랑"></div>
+    <div><label>전화</label><input id="f-tel" value="02-000-0000"></div>
+    <div><label>팩스 (없으면 비움)</label><input id="f-fax" value="02-000-0001"></div>
+    <div><label>홈페이지</label><input id="f-home" value="www.example.or.kr"></div>
+    <div><label>시무장로 (없으면 비움)</label><input id="f-elder" value=""></div>
+    <div style="grid-column:1/-1"><label>주소</label><input id="f-address" value="서울특별시 ○○구 ○○로 00, ○○빌딩 2층"></div>
+    <div style="grid-column:1/-1"><label>가까운 곳 (역·건물 안내)</label><input id="f-near" value="○○역 3번 출구 · ○○초등학교 앞"></div>
+    <div><label>지도 위도 (lat)</label><input id="f-lat" value="37.5665"></div>
+    <div><label>지도 경도 (lng)</label><input id="f-lng" value="126.9780"></div>
+    <div><label>기본 색</label><input id="f-primary" value="#0A52B4"></div>
+    <div><label>짙은 색</label><input id="f-navy" value="#0A2455"></div>
+  </div>
+  <div class="note">지도 좌표는 구글 지도에서 교회 주소를 검색하면 주소창에 나오는 두 숫자입니다. (예: 37.5369, 127.0913)</div>
+</section>
+
+<section>
+  <h2>2. 설정 파일</h2>
+  <p class="lead">아래 내용을 <b>js/config.js</b> 로 저장하면 됩니다.</p>
+  <pre id="out"></pre>
+  <div class="row">
+    <button class="btn gold" id="dlConfig">config.js 내려받기</button>
+    <button class="btn line" id="copyManifest">앱 이름(manifest) 문구 복사</button>
+  </div>
+  <p class="note">manifest.webmanifest 의 <b>name</b>·<b>short_name</b> 은 따로 고쳐 주세요. (홈 화면 아이콘 아래에 보이는 이름입니다)</p>
+</section>
+
+<section>
+  <h2>3. 아이콘 만들기</h2>
+  <p class="lead">교회 로고 그림을 올리면 홈 화면 아이콘 3종(192·512·마스크용)을 만들어 내려받을 수 있습니다.</p>
+  <input type="file" id="file" accept="image/*">
+  <div class="ic">
+    <canvas id="cv" width="512" height="512"></canvas>
+    <div>
+      <div class="row" style="margin-top:0">
+        <button class="btn" id="dl192">192 내려받기</button>
+        <button class="btn" id="dl512">512 내려받기</button>
+        <button class="btn" id="dlMask">마스크용 내려받기</button>
+      </div>
+      <p class="note">내려받은 파일을 <b>icons/</b> 폴더에 같은 이름으로 넣으면 됩니다.<br>로고가 없으면 기본 아이콘(십자가)을 그대로 쓰셔도 됩니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  var ids=['name','en','denom','pastor','tel','fax','home','elder','address','near','lat','lng','primary','navy'];
+  var $=function(id){return document.getElementById('f-'+id)};
+  function val(id){return $(id).value.trim()}
+  function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+  function build(){
+    var o={
+      name:val('name'), en:val('en'), denomination:val('denom'), org:'',
+      pastor:val('pastor'), pastorTitle:'담임목사', elder:val('elder'),
+      address:val('address'), near:val('near'), tel:val('tel'), fax:val('fax'), home:val('home'),
+      lat:val('lat')||'37.5665', lng:val('lng')||'126.9780',
+      primary:val('primary')||'#0A52B4', navy:val('navy')||'#0A2455'
+    };
+    return "/* 교회 정보 설정 — 이 파일 하나만 고치면 앱 전체에 반영됩니다. */\n"+
+"window.CHURCH_CONFIG = {\n"+
+"  name: '"+esc(o.name)+"',\n"+
+"  en: '"+esc(o.en)+"',\n"+
+"  denomination: '"+esc(o.denomination)+"',\n"+
+"  org: '',\n\n"+
+"  pastor: '"+esc(o.pastor)+"',\n"+
+"  pastorTitle: '담임목사',\n"+
+"  elder: '"+esc(o.elder)+"',\n\n"+
+"  address: '"+esc(o.address)+"',\n"+
+"  near: '"+esc(o.near)+"',\n"+
+"  tel: '"+esc(o.tel)+"',\n"+
+"  fax: '"+esc(o.fax)+"',\n"+
+"  home: '"+esc(o.home)+"',\n\n"+
+"  map: { lat: "+o.lat+", lng: "+o.lng+" },\n\n"+
+"  logo: 'img/logo-icon.png',\n\n"+
+"  colors: {\n    primary: '"+esc(o.primary)+"',\n    navy: '"+esc(o.navy)+"'\n  },\n\n"+
+"  demo: false\n};\n";
+  }
+  function render(){document.getElementById('out').textContent=build();}
+  ids.forEach(function(id){$(id).addEventListener('input',render)});
+  render();
+
+  function save(text,filename,type){
+    var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  }
+  document.getElementById('dlConfig').onclick=function(){save(build(),'config.js','text/javascript;charset=utf-8')};
+  document.getElementById('copyManifest').onclick=function(){
+    var t='"name": "'+val('name')+' 웹주보",\n"short_name": "'+val('name')+'"';
+    navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){alert('복사했습니다. manifest.webmanifest 에 붙여 넣으세요.')},function(){prompt('복사하세요',t)});
+  };
+
+  /* 아이콘 */
+  var img=null, cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  function draw(pad){
+    ctx.clearRect(0,0,512,512);
+    ctx.fillStyle=val('navy')||'#0A2455';ctx.fillRect(0,0,512,512);
+    if(img){
+      var s=512*(1-pad*2), ratio=Math.min(s/img.width,s/img.height);
+      var w=img.width*ratio,h=img.height*ratio;
+      ctx.drawImage(img,(512-w)/2,(512-h)/2,w,h);
+    } else {
+      ctx.fillStyle='#fff';
+      ctx.fillRect(232,120,48,220);ctx.fillRect(160,180,192,48);
+    }
+  }
+  render=function(){document.getElementById('out').textContent=build();draw(0.12)};
+  ids.forEach(function(id){$(id).addEventListener('input',render)});
+  render();
+
+  document.getElementById('file').addEventListener('change',function(e){
+    var f=e.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){var i=new Image();i.onload=function(){img=i;draw(0.12)};i.src=r.result};
+    r.readAsDataURL(f);
+  });
+  function grab(pad,size){
+    var c=document.createElement('canvas');c.width=c.height=size;
+    var x=c.getContext('2d');
+    x.fillStyle=val('navy')||'#0A2455';x.fillRect(0,0,size,size);
+    if(img){var s=size*(1-pad*2),ratio=Math.min(s/img.width,s/img.height);var w=img.width*ratio,h=img.height*ratio;x.drawImage(img,(size-w)/2,(size-h)/2,w,h);}
+    else{x.fillStyle='#fff';x.fillRect(size*0.45,size*0.24,size*0.10,size*0.44);x.fillRect(size*0.31,size*0.36,size*0.38,size*0.10)}
+    c.toBlob(function(b){save(b,'icon-'+size+(pad>0.2?'-maskable':'')+'.png','image/png')});
+  }
+  document.getElementById('dl192').onclick=function(){grab(0.12,192)};
+  document.getElementById('dl512').onclick=function(){grab(0.12,512)};
+  document.getElementById('dlMask').onclick=function(){grab(0.24,512)};
+})();
+</script>
+</body>
+</html>
