@@ -552,6 +552,8 @@
     $$('.anav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-route') === A.route); });
     var cnt = $('#navCount'); if (cnt) cnt.textContent = st.total ? String(st.total) : '';
     var who = $('#whoName'); if (who) who.textContent = '박재용 목사';
+    var vy = $('#verYear');
+    if (vy) vy.textContent = String((A.roomDoc && A.roomDoc.startDate) || START).slice(0, 4) || '2027';
   }
 
   /* ---------- 명부 · 진도표 ---------- */
