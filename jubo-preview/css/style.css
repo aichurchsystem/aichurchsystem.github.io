@@ -138,10 +138,6 @@ table.ord td .sub{display:block;font-size:15px;color:var(--ink3);margin-top:2px}
 table.ord td.by{text-align:right;color:var(--ink2);font-weight:700;white-space:nowrap;padding-left:14px;font-size:16px}
 table.ord tr.hi td.ti{color:var(--primary);font-weight:800}
 table.ord tr.raw td.ti{color:var(--ink2);font-weight:600}
-.ord-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
-.ord-cols table.ord{table-layout:fixed}
-.ord-cols table.ord td.ti{word-break:keep-all}
-.ord-cols table.ord td.by{white-space:normal;width:31%}
 .duty-wrap{overflow-x:auto}
 table.duty{width:100%;border-collapse:collapse;table-layout:fixed}
 table.duty th,table.duty td{border-bottom:1px solid var(--line2);padding:9px 8px;font-size:15.5px;text-align:left;vertical-align:middle;word-break:keep-all}
@@ -330,17 +326,12 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 /* ── 좁은 화면 ── */
 @media (max-width:1040px){
   .worship-grid{grid-template-columns:1fr}
-  .ord-cols{gap:0 22px}
   .wcard{order:2}
   .loc-grid{grid-template-columns:1fr}
 }
 @media (max-width:560px){
-  .ord-cols{gap:0 12px}
-  .ord-cols table.ord td{font-size:15px;padding:9px 1px;line-height:1.42}
-  .ord-cols table.ord tr.grp td{font-size:15.5px;padding:7px 9px}
-  .ord-cols table.ord td .en{display:block;font-size:12.5px;margin-left:0}
-  .ord-cols table.ord td.by{font-size:13.5px;padding-left:5px;width:34%}
-  .ord-cols table.ord td .sub{font-size:13.5px}
+  table.ord td{font-size:15.5px;padding:10px 2px;line-height:1.45}
+  table.ord tr.grp td{font-size:16px;padding:7px 10px}
 }
 @media (max-width:940px){
   .hero-in{grid-template-columns:1fr;gap:24px;padding:30px 22px 28px}

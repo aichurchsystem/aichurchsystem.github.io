@@ -60,16 +60,7 @@
       return '<table class="ord"><tbody>' + rows + '</tbody></table>';
     }
 
-    var groups = d.order.groups || [];
-    var total = groups.reduce(function (a, g) { return a + (g.items || []).length; }, 0);
-    var cut = groups.length, acc = 0;
-    for (var gi = 0; gi < groups.length - 1; gi++) {
-      acc += groups[gi].items.length;
-      if (acc >= total / 2) { cut = gi + 1; break; }
-    }
-    var leftGs = groups.slice(0, cut), rightGs = groups.slice(cut);
-    var ordHtml = '<div class="ord-cols">' + tbl(leftGs) +
-      (rightGs.length ? tbl(rightGs) : '') + '</div>';
+    var ordHtml = tbl(d.order.groups || []);
 
     var times = d.order.times.map(function (t) {
       return '<div class="row"><span class="k">' + esc(t.k) + '</span><span class="v">' + esc(t.v) + '</span></div>';
