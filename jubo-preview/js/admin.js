@@ -6,7 +6,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var PW_HASH = 'ace9611dac8ab41b5f7485392135ca9fbc97bea80c560fd497e25927e4b65a22'; // Church0515
+  // 아이디 Church / 비밀번호 Church0515 (0515만 쳐도 열립니다)
+  var PW_HASH = 'ace9611dac8ab41b5f7485392135ca9fbc97bea80c560fd497e25927e4b65a22';     // jubo:Church0515
+  var PW_HASH_ALT = '370da7bccf080f6a34a53b8615bf931615258569052f13db69eaaaae28e86af6'; // jubo:0515
   var model = null;
   var weeks = [];
   var imgTarget = null;
@@ -28,10 +30,64 @@
     o[ks[ks.length - 1]] = v;
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  /* SHA-256 — crypto.subtle이 없는 환경(오래된 웹뷰·http)에서도 같은 값을 내도록 순수 JS 대체 경로를 둔다 */
+  function sha256js(ascii) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var K = [], H = [], i, j;
+    var primes = [], n = 2;
+    while (primes.length < 64) {
+      var isP = true;
+      for (var d = 2; d * d <= n; d++) if (n % d === 0) { isP = false; break; }
+      if (isP) primes.push(n);
+      n++;
+    }
+    for (i = 0; i < 64; i++) K[i] = (Math.pow(primes[i], 1 / 3) % 1 * 4294967296) | 0;
+    var h0 = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225];
+    var bytes = [];
+    for (i = 0; i < ascii.length; i++) {
+      var c = ascii.charCodeAt(i);
+      if (c < 128) bytes.push(c);
+      else if (c < 2048) { bytes.push(192 | (c >> 6), 128 | (c & 63)); }
+      else { bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(128);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    for (i = 0; i < bytes.length; i += 64) {
+      var w = new Array(64);
+      for (j = 0; j < 16; j++) {
+        w[j] = (bytes[i + j * 4] << 24) | (bytes[i + j * 4 + 1] << 16) | (bytes[i + j * 4 + 2] << 8) | bytes[i + j * 4 + 3];
+      }
+      for (j = 16; j < 64; j++) {
+        var s0 = rr(w[j - 15], 7) ^ rr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+        var s1 = rr(w[j - 2], 17) ^ rr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+      }
+      H = h0.slice();
+      for (j = 0; j < 64; j++) {
+        var S1 = rr(H[4], 6) ^ rr(H[4], 11) ^ rr(H[4], 25);
+        var ch = (H[4] & H[5]) ^ (~H[4] & H[6]);
+        var t1 = (H[7] + S1 + ch + K[j] + w[j]) | 0;
+        var S0 = rr(H[0], 2) ^ rr(H[0], 13) ^ rr(H[0], 22);
+        var maj = (H[0] & H[1]) ^ (H[0] & H[2]) ^ (H[1] & H[2]);
+        var t2 = (S0 + maj) | 0;
+        for (var k = 7; k > 0; k--) H[k] = H[k - 1];
+        H[4] = (H[4] + t1) | 0; H[0] = (t1 + t2) | 0;
+      }
+      for (j = 0; j < 8; j++) h0[j] = (h0[j] + H[j]) | 0;
+    }
+    return h0.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
   function sha256(s) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('00' + x.toString(16)).slice(-2); }).join('');
-    });
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('00' + x.toString(16)).slice(-2); }).join('');
+      }).catch(function () { return sha256js(s); });
+    }
+    return Promise.resolve(sha256js(s));
   }
   function weekLabel(w) { return w ? w.replace(/-/g, '. ') : ''; }
   function readJSON(p) { return fetch(p, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -55,8 +111,7 @@
          { p: 'cover.banner', t: 'text', label: '표어(띠)', ex: '말씀으로 무장하고 무릎으로 승부하라' }],
         [{ p: 'motto.text', t: 'text', label: '표어', ex: '한 영혼을 향해 전력하는 교회' },
          { p: 'motto.verse', t: 'text', label: '표어 성구', ex: '인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라' },
-         { p: 'motto.ref', t: 'text', label: '성구 표기', ex: '눅 19:10' }],
-        [{ p: 'cover.thumb', t: 'img', label: '이번 주 표지 사진', ex: '주보 표지 사진을 고르세요' }]
+         { p: 'motto.ref', t: 'text', label: '성구 표기', ex: '눅 19:10' }]
       ]
     },
     {
@@ -88,14 +143,17 @@
         [{ p: 'guide.intro', t: 'area', label: '교회 소개', ex: '글로벌비전교회는 대한예수교 장로회 백석총회에 소속되어 있으며…' }],
         [{ p: 'guide.pastor.name', t: 'text', label: '담임목사 이름', ex: '박재용' },
          { p: 'guide.pastor.title', t: 'text', label: '직함', ex: '담임목사' }],
-        [{ p: 'guide.pastor.photo', t: 'img', label: '담임목사 사진' }],
-        [{ p: 'guide.pastor.col1', t: 'lines', label: '약력 (왼쪽 줄, 한 줄에 하나씩)' }],
-        [{ p: 'guide.pastor.col2', t: 'lines', label: '약력 (오른쪽 줄, 한 줄에 하나씩)' }],
+        [{ p: 'guide.pastor.photo', t: 'img', label: '담임목사 사진 (실제 사진 파일)' }],
+        [{ p: 'guide.pastor.edu', t: 'lines', label: '학력 (한 줄에 하나씩 · Th.M. / Th.D.만)' }],
+        [{ p: 'guide.pastor.belong', t: 'lines', label: '소속 (한 줄에 하나씩)' }],
         [{ p: 'guide.schedule', t: 'rows', label: '담임목사 스케줄', cols: [{ k: 'k', label: '날짜', ex: '매주 화' }, { k: 'v', label: '일정', ex: 'GV사역자 훈련모임' }] }],
         [{ p: 'guide.prayer', t: 'rows', label: '대표기도 · 헌금위원', cols: [{ k: 'k', label: '날짜', ex: '01일' }, { k: 'v', label: '대표기도', ex: '백형대 장로' }, { k: 'w', label: '헌금위원', ex: '권윤진 자매' }] }],
         [{ p: 'guide.meal', t: 'rows', label: '중식담당 · 섬김이', cols: [{ k: 'k', label: '날짜', ex: '01일' }, { k: 'v', label: '중식', ex: '전미영 강도사' }, { k: 'w', label: '섬김이', ex: '전미영, 전신옥' }] }],
         [{ p: 'guide.servants', t: 'rows', label: '섬기는 사람들 (인명부)', cols: [{ k: 'k', label: '직분', ex: '부목사' }, { k: 'v', label: '이름 (· 로 구분)', ex: '김성미 목사' }] }],
         [{ p: 'guide.duty', t: 'rows', label: '강단 · 안내', cols: [{ k: 'k', label: '구분', ex: '강단' }, { k: 'v', label: '이름', ex: '전영욱 권사' }] }],
+        [{ p: 'youth.title', t: 'text', label: '청소년 사역 제목', ex: '다음 세대를 세우는 사역' },
+         { p: 'youth.caption', t: 'text', label: '사진 설명' }],
+        [{ p: 'youth.img', t: 'img', label: '청소년 사역 사진' }],
         [{ p: 'guide.youtube', t: 'rows', label: '유튜브 채널', cols: [{ k: 'k', label: '채널 이름', ex: '박재용 목사 설교' }, { k: 'd', label: '한 줄 설명', ex: '주일 설교·말씀 영상' }, { k: 'url', label: '주소', ex: 'https://www.youtube.com/@…' }] }]
       ]
     },
@@ -107,6 +165,9 @@
         [{ p: 'uupg.title', t: 'text', label: '종족 제목', ex: 'UUPG 제558번째 : 러시아의 투빈 종족' },
          { p: 'uupg.en', t: 'text', label: '영문 이름', ex: '(Tuvinian of Russia)' }],
         [{ p: 'uupg.body', t: 'lines', label: '종족 소개 (문단마다 한 덩어리)' }],
+        [{ p: 'uupg.img', t: 'img', label: '종족 사진 (다음 주는 이 파일만 바꾸면 됩니다)' }],
+        [{ p: 'uupg.imgAlt', t: 'text', label: '사진 설명' },
+         { p: 'uupg.imgCredit', t: 'text', label: '사진 출처·라이선스' }],
         [{ p: 'uupg.source', t: 'text', label: '출처', ex: '출처: 네이버…' }],
         [{ p: 'uupg.declare', t: 'rows', label: '선포 · 기도 제목', cols: [{ k: 'h', label: '제목', ex: '다같이 이 말씀을 …에게 선포하시겠습니까.' }, { k: 'b', label: '본문', ex: '여호와의 말씀에…' }] }]
       ]
@@ -122,7 +183,8 @@
     },
     {
       n: '07', title: '교회비전', rows: [
-        [{ p: 'vision.band', t: 'text', label: '제목', ex: '교회비전' }],
+        [{ p: 'vision.band', t: 'text', label: '제목', ex: '교회비전' },
+         { p: 'vision.credit', t: 'text', label: '사진 출처' }],
         [{ p: 'vision.items', t: 'vision', label: '세 가지 비전' }]
       ]
     },
@@ -402,14 +464,33 @@
   /* ── 로그인 ── */
   async function gate(e) {
     e.preventDefault();
-    var id = $('#gId').value.trim();
-    var pw = $('#gPw').value;
-    var h = await sha256('jubo:' + pw);
-    if (id === 'Church' && h === PW_HASH) {
-      sessionStorage.setItem('jubo:admin', '1');
-      start();
-    } else {
-      $('#gateMsg').textContent = '아이디나 비밀번호가 맞지 않습니다.';
+    var msg = $('#gateMsg');
+    var btn = $('#gateGo');
+    var id = ($('#gId').value || '').trim().toLowerCase();
+    var pw = ($('#gPw').value || '').trim()          // 앞뒤 공백
+      .replace(/[\uFF10-\uFF19]/g, function (c) {   // 전각 숫자 → 반각
+        return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+      });
+    msg.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    try {
+      if (id !== 'church') {
+        msg.textContent = '아이디가 맞지 않습니다. (Church)';
+        return;
+      }
+      var h = await sha256('jubo:' + pw);
+      var alt = await sha256('jubo:' + pw.replace(/^church/i, ''));
+      if (h === PW_HASH || h === PW_HASH_ALT || alt === PW_HASH_ALT) {
+        sessionStorage.setItem('jubo:admin', '1');
+        start();
+      } else {
+        msg.textContent = '비밀번호가 맞지 않습니다. (Church0515 또는 0515)';
+        $('#gPw').value = ''; $('#gPw').focus();
+      }
+    } catch (err) {
+      msg.textContent = '이 브라우저에서는 확인 기능을 쓸 수 없습니다. Chrome·Safari로 https 주소에서 열어 주세요.';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '들어가기'; }
     }
   }
 

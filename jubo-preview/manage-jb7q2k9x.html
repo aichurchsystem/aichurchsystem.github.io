@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>웹주보 관리자 — 글로벌비전교회</title>
-<meta name="theme-color" content="#0B0B0C">
+<meta name="theme-color" content="#0A2455">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/admin.css?v=2">
 </head>
 <body>
 
@@ -16,9 +16,9 @@
   <form class="gate-box" id="gateForm" autocomplete="off">
     <p class="gate-k">웹주보 관리자</p>
     <h1>글로벌비전교회</h1>
-    <label>아이디<input type="text" id="gId" name="id" value="Church" autocapitalize="off"></label>
-    <label>비밀번호<input type="password" id="gPw" name="pw" placeholder="비밀번호"></label>
-    <button type="submit" class="btn pri">들어가기</button>
+    <label>아이디<input type="text" id="gId" name="id" value="Church" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text"></label>
+    <label>비밀번호<input type="password" id="gPw" name="pw" placeholder="Church0515" inputmode="numeric" autocomplete="current-password"></label>
+    <button type="submit" class="btn pri" id="gateGo">들어가기</button>
     <p class="gate-msg" id="gateMsg"></p>
     <p class="gate-help">이 화면은 주보를 직접 고치는 곳입니다. 평소에는 에스더가 관리하고, 급할 때만 쓰시면 됩니다.</p>
   </form>
@@ -95,6 +95,6 @@
 <input type="file" id="filePick" accept="image/*" hidden>
 <div class="toast" id="toast"></div>
 
-<script src="js/admin.js"></script>
+<script src="js/admin.js?v=2"></script>
 </body>
 </html>
