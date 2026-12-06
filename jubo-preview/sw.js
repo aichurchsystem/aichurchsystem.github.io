@@ -2,14 +2,14 @@
    · 주보 내용(data/*.json)과 화면(index.html·css·js)은 '네트워크 먼저'
    · 사진은 '캐시 먼저'
    · 관리자 화면(manage-*.html, admin.*)은 캐시하지 않습니다(항상 새 파일). */
-const CACHE = 'gv-jubo-navy-v8';
+const CACHE = 'gv-jubo-navy-v11';
 const ASSETS = [
   './', './index.html',
-  './css/style.css?v=7', './js/app.js?v=7',
+  './css/style.css?v=10', './js/app.js?v=10',
   './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
   './data/index.json', './data/2026-12-06.json',
   './img/logo-icon.png', './img/logo-mark.png', './img/yt-logo.svg',
-  './img/hero.jpg', './img/pastor.jpg', './img/youth.jpg', './img/uupg.jpg',
+  './img/pastor.jpg', './img/youth.jpg', './img/uupg.jpg',
   './img/vision-worship.jpg', './img/vision-disciple.jpg', './img/vision-mission.jpg',
   './icons/icon-192.png', './icons/icon-512.png',
   './manifest.webmanifest'

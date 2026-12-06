@@ -40,7 +40,8 @@
   /* ── 01 주일예배 · 예배순서 ── */
   function secOrder(d) {
     var w = d.worship;
-    var rows = d.order.groups.map(function (g) {
+    function tbl(gs) {
+      var rows = gs.map(function (g) {
       return '<tr class="grp"><td colspan="2">' + esc(g.title) + '</td></tr>' +
         g.items.map(function (it) {
           if (it.raw) {
@@ -55,7 +56,20 @@
             (it.note ? '<span class="sub">' + esc(it.note) + '</span>' : '') +
             '</td><td class="by">' + esc(it.by) + '</td></tr>';
         }).join('');
-    }).join('');
+      }).join('');
+      return '<table class="ord"><tbody>' + rows + '</tbody></table>';
+    }
+
+    var groups = d.order.groups || [];
+    var total = groups.reduce(function (a, g) { return a + (g.items || []).length; }, 0);
+    var cut = groups.length, acc = 0;
+    for (var gi = 0; gi < groups.length - 1; gi++) {
+      acc += groups[gi].items.length;
+      if (acc >= total / 2) { cut = gi + 1; break; }
+    }
+    var leftGs = groups.slice(0, cut), rightGs = groups.slice(cut);
+    var ordHtml = '<div class="ord-cols">' + tbl(leftGs) +
+      (rightGs.length ? tbl(rightGs) : '') + '</div>';
 
     var times = d.order.times.map(function (t) {
       return '<div class="row"><span class="k">' + esc(t.k) + '</span><span class="v">' + esc(t.v) + '</span></div>';
@@ -79,7 +93,7 @@
               '<span class="s">' + esc(w.sermon) + '</span>' +
               '<span class="by">' + esc(w.scripture) + ' · ' + esc(w.preacher) + '</span>' +
             '</div>' +
-            '<table class="ord"><tbody>' + rows + '</tbody></table>' +
+            ordHtml +
             (d.order.note ? '<p class="ord-note">' + esc(d.order.note) + '</p>' : '') +
           '</div>' +
           '<aside class="wcard">' +
@@ -143,13 +157,19 @@
     var g = d.guide, p = g.pastor;
 
     var schedule = kvRows(g.schedule);
-    var prayer = kvRows(g.prayer, function (r) {
-      return esc(r.v) + (r.w ? '<span class="sub">헌금 ' + esc(r.w) + '</span>' : '');
-    });
-    var meal = kvRows(g.meal, function (r) {
-      var w = r.w ? '<span class="sub">섬김 ' + esc(r.w) + '</span>' : '';
-      return esc(r.v) + w;
-    });
+    var mealBy = {};
+    (g.meal || []).forEach(function (r) { mealBy[r.k] = r; });
+    var dutyRows = (g.prayer || []).map(function (r) {
+      var m = mealBy[r.k] || {};
+      return '<tr><td class="dt">' + esc(r.k) + '</td>' +
+        '<td class="pg">' + esc(r.v || '') + '</td>' +
+        '<td>' + esc(r.w || '') + '</td>' +
+        '<td>' + esc(m.v || '') + '</td>' +
+        '<td>' + esc(m.w || '') + '</td></tr>';
+    }).join('');
+    var dutyTbl = '<div class="duty-wrap"><table class="duty">' +
+      '<thead><tr><th>날짜</th><th>대표기도</th><th>헌금</th><th>중식</th><th>섬김이</th></tr></thead>' +
+      '<tbody>' + dutyRows + '</tbody></table></div>';
     var servants = kvRows(g.servants);
     var duty = kvRows(g.duty);
 
@@ -194,12 +214,8 @@
             '<div class="body servants">' + servants + duty + '</div>' +
           '</div>' +
           '<div class="blk">' +
-            '<div class="band-h">대표기도 · 헌금위원</div>' +
-            '<div class="body">' + prayer + '</div>' +
-          '</div>' +
-          '<div class="blk">' +
-            '<div class="band-h">중식담당 · 섬김이</div>' +
-            '<div class="body">' + meal + '</div>' +
+            '<div class="band-h">대표기도 · 헌금 · 중식 · 섬김이</div>' +
+            '<div class="body duty-body">' + dutyTbl + '</div>' +
           '</div>' +
           '<div class="blk">' +
             '<div class="band-h">담임목사 스케줄</div>' +
