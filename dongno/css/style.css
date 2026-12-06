@@ -2069,6 +2069,7 @@ body[data-page="cover"] .privacy-bar {
 .pub-qr-box .link-box code { white-space: normal; word-break: break-all; }
 
 @media print {
+  body.is-printing { background: #FFFFFF !important; }
   body.is-printing > * { display: none !important; }
   body.is-printing #pub-qr-layer {
     display: block !important; position: static; inset: auto;
