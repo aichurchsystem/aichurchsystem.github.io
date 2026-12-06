@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>표지 화면 크기 확인</title>
+<style>
+  body{margin:0;background:#111;font-family:sans-serif;color:#ddd;display:flex;flex-wrap:wrap;gap:14px;padding:14px}
+  .box{background:#000;border:1px solid #333}
+  .box h3{margin:0;padding:6px 10px;font-size:12px;color:#9c9;background:#1a1a1a}
+  .vp{position:relative;transform-origin:top left;overflow:hidden}
+  iframe{border:0;display:block;background:#000;transform-origin:top left}
+  .s1920 .vp{width:864px;height:486px}.s1920 iframe{width:1920px;height:1080px;transform:scale(.45)}
+  .s1366 .vp{width:819px;height:461px}.s1366 iframe{width:1366px;height:768px;transform:scale(.6)}
+  .s1024 .vp{width:819px;height:614px}.s1024 iframe{width:1024px;height:768px;transform:scale(.8)}
+  .s820 .vp{width:410px;height:590px}.s820 iframe{width:820px;height:1180px;transform:scale(.5)}
+  .s390 .vp{width:351px;height:760px}.s390 iframe{width:390px;height:844px;transform:scale(.9)}
+</style>
+</head>
+<body>
+  <div class="box s1920"><h3>PC 1920×1080</h3><div class="vp"><iframe src="idx7.html"></iframe></div></div>
+  <div class="box s1366"><h3>노트북 1366×768</h3><div class="vp"><iframe src="idx7.html"></iframe></div></div>
+  <div class="box s1024"><h3>태블릿 가로 1024×768</h3><div class="vp"><iframe src="idx7.html"></iframe></div></div>
+  <div class="box s820"><h3>태블릿 세로 820×1180</h3><div class="vp"><iframe src="idx7.html"></iframe></div></div>
+  <div class="box s390"><h3>폰 390×844</h3><div class="vp"><iframe src="idx7.html"></iframe></div></div>
+</body>
+</html>

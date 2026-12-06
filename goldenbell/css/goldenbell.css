@@ -211,9 +211,9 @@ kbd{
   filter:drop-shadow(0 8px 26px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(201,169,109,.18));
 }
 .c-title em{font-style:normal}
-.c-title.len-m{font-size:112px}
-.c-title.len-s{font-size:86px}
-.c-title.len-xs{font-size:64px}
+.cover .c-title.len-m{font-size:108px}
+.cover .c-title.len-s{font-size:78px}
+.cover .c-title.len-xs{font-size:56px}
 .c-sub{margin-top:18px;font-size:29px;font-weight:600;color:rgba(242,234,220,.82);letter-spacing:.005em}
 .c-rule{display:flex;align-items:center;gap:20px;margin:40px 0 30px;color:rgba(226,205,162,.6);font-size:17px}
 .c-rule span{height:1px;flex:1;background:linear-gradient(90deg,rgba(226,205,162,.02),rgba(226,205,162,.42))}
