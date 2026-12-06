@@ -66,17 +66,18 @@ b,strong{font-weight:800}
 .denom{font-size:16.5px;letter-spacing:.06em;color:rgba(255,255,255,.88);text-align:left}
 .church{font-size:clamp(34px,4.4vw,46px);font-weight:900;letter-spacing:-.035em;line-height:1.15;margin-top:2px}
 .church-en{font-family:var(--serif);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);margin-top:6px;text-align:left}
-.verse{font-size:17.5px;line-height:1.65;color:rgba(255,255,255,.95);margin-top:18px;max-width:33em;text-align:right;margin-left:auto}
+.verse{font-size:17.5px;line-height:1.65;color:rgba(255,255,255,.95);margin-top:18px;max-width:33em;text-align:left;margin-left:0}
 .verse .ref{font-size:15.5px;color:var(--gold);margin-left:6px;white-space:nowrap}
-.sola-box{margin-top:16px;text-align:right;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
-.sola-bg{position:absolute;top:6px;right:22px;margin:0;font-family:var(--serif);font-style:italic;font-weight:400;
-  font-size:clamp(34px,5.4vw,72px);letter-spacing:.03em;line-height:1.1;color:rgba(255,255,255,.21);
-  white-space:nowrap;pointer-events:none;user-select:none;z-index:0}
+.sola-box{margin-top:14px;text-align:left;border-top:0;padding-top:0}
+.sola-bg{position:absolute;top:-6px;right:14px;margin:0;font-family:var(--serif);font-style:italic;font-weight:700;
+  font-size:clamp(52px,8.4vw,124px);letter-spacing:.02em;line-height:1.05;white-space:nowrap;pointer-events:none;user-select:none;z-index:0;
+  background:linear-gradient(100deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.02) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-in{position:relative;z-index:1}
 .sola{font-family:var(--serif);font-style:italic;font-size:clamp(30px,3.6vw,44px);letter-spacing:.02em;color:rgba(255,255,255,.42);line-height:1.2}
-.motto{font-size:clamp(24px,2.8vw,32px);text-align:right;font-weight:800;color:#fff;letter-spacing:-.01em;margin-top:2px}
+.motto{font-size:clamp(27px,3.2vw,38px);text-align:left;font-weight:800;color:#fff;letter-spacing:-.02em;margin-top:2px;line-height:1.25}
 .motto .hl{color:var(--gold);font-weight:900}
-.motto-ref{font-size:15.5px;color:rgba(255,255,255,.75);margin-top:5px;text-align:right}
+.motto-ref{font-size:15.5px;color:rgba(255,255,255,.75);margin-top:16px;text-align:left}
 .hero.no-pic .hero-in{grid-template-columns:1fr;max-width:820px}
 .hero.no-pic .hero-txt{max-width:none}
 .hero-pic{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(2,15,40,.35);margin:0}

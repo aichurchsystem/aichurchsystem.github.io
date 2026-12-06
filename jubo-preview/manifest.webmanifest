@@ -1,7 +1,7 @@
 {
   "name": "웹주보 · 글로벌비전교회",
   "short_name": "웹주보",
-  "description": "글로벌비전교회 웹주보 — 매주 새 주보가 자동으로 갱신됩니다.",
+  "description": "글로벌비전교회 웹주보 — 매주 새 주보와 2026년 지난 주보를 함께 봅니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -11,7 +11,36 @@
   "background_color": "#F3F7FA",
   "theme_color": "#0A2455",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "지난 주보 보기",
+      "url": "./archive.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
