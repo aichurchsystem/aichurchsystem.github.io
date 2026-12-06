@@ -69,8 +69,8 @@ b,strong{font-weight:800}
 .verse{font-size:17.5px;line-height:1.65;color:rgba(255,255,255,.95);margin-top:18px;max-width:33em;text-align:left;margin-left:0}
 .verse .ref{font-size:15.5px;color:var(--gold);margin-left:6px;white-space:nowrap}
 .sola-box{margin-top:14px;text-align:left;border-top:0;padding-top:0}
-.sola-bg{position:absolute;top:-6px;right:14px;margin:0;font-family:var(--serif);font-style:italic;font-weight:700;
-  font-size:clamp(52px,8.4vw,124px);letter-spacing:.02em;line-height:1.05;white-space:nowrap;pointer-events:none;user-select:none;z-index:0;
+.sola-bg{position:absolute;top:-16px;right:6px;margin:0;font-family:var(--serif);font-style:italic;font-weight:700;
+  font-size:clamp(96px,15.5vw,232px);letter-spacing:-.01em;line-height:.92;text-align:right;white-space:normal;pointer-events:none;user-select:none;z-index:0;
   background:linear-gradient(100deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.02) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-in{position:relative;z-index:1}
@@ -436,7 +436,8 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   padding-bottom:9px;border-bottom:2px solid var(--primary)}
 .ar-month h2 span{font-size:14.5px;font-weight:700;color:var(--ink3)}
 .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 26px}
-.ar-card{display:flex;gap:16px;align-items:flex-start;text-align:left;width:100%;padding:15px 16px;border:1px solid var(--line);
+.ar-card{min-width:0;max-width:100%}
+.ar-card{display:flex;gap:16px;align-items:flex-start;text-align:left;width:100%;min-width:0;max-width:100%;padding:15px 16px;border:1px solid var(--line);
   border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(16,50,100,.05);border-left:5px solid var(--primary);
   transition:box-shadow .15s,transform .15s,border-color .15s;cursor:pointer}
 .ar-card:hover,.ar-card:focus-visible{border-color:#8FB4DE;box-shadow:0 8px 22px rgba(16,50,100,.12);transform:translateY(-1px);outline:none}
@@ -444,12 +445,13 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .ar-card .dd b{display:block;font-size:29px;font-weight:900;color:var(--primary);line-height:1.05;letter-spacing:-.03em}
 .ar-card .dd span{display:block;font-size:13.5px;font-weight:700;color:var(--ink3);margin-top:3px}
 .ar-card .bd{min-width:0;flex:1}
+.ar-card .bd > span{display:block;min-width:0;max-width:100%}
 .ar-card .tag{display:inline-block;font-size:13.5px;font-weight:800;color:#fff;background:var(--navy);padding:1px 9px;border-radius:999px;margin-right:6px}
 .ar-card .tag.season{background:var(--gold);color:#3A2600}
 .ar-card .tt{font-size:17.5px;font-weight:800;color:#0B2A5C;line-height:1.4;margin-top:6px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ar-card .sc{font-size:15px;color:var(--ink2);margin-top:4px}
-.ar-card .uu{font-size:14px;color:var(--ink3);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-card .uu{font-size:14px;color:var(--ink3);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .ar-card .go{flex:none;align-self:center;font-size:14.5px;font-weight:800;color:var(--primary);white-space:nowrap}
 .ar-empty{padding:48px 0;text-align:center;color:var(--ink3);font-size:16.5px}
 .ar-empty b{display:block;font-size:19px;color:var(--primary);margin-bottom:6px}
@@ -518,7 +520,7 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 @media (max-width:940px){
   .ar-hero-in{padding:28px 22px 24px}
   .ar-tools{padding:10px 22px}
-  .ar-grid{grid-template-columns:1fr}
+  .ar-grid{grid-template-columns:minmax(0,1fr)}
   .v-head{padding:22px 22px 22px}
   .v-in{padding:22px 22px 0}
   .v-notices{columns:1}
