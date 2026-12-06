@@ -9,3 +9,8 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: '333945778892',
   appId: '1:333945778892:web:7ee328abac7284e403c869'
 };
+
+/* 관리자 화면(admin.html)의 처음 암호 — 화면에는 인쇄하지 않고 이 값으로만 관리합니다.
+   관리자가 admin.html에서 직접 바꾼 암호는 Firestore(bible2027/gvch 의 admin.pwh)에 해시로 저장되고,
+   그 뒤로는 이 초기값 대신 저장된 암호를 씁니다. */
+window.ADMIN_DEFAULT_PW = '1004';

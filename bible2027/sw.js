@@ -1,12 +1,18 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.0.4';
+var VERSION = 'bible2027-v1.1.0';
 var SHELL = [
   './',
   'index.html',
+  'admin.html',
   'assets/app.css',
   'assets/app.js',
+  'assets/admin.css',
+  'assets/admin.js',
   'assets/config.js',
   'assets/plan.json',
+  'assets/bg/bible-greek.jpg',
+  'assets/bg/bible-greek-sm.jpg',
+  'assets/bg/greek-watermark.svg',
   'assets/fonts/NotoSerifKR-sub.woff2',
   'assets/fonts/Pretendard-sub.woff2',
   'assets/vendor/firebase-app-compat.js',
@@ -37,11 +43,18 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;           // Firebase 등 외부 요청은 그대로
   if (req.mode === 'navigate') {
+    // 페이지 이동은 늘 새로 받고, 끊겼을 때만 그 주소 → index.html 순서로 연다.
     e.respondWith(fetch(req).then(function (res) {
       var copy = res.clone();
-      caches.open(VERSION).then(function (c) { c.put('index.html', copy); });
+      caches.open(VERSION).then(function (c) { c.put(req, copy); });
       return res;
-    }).catch(function () { return caches.match('index.html'); }));
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        var name = url.pathname.split('/').pop() || 'index.html';
+        return caches.match(name).then(function (h2) { return h2 || caches.match('index.html'); });
+      });
+    }));
     return;
   }
   e.respondWith(caches.match(req).then(function (hit) {
