@@ -75,7 +75,7 @@
         if (curMonth !== '') html += '</div>';
         curMonth = m;
         var n = rows.filter(function (x) { return Number(x.week.split('-')[1]) === m; }).length;
-        html += '<section class="ar-month"><h2>' + m + '월<span>' + n + '주</span></h2><div class="ar-grid">';
+        html += '<section class="ar-month"><h2>' + m + '월<span>' + n + '주 주보</span></h2><div class="ar-grid">';
       }
       html += card(r);
     });
