@@ -640,3 +640,13 @@ html[data-layout="responsive"] .cover .jp-recent .rrow span{ display: none; }
   html[data-layout="responsive"] .cover .bellstage{ height: clamp(220px, 34vw, 340px); }
   html[data-layout="responsive"] .cover .bellwrap{ width: clamp(220px, 34vw, 340px); }
 }
+
+/* 태블릿 세로: 세로 가운데 (그리드 대신 플렉스로 확실히) */
+@media (min-width: 701px) and (orientation: portrait){
+  html[data-layout="responsive"] .cover .c-main{
+    display: flex; flex-direction: column; justify-content: center; align-content: normal;
+  }
+  html[data-layout="responsive"] .cover .c-left,
+  html[data-layout="responsive"] .cover .c-right{ flex: 0 0 auto; }
+  html[data-layout="responsive"] .cover .c-right{ margin-top: 14px; }
+}

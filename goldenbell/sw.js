@@ -4,7 +4,7 @@
    · 네트워크 우선, 실패하면 캐시
    · Firestore 실시간 통신(googleapis.com)은 절대 가로채지도 캐시하지도 않는다
    ============================================================ */
-const VER = '2026-12-06i';
+const VER = '2026-12-06j';
 const SHELL = [
   './', './index.html', './host.html', './play.html', './board.html', './guide.html',
   './manifest.webmanifest',
