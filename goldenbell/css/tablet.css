@@ -610,11 +610,26 @@ html[data-layout="responsive"] .cover .jp-recent .rrow span{ display: none; }
   html[data-layout="responsive"] .cover .joinpanel{ padding: 16px 18px 12px; }
 }
 
-/* 휴대폰 */
+/* 휴대폰 — 한 화면에 다 들어오게 조인다 */
 @media (max-width: 700px){
-  html[data-phone="1"] .cover .bellstage{ height: clamp(150px, 46vw, 230px); }
-  html[data-phone="1"] .cover .bellwrap{ width: clamp(150px, 46vw, 230px); }
-  html[data-phone="1"] .cover .phone-note{ display: flex; }
+  html[data-phone="1"] .cover .c-main{ gap: 8px; padding: 2px var(--pad) 8px; }
+  html[data-phone="1"] .cover .c-title{ font-size: clamp(40px, 10vw, 62px); }
+  html[data-phone="1"] .cover .c-sub{ margin-top: 6px; font-size: 13px; }
+  html[data-phone="1"] .cover .c-rule{ margin: 9px 0 7px; }
+  html[data-phone="1"] .cover .verse figcaption{ margin-bottom: 3px; }
+  html[data-phone="1"] .cover .verse blockquote{ font-size: 13.5px; line-height: 1.45; }
+  html[data-phone="1"] .cover .verse cite{ margin-top: 3px; font-size: 11.5px; }
+  html[data-phone="1"] .cover .bellstage{ height: clamp(132px, 40vw, 180px); }
+  html[data-phone="1"] .cover .bellwrap{ width: clamp(132px, 40vw, 180px); }
+  html[data-phone="1"] .cover .phone-note{ display: flex; font-size: 11.5px; padding: 7px 9px; margin-top: 8px; line-height: 1.4; }
+  html[data-phone="1"] .cover .joinpanel{ padding: 12px 13px 10px; }
+  html[data-phone="1"] .cover .join-cols{ gap: 9px; }
+  html[data-phone="1"] .cover .jp-host,
+  html[data-phone="1"] .cover .jp-guest{ gap: 7px; }
+  html[data-phone="1"] .cover .btn.xl{ height: 50px; font-size: 18px; }
+  html[data-phone="1"] .cover .cover-join input{ height: 48px; font-size: 16px; }
+  html[data-phone="1"] .cover .cover-join .btn{ height: 48px; font-size: 16px; flex-basis: 70px; }
+  html[data-phone="1"] .cover .jp-recent{ margin-top: 8px; padding-top: 7px; min-height: 18px; }
   html[data-phone="1"] .cover .jp-recent .rrow b{ max-width: 120px; }
   html[data-phone="1"] .cover .c-feats{ display: none; }
 }
