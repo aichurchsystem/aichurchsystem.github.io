@@ -193,7 +193,7 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .gift-row span{color:var(--ink2)}
 
 /* ── 03 교회안내 ── */
-.intro{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start;margin-bottom:26px}
+.intro{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:start;margin-bottom:26px}
 .intro figure{margin:0}
 .intro img{width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(16,50,100,.12)}
 .intro figcaption{font-size:14.5px;color:var(--ink3);margin-top:7px}
