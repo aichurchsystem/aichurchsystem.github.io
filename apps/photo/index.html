@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>바로사진 — 증명사진을 그 자리에서</title>
-<meta name="theme-color" content="#0B1728">
+<meta name="theme-color" content="#FAF7F2">
 <meta name="description" content="벽 앞에서 찍은 사진 한 장으로 배경 흰색·미백·잡티 정리·규격 자동 맞춤까지. 3.5×4.5 증명사진을 그 자리에서 인쇄용 PDF로.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -16,23 +16,48 @@
 @font-face{font-family:'Noto Serif KR';src:url('../assets/fonts/NotoSerifKR.woff2') format('woff2'), url('./assets/fonts/NotoSerifKR.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('../assets/fonts/Pretendard.woff2') format('woff2'), url('./assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;font-display:swap}
 </style>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
 <div id="app">
 
   <!-- ───── 시작 화면 ───── -->
   <section id="viewStart" class="view">
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="12" cy="11" r="3.1"/>
-          <path d="M7.2 17.3c1.2-1.5 2.9-2.3 4.8-2.3s3.6.8 4.8 2.3"/>
+    <header class="top">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8.5h3l1.6-2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.1"/>
         </svg>
       </div>
-      <h1>바로사진</h1>
-      <p class="brand-sub">사진관에 가지 않고, 벽 앞에서 찍은 한 장으로</p>
+      <div class="wordmark"><b>바로사진</b><span>증명사진 · 그 자리에서</span></div>
+      <span class="spec-pill">3.5 × 4.5 cm</span>
     </header>
+
+    <h1 class="headline">벽 앞에서 찍은 한 장으로<br><em>증명사진</em>을 만듭니다</h1>
+
+    <div class="example" id="exampleCard" aria-label="처리 예시 — 끌어서 비교">
+      <div class="ex-frame" id="exFrame">
+        <img id="exBefore" alt="처리 전 원본 사진" src="./examples/before.jpg" draggable="false">
+        <div class="ex-after-wrap" id="exAfterWrap"><img id="exAfter" alt="배경 흰색과 피부 보정을 거친 결과 사진" src="./examples/after.jpg" draggable="false"></div>
+        <div class="ex-divider" id="exDivider"><span></span></div>
+        <div class="ex-tag ex-tag-l">원본</div>
+        <div class="ex-tag ex-tag-r">바로사진</div>
+      </div>
+      <p class="ex-cap"><i></i>직접 처리한 예시 · <b>끌어서</b> 비교</p>
+    </div>
+
+    <div id="exModal" class="modal" hidden>
+      <div class="modal-box">
+        <div class="ex-frame big" id="exFrameBig">
+          <img alt="처리 전 원본 사진" src="./examples/before.jpg" draggable="false">
+          <div class="ex-after-wrap" id="exAfterWrapBig"><img alt="처리 후" src="./examples/after.jpg" draggable="false"></div>
+          <div class="ex-divider" id="exDividerBig"><span></span></div>
+          <div class="ex-tag ex-tag-l">원본</div>
+          <div class="ex-tag ex-tag-r">바로사진</div>
+        </div>
+        <button class="btn" id="exClose">닫기</button>
+      </div>
+    </div>
 
     <ul class="three">
       <li><b>배경 흰색</b><span>뒷배경을 순백으로 지웁니다</span></li>
@@ -40,36 +65,12 @@
       <li><b>규격 자동 맞춤</b><span>증명·여권·운전면허 크기로</span></li>
     </ul>
 
-    <div class="example" id="exampleCard" aria-label="처리 예시 — 끌어서 비교">
-      <div class="ex-frame" id="exFrame">
-        <img id="exBefore" alt="처리 전 원본 사진" src="./examples/before.jpg">
-        <div class="ex-after-wrap" id="exAfterWrap"><img id="exAfter" alt="배경 흰색과 피부 보정을 거친 결과 사진" src="./examples/after.jpg"></div>
-        <div class="ex-divider" id="exDivider"><span></span></div>
-        <div class="ex-tag ex-tag-l">원본</div>
-        <div class="ex-tag ex-tag-r">바로사진</div>
-      </div>
-      <p class="ex-cap">이 앱으로 직접 처리한 예시 · <b>끌어서</b> 비교 · 눌러서 크게</p>
-    </div>
-
-    <div id="exModal" class="modal" hidden>
-      <div class="modal-box">
-        <div class="ex-frame big" id="exFrameBig">
-          <img alt="처리 전 원본 사진" src="./examples/before.jpg">
-          <div class="ex-after-wrap" id="exAfterWrapBig"><img alt="처리 후" src="./examples/after.jpg"></div>
-          <div class="ex-divider" id="exDividerBig"><span></span></div>
-          <div class="ex-tag ex-tag-l">원본</div>
-          <div class="ex-tag ex-tag-r">바로사진</div>
-        </div>
-        <button class="btn btn-line" id="exClose">닫기</button>
-      </div>
-    </div>
-
     <div class="cta">
-      <label class="btn btn-gold" for="fileCamera">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      <label class="btn btn-primary" for="fileCamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
         사진 넣기
       </label>
-      <label class="btn btn-line" for="fileGallery">앨범에서 여러 장 고르기</label>
+      <label class="btn btn-ghost" for="fileGallery">앨범에서 여러 장 고르기</label>
       <input id="fileCamera" type="file" accept="image/*" hidden>
       <input id="fileGallery" type="file" accept="image/*" multiple hidden>
     </div>
@@ -128,8 +129,8 @@
     </div>
 
     <div class="savebar">
-      <button class="btn btn-gold" id="btnSave">인쇄용으로 저장</button>
-      <button class="btn btn-line small" id="btnSaveJpg">JPG</button>
+      <button class="btn btn-primary" id="btnSave">인쇄용으로 저장</button>
+      <button class="btn btn-ghost small" id="btnSaveJpg">JPG</button>
     </div>
   </section>
 
