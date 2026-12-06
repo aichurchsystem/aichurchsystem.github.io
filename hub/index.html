@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>박재용 목사님 앱</title>
+<meta name="theme-color" content="#0d1117">
+<meta name="author" content="박재용 목사">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161c26; --panel2:#1b2330; --line:#25303f;
+  --ink:#eef2f7; --dim:#93a1b3; --gold:#d9b76a; --gold2:#f0d79a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(1200px 700px at 15% -10%, #1d2735 0%, #0d1117 55%, #080b10 100%);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  padding:20px 18px 34px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.mark{
+  width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+  background:linear-gradient(145deg,#2a3648,#151b25);
+  border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--gold2);
+  font-size:20px;font-weight:800;letter-spacing:-.5px;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+}
+h1{font-size:20px;margin:0;letter-spacing:-.3px}
+h1 small{display:block;font-size:12px;color:var(--dim);font-weight:500;margin-top:2px;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+a.card{
+  display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:16px;
+  padding:15px 14px 14px;min-height:112px;
+  text-decoration:none;color:var(--ink);
+  transition:transform .12s ease, border-color .12s ease, background .12s ease;
+}
+a.card:active{transform:scale(.975);border-color:var(--gold);background:linear-gradient(160deg,#20293a,#171e29)}
+.card .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:17px;background:rgba(217,183,106,.12);border:1px solid rgba(217,183,106,.22);color:var(--gold2)
+}
+.card b{font-size:15.5px;letter-spacing:-.2px;line-height:1.25}
+.card span{font-size:12.5px;color:var(--dim);line-height:1.35}
+.card .tag{margin-top:auto;font-size:11px;color:#7b8798}
+footer{margin-top:22px;text-align:center;font-size:11.5px;color:#5d6a7c;line-height:1.7}
+.off{display:none}
+@media (max-width:430px){
+  body{padding:16px 14px 28px}
+  h1{font-size:18px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  a.card{min-height:104px;padding:13px 12px}
+  .card b{font-size:14.5px}
+  .card span{font-size:11.5px}
+}
+@media (min-width:900px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" id="brandMark">ㅈ</div>
+    <div>
+      <h1>박재용 목사님 앱 <small>필요한 화면을 한 번에 엽니다</small></h1>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    아이콘을 눌러 바로 열립니다 · 새 창으로 열리지 않으면 브라우저 설정에서 팝업을 허용해 주세요
+  </footer>
+</div>
+
+<script>
+const APPS = [
+  {n:'목회도구 스토어', d:'설교 노트 · 인명부 · 골든벨 판매', u:'https://aichurchsystem.github.io/Church/store/', i:'🛒', t:'스토어'},
+  {n:'성경 골든벨', d:'진행자 화면 · 방 만들기', u:'https://aichurchsystem.github.io/goldenbell/', i:'🏆', t:'앱'},
+  {n:'골든벨 관리자', d:'문제 은행 · 난이도 관리', u:'https://aichurchsystem.github.io/goldenbell/host.html?admin=1', i:'⚙️', t:'관리'},
+  {n:'목회 일지', d:'오늘의 일지 · 스케줄 · 설교 노트', u:'https://aichurchsystem.github.io/Church/journal/', i:'📔', t:'앱'},
+  {n:'교회 인명부', d:'성도 명단 · 사진 · 권역 검색', u:'https://aichurchsystem.github.io/Church/directory/', i:'👥', t:'앱'},
+  {n:'노회 문서', d:'증명서 · 공문 · 안수증 발급', u:'https://aichurchsystem.github.io/Church/dongno/', i:'📜', t:'앱'},
+  {n:'성경통독', d:'1년 1독 통독 현황', u:'https://aichurchsystem.github.io/bible2027/', i:'📖', t:'앱'},
+  {n:'경품 추첨기', d:'행사 추첨 · 룰렛', u:'https://aichurchsystem.github.io/Church/roulette/', i:'🎯', t:'앱'},
+  {n:'모자이크 플레이어', d:'외부 스크린 사진 재생', u:'https://aichurchsystem.github.io/mosaic-player/', i:'🖼️', t:'앱'},
+  {n:'강도사고시 접수', d:'합격연수 QR 접수 · 룸메이트', u:'https://aichurchsystem.github.io/gd27/', i:'🎓', t:'앱'},
+  {n:'웹주보', d:'이번 주 주보', u:'https://aichurchsystem.github.io/Church/jubo/', i:'📰', t:'앱'},
+  {n:'청소년 나라', d:'유튜브 채널', u:'https://www.youtube.com/@cheongsonyeonnara', i:'▶️', t:'영상'},
+];
+
+const grid = document.getElementById('grid');
+APPS.forEach(a => {
+  const el = document.createElement('a');
+  el.className = 'card';
+  el.href = a.u;
+  el.rel = 'noopener';
+  el.innerHTML = `<div class="ico">${a.i}</div><b>${a.n}</b><span>${a.d}</span><div class="tag">${a.t}</div>`;
+  grid.appendChild(el);
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
