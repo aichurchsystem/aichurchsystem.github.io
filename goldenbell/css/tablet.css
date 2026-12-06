@@ -489,3 +489,72 @@ html[data-layout="responsive"] .gb-toast{ bottom: 84px; font-size: 16px; padding
 html[data-layout="responsive"][data-phone="1"] .gb-toast{ bottom: 24px; }
 html[data-layout="responsive"] .qrow .df{ min-width: 0; }
 html[data-layout="responsive"] .qrow .df select.lvsel{ width: 54px; min-width: 0; max-width: 54px; flex: 0 0 auto; }
+
+/* ══════════════ 교회 브랜드 설정 (screen 10) ══════════════ */
+html[data-layout="responsive"] .setup-minor{ grid-template-columns:1fr; gap:8px; }
+html[data-layout="responsive"] .brandset{
+  grid-template-columns:1fr; gap:12px; padding:10px var(--pad);
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+@media (min-width: 1000px){
+  html[data-layout="responsive"] .brandset{
+    grid-template-columns:minmax(0,1fr) minmax(300px, 42%); overflow:hidden;
+  }
+  html[data-layout="responsive"] .bs-left{ overflow-y:auto; }
+}
+html[data-layout="responsive"] .bs-form{ grid-template-columns:1fr; gap:8px; margin-top:12px; }
+html[data-layout="responsive"] .bs-form label > span{ font-size:11.5px; }
+html[data-layout="responsive"] .bs-form label > span em{ font-size:11px; }
+html[data-layout="responsive"] .bs-form input{ height:46px; font-size:15px; }
+html[data-layout="responsive"] .bs-panel{ padding:14px 16px; }
+html[data-layout="responsive"] .bs-logo{ flex-wrap:wrap; gap:12px; }
+html[data-layout="responsive"] .bs-logo-img{ width:76px; height:76px; border-radius:12px; padding:7px; }
+html[data-layout="responsive"] .bs-logo-info b{ font-size:15px; }
+html[data-layout="responsive"] .bs-logo-info > span{ font-size:12px; }
+html[data-layout="responsive"] .bs-logo-tip{ margin-left:0; max-width:none; flex:1 1 100%; font-size:12px; }
+html[data-layout="responsive"] .bs-actions{ flex-wrap:wrap; gap:8px; margin-top:4px; }
+html[data-layout="responsive"] .bs-actions .btn{ height:52px; font-size:17px; flex:1 1 140px; padding:0 14px; }
+html[data-layout="responsive"] .bs-note{ font-size:12.5px; max-width:none; margin-left:0; flex:1 1 100%; }
+html[data-layout="responsive"] .bs-right{ padding:14px 16px; gap:10px; }
+html[data-layout="responsive"] .bs-prev{ padding:14px 16px; gap:10px; border-radius:14px; }
+html[data-layout="responsive"] .bs-prev-top img{ width:38px; height:38px; }
+html[data-layout="responsive"] .bs-prev-top b{ font-size:18px; max-width:220px; }
+html[data-layout="responsive"] .bs-prev-top span{ font-size:11px; }
+html[data-layout="responsive"] .bs-prev-event{ font-size:26px; }
+html[data-layout="responsive"] .bs-prev-event.len-m{ font-size:22px; }
+html[data-layout="responsive"] .bs-prev-event.len-s{ font-size:18px; }
+html[data-layout="responsive"] .bs-prev-sub{ font-size:11.5px; }
+html[data-layout="responsive"] .bs-tip{ font-size:12px; }
+html[data-layout="responsive"] .bs-phone{ padding:10px 12px; border-radius:14px; gap:8px; }
+html[data-layout="responsive"] .bs-phone-top > b{ font-size:13px; }
+html[data-layout="responsive"] .bs-phone-mid b{ font-size:20px; }
+html[data-layout="responsive"] .bs-phone-foot{ font-size:10.5px; }
+html[data-layout="responsive"] .bs-prev-card{ gap:6px; }
+html[data-layout="responsive"] .bs-where{ margin-top:2px; padding-top:10px; gap:6px; }
+html[data-layout="responsive"] .bs-where li{ font-size:12px; gap:8px; }
+html[data-layout="responsive"] .bs-where li b{ flex:0 0 50px; font-size:12px; }
+html[data-layout="responsive"] .setup-minor{ grid-template-columns:1fr 1fr; gap:8px; }
+html[data-layout="responsive"] .setup-minor .btn{ padding:10px 6px; font-size:14.5px; min-height:48px; }
+
+/* 낮은 화면(아이패드 가로 768 등)에서는 방 열기·관리 버튼이 잘리지 않게 보조 안내를 접는다 */
+@media (max-height: 820px){
+  html[data-layout="responsive"] .setup-tip{ display:none; }
+  html[data-layout="responsive"] .setup-right{ gap:8px; }
+  html[data-layout="responsive"] .cond{ padding:12px 14px; }
+  html[data-layout="responsive"] .pc-foot{ display:none; }
+  html[data-layout="responsive"] .btn.xl{ height:60px; font-size:21px; }
+  html[data-layout="responsive"] .setup-minor .btn{ min-height:44px; }
+}
+
+/* 방 만들기 — 화면 높이가 모자라면 양쪽 칸이 각자 안에서 스크롤되고
+   방 열기·관리 버튼은 화면 안 아래에 붙어 있게 한다 */
+html[data-layout="responsive"] .setup{ grid-template-rows: minmax(0, 1fr); }
+html[data-layout="responsive"] .setup-left{
+  overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px;
+}
+html[data-layout="responsive"] .setup-right{ overflow-y: auto; }
+
+/* 참가자 입장 QR이 좁은 칸에서 찌그러지지 않게 (정사각 유지) */
+html[data-layout="responsive"] .pc-body .qr-box{ flex: 0 0 auto; }
+html[data-layout="responsive"] .pc-info{ min-width: 0; }
+html[data-layout="responsive"] .pc-info .roomcode{ font-size: clamp(30px, 4.2vw, 40px); }

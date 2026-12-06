@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성경 골든벨 — 진행자 안내 (1장)</title>
-<link rel="manifest" href="manifest.webmanifest?v=20261206c">
+<script>document.documentElement.dataset.page = 'guide';</script>
+<link rel="manifest" href="manifest.webmanifest?v=20261206d">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="author" content="박재용 목사">
 <style>
@@ -13,10 +14,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#EDEFF3;font-family:'Pretendard',sans-serif;color:#1A2230;padding:18px}
 .sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:16mm 15mm 12mm;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-.head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #0C1A2C;padding-bottom:8px}
-.head h1{font-family:'NotoSerifKR',serif;font-size:26pt;letter-spacing:-.02em}
+.head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;border-bottom:2px solid #0C1A2C;padding-bottom:8px}
+.head h1{flex:1 1 55%;min-width:0;font-family:"NotoSerifKR",serif;font-size:23pt;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}
 .head h1 small{display:block;font-family:'Pretendard';font-size:9pt;font-weight:600;letter-spacing:.22em;color:#8C6C2E;margin-bottom:4px}
-.head .meta{text-align:right;font-size:8.5pt;color:#5A6472;line-height:1.6}
+.head .meta{flex:0 0 auto;text-align:right;font-size:8.5pt;color:#5A6472;line-height:1.6}
 .head .meta b{color:#0C1A2C}
 h2{font-size:11pt;margin:12px 0 6px;padding-left:7px;border-left:3px solid #C9A96D;letter-spacing:-.01em}
 p,li{font-size:9.3pt;line-height:1.55;color:#2A3442}
@@ -39,7 +40,7 @@ kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9C
   .sheet{width:100%;min-height:0;padding:20px 16px}
   .cols{grid-template-columns:1fr;gap:16px}
   .head{flex-wrap:wrap;gap:8px}
-  .head h1{font-size:22pt}
+  .head h1{font-size:22pt;flex:1 1 100%}
   .head .meta{text-align:left}
   table{font-size:9pt}
 }
@@ -49,7 +50,7 @@ kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9C
 <body>
 <div class="sheet">
   <div class="head">
-    <h1><small>GLOBAL VISION CHURCH</small>성경 골든벨 · 진행자 안내</h1>
+    <h1><small data-brand="name-en">GLOBAL VISION CHURCH</small><span data-brand="event">성경 골든벨</span> · 진행자 안내</h1>
     <div class="meta">
       주소 <b>aichurchsystem.github.io/goldenbell</b><br>
       참가자 <b>같은 주소의 QR</b> 또는 방 코드<br>
@@ -115,10 +116,12 @@ kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9C
   </div>
 
   <div class="foot">
-    <span>글로벌비전교회 · 성경 골든벨</span>
+    <span data-brand="footer">글로벌비전교회 · 성경 골든벨</span>
     <span style="display:flex;gap:14px;align-items:baseline"><span>문제 출처: 백석총회 종합고시문제집 11판 개정증보(2026) · 2026-12-06</span><!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span></span>
   </div>
 </div>
+<script src="js/common.js?v=20261206d"></script>
+<script src="js/brand.js?v=20261206d"></script>
 </body>
 </html>

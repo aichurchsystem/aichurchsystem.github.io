@@ -100,13 +100,14 @@ window.GB = window.GB || {};
 
   function watchRoom(code, cb, onErr) {
     if (mode === 'local') {
-      const emit = () => { const r = L.read(code, 'room', null); if (G.Credit) G.Credit.fromRoom(r); cb(r); };
+      const emit = () => { const r = L.read(code, 'room', null); if (G.Credit) G.Credit.fromRoom(r); if (G.Brand) G.Brand.fromRoom(r); cb(r); };
       const off1 = L.on(code, emit); emit();
       return off1;
     }
     return roomDoc(code).onSnapshot(s => {
       const room = s.exists ? s.data() : null;
       if (G.Credit) G.Credit.fromRoom(room);   // 진행자가 켜고 끈 제작자 표기 상태를 함께 따른다
+      if (G.Brand) G.Brand.fromRoom(room);     // 방을 만든 교회의 이름·로고를 따른다(방 단위 고정)
       cb(room);
     }, e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
   }

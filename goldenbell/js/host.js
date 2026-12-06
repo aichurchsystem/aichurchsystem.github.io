@@ -55,6 +55,7 @@
     if (n === 5) renderFeedback();
     if (n === 6) renderResult();
     if (n === 9) renderAdmin();
+    if (n === 10) renderBrand();
   };
   addEventListener('resize', fit);
 
@@ -315,6 +316,7 @@
     try {
       const questions = GB.Bank.draw({ topics: s.topics, books: s.books, units: s.units, off: s.off, level: s.level, target: s.target, ids: s.picks, count: need });
       let code = H.code || newCode(), tries = 0, room = null;
+      const brand = GB.Brand ? GB.Brand.roomBrand() : null;
       while (!room && tries < 8) {
         const candidate = {
           code: code,
@@ -337,6 +339,7 @@
           revealedAt: 0,
           stats: null,
           dist: null,
+          brand: brand,
           credit: !!(GB.Credit && GB.Credit.on)
         };
         try { await GB.Sync.createRoom(code, candidate); room = candidate; }
@@ -361,7 +364,12 @@
   }
   $('#makeRoom').onclick = makeRoom;
   $('#openAdmin').onclick = () => show(9);
+  $('#openBrand').onclick = () => show(10);
   $('#admToSetup').onclick = () => show(2);
+  $$('[data-adm-tab]').forEach(el => el.onclick = () => {
+    const k = el.dataset.admTab;
+    show(k === 'brand' ? 10 : k === 'setup' ? 2 : 9);
+  });
 
   /* ---------- 구독 ---------- */
   function attach() {
@@ -1059,6 +1067,144 @@
     if (H.screen === 9 && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveQuestion(); }
   });
 
+  /* ---------- 교회 브랜드 설정 ---------- */
+  const BR = { draft: null };
+  const BNOTE = '저장하면 이 브라우저에 남고, 새로 여는 방에 기록되어 참가자·전광판에도 함께 표시됩니다.';
+
+  function readBrandForm() {
+    return {
+      ko: $('#bKo').value, en: $('#bEn').value, tagline: $('#bTagline').value,
+      event: $('#bEvent').value, linkText: $('#bLinkText').value, linkHref: $('#bLinkHref').value,
+      logo: (BR.draft && BR.draft.logo) || ''
+    };
+  }
+
+  function setLogoUI(logo, info) {
+    const src = logo || GB.Brand.DEF_LOGO;
+    $('#bLogoPrev').src = src;
+    $('#bPrevLogo').src = src;
+    $('#bPrevLogo2').src = src;
+    $('#bLogoState').textContent = logo ? '올린 로고' : '기본 로고';
+    $('#bLogoMeta').textContent = logo
+      ? (info ? `${info.w}×${info.h} · ${GB.Brand.kb(info.bytes)}` : GB.Brand.kb(logo.length))
+      : 'gv-mark.png';
+    $('#bLogoClear').hidden = !logo;
+    // 저장된 로고는 그림에서 크기를 다시 읽어 표시한다
+    if (logo && !info) {
+      const im = new Image();
+      im.onload = () => {
+        if ($('#bLogoPrev').getAttribute('src') === src) {
+          $('#bLogoMeta').textContent = `${im.naturalWidth}×${im.naturalHeight} · ${GB.Brand.kb(logo.length)}`;
+        }
+      };
+      im.src = src;
+    }
+  }
+
+  function brandPreview() {
+    const b = GB.Brand.normalize(readBrandForm());
+    $('#bPrevName').textContent = b.ko;
+    $('#bPrevTagline').textContent = b.tagline || '';
+    $('#bPrevEvent').textContent = b.event;
+    $('#bPrevEn').textContent = b.en || '';
+    $('#bPrevLink').textContent = b.linkText ? b.linkText + ' ›' : '링크 없음';
+    $('#bPrevLink').classList.toggle('off', !b.linkText);
+    // 참가자 화면 미리보기
+    $('#bPrevProduct').textContent = b.event;
+    $('#bPrevHero').textContent = b.event;
+    $('#bPrevFoot2').textContent = b.ko + ' · ' + b.event;
+    const n = b.event.length;
+    $('#bPrevEvent').classList.toggle('len-s', n > 12);
+    $('#bPrevEvent').classList.toggle('len-m', n > 8 && n <= 12);
+    if (BR.draft && BR.draft.logo !== b.logo) BR.draft.logo = b.logo;   // 상한 넘은 값은 버린다
+  }
+
+  function renderBrand() {
+    if (!GB.Brand) return;
+    const b = GB.Brand.current();
+    BR.draft = Object.assign({}, b);
+    $('#bKo').value = b.ko;
+    $('#bEn').value = b.en;
+    $('#bTagline').value = b.tagline;
+    $('#bEvent').value = b.event;
+    $('#bLinkText').value = b.linkText;
+    $('#bLinkHref').value = b.linkHref;
+    setLogoUI(b.logo);
+    brandPreview();
+    $('#bNote').textContent = BNOTE;
+    $('#bNote').classList.remove('chg');
+  }
+
+  $$('#bKo, #bEn, #bTagline, #bEvent, #bLinkText, #bLinkHref').forEach(el => el.addEventListener('input', () => {
+    brandPreview();
+    $('#bNote').textContent = '저장하지 않은 변경이 있습니다 · ‘브랜드 저장’을 눌러 주세요';
+    $('#bNote').classList.add('chg');
+  }));
+
+  $('#bLogoPick').onclick = () => $('#bLogoFile').click();
+  $('#bLogoFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const btn = $('#bLogoPick');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = '줄이는 중…';
+    try {
+      const out = await GB.Brand.imageFromFile(f);
+      BR.draft.logo = out.dataUrl;
+      setLogoUI(out.dataUrl, out);
+      brandPreview();
+      $('#bNote').textContent = '로고를 ' + out.w + '×' + out.h + ' · ' + GB.Brand.kb(out.bytes) + '로 줄였습니다 · ‘브랜드 저장’을 눌러 주세요';
+      $('#bNote').classList.add('chg');
+    } catch (err) {
+      toast(err.message || '로고를 처리하지 못했습니다', 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+      e.target.value = '';
+    }
+  });
+
+  $('#bLogoClear').onclick = () => {
+    BR.draft.logo = '';
+    setLogoUI('');
+    brandPreview();
+    $('#bNote').textContent = '기본 로고로 되돌렸습니다 · ‘브랜드 저장’을 눌러 주세요';
+    $('#bNote').classList.add('chg');
+  };
+
+  async function pushBrandToRoom() {
+    if (!(H.code && H.room) || H.room.state === 'closed') return false;
+    try {
+      await GB.Sync.updateRoom(H.code, { brand: GB.Brand.roomBrand() });
+      return true;
+    } catch (e) { console.warn(e); return false; }
+  }
+
+  $('#bSave').onclick = async () => {
+    const d = readBrandForm();
+    if (!String(d.ko).trim()) { toast('교회 이름(한글)을 넣어 주세요', 'error'); $('#bKo').focus(); return; }
+    if (!String(d.event).trim()) { toast('행사명을 넣어 주세요', 'error'); $('#bEvent').focus(); return; }
+    if (String(d.linkHref).trim() && !GB.Brand.normalize(d).linkHref) {
+      toast('링크 주소는 https:// 로 시작하는 주소로 넣어 주세요 (주소는 비워 둘 수 있습니다)', 'error');
+      $('#bLinkHref').focus();
+      return;
+    }
+    const b = GB.Brand.save(d);
+    GB.Brand.apply(b);
+    const live = await pushBrandToRoom();
+    renderBrand();
+    toast('브랜드를 저장했습니다' + (live ? ' · 지금 방에도 적용했습니다' : ''), 'ok');
+    if (H.room && H.room.state !== 'closed') H.room.brand = GB.Brand.roomBrand();
+  };
+
+  $('#bReset').onclick = async () => {
+    if (!confirm('교회 이름·로고를 처음 기본값으로 되돌릴까요?')) return;
+    const b = GB.Brand.reset();
+    GB.Brand.apply(b);
+    const live = await pushBrandToRoom();
+    renderBrand();
+    toast('기본값으로 되돌렸습니다' + (live ? ' · 지금 방에도 적용했습니다' : ''));
+  };
+
   /* ---------- 키보드 ---------- */
   document.addEventListener('keydown', e => {
     const k = e.key;
@@ -1086,7 +1232,8 @@
     if (k === 's' || k === 'S') { if (H.screen === 6) saveResult(); return; }
     if (k === 'r' || k === 'R') { if (H.screen === 6) { H.room = null; H.code = newCode(); show(2); } return; }
     if (k === 'Escape') {
-      if (H.screen === 9) show(2);
+      if (H.screen === 10) show(9);
+      else if (H.screen === 9) show(2);
       else if (H.screen === 8) show(2);
       else if (H.screen === 3) show(2);
       else if (H.screen === 4 || H.screen === 5) {
@@ -1118,6 +1265,7 @@
   /* ---------- 시작 ---------- */
   async function boot() {
     loadSettings();
+    if (GB.Brand) { GB.Brand.load(); GB.Brand.apply(); }
     GB.Sync.init();
     GB.Sync.watchConnection();
     const params = new URLSearchParams(location.search);
@@ -1137,6 +1285,10 @@
         }
         H.code = code; H.room = room;
         H.settings.title = room.title;
+        // 브랜드 설정 전에 만든 방이면 지금 진행자 화면의 브랜드를 방에 기록해 둔다
+        if (!room.brand && GB.Brand) {
+          try { await GB.Sync.updateRoom(code, { brand: GB.Brand.roomBrand() }); room.brand = GB.Brand.roomBrand(); } catch (e) { }
+        }
         attach();
         followState(null, room);
         if (room.state === 'lobby') show(3);

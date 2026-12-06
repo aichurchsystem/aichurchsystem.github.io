@@ -379,3 +379,112 @@ html[data-layout="responsive"] .altbox{ height: 44px; font-size: 14px; }
 .qrow select.lvsel{ height:32px; width:58px; padding:0 4px; border-radius:7px; border:1px solid var(--line-2);
   background:rgba(255,255,255,.05); color:#EFE6D5; font-size:13px; }
 .qrow .df{ display:flex; align-items:center; }
+
+/* ══════════════ 교회별 브랜드 설정 (screen 10) ══════════════ */
+.setup-minor{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.setup-minor .btn{ width:100%; }
+
+.brandset{
+  display:grid; grid-template-columns:minmax(0,1fr) 620px; gap:26px;
+  padding:22px 64px 16px; align-items:stretch;
+}
+.bs-left{ display:flex; flex-direction:column; gap:16px; min-height:0; overflow-y:auto; padding-right:4px; }
+.bs-panel{ padding:20px 24px 22px; }
+.bs-form{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:16px; }
+.bs-form label{ display:flex; flex-direction:column; gap:6px; }
+.bs-form label.full{ grid-column:1 / -1; }
+.bs-form label > span{ font-size:15px; color:rgba(232,224,209,.72); }
+.bs-form label > span em{ font-style:normal; font-size:13px; color:rgba(232,206,154,.6); }
+.bs-form input{
+  height:52px; padding:0 14px; border:1px solid var(--line-2); border-radius:10px;
+  background:rgba(255,255,255,.04); color:#FAF4E6; font-size:19px; font-weight:600;
+}
+.bs-form input::placeholder{ color:rgba(232,224,209,.32); font-weight:500; }
+.bs-form input:focus{ outline:none; border-color:rgba(226,205,162,.62); background:rgba(255,255,255,.075); }
+
+.bs-logo{ display:flex; align-items:center; gap:18px; margin-top:16px; }
+.bs-logo-img{
+  width:104px; height:104px; flex:0 0 auto; border-radius:16px; border:1px solid var(--line-2);
+  background:radial-gradient(120% 120% at 30% 20%,#16304F,#0A1728); display:grid; place-items:center; padding:10px;
+}
+.bs-logo-img img{ max-width:100%; max-height:100%; object-fit:contain; }
+.bs-logo-info{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.bs-logo-info b{ font-size:18px; color:#F4EBD9; }
+.bs-logo-info > span{ font-size:14px; color:var(--muted-2); }
+.bs-logo-info .link{ align-self:flex-start; margin-top:2px; font-size:14px; color:rgba(232,206,154,.85); }
+.bs-logo-tip{ margin-left:auto; max-width:250px; font-size:13px; line-height:1.5; color:var(--muted-2); }
+
+.bs-actions{ display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:2px; }
+.bs-actions .btn{ height:64px; flex:0 0 auto; }
+.bs-note{ font-size:14px; line-height:1.45; color:var(--muted-2); max-width:520px; margin-left:6px; }
+.bs-note.chg{ color:#F0DDB0; }
+
+.bs-right{ display:flex; flex-direction:column; gap:14px; padding:22px 24px; min-height:0; }
+.bs-prev-head{ display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--muted-2); }
+.bs-prev{
+  border:1px solid var(--line-2); border-radius:18px; padding:22px 24px;
+  background:linear-gradient(165deg,#122a46,#0a1728 70%); display:flex; flex-direction:column; gap:16px;
+}
+.bs-prev-top{ display:flex; align-items:center; gap:14px; min-width:0; }
+.bs-prev-top img{ width:52px; height:52px; object-fit:contain; flex:0 0 auto; }
+.bs-prev-top b{ display:block; font-family:var(--serif); font-size:25px; color:#F6EFDF;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:430px; }
+.bs-prev-top span{ display:block; font-size:13px; letter-spacing:.09em; color:rgba(232,206,154,.72); margin-top:2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:430px; }
+.bs-prev-event{ font-family:var(--serif); font-size:46px; line-height:1.12; color:#F3DFB4; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.bs-prev-event.len-m{ font-size:36px; }
+.bs-prev-event.len-s{ font-size:28px; }
+.bs-prev-sub{ font-size:14px; letter-spacing:.18em; color:rgba(232,206,154,.6); overflow-wrap:anywhere; }
+.bs-prev-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+  border-top:1px solid var(--line-2); padding-top:12px; font-size:14px; color:rgba(232,224,209,.55);
+  white-space:nowrap; overflow:hidden; }
+.bs-prev-foot #bPrevLink{ overflow:hidden; text-overflow:ellipsis; }
+.bs-prev-foot .off{ color:rgba(216,136,111,.8); }
+.bs-tip{ font-size:14px; line-height:1.55; color:var(--muted-2); display:flex; flex-direction:column; gap:8px; }
+.bs-tip b{ color:#EBD5A2; }
+
+/* 긴 교회 이름·링크가 상단·하단을 밀지 않게 (브랜드 값이 길어질 때) */
+.brand > div{ min-width:0; }
+.brand b, .brand span{ max-width:560px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mainlink{ min-width:0; max-width:620px; }
+.mainlink span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+a.mainlink[hidden]{ display:none !important; }
+a.mainlink:not([href]){ cursor:default; }
+.c-title.len-m{ font-size:118px; }
+.c-title.len-s{ font-size:92px; }
+.c-title.len-xs{ font-size:70px; }
+.p-hero h1.len-m{ font-size:34px; }
+.p-hero h1.len-s{ font-size:29px; }
+.p-hero h1.len-xs{ font-size:24px; }
+.p-top{ min-width:0; }
+.p-top b{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.b-brand > div{ min-width:0; }
+.b-brand b, .b-brand span{ max-width:620px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.board .b-keys span{ display:inline-block; max-width:1100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
+
+/* 브랜드 미리보기 — 참가자 휴대폰 */
+.bs-prev-card{ display:flex; flex-direction:column; gap:8px; }
+.bs-phone{
+  border:1px solid var(--line-2); border-radius:18px; padding:14px 16px 12px;
+  background:linear-gradient(165deg,#0E2036,#08121F 72%); display:flex; flex-direction:column; gap:14px;
+}
+.bs-phone-top{ display:flex; align-items:center; gap:9px; min-width:0; }
+.bs-phone-top img{ width:28px; height:28px; object-fit:contain; flex:0 0 auto; }
+.bs-phone-top > b{ font-family:var(--serif); font-size:16px; color:#F6EFDF; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bs-phone-room{ margin-left:auto; font-size:11px; color:rgba(232,224,209,.55); letter-spacing:.06em; white-space:nowrap; }
+.bs-phone-room b{ font-family:var(--sans); font-size:12px; letter-spacing:.12em; color:#F4DFAF; }
+.bs-phone-mid{ text-align:center; padding:6px 0 2px; }
+.bs-phone-mid b{ display:block; font-family:var(--serif); font-size:26px; letter-spacing:-.02em;
+  background:linear-gradient(180deg,#FFFBF0,#F7E2B4 34%,#DEB673 66%,#B98A42);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  overflow-wrap:anywhere; }
+.bs-phone-mid span{ display:block; margin-top:6px; font-size:12px; color:rgba(242,234,220,.66); }
+.bs-phone-foot{ text-align:center; font-size:11.5px; color:rgba(232,224,209,.45); border-top:1px solid var(--line-2); padding-top:8px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.bs-where{ margin-top:auto; display:flex; flex-direction:column; gap:9px;
+  border-top:1px solid var(--line-2); padding-top:14px; }
+.bs-where ul{ display:flex; flex-direction:column; gap:6px; }
+.bs-where li{ display:flex; align-items:baseline; gap:10px; font-size:13.5px; line-height:1.4; color:var(--muted-2); }
+.bs-where li b{ flex:0 0 62px; font-size:13.5px; font-weight:700; color:#EBD5A2; }

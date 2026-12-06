@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="박재용 목사">
 <meta name="theme-color" content="#0C1A2C">
-<link rel="manifest" href="manifest.webmanifest?v=20261206c">
+<link rel="manifest" href="manifest.webmanifest?v=20261206d">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,9 +21,9 @@ r.dataset.layout=(c||innerWidth<=1280)?'responsive':'fixed';
 r.dataset.orient=innerHeight>=innerWidth?'portrait':'landscape';
 r.dataset.phone=innerWidth<700?'1':'0';})();
 </script>
-<link rel="stylesheet" href="css/goldenbell.css?v=20261206c">
-<link rel="stylesheet" href="css/app.css?v=20261206c">
-<link rel="stylesheet" href="css/tablet.css?v=20261206c">
+<link rel="stylesheet" href="css/goldenbell.css?v=20261206d">
+<link rel="stylesheet" href="css/app.css?v=20261206d">
+<link rel="stylesheet" href="css/tablet.css?v=20261206d">
 </head>
 <body>
 
@@ -146,14 +146,17 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
       <div class="setup-actions">
         <button class="btn gold xl wide" id="makeRoom">방 열기<svg><use href="#i-arrow"/></svg></button>
-        <button class="btn ghost wide" id="openAdmin" style="height:60px">문제 은행 관리</button>
+        <div class="setup-minor">
+          <button class="btn ghost" id="openAdmin" style="height:60px">문제 은행 관리</button>
+          <button class="btn ghost" id="openBrand" style="height:60px">교회 브랜드 설정</button>
+        </div>
       </div>
     </aside>
   </main>
 
   <footer class="botbar">
     <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Space</kbd> 선택 <i></i> <kbd>Enter</kbd> 방 열기</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -213,7 +216,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>↑↓</kbd> 이동 <i></i> <kbd>Space</kbd> 선택·펼치기 <i></i> <kbd>Enter</kbd> 적용</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -265,7 +268,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>F5</kbd> 게임 시작 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 설정으로</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -316,7 +319,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>Enter</kbd> 정답 공개 <i></i> <kbd>Space</kbd> 건너뛰기 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -368,7 +371,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>Space</kbd> 다음 문제 <i></i> <kbd>R</kbd> 순위 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -415,7 +418,7 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>S</kbd> 엑셀 저장 <i></i> <kbd>R</kbd> 다시 하기 <i></i> <kbd>Esc</kbd> 처음으로</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -427,7 +430,9 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
   <header class="topbar adm">
     <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b>문제 은행 관리</b><span data-brand="name-inline">글로벌비전교회 · 성경 골든벨</span></div></div>
     <nav class="adm-tabs">
-      <span class="on">문제 목록</span><span id="admToSetup">방 만들기</span>
+      <span class="on" data-adm-tab="questions">문제 목록</span>
+      <span data-adm-tab="brand">브랜드 설정</span>
+      <span id="admToSetup" data-adm-tab="setup">방 만들기</span>
     </nav>
     <div class="topright">
       <button class="btn ghost sm" id="pwaInstall" hidden><svg><use href="#i-save"/></svg>홈 화면에 추가</button>
@@ -524,7 +529,124 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
 
   <footer class="botbar">
     <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Ctrl+Enter</kbd> 저장 <i></i> <kbd>Esc</kbd> 방 만들기로</div>
-    <span class="mainlink" data-brand="homelink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
+    <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
+<span class="credit" data-credit hidden>제작 · 박재용 목사</span>
+  </footer>
+</section>
+
+<!-- ══════════════ 10 · 관리자 — 교회 브랜드 설정 ══════════════ -->
+<section class="stage" data-screen="10" data-title="브랜드 설정">
+  <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar adm">
+    <div class="brand"><img src="assets/gv-mark.png" alt="" data-brand="logo"><div><b>브랜드 설정</b><span data-brand="name-inline">글로벌비전교회 · 성경 골든벨</span></div></div>
+    <nav class="adm-tabs">
+      <span data-adm-tab="questions">문제 목록</span>
+      <span class="on" data-adm-tab="brand">브랜드 설정</span>
+      <span data-adm-tab="setup">방 만들기</span>
+    </nav>
+    <div class="topright">
+      <div class="acct"><svg><use href="#i-lock"/></svg><span>Church · 기본 계정</span></div>
+    </div>
+  </header>
+
+  <main class="main brandset">
+    <div class="bs-left">
+      <div class="panel bs-panel">
+        <div class="up-head">
+          <span class="up-ico"><svg><use href="#i-spark"/></svg></span>
+          <div><b>교회 정보</b><span>진행자·참가자·전광판·안내문에 함께 표시됩니다</span></div>
+        </div>
+        <div class="admin-form bs-form">
+          <label><span>교회 이름 (한글)</span><input id="bKo" maxlength="24" placeholder="예: 글로벌비전교회" autocomplete="off"></label>
+          <label><span>교회 이름 (영문)</span><input id="bEn" maxlength="40" placeholder="예: GLOBAL VISION CHURCH" autocomplete="off"></label>
+          <label class="full"><span>표어 · 부제 <em>— 교회 이름 아래에 작게</em></span><input id="bTagline" maxlength="40" placeholder="예: 성경 골든벨" autocomplete="off"></label>
+          <label class="full"><span>행사명</span><input id="bEvent" maxlength="30" placeholder="예: 전교인 성경 골든벨" autocomplete="off"></label>
+          <label><span>하단 링크 문구</span><input id="bLinkText" maxlength="30" placeholder="예: 우리 교회 홈페이지" autocomplete="off"></label>
+          <label><span>하단 링크 주소</span><input id="bLinkHref" maxlength="120" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+        </div>
+      </div>
+
+      <div class="panel bs-panel">
+        <div class="up-head">
+          <span class="up-ico alt"><svg><use href="#i-save"/></svg></span>
+          <div><b>교회 로고</b><span>PNG·JPG · 512px 이하로 줄이고 150KB 이하로 저장합니다</span></div>
+          <button class="btn line sm" id="bLogoPick" type="button">이미지 고르기</button>
+          <input type="file" id="bLogoFile" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="bs-logo">
+          <div class="bs-logo-img"><img id="bLogoPrev" src="assets/gv-mark.png" alt=""></div>
+          <div class="bs-logo-info">
+            <b id="bLogoState">기본 로고</b>
+            <span id="bLogoMeta">gv-mark.png</span>
+            <button class="link sm" id="bLogoClear" type="button">기본 로고로 되돌리기</button>
+          </div>
+          <div class="bs-logo-tip">밝은 로고(흰·금색)가 어두운 화면에서 잘 보입니다.<br>투명 PNG를 쓰면 배경 없이 깔립니다.</div>
+        </div>
+      </div>
+
+      <div class="bs-actions">
+        <button class="btn gold" id="bSave" type="button"><svg><use href="#i-save"/></svg>브랜드 저장</button>
+        <button class="btn ghost" id="bReset" type="button"><svg><use href="#i-refresh"/></svg>기본값 복원</button>
+        <span class="bs-note" id="bNote">저장하면 이 브라우저에 남고, 새로 여는 방에 기록되어 참가자·전광판에도 함께 표시됩니다.</span>
+      </div>
+    </div>
+
+    <aside class="panel bs-right">
+      <div class="bs-prev-card">
+        <div class="bs-prev-head"><span class="kicker">진행자 화면</span><span>상단 · 하단</span></div>
+        <div class="bs-prev">
+          <div class="bs-prev-top">
+            <img id="bPrevLogo" src="assets/gv-mark.png" alt="">
+            <div><b id="bPrevName">글로벌비전교회</b><span id="bPrevTagline">성경 골든벨</span></div>
+          </div>
+          <p class="bs-prev-event" id="bPrevEvent">성경 골든벨</p>
+          <p class="bs-prev-sub" id="bPrevEn">GLOBAL VISION CHURCH</p>
+          <div class="bs-prev-foot">
+            <span id="bPrevLink">글로벌비전교회 메인 ›</span>
+            <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. -->
+            <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bs-prev-card">
+        <div class="bs-prev-head"><span class="kicker">참가자 화면</span><span>휴대폰</span></div>
+        <div class="bs-phone">
+          <div class="bs-phone-top">
+            <img id="bPrevLogo2" src="assets/gv-mark.png" alt="">
+            <b id="bPrevProduct">성경 골든벨</b>
+            <span class="bs-phone-room">방 코드 <b>000000</b></span>
+          </div>
+          <div class="bs-phone-mid">
+            <b id="bPrevHero">성경 골든벨</b>
+            <span>말씀으로 겨루는 성경 퀴즈</span>
+          </div>
+          <p class="bs-phone-foot" id="bPrevFoot2">글로벌비전교회 · 성경 골든벨</p>
+        </div>
+      </div>
+
+      <div class="bs-tip">
+        <p><b>방에 기록되는 값</b> — 교회 이름(한·영) · 표어 · 행사명 · 로고 · 하단 링크.</p>
+        <p>방을 연 뒤에 바꾸면 그 방에도 바로 적용되고, 이미 끝난 다른 방은 그대로 남습니다.</p>
+      </div>
+
+      <div class="bs-where">
+        <span class="kicker">이 이름·로고가 표시되는 곳</span>
+        <ul>
+          <li><b>표지</b><span>첫 화면 교회 이름·행사명</span></li>
+          <li><b>진행자</b><span>상단 교회 이름·표어, 하단 링크</span></li>
+          <li><b>참가자</b><span>휴대폰 상단 행사명·하단 교회 이름</span></li>
+          <li><b>전광판</b><span>교회 스크린 상단·하단</span></li>
+          <li><b>안내문</b><span>인쇄하는 1장 안내</span></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Esc</kbd> 설정으로</div>
+    <a class="mainlink" data-link><span data-brand="homelink">글로벌비전교회 메인</span> <svg><use href="#i-chev"/></svg></a>
     <!-- 제작자 표기: 고정값입니다. 교회별 브랜드 설정(이름·로고) 작업에서 이 요소는 건드리지 마세요. 기본 숨김 · 상단 로고 3연속 탭으로 표시 -->
 <span class="credit" data-credit hidden>제작 · 박재용 목사</span>
   </footer>
@@ -546,15 +668,16 @@ r.dataset.phone=innerWidth<700?'1':'0';})();
   <p style="font-size:12.5px;color:rgba(232,224,209,.45)">같은 주소를 태블릿에서 열면 방을 만들 수 있습니다</p>
 </div>
 
-<script src="vendor/firebase-app-compat.js?v=20261206c"></script>
-<script src="vendor/firebase-firestore-compat.js?v=20261206c"></script>
-<script src="vendor/qrcode.js?v=20261206c"></script>
-<script src="js/common.js?v=20261206c"></script>
-<script src="js/fit.js?v=20261206c"></script>
-<script src="js/credit.js?v=20261206c"></script>
-<script src="js/pwa.js?v=20261206c"></script>
-<script src="js/sync.js?v=20261206c"></script>
-<script src="js/bank.js?v=20261206c"></script>
-<script src="js/host.js?v=20261206c"></script>
+<script src="vendor/firebase-app-compat.js?v=20261206d"></script>
+<script src="vendor/firebase-firestore-compat.js?v=20261206d"></script>
+<script src="vendor/qrcode.js?v=20261206d"></script>
+<script src="js/common.js?v=20261206d"></script>
+<script src="js/fit.js?v=20261206d"></script>
+<script src="js/credit.js?v=20261206d"></script>
+<script src="js/brand.js?v=20261206d"></script>
+<script src="js/pwa.js?v=20261206d"></script>
+<script src="js/sync.js?v=20261206d"></script>
+<script src="js/bank.js?v=20261206d"></script>
+<script src="js/host.js?v=20261206d"></script>
 </body>
 </html>
