@@ -64,6 +64,18 @@ export async function memberSet(sid, current, next) {
   return call({ action: 'member-set', sid: sid || '', current: String(current || ''), next: String(next || '') });
 }
 
+/** 앱의 [시트에서 새로고침] — 지금 세션으로 최신 명단을 다시 받는다. */
+export async function fetchSheet() {
+  const session = loadSession();
+  if (!session || !session.sid) throw new Error('로그인이 필요합니다.');
+  const res = await fetchData(session.sid);
+  if (res.ok !== true) {
+    throw new Error(res.error === 'session-expired' ? '다시 로그인해 주세요.' : (res.error || '명단을 받지 못했습니다.'));
+  }
+  if (res.data) saveCache(res.data);
+  return res.data;
+}
+
 export async function fetchData(sid) {
   return call({ action: 'data', sid: sid || '' });
 }

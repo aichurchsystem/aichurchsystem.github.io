@@ -1069,16 +1069,8 @@ const ctx = {
   async pushToSheet(member) {
     return pushMemberToSheet(member);
   },
-  async changeSheetAdmin(nextId, nextPw) {
-    const mod = await sheetModule();
-    if (!mod || !mod.configured()) return;
-    try {
-      await mod.changeAdmin({ id: nextId, pw: nextPw });
-      mod.rememberAdmin(nextId, nextPw);
-      toast('시트의 관리자 비밀번호도 함께 바뀌었습니다.');
-    } catch (err) {
-      toast(`시트의 관리자 비밀번호는 바뀌지 않았습니다. (${err && err.message ? err.message : '연결 오류'})`, 7000);
-    }
+  async changeSheetAdmin() {
+    /* 관리자 비밀번호는 이제 서버 속성에서만 바뀐다(admin.js 의 admin-change). */
   }
 };
 
