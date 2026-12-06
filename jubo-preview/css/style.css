@@ -360,12 +360,15 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   .sheet{padding:26px 22px 44px}
   .nblocks{columns:1}
   .nblock{margin-bottom:20px}
-  .intro{grid-template-columns:1fr}
-  .intro figure{max-width:420px}
+  .intro{grid-template-columns:150px minmax(0,1fr);gap:18px}
+  .intro figure{max-width:none}
+  .intro figcaption{font-size:12.5px;line-height:1.4}
   .gift-body{columns:1}
 }
 @media (max-width:620px){
   body{font-size:16.5px;line-height:1.72}
+  .intro{grid-template-columns:110px minmax(0,1fr);gap:14px}
+  .intro .itext p{font-size:15.5px;line-height:1.7}
   .bar-in{height:54px;padding:0 14px}
   .brand{font-size:17.5px}
   .bar-nav a,.bar-nav button{font-size:14.5px;padding:6px 9px}
