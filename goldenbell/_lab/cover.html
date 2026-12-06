@@ -54,25 +54,33 @@ body{background:#04080E}
 .cv1 .verse blockquote{font-size:31px}
 
 /* ══ 2안 · 매달린 종 ══ */
-.cv2 .c-main{grid-template-columns:minmax(0,1fr) 780px;gap:64px}
+.cv2 .c-main{grid-template-columns:minmax(0,1fr) 800px;gap:56px;padding:0 110px 20px}
+.cv2 .c-left{padding-bottom:14px}
+.cv2 .c-title{font-size:150px}
 .cv2 .bellstage{position:relative;display:flex;flex-direction:column;height:100%;min-height:0}
-.cv2 .cord{position:absolute;top:-190px;left:50%;transform:translateX(-50%);width:9px;height:340px;z-index:1;
-  background:linear-gradient(90deg,#7a5a24,#e8cf9c 40%,#b8914a 70%,#6b4a18);border-radius:4px;
-  box-shadow:0 0 12px rgba(201,169,109,.25)}
-.cv2 .cord::after{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);width:26px;height:16px;border-radius:6px;
-  background:linear-gradient(180deg,#e8cf9c,#a07b36)}
-.cv2 .bellwrap{width:560px;margin:0 auto;flex:0 0 auto}
+.cv2 .cord{position:absolute;top:-170px;left:50%;transform:translateX(-50%);width:7px;height:238px;z-index:0;
+  background:linear-gradient(90deg,#6b4a18,#e8cf9c 42%,#b8914a 72%,#5c3f14);border-radius:3px;
+  box-shadow:0 0 10px rgba(201,169,109,.22)}
+.cv2 .bellwrap{width:570px;margin:34px auto 0;flex:0 0 auto;z-index:1}
 .cv2 .bellwrap img.bell{width:100%}
-.cv2 .joinbar{position:relative;z-index:2;margin-top:auto;padding:20px 22px 18px;display:flex;flex-direction:column;gap:12px}
-.cv2 .jb-cap{display:flex;align-items:center;justify-content:space-between;font-size:15px;letter-spacing:.12em;color:rgba(232,224,209,.55)}
-.cv2 .jb-row{display:flex;align-items:center;gap:12px}
-.cv2 .jb-row .btn.gold{flex:0 0 264px}
-.cv2 .jb-div{width:1px;height:46px;background:rgba(226,205,162,.18);flex:0 0 auto}
-.cv2 .jb-row input{flex:1 1 0;min-width:0;height:64px;padding:0 18px;border:1px solid rgba(226,205,162,.28);border-radius:12px;background:rgba(255,255,255,.04);font-size:21px;color:#FAF4E6}
-.cv2 .jb-row .btn.line{flex:0 0 104px}
-.cv2 .recentline{display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(232,224,209,.4);min-height:20px}
+.cv2 .beam{position:absolute;left:50%;top:-140px;width:760px;height:640px;transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(255,235,190,.16),rgba(255,235,190,.02) 70%,transparent);
+  clip-path:polygon(46% 0,54% 0,86% 100%,14% 100%);filter:blur(18px);opacity:.75}
+.cv2 .joinbar{position:relative;z-index:2;margin-top:auto;padding:20px 24px 18px 24px}
+.cv2 .jb-cols{display:grid;grid-template-columns:minmax(0,330px) 1px minmax(0,1fr);gap:24px;align-items:end}
+.cv2 .jb-cols > .kicker{margin-bottom:10px}
+.cv2 .jb-host{display:flex;flex-direction:column}
+.cv2 .jb-guest{display:flex;flex-direction:column}
+.cv2 .jb-sep{background:rgba(226,205,162,.16);height:100%;min-height:86px}
+.cv2 .jb-join{display:flex;gap:10px}
+.cv2 .jb-join input{flex:1 1 0;min-width:0;height:72px;padding:0 18px;border:1px solid rgba(226,205,162,.3);border-radius:12px;background:rgba(255,255,255,.04);font-size:21px;color:#FAF4E6}
+.cv2 .jb-join .btn{flex:0 0 96px}
+.cv2 .joinbar .note{margin-top:12px;font-size:15px}
+.cv2 .recentline{display:flex;align-items:center;gap:10px;font-size:15px;color:rgba(232,224,209,.42);margin-top:12px}
 .cv2 .recentline b{font-weight:650;color:rgba(232,206,154,.8);font-variant-numeric:tabular-nums}
 .cv2 .recentline .rr{padding:3px 9px;border:1px solid rgba(226,205,162,.2);border-radius:7px}
+.cv2 .recent-in{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(226,205,162,.1)}
+.cv2 .recent-in .rrow{padding:9px 2px}
 
 /* ══ 3안 · 종 히어로 ══ */
 .cv3{overflow:hidden}
@@ -195,6 +203,7 @@ document.write = document.write; // noop guard
       </figure>
     </div>
     <aside class="c-right bellstage">
+      <div class="beam"></div>
       <div class="cord"></div>
       <div class="bellwrap">
         <div class="rays"></div><div class="halo"></div>
@@ -202,12 +211,19 @@ document.write = document.write; // noop guard
         <div class="plat"></div>
       </div>
       <div class="panel joinbar">
-        <div class="jb-cap"><span>진행자 · 새 방 만들기</span><span>참가자 · 코드 입장</span></div>
-        <div class="jb-row">
-          <button class="btn gold lg">방 만들기 <svg><use href="#i-arrow"/></svg></button>
-          <span class="jb-div"></span>
-          <input placeholder="방 코드 6자리">
-          <button class="btn line">참여</button>
+        <div class="jb-cols">
+          <div class="jb-host">
+            <span class="kicker">진행자</span>
+            <button class="btn gold xl wide">방 만들기 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <span class="jb-sep"></span>
+          <div class="jb-guest">
+            <span class="kicker">참가자</span>
+            <div class="jb-join">
+              <input placeholder="방 코드 6자리">
+              <button class="btn line lg">참여</button>
+            </div>
+          </div>
         </div>
         <div class="recentline"><span>최근 방</span><span>아직 만든 방이 없습니다</span></div>
       </div>
