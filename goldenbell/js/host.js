@@ -271,33 +271,38 @@
 
     $('#loading').hidden = false;
     try {
-      let code = H.code || newCode(), tries = 0;
-      while (tries < 6 && await GB.Sync.getRoom(code)) { code = newCode(); tries++; }
-      H.code = code;
       const questions = GB.Bank.draw({ subjects: s.subjects, units: s.units, level: s.level, target: s.target, ids: s.picks, count: need });
-      const room = {
-        code: code,
-        title: s.title,
-        createdAt: Date.now(),
-        state: 'lobby',
-        qIndex: 0,
-        count: questions.length,
-        time: s.time,
-        hint: s.hint,
-        target: s.target,
-        level: s.level,
-        subjects: s.subjects,
-        units: s.units,
-        picks: s.picks,
-        questions: questions,
-        startedAt: 0,
-        qStartedAt: 0,
-        revealedAt: 0,
-        stats: null,
-        dist: null
-      };
+      let code = H.code || newCode(), tries = 0, room = null;
+      while (!room && tries < 8) {
+        const candidate = {
+          code: code,
+          title: s.title,
+          createdAt: Date.now(),
+          state: 'lobby',
+          qIndex: 0,
+          count: questions.length,
+          time: s.time,
+          hint: s.hint,
+          target: s.target,
+          level: s.level,
+          subjects: s.subjects,
+          units: s.units,
+          picks: s.picks,
+          questions: questions,
+          startedAt: 0,
+          qStartedAt: 0,
+          revealedAt: 0,
+          stats: null,
+          dist: null
+        };
+        try { await GB.Sync.createRoom(code, candidate); room = candidate; }
+        catch (e) {
+          if (String(e.message || e).indexOf('room-exists') < 0) throw e;
+          code = newCode(); tries++;
+        }
+      }
+      if (!room) throw new Error('빈 방 코드를 찾지 못했습니다. 다시 시도해 주세요');
       H.code = code; H.room = room;
-      await GB.Sync.createRoom(code, room);
       try { const u = new URL(location.href); u.searchParams.set('c', code); history.replaceState(null, '', u); } catch (e) { }
       GB.recent.add({ code, title: room.title, when: Date.now(), n: questions.length, t: s.target });
       attach();

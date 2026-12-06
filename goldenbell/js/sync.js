@@ -78,11 +78,17 @@ window.GB = window.GB || {};
   /* ---------- 방 ---------- */
   async function createRoom(code, room) {
     if (mode === 'local') {
+      if (L.read(code, 'room', null)) throw new Error('room-exists');
       L.write(code, 'room', room);
       L.write(code, 'players', {});
       return room;
     }
-    await roomDoc(code).set(room);
+    /* 같은 방 코드가 이미 쓰이고 있으면 만들지 않는다(다른 모임과 섞이지 않게) */
+    await db.runTransaction(async tx => {
+      const d = await tx.get(roomDoc(code));
+      if (d.exists && (d.data() || {}).state !== 'closed') throw new Error('room-exists');
+      tx.set(roomDoc(code), room);
+    });
     return room;
   }
 
