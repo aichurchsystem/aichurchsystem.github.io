@@ -91,6 +91,7 @@
   }
 
   function roomNameOf(code) { return code === DEFAULT_ROOM ? '글로벌비전교회' : '공동체 방 ' + code; }
+  var roomNameGiven = false;   /* 주소에 교회 이름이 붙어 왔는지 (?room=…&name=교회명) */
   function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, '').trim(); }
   /* 비밀번호는 서버에 그대로 두지 않고 SHA-256 해시로만 저장·대조합니다. */
   function sha256(s) {
@@ -316,9 +317,13 @@
     saveLocal();
     var base = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
     // 방 정보(최초 1회, 쓰기 권한 있는 사용자면 무해)
-    FB.db.doc('bible2027/' + S.room).set({
-      name: S.roomName, startDate: START, note: '성경 1년 1독'
-    }, { merge: true }).catch(function () {});
+    /* 방 정보 — 처음 열 때 만들고, 주소에 교회 이름(?name=)이 있으면 그 이름으로 맞춥니다.
+       이미 이름이 있는 방을 나중에 들어온 성도가 '공동체 방 …'으로 덮어쓰지 않게 합니다. */
+    var roomRef = FB.db.doc('bible2027/' + S.room);
+    roomRef.get().then(function (snap) {
+      if (snap && snap.exists && !roomNameGiven) return null;
+      return roomRef.set({ name: S.roomName, startDate: START, note: '성경 1년 1독' }, { merge: true });
+    }).catch(function () {});
 
     FB.unsub.push(base.onSnapshot(function (snap) {
       FB.ready = true;
@@ -1777,6 +1782,9 @@
       if (d >= 1 && d <= TOTAL_DAYS) { S.preview = d; }
       var rm = q.get('room');
       if (rm) setRoom(rm);
+      /* 교회가 산 방 주소 — ?room=방코드&name=교회명. 이름이 오면 방 이름으로 씁니다. */
+      var nm = String(q.get('name') || '').replace(/[<>]/g, '').trim().slice(0, 40);
+      if (nm) { S.roomName = nm; roomNameGiven = true; }
       var tab = q.get('tab');
       if (tab && ['today', 'plan', 'feed', 'together', 'me'].indexOf(tab) >= 0) S.tab = tab;
     } catch (e) {}
