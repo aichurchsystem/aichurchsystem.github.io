@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성경 골든벨 — 진행자 안내 (1장)</title>
+<style>
+@font-face{font-family:'Pretendard';src:url('assets/fonts/Pretendard-sub.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
+@font-face{font-family:'NotoSerifKR';src:url('assets/fonts/NotoSerifKR-sub.woff2') format('woff2');font-weight:200 900;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#EDEFF3;font-family:'Pretendard',sans-serif;color:#1A2230;padding:18px}
+.sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:16mm 15mm 12mm;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #0C1A2C;padding-bottom:8px}
+.head h1{font-family:'NotoSerifKR',serif;font-size:26pt;letter-spacing:-.02em}
+.head h1 small{display:block;font-family:'Pretendard';font-size:9pt;font-weight:600;letter-spacing:.22em;color:#8C6C2E;margin-bottom:4px}
+.head .meta{text-align:right;font-size:8.5pt;color:#5A6472;line-height:1.6}
+.head .meta b{color:#0C1A2C}
+h2{font-size:11pt;margin:12px 0 6px;padding-left:7px;border-left:3px solid #C9A96D;letter-spacing:-.01em}
+p,li{font-size:9.3pt;line-height:1.55;color:#2A3442}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+ol,ul{padding-left:15px}
+li{margin:2px 0}
+li b{color:#0C1A2C}
+table{width:100%;border-collapse:collapse;font-size:8.8pt}
+th,td{border:1px solid #D7DCE3;padding:4px 6px;text-align:left}
+th{background:#F4F6F9;font-weight:650;color:#33404F;white-space:nowrap}
+td.k{white-space:nowrap;font-weight:650;color:#0C1A2C}
+.box{border:1px solid #D7DCE3;border-radius:6px;padding:7px 9px;background:#FAFBFC}
+.url{font-family:ui-monospace,monospace;font-size:8.6pt;background:#F0F3F7;border-radius:4px;padding:1px 5px}
+.warn{background:#FFF8F0;border:1px solid #E9C9A6}
+.warn h2{border-left-color:#C08050}
+.foot{margin-top:10px;border-top:1px solid #D7DCE3;padding-top:6px;display:flex;justify-content:space-between;font-size:7.8pt;color:#7A8492}
+kbd{font-family:'Pretendard';font-size:8pt;font-weight:700;border:1px solid #C9CFD8;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#F7F8FA}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0;width:auto;min-height:auto;padding:12mm 12mm 8mm}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <h1><small>GLOBAL VISION CHURCH</small>성경 골든벨 · 진행자 안내</h1>
+    <div class="meta">
+      주소 <b>aichurchsystem.github.io/goldenbell</b><br>
+      참가자 <b>같은 주소의 QR</b> 또는 방 코드<br>
+      관리자 계정 <b>Church</b>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>준비물</h2>
+      <ul>
+        <li>노트북 1대 (HDMI 케이블) — 진행자 화면</li>
+        <li>프로젝터 또는 TV — 교회 스크린</li>
+        <li>참가자 휴대폰 (인원수대로, 카메라로 QR 인식)</li>
+        <li>인터넷 (교회 와이파이) — 실시간 응답에 필요</li>
+        <li>스피커 (선택) — 시작·정답 알림</li>
+      </ul>
+
+      <h2>3분 준비 순서</h2>
+      <ol>
+        <li>노트북에서 <span class="url">aichurchsystem.github.io/goldenbell</span> 을 연다.</li>
+        <li><b>방 만들기</b> — 방 이름, 과목(구약·신약·헌법·조직신학·교회사·일반상식), 범위·문항, 문제 수, 제한 시간을 고른다.</li>
+        <li><b>방 열기</b> — 화면에 6자리 방 코드와 QR이 크게 뜬다.</li>
+        <li>참가자는 QR을 찍고 <b>이름</b>을 넣어 입장한다. 진행자 화면에 이름이 하나씩 올라온다.</li>
+        <li><b>게임 시작</b>(<kbd>Enter</kbd>) → 문제가 뜨면 참가자가 자기 휴대폰에서 답을 고른다.</li>
+        <li>시간이 끝나면 정답이 자동 공개된다. 다음 문제로 넘어가며 10문항을 마치면 결과가 나온다.</li>
+      </ol>
+
+      <h2>진행 키</h2>
+      <table>
+        <tr><td class="k">Enter</td><td>방 열기 · 정답 공개 · 다음 문제</td></tr>
+        <tr><td class="k">Space</td><td>이 문제 건너뛰고 다음 문제로</td></tr>
+        <tr><td class="k">F</td><td>전광판 창 새로 띄우기 (교회 스크린용)</td></tr>
+        <tr><td class="k">S</td><td>결과를 엑셀(CSV)로 저장</td></tr>
+        <tr><td class="k">R</td><td>같은 설정으로 다시 하기</td></tr>
+        <tr><td class="k">Esc</td><td>중단 (방이 닫힌다)</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <h2>전광판 띄우기</h2>
+      <p>진행자 화면에서 <kbd>F</kbd>를 누르면 전광판 창이 열립니다. 그 창을 교회 스크린 쪽으로 끌어다 놓고 <kbd>F11</kbd>로 전체 화면을 켜면 문제·보기·남은 시간·정답률이 크게 나옵니다. 진행자 화면은 노트북에 그대로 두고 조작하면 됩니다.</p>
+
+      <h2>문제 은행</h2>
+      <p>기본 문제는 <b>「백석총회 종합고시문제집 11판 개정증보(2026)」</b>에서 성경(구약·신약)·헌법·조직신학·교회사·일반상식으로 골라 담았습니다. 화면 위 <b>관리자 → 문제 은행 관리</b>에서 새 문항을 직접 넣거나 CSV로 한꺼번에 올릴 수 있고, 넣은 문항은 다음 방부터 출제됩니다.</p>
+
+      <div class="box warn">
+        <h2 style="margin-top:0">주의할 점</h2>
+        <ul>
+          <li><b>인터넷이 필요합니다.</b> 교회 와이파이가 약하면 참가자 입장이 늦어질 수 있습니다. 그때는 QR 대신 방 코드 6자리를 불러 주세요.</li>
+          <li>참가자는 <b>로그인하지 않습니다.</b> 이름과 방 코드만으로 들어옵니다.</li>
+          <li>같은 이름이 두 명이면 자동으로 <b>‘김하늘 2’</b>처럼 번호가 붙습니다.</li>
+          <li>힌트(초성)를 쓰면 그 문제는 <b>−2점</b>입니다. 힌트는 참가자가 눌러야 보입니다.</li>
+          <li>시간이 끝난 뒤 누른 답은 <b>채점되지 않습니다.</b> 정답 공개 뒤에는 응답이 잠깁니다.</li>
+          <li>진행자 화면을 새로고침해도 방은 살아 있습니다. 주소에 방 코드가 남아 있어 같은 자리로 돌아옵니다.</li>
+          <li>휴대폰을 바꾸거나 화면을 오래 껐다 켜면, 같은 방 코드로 다시 이름을 넣으면 됩니다.</li>
+        </ul>
+      </div>
+
+      <h2>예배당 밖에서 연습할 때</h2>
+      <p>인터넷이 없는 곳에서는 주소 뒤에 <span class="url">?local=1</span> 을 붙이면 한 대의 PC 안에서만 시험해 볼 수 있습니다(참가자는 같은 PC의 새 창). 실제 행사에서는 그대로 인터넷을 쓰세요.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>글로벌비전교회 · 성경 골든벨</span>
+    <span>문제 출처: 백석총회 종합고시문제집 11판 개정증보(2026) · 2026-12-06</span>
+  </div>
+</div>
+</body>
+</html>

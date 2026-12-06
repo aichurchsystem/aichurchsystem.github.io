@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0C1A2C">
+<title>성경 골든벨 — 참가자</title>
+<link rel="stylesheet" href="css/goldenbell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="play">
+<div class="grain"></div>
+
+<div class="phone">
+  <div class="p-top">
+    <img src="assets/gv-mark.png" alt="">
+    <b>성경 골든벨</b>
+    <span class="p-room" id="topRoom"></span>
+  </div>
+
+  <!-- 입장 -->
+  <section id="scrEnter" hidden>
+    <div class="p-hero">
+      <h1>성경 <span>골든벨</span></h1>
+      <p>말씀으로 겨루는 성경 퀴즈</p>
+    </div>
+    <div class="p-card" style="margin-top:18px">
+      <span class="p-label">방 코드</span>
+      <input class="p-input code" id="inCode" inputmode="numeric" maxlength="6" placeholder="6자리" autocomplete="off">
+      <div style="height:16px"></div>
+      <span class="p-label">이름</span>
+      <input class="p-input" id="inName" maxlength="12" placeholder="이름 또는 닉네임" autocomplete="off">
+      <button class="p-btn" id="btnJoin">입장하기</button>
+      <p class="p-msg" id="enterMsg"></p>
+    </div>
+    <p class="p-foot">글로벌비전교회 · 성경 골든벨</p>
+  </section>
+
+  <!-- 대기 -->
+  <section id="scrLobby" hidden>
+    <div class="p-card" style="margin-top:22px;text-align:center">
+      <span class="p-chip">입장 완료</span>
+      <div class="p-wait">
+        <div class="big" id="lobbyName">—</div>
+        <div class="sub">진행자가 게임을 시작하면<br>문제가 이 화면에 뜹니다.<br>휴대폰을 들고 기다려 주세요.</div>
+      </div>
+      <div class="p-score">
+        <div><span>접속</span><b id="lobbyCount">0</b></div>
+        <div><span>방 코드</span><b id="lobbyCode">—</b></div>
+      </div>
+    </div>
+    <p class="p-foot">화면을 끄지 마세요 · 자동으로 이어집니다</p>
+  </section>
+
+  <!-- 문제 -->
+  <section id="scrQuiz" hidden>
+    <div class="p-card" style="margin-top:14px">
+      <div class="p-qno"><span id="qLabel">1번 문제</span><span class="p-time"><i></i><span id="qTime">20</span>초</span></div>
+      <div class="p-bar"><i id="qBar"></i></div>
+      <p class="p-q" id="qText"></p>
+      <div class="p-opts" id="qOpts"></div>
+      <button class="p-btn" id="btnSubmit" hidden>이 답으로 제출</button>
+      <button class="p-hintbtn" id="btnHint">초성 힌트 보기 <b id="hintText"></b> <span style="font-size:12px;color:rgba(232,206,154,.7)">−2점</span></button>
+      <p class="p-msg" id="quizMsg"></p>
+    </div>
+  </section>
+
+  <!-- 제출 완료 -->
+  <section id="scrWait" hidden>
+    <div class="p-card" style="margin-top:22px;text-align:center">
+      <div class="p-wait">
+        <div class="big">답을 냈습니다</div>
+        <div class="sub" id="waitSub">다른 참가자를 기다리는 중입니다…</div>
+      </div>
+      <div class="p-score">
+        <div><span>응답</span><b id="waitAnswered">0</b></div>
+        <div><span>내 점수</span><b id="waitScore">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 확인 -->
+  <section id="scrFb" hidden>
+    <div class="p-card" style="margin-top:14px">
+      <div class="p-qno"><span id="fbNo">1번 문제</span><span id="fbMark" style="font-weight:800">정답</span></div>
+      <p class="p-q" id="fbQ"></p>
+      <div class="p-opts" id="fbOpts"></div>
+      <div class="p-rank" id="fbLine"></div>
+      <div class="p-score">
+        <div><span>내 점수</span><b id="fbScore">0</b></div>
+        <div><span>현재 순위</span><b id="fbRank">—</b></div>
+      </div>
+      <p class="p-msg" id="fbMsg"></p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scrResult" hidden>
+    <div class="p-card" style="margin-top:22px;text-align:center">
+      <span class="p-chip">골든벨 결과</span>
+      <div class="p-wait">
+        <div class="big" id="resTitle">수고하셨습니다</div>
+        <div class="sub" id="resSub"></div>
+      </div>
+      <div class="p-score">
+        <div><span>내 순위</span><b id="resRank">—</b></div>
+        <div><span>점수</span><b id="resScore">0</b></div>
+        <div><span>정답</span><b id="resCorrect">0</b></div>
+      </div>
+      <div class="rankbox" style="margin-top:16px">
+        <div class="rankhead"><span>최종 순위</span><span>점수</span></div>
+        <ol class="ranklive" id="resList"></ol>
+      </div>
+    </div>
+    <p class="p-foot">글로벌비전교회 · 말씀으로 겨루는 시간</p>
+  </section>
+
+  <!-- 방 닫힘 -->
+  <section id="scrClosed" hidden>
+    <div class="p-card" style="margin-top:22px;text-align:center">
+      <div class="p-wait">
+        <div class="big">골든벨이 끝났습니다</div>
+        <div class="sub">진행자가 방을 닫았습니다.<br>함께해 주셔서 감사합니다.</div>
+      </div>
+      <button class="p-btn ghost" onclick="location.href='index.html'">처음으로</button>
+    </div>
+  </section>
+</div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

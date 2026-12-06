@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>성경 골든벨 | 글로벌비전교회</title>
+<link rel="stylesheet" href="css/goldenbell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 100 100"><path d="M50 20c-12.5 0-20 9.5-20 22 0 13-2.5 19.5-8 25.5h56c-5.5-6-8-12.5-8-25.5 0-12.5-7.5-22-20-22z"/><path d="M43 69c0 4.6 3.1 8 7 8s7-3.4 7-8"/><path d="M50 12v6"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5h-2.5zM20.5 14.5v6h-6"/></symbol>
+</svg>
+
+<section class="stage cover on" data-screen="1">
+  <div class="bg"></div><div class="glow g1"></div><div class="glow g2"></div><div class="grain"></div>
+  <svg class="waterbell" aria-hidden="true"><use href="#i-bell"/></svg>
+  <div class="frameline"></div>
+
+  <header class="c-top">
+    <div class="brand lg">
+      <img src="assets/gv-mark.png" alt="">
+      <div><b>글로벌비전교회</b><span>GLOBAL VISION CHURCH</span></div>
+    </div>
+    <div class="c-top-right">
+      <span class="season">2026 겨울 · 성경 골든벨</span>
+      <button class="btn ghost sm" onclick="location.href='host.html?admin=1'"><svg><use href="#i-lock"/></svg>관리자</button>
+    </div>
+  </header>
+
+  <main class="c-main">
+    <div class="c-left">
+      <div class="c-kicker"><i></i>말씀으로 겨루는 성경 퀴즈<i></i></div>
+      <h1 class="c-title">성경 <em>골든벨</em></h1>
+      <p class="c-sub">온 교회가 함께 모여 말씀을 겨루는 시간</p>
+      <div class="c-rule"><span></span><i>◆</i><span></span></div>
+      <figure class="verse">
+        <figcaption>오늘의 말씀</figcaption>
+        <blockquote>“주의 말씀은 내 발에 등이요<br>내 길에 빛이니이다”</blockquote>
+        <cite>시편 119:105</cite>
+      </figure>
+    </div>
+
+    <aside class="c-right">
+      <div class="panel joinpanel">
+        <div class="jp-head">
+          <span class="kicker">진행자</span>
+          <h2>새 방 만들기</h2>
+        </div>
+        <button class="btn gold xl wide" onclick="location.href='host.html'">
+          방 만들기
+          <svg><use href="#i-arrow"/></svg>
+        </button>
+        <div class="jp-div"><span>참가자</span></div>
+        <div class="cover-join">
+          <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리">
+          <button class="btn gold" id="joinGo" style="height:66px;padding:0 24px">참여</button>
+        </div>
+        <p class="note" style="margin-top:12px">진행자가 띄운 QR을 찍으면 코드를 넣지 않아도 됩니다.</p>
+      </div>
+
+      <div class="recent">
+        <div class="recent-h"><span>최근 방</span></div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Enter</kbd> 방 만들기 <i></i> <kbd>Q</kbd> 참여</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<script src="js/common.js"></script>
+<script>
+(function(){
+  const { $, esc } = GB;
+  const fit = () => document.querySelector('.stage').style.setProperty('--s', Math.min(innerWidth/1920, innerHeight/1080));
+  addEventListener('resize', fit); fit();
+
+  const list = GB.recent.list();
+  $('#recentList').innerHTML = list.length ? list.map(r => `
+    <button class="rrow" data-code="${esc(r.code)}">
+      <b>${esc(r.title || '성경 골든벨')}</b>
+      <em>${esc(r.code)}</em>
+      <span>${new Date(r.when).toLocaleDateString('ko-KR', {month:'numeric',day:'numeric'})} · ${r.n}문항</span>
+      <svg><use href="#i-chev"/></svg>
+    </button>`).join('') : '<p class="recent-empty">아직 만든 방이 없습니다</p>';
+  document.querySelectorAll('.rrow').forEach(b => b.onclick = () => location.href = 'host.html?c=' + b.dataset.code);
+
+  const go = () => {
+    const c = ($('#joinCode').value || '').replace(/\D/g,'');
+    location.href = c.length === 6 ? 'play.html?c=' + c : 'play.html';
+  };
+  $('#joinGo').onclick = go;
+  $('#joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement !== $('#joinCode')) location.href = 'host.html';
+    if (e.key === 'q' || e.key === 'Q') $('#joinCode').focus();
+  });
+})();
+</script>
+</body>
+</html>

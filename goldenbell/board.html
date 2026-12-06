@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>성경 골든벨 — 전광판</title>
+<link rel="stylesheet" href="css/goldenbell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<section class="stage board on" data-screen="7">
+  <div class="bg board-bg"></div><div class="glow gb"></div><div class="grain"></div>
+
+  <div class="b-top">
+    <div class="b-brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="b-meta">
+      <div><span>방 코드</span><b id="bCode">------</b></div>
+      <div><span>접속</span><b id="bJoin">0<small>명</small></b></div>
+      <div><span>응답</span><b id="bAnswered">0<small>명</small></b></div>
+    </div>
+  </div>
+
+  <div class="b-head" id="bHead">
+    <span class="b-no" id="bNo">준비</span>
+    <span class="b-range" id="bRange">성경 골든벨</span>
+    <span class="b-progress"><i id="bProg"></i></span>
+    <span class="b-count" id="bCount"></span>
+  </div>
+
+  <!-- 대기 -->
+  <div class="b-body" id="bLobby" style="grid-template-columns:minmax(0,1fr) 520px">
+    <div class="b-qwrap">
+      <h2 class="b-question" id="bLobbyTitle">성경 <span style="color:#E8CF9C">골든벨</span></h2>
+      <p style="font-size:30px;color:rgba(232,224,209,.72);margin-top:22px">휴대폰으로 접속해 주세요</p>
+      <div style="display:flex;align-items:flex-end;gap:20px;margin-top:34px">
+        <span style="font-size:26px;color:rgba(232,224,209,.6)">방 코드</span>
+        <b id="bBigCode" style="font-family:var(--serif);font-size:96px;letter-spacing:.16em;color:#F8E7BE">------</b>
+      </div>
+      <p style="font-size:24px; color:rgba(232,224,209,.5); margin-top:18px" id="bLobbySub">참가자를 기다리는 중입니다</p>
+    </div>
+    <div class="b-side">
+      <div class="qr-box" id="bQR" style="width:300px;height:300px"></div>
+      <p style="font-size:20px;color:rgba(232,224,209,.6);margin-top:18px;text-align:center">카메라로 QR을 찍으세요</p>
+    </div>
+  </div>
+
+  <!-- 문제 -->
+  <div class="b-body" id="bQuiz" hidden>
+    <div class="b-qwrap">
+      <h2 class="b-question" id="bQ"></h2>
+      <div class="b-options" id="bOpts"></div>
+    </div>
+    <div class="b-side">
+      <div class="b-timer">
+        <svg viewBox="0 0 240 240"><defs><linearGradient id="goldb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2DFB2"/><stop offset=".55" stop-color="#CDA968"/><stop offset="1" stop-color="#9A7A3A"/></linearGradient></defs><circle class="bt-bg" cx="120" cy="120" r="106"/><circle class="bt-fg" cx="120" cy="120" r="106" id="bRing"/></svg>
+        <div class="bt-txt"><b id="bTime">20</b><span>초</span></div>
+      </div>
+      <p class="b-tlabel">남은 시간</p>
+      <div class="b-alive"><span>정답자</span><b id="bOk">0</b></div>
+      <div class="b-qr"><div class="qr-box" id="bQR2"></div><span>휴대폰으로 참여<br><b id="bLink">goldenbell</b></span></div>
+    </div>
+  </div>
+
+  <!-- 정답 -->
+  <div class="b-body" id="bFb" hidden style="grid-template-columns:minmax(0,1fr) 460px">
+    <div class="b-qwrap">
+      <h2 class="b-question" id="bFbQ" style="font-size:64px"></h2>
+      <div class="b-options" id="bFbOpts" style="margin-top:34px"></div>
+      <p class="b-explain" id="bExplain"></p>
+    </div>
+    <div class="b-side">
+      <div style="text-align:center">
+        <div style="font-family:var(--serif);font-size:120px;color:#F6E4BB;line-height:1" id="bFbPct">0<span style="font-size:40px">%</span></div>
+        <p style="font-size:22px;color:rgba(232,224,209,.6);margin-top:8px">정답률</p>
+      </div>
+      <ol class="rankboard" id="bRank" style="width:100%;margin-top:26px"></ol>
+      <div class="b-qr"><div class="qr-box" id="bQR3"></div><span>휴대폰으로 참여<br><b id="bLink2">goldenbell</b></span></div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="b-body" id="bResult" hidden style="grid-template-columns:minmax(0,1fr) 620px">
+    <div class="b-qwrap">
+      <h2 class="b-title">최종 순위</h2>
+      <ol class="rankboard" id="bResultList" style="margin-top:30px"></ol>
+    </div>
+    <div class="b-side">
+      <div style="text-align:center">
+        <p style="font-size:22px;letter-spacing:.2em;color:rgba(232,224,209,.55)">참가</p>
+        <div style="font-family:var(--serif);font-size:100px;color:#F6E4BB" id="bResultJoin">0</div>
+        <p style="font-size:22px;letter-spacing:.2em;color:rgba(232,224,209,.55);margin-top:14px">전체 정답률</p>
+        <div style="font-family:var(--serif);font-size:72px;color:#F6E4BB" id="bResultRate">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="b-foot">
+    <div class="b-keys"><span id="bHintText">글로벌비전교회 · 성경 골든벨</span></div>
+    <span class="b-main" id="bStatus">연결 중…</span>
+  </div>
+</section>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>

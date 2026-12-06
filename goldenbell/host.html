@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>성경 골든벨 — 진행자</title>
+<link rel="stylesheet" href="css/goldenbell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6l4.7 4.7L19.5 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5.5 9L12 15.5 18.5 9"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M16 5.8a3 3 0 010 5.6M17.6 14.6c2 .5 3.3 2.2 3.7 5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v4.5a4.5 4.5 0 01-9 0V4z"/><path d="M7.5 5.5H5A2.5 2.5 0 007.5 10M16.5 5.5H19A2.5 2.5 0 0116.5 10"/><path d="M12 13v3.5M8.5 20h7"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10-4-4-10 10v4z"/><path d="M14.5 5.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2l8.4 15.3H3.6z"/><path d="M12 9.6v4.2M12 16.8v.2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.5l13 7.5-13 7.5z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5h-2.5zM20.5 14.5v6h-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.5-5.4"/><path d="M19.5 4.5V10H14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h11L19.5 8v11.5h-15z"/><path d="M8 4.5v5h7v-5M8 19.5V13h8v6.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 100 100"><path d="M50 20c-12.5 0-20 9.5-20 22 0 13-2.5 19.5-8 25.5h56c-5.5-6-8-12.5-8-25.5 0-12.5-7.5-22-20-22z"/><path d="M43 69c0 4.6 3.1 8 7 8s7-3.4 7-8"/><path d="M50 12v6"/></symbol>
+</svg>
+
+<!-- ══════════════ 02 · 방 만들기 ══════════════ -->
+<section class="stage" data-screen="2" data-title="방 만들기">
+  <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="crumb"><i class="dot"></i>방 만들기<em>1 / 3</em></div>
+    <div class="topright">
+      <div class="codechip"><span>관리자</span><b>Church</b></div>
+      <span data-live data-state="connecting"><span data-live-text>연결 중…</span></span>
+    </div>
+  </header>
+
+  <main class="main setup">
+    <div class="setup-left">
+      <div class="row-field">
+        <label>방 이름</label>
+        <div class="field name"><input type="text" id="roomName" value="수요 성경퀴즈" spellcheck="false" maxlength="24"><span class="field-x" id="todayLabel"></span></div>
+      </div>
+
+      <div class="row-field">
+        <label>과목</label>
+        <div>
+          <div class="subj-chips" id="subjChips"></div>
+          <p class="note" id="subjNote">문제집 6과목에서 골라 출제합니다 · 여러 과목을 함께 낼 수 있습니다</p>
+        </div>
+      </div>
+
+      <div class="row-field">
+        <label>출제 범위</label>
+        <button class="rangeline" id="rangeBtn">
+          <span class="range-sum" id="rangeSummary">6과목 전체</span>
+          <span class="range-count" id="rangeCount">0문항</span>
+          <span class="range-edit">범위·문항 고르기 <svg><use href="#i-chev"/></svg></span>
+        </button>
+      </div>
+
+      <div class="row-field">
+        <label>대상</label>
+        <div>
+          <div class="chips tgt" id="targetChips"></div>
+          <p class="note">대상별 문제는 공통 문제에 더해 출제됩니다</p>
+        </div>
+      </div>
+
+      <div class="row-field">
+        <label>난이도</label>
+        <div class="chips diff" id="diffChips"></div>
+      </div>
+
+      <div class="row-field two">
+        <div><label>문제 수</label><div class="chips num" id="countChips"></div></div>
+        <div><label>제한 시간</label><div class="chips num" id="timeChips"></div></div>
+      </div>
+
+      <div class="row-field">
+        <label>힌트</label>
+        <button class="switchline" id="hintToggle">
+          <span class="sw" aria-checked="true"></span>
+          <b>초성 힌트 허용</b>
+          <span class="note inline">사용하면 <em>−2점</em></span>
+        </button>
+      </div>
+    </div>
+
+    <aside class="setup-right">
+      <div class="panel code-panel">
+        <div class="pc-top"><span class="kicker">참가자 입장</span><span class="live"><i></i><span id="setupJoin">0명 접속</span></span></div>
+        <div class="pc-body">
+          <div class="pc-info">
+            <p>방 코드</p>
+            <b class="roomcode" id="codePreview">------</b>
+            <p class="hint">aichurchsystem.github.io/goldenbell</p>
+          </div>
+          <div class="qr-box" id="qrPreview"></div>
+        </div>
+        <div class="pc-foot"><svg><use href="#i-qr"/></svg>방을 열면 이 QR·코드로 참가자가 들어옵니다</div>
+      </div>
+
+      <div class="panel cond">
+        <span class="kicker">출제 조건</span>
+        <div class="cond-main"><b id="condCount">0</b><span>문항 중</span><b id="condPick">10</b><span>문항 출제</span></div>
+        <ul class="cond-list" id="condList"></ul>
+      </div>
+
+      <div class="setup-tip">
+        <span class="kicker">진행 안내</span>
+        <ul>
+          <li><b>참가자</b><span>휴대폰 QR · 방 코드로 입장</span></li>
+          <li><b>정답 공개</b><span><kbd>Enter</kbd> · 다음 문제 <kbd>Space</kbd></span></li>
+          <li><b>전광판</b><span><kbd>F</kbd> 새 창으로 교회 스크린에 띄움</span></li>
+        </ul>
+      </div>
+
+      <div class="setup-actions">
+        <button class="btn gold xl wide" id="makeRoom">방 열기<svg><use href="#i-arrow"/></svg></button>
+        <button class="btn ghost wide" id="openAdmin" style="height:60px">문제 은행 관리</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Space</kbd> 선택 <i></i> <kbd>Enter</kbd> 방 열기</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 08 · 출제 범위 ══════════════ -->
+<section class="stage" data-screen="8" data-title="출제 범위">
+  <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>글로벌비전교회</b><span>성경 골든벨</span></div></div>
+    <div class="crumb"><i class="dot"></i>출제 범위<em>2 / 3</em></div>
+    <div class="topright">
+      <div class="seg" style="width:360px">
+        <button class="on" data-range-tab="subject">과목·단원</button>
+        <button data-range-tab="pick">문항 직접 고르기</button>
+      </div>
+      <button class="btn ghost sm" id="rangeBack"><svg><use href="#i-back"/></svg>방 만들기로</button>
+    </div>
+  </header>
+
+  <main class="main range">
+    <div class="range-left">
+      <div class="rtree" id="tree"></div>
+      <div class="rtree" id="pickPane" hidden style="padding:14px 20px">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+          <label class="searchbox" style="flex:1"><svg><use href="#i-search"/></svg><input id="pickSearch" placeholder="문제·단원 검색" style="width:100%"></label>
+          <span class="note" id="pickCount">0문항 선택</span>
+          <button class="btn ghost sm" id="pickClear">선택 해제</button>
+        </div>
+        <div class="qpick" id="qpick"></div>
+      </div>
+    </div>
+
+    <aside class="range-right">
+      <div class="panel selpanel">
+        <span class="kicker">선택한 범위</span>
+        <p class="sel-summary" id="selSummary">6과목 전체</p>
+        <div class="sel-chips" id="selChips"></div>
+        <div class="sel-count"><b id="selCount">0</b><span>문항</span></div>
+        <p class="sel-note" id="selNote">전교인 기준</p>
+        <div class="sel-targets five" id="selTargets"></div>
+      </div>
+
+      <div class="panel warn" id="rangeWarn" hidden>
+        <svg><use href="#i-warn"/></svg>
+        <p><b>문항이 부족합니다</b><br>과목이나 단원을 더 넓히거나 문제 수를 줄여 주세요.</p>
+      </div>
+
+      <div class="range-actions">
+        <button class="btn ghost wide" id="selAll">전체 선택</button>
+        <button class="btn ghost wide" id="selNone">선택 해제</button>
+      </div>
+      <p class="range-hint">선택한 범위는 방을 열 때 적용됩니다</p>
+      <button class="btn gold xl wide" id="applyRange">이 범위로 적용<svg><use href="#i-arrow"/></svg></button>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>↑↓</kbd> 이동 <i></i> <kbd>Space</kbd> 선택·펼치기 <i></i> <kbd>Enter</kbd> 적용</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 03 · 참가자 입장 대기 ══════════════ -->
+<section class="stage" data-screen="3" data-title="참가자 입장">
+  <div class="bg"></div><div class="glow g1"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="lobbyTitle">수요 성경퀴즈</b><span>참가자 입장</span></div></div>
+    <div class="crumb"><i class="dot"></i>참가자 입장<em>2 / 3</em></div>
+    <div class="topright">
+      <div class="codechip"><span>방 코드</span><b id="lobbyCode">------</b></div>
+      <span data-live data-state="connecting"><span data-live-text>연결 중…</span></span>
+    </div>
+  </header>
+
+  <main class="main join">
+    <div class="join-left">
+      <span class="kicker">휴대폰으로 참여하세요</span>
+      <h2 class="h2">QR을 찍거나<br>방 코드를 입력하세요</h2>
+      <div class="bigcode" id="bigCode"></div>
+      <button class="btn gold xl" id="startGame" style="align-self:flex-start;margin:18px 0 26px">
+        게임 시작 <kbd>F5</kbd><svg><use href="#i-arrow"/></svg>
+      </button>
+      <div class="join-steps">
+        <div class="step"><b>1</b><p>휴대폰 카메라로<br>QR을 찍습니다</p></div>
+        <div class="step"><b>2</b><p>이름을 넣고<br>입장합니다</p></div>
+        <div class="step"><b>3</b><p>화면에 뜬 보기에서<br>답을 누릅니다</p></div>
+      </div>
+    </div>
+
+    <aside class="join-right">
+      <div class="panel qrpanel">
+        <div class="qr-box" id="lobbyQR"></div>
+        <div class="qr-lede"><b id="lobbyLink">goldenbell</b><span>방 코드 <em id="lobbyCode2">------</em></span></div>
+      </div>
+      <div class="panel who">
+        <div class="who-head"><span>접속 현황</span><b><span id="joinCount">0</span> / <span id="joinTotal">0</span></b></div>
+        <div class="who-grid" id="whoGrid"></div>
+        <div class="who-foot"><svg><use href="#i-users"/></svg>참가자가 이름을 넣으면 바로 이 자리에 나타납니다</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost wide" id="openBoard">전광판 열기 <kbd>F</kbd></button>
+        <button class="btn ghost wide" id="closeRoom">방 닫기</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>F5</kbd> 게임 시작 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 설정으로</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 04 · 문제 ══════════════ -->
+<section class="stage" data-screen="4" data-title="문제">
+  <div class="bg"></div><div class="glow g4"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="quizTitle">수요 성경퀴즈</b><span id="qProg">1 / 10 문제</span></div></div>
+    <div class="crumb"><i class="dot"></i><span id="qBadge">창세기 · 보통</span><em>진행자</em></div>
+    <div class="topright">
+      <div class="codechip"><span>방 코드</span><b id="quizCode">------</b></div>
+      <div class="codechip"><span>응답</span><b id="quizAnswered">0</b></div>
+    </div>
+  </header>
+
+  <main class="main quiz">
+    <div class="quiz-main">
+      <div class="q-head"><span class="qno" id="qNo">1번 문제</span><span class="qbar"><i id="qBar"></i></span><span class="qleft" id="qLeft">9문제 남음</span></div>
+      <h2 class="question" id="qText">문제를 불러오는 중입니다…</h2>
+      <div class="options" id="qOptions"></div>
+      <div class="q-foot">
+        <span class="hintchip" id="hintChip"><svg><use href="#i-spark"/></svg>초성 힌트 <b id="hintText"></b> <em>−2점</em></span>
+        <span class="qnote">참가자가 휴대폰으로 답합니다 · Enter 로 정답 공개</span>
+      </div>
+    </div>
+
+    <aside class="quiz-side">
+      <div class="timerbox">
+        <div class="ring lg" id="ring"><svg viewBox="0 0 200 200"><defs><linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2DFB2"/><stop offset=".55" stop-color="#CDA968"/><stop offset="1" stop-color="#9A7A3A"/></linearGradient></defs><circle class="r-bg" cx="100" cy="100" r="88"/><circle class="r-fg" cx="100" cy="100" r="88" id="ringFg"/></svg><div class="ring-txt"><b id="timeNum">20</b><span>초</span></div></div>
+        <p id="timeLimitLabel">제한 시간 20초</p>
+      </div>
+      <div class="twostats">
+        <div class="stat"><span>응답</span><b id="answerCount">0<small>/0</small></b></div>
+        <div class="stat"><span>남은 인원</span><b id="aliveCount">0<small>명</small></b></div>
+      </div>
+      <div class="rankbox">
+        <div class="rankhead"><span>실시간 순위</span><span>점수</span></div>
+        <ol class="ranklive" id="rankLive"></ol>
+      </div>
+      <div class="side-actions">
+        <button class="btn gold lg wide" id="revealBtn">정답 공개 <kbd>Enter</kbd></button>
+        <button class="btn ghost wide" id="skipBtn">건너뛰기 <kbd>Space</kbd></button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Enter</kbd> 정답 공개 <i></i> <kbd>Space</kbd> 건너뛰기 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 05 · 정답 공개 ══════════════ -->
+<section class="stage" data-screen="5" data-title="정답">
+  <div class="bg"></div><div class="glow g4"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="fbTitleBrand">수요 성경퀴즈</b><span id="fProg">1 / 10 문제</span></div></div>
+    <div class="crumb"><i class="dot"></i><span id="fBadge">창세기 · 보통</span><em>정답 공개</em></div>
+    <div class="topright">
+      <div class="codechip"><span>방 코드</span><b id="fbCode">------</b></div>
+      <div class="codechip"><span>정답</span><b id="fbAnswerNo">1</b></div>
+    </div>
+  </header>
+
+  <main class="main feedback" id="fbBody">
+    <div class="fb-main">
+      <div class="fb-banner" id="fbBanner">
+        <span class="fb-mark"><svg><use href="#i-check"/></svg></span>
+        <div><h2 id="fbTitle">정답입니다</h2><p id="fbSub">정답은 ① 베들레헴 · <b>+10점</b></p></div>
+      </div>
+      <p class="fb-question" id="fbQuestion"></p>
+      <div class="options fb-options" id="fbOptions"></div>
+      <div class="explain">
+        <div class="ex-head"><span class="kicker">해설</span><span class="ex-ref" id="fbRef"></span></div>
+        <p id="fbExplain"></p>
+      </div>
+      <div class="dist" id="fbDist"></div>
+    </div>
+
+    <aside class="fb-side">
+      <div class="panel pct">
+        <span class="kicker">이번 문제 정답률</span>
+        <div class="pct-ring"><b id="fbPct">0</b><span>%</span></div>
+        <p><b id="fbOk">0</b>명 정답 · <b id="fbNo">0</b>명 오답</p>
+      </div>
+      <div class="rankbox">
+        <div class="rankhead"><span>순위</span><span>점수</span></div>
+        <ol class="ranklive" id="rankFb"></ol>
+      </div>
+      <div class="side-actions">
+        <button class="btn gold lg wide" id="nextBtn">다음 문제 <kbd>Space</kbd></button>
+        <button class="btn ghost wide" id="resultBtn">결과 보기</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Space</kbd> 다음 문제 <i></i> <kbd>R</kbd> 순위 <i></i> <kbd>F</kbd> 전광판 <i></i> <kbd>Esc</kbd> 중단</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 06 · 결과 ══════════════ -->
+<section class="stage" data-screen="6" data-title="결과">
+  <div class="bg"></div><div class="glow g2"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b id="resTitle">수요 성경퀴즈</b><span id="resMeta"></span></div></div>
+    <div class="crumb"><i class="dot"></i>최종 결과<em id="resJoin">0명 참가</em></div>
+    <div class="topright">
+      <button class="btn ghost sm" id="saveBtn"><svg><use href="#i-save"/></svg>결과 저장 (엑셀)<kbd>S</kbd></button>
+      <button class="btn ghost sm" id="openBoard2"><svg><use href="#i-qr"/></svg>전광판</button>
+    </div>
+  </header>
+
+  <main class="main result">
+    <div class="res-left">
+      <div class="res-head"><span class="kicker">최종 순위</span><h2 class="h2">말씀을 가장 많이 담은 사람</h2></div>
+      <div class="podium" id="podium"></div>
+      <div class="panel tablepanel">
+        <div class="tp-head"><span>참가자별 결과</span><span class="tp-meta" id="resTableMeta"></span></div>
+        <div class="tp-table" id="resTable"></div>
+      </div>
+    </div>
+
+    <aside class="res-right">
+      <div class="panel ratebox">
+        <span class="kicker">전체 정답률</span>
+        <div class="pct-ring xl"><b id="ratePct">0</b><span>%</span></div>
+        <div class="rate-stats" id="rateStats"></div>
+      </div>
+      <div class="panel wrongbox">
+        <div class="tp-head"><span>많이 틀린 문제</span><span class="tp-meta" id="wrongMeta"></span></div>
+        <div class="wrong-list" id="wrongList"></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn gold xl wide" id="saveBtn2"><svg><use href="#i-save"/></svg>결과 저장 (엑셀)<kbd>S</kbd></button>
+        <button class="btn ghost wide" id="againBtn"><svg><use href="#i-refresh"/></svg>다시 하기 <kbd>R</kbd></button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>S</kbd> 엑셀 저장 <i></i> <kbd>R</kbd> 다시 하기 <i></i> <kbd>Esc</kbd> 처음으로</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<!-- ══════════════ 09 · 관리자 — 문제 등록 ══════════════ -->
+<section class="stage" data-screen="9" data-title="관리자">
+  <div class="bg"></div><div class="glow g3"></div><div class="grain"></div><div class="frameline"></div>
+  <header class="topbar adm">
+    <div class="brand"><img src="assets/gv-mark.png" alt=""><div><b>문제 은행 관리</b><span>글로벌비전교회 · 성경 골든벨</span></div></div>
+    <nav class="adm-tabs">
+      <span class="on">문제 목록</span><span id="admToSetup">방 만들기</span>
+    </nav>
+    <div class="topright"><div class="acct"><svg><use href="#i-lock"/></svg><span>Church · 기본 계정</span></div></div>
+  </header>
+
+  <main class="main admin">
+    <div class="adm-left">
+      <div class="panel" style="padding:18px 24px 20px">
+        <div class="up-head" style="margin-bottom:14px">
+          <span class="up-ico"><svg><use href="#i-plus"/></svg></span>
+          <div><b>새 문항 등록</b><span>보기 4개와 정답을 넣으면 바로 출제 대상이 됩니다</span></div>
+          <span class="note" id="adminSaved" style="font-size:14px"></span>
+        </div>
+        <div class="admin-form">
+          <label><span>과목</span><select id="fSubject"></select></label>
+          <label><span>단원·범위</span><input id="fUnit" placeholder="예: 창세기 / 신론" maxlength="20"></label>
+          <label class="full"><span>문제</span><input id="fQ" placeholder="문제를 입력하세요" maxlength="120"></label>
+          <label><span>보기 1</span><input id="fO1" maxlength="60"></label>
+          <label><span>보기 2</span><input id="fO2" maxlength="60"></label>
+          <label><span>보기 3</span><input id="fO3" maxlength="60"></label>
+          <label><span>보기 4</span><input id="fO4" maxlength="60"></label>
+          <label><span>정답</span><select id="fAnswer"><option value="0">보기 1</option><option value="1">보기 2</option><option value="2">보기 3</option><option value="3">보기 4</option></select></label>
+          <label><span>난이도</span><select id="fLevel"><option value="중">보통</option><option value="상">어려움</option><option value="하">쉬움</option></select></label>
+          <label><span>성경구절·근거</span><input id="fRef" placeholder="예: 창세기 6:14" maxlength="40"></label>
+          <label class="full"><span>해설</span><textarea id="fExplain" maxlength="200" placeholder="정답 해설을 적어 주세요"></textarea></label>
+        </div>
+        <div class="admin-actions">
+          <button class="btn ghost" id="clearForm">입력 지우기</button>
+          <button class="btn gold" id="addQ">문항 저장 <kbd>Ctrl+Enter</kbd></button>
+        </div>
+        <p class="admin-hint">저장한 문항은 이 교회 문제 은행(클라우드)에 남아 다음 방에서도 쓸 수 있습니다.</p>
+      </div>
+
+      <div class="panel up" style="padding:16px 22px">
+        <div class="up-head">
+          <span class="up-ico alt"><svg><use href="#i-sheet"/></svg></span>
+          <div><b>엑셀(CSV)로 한꺼번에 넣기</b><span>번호 · 과목 · 단원 · 난이도 · 문제 · 보기1~4 · 정답번호 · 해설 · 성경구절</span></div>
+          <button class="btn line sm" id="csvUpload">CSV 선택</button>
+          <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+        </div>
+        <p class="up-cols">정답번호는 1~4입니다. 저장하면 문항이 문제 은행에 더해집니다.</p>
+      </div>
+    </div>
+
+    <aside class="adm-right panel bank">
+      <div class="bank-head">
+        <div class="bank-title"><b>문제 목록</b><span id="bankTotal">0문항</span></div>
+        <div class="bank-tools"><label class="searchbox"><svg><use href="#i-search"/></svg><input id="bankSearch" placeholder="문제·구절 검색"></label></div>
+      </div>
+      <div class="bank-filters" id="bankFilters"></div>
+      <div class="bank-table" id="bankTable"></div>
+      <div class="bank-foot"><span id="bankFoot">—</span><span class="pager"><i>‹</i><b id="bankPage">1</b><i>›</i></span></div>
+    </aside>
+  </main>
+
+  <footer class="botbar">
+    <div class="keys"><kbd>Tab</kbd> 항목 이동 <i></i> <kbd>Ctrl+Enter</kbd> 저장 <i></i> <kbd>Esc</kbd> 방 만들기로</div>
+    <span class="mainlink">글로벌비전교회 메인 <svg><use href="#i-chev"/></svg></span>
+  </footer>
+</section>
+
+<div class="gb-loading" id="loading"><div><div class="spin"></div>문제 은행을 불러오는 중입니다</div></div>
+<div class="gb-toast" id="gbToast"></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>
