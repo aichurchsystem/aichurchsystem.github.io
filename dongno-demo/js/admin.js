@@ -1992,7 +1992,7 @@ export function setupAdmin(ctx) {
       const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
       if (note) {
         note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
-          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금과 같은 1004입니다.';
+          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금 쓰시는 회원용 비밀번호와 같습니다.';
       }
       toast('시찰원 배포용 파일을 만들었습니다.');
     } catch (err) {

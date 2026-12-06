@@ -3274,7 +3274,7 @@ html[data-offline] .privacy-bar { justify-content: center; }
       <button type="submit" class="btn-primary lock-submit" id="lock-submit" disabled>명단 열기</button>
     </form>
     <p class="lock-progress" id="lock-progress" hidden>명단을 여는 중입니다…</p>
-    <div class="dist-note"><b>처음 받으셨나요?</b> 회원용 비밀번호는 <b>1004</b> 입니다.<ol><li>관리자(노회 서기)는 아래 [관리자] → <b>Church / 1004</b> 로 들어갑니다.</li><li>[엑셀 등록] 탭에서 자기 노회 명단(엑셀·CSV)을 올리면 그 명단으로 바뀝니다.</li><li>시찰은 [시찰 설정]에서 우리 노회에 맞게 이름·개수를 넣고 순서를 정합니다.</li><li>[시찰원 배포용 파일 저장]을 누르면 시찰 설정과 명단이 든 파일을 받아 시찰원에게 나눠 줄 수 있습니다.</li><li>관리자 비밀번호는 [기본 설정]에서 꼭 바꿔 주세요.</li></ol></div>
+    <div class="dist-note"><b>처음 받으셨나요?</b> 회원용 비밀번호는 <b>노회에서 안내한 값</b>입니다.<ol><li>관리자(노회 서기)는 아래 [관리자] → <b>Church / 1004</b> 로 들어갑니다.</li><li>[엑셀 등록] 탭에서 자기 노회 명단(엑셀·CSV)을 올리면 그 명단으로 바뀝니다.</li><li>시찰은 [시찰 설정]에서 우리 노회에 맞게 이름·개수를 넣고 순서를 정합니다.</li><li>[시찰원 배포용 파일 저장]을 누르면 시찰 설정과 명단이 든 파일을 받아 시찰원에게 나눠 줄 수 있습니다.</li><li>관리자 비밀번호는 [기본 설정]에서 꼭 바꿔 주세요.</li></ol></div>
   </div>
 </section>
 
@@ -7895,7 +7895,7 @@ function setupAdmin(ctx) {
       const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
       if (note) {
         note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
-          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금과 같은 1004입니다.';
+          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금 쓰시는 회원용 비밀번호와 같습니다.';
       }
       toast('시찰원 배포용 파일을 만들었습니다.');
     } catch (err) {
