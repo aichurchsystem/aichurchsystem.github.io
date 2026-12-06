@@ -18,14 +18,8 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
-/* 관리자 기본값 — 2026-12-07 박재용 목사님 확정
-   · 아이디 칸이 있는 앱은 아이디 'Church'
-   · 이 배포(서울강동노회 인명부)는 노회에 건네는 납품본 → 비밀번호 '1004'
-     (노회 관리자가 첫 로그인 뒤 [기본 설정]에서 자기 비밀번호로 바꿉니다)
-   · 목사님 본인 기기만 따로 쓰실 때는 OWNER_DEPLOY=true → 'Church0515' */
-const OWNER_DEPLOY = false;
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
+const DEFAULT_ADMIN_PW = '1004';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
@@ -146,45 +140,6 @@ export function setupAdmin(ctx) {
     $('#login-submit').disabled = !filled;
   }
 
-
-  /* ── 첫 로그인 강제 변경 (2026-12-07) ─────────────────
-     납품본 기본값(Church/1004)으로 들어온 관리자는 명단을 열기 전에
-     반드시 자기 노회 비밀번호로 바꾼다. 교육용 데모(sample)는 건너뛴다. */
-  function forceChangePassword(credential) {
-    return new Promise((resolve) => {
-      const back = document.createElement('div');
-      back.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(16,28,48,.55);padding:18px';
-      back.innerHTML =
-        '<div role="dialog" aria-modal="true" style="width:100%;max-width:380px;background:#FBF7EE;border-radius:12px;padding:20px;box-shadow:0 24px 60px -24px #000">'
-        + '<h2 style="font-size:17px;font-weight:800;color:#1B3556;margin:0 0 6px">관리자 비밀번호를 정해 주세요</h2>'
-        + '<p style="font-size:12.5px;line-height:1.6;color:#5B626D;margin:0 0 12px">처음 받은 기본 비밀번호로 들어오셨습니다. 명단을 열기 전에 노회 비밀번호로 바꿉니다.</p>'
-        + '<label style="display:block;font-size:12px;font-weight:700;color:#5B626D;margin-bottom:4px">새 비밀번호 (4자 이상)</label>'
-        + '<input id="fc-pw" type="password" autocomplete="new-password" style="width:100%;min-height:46px;border:1px solid #D8D3C6;border-radius:6px;padding:10px 12px;font:inherit">'
-        + '<label style="display:block;font-size:12px;font-weight:700;color:#5B626D;margin:10px 0 4px">한 번 더</label>'
-        + '<input id="fc-pw2" type="password" autocomplete="new-password" style="width:100%;min-height:46px;border:1px solid #D8D3C6;border-radius:6px;padding:10px 12px;font:inherit">'
-        + '<p id="fc-err" style="min-height:16px;font-size:12px;font-weight:700;color:#B4432F;margin:8px 0 0"></p>'
-        + '<button id="fc-save" type="button" style="width:100%;min-height:46px;margin-top:8px;border:0;border-radius:6px;background:#234268;color:#fff;font:inherit;font-size:14px;font-weight:800">저장하고 들어가기</button>'
-        + '</div>';
-      document.body.appendChild(back);
-      const pw = back.querySelector('#fc-pw');
-      const pw2 = back.querySelector('#fc-pw2');
-      const err = back.querySelector('#fc-err');
-      back.querySelector('#fc-save').onclick = async () => {
-        const v = pw.value.trim();
-        const v2 = pw2.value.trim();
-        if (v.length < 4) { err.textContent = '4자 이상으로 정해 주세요.'; return; }
-        if (v === DEFAULT_ADMIN_PW) { err.textContent = '처음 받은 비밀번호는 쓸 수 없습니다.'; return; }
-        if (v !== v2) { err.textContent = '두 비밀번호가 다릅니다.'; return; }
-        const cred = await ctx.makeCredential(credential.id || DEFAULT_ADMIN_ID, v);
-        cred.isDefault = false;
-        await appStorage().saveCredential(tenant(), cred);
-        back.remove();
-        resolve({ cred, pw: v });
-      };
-      setTimeout(() => { try { pw.focus(); } catch (e) {} }, 40);
-    });
-  }
-
   async function submitLogin(event) {
     event.preventDefault();
     const id = $('#login-id').value.trim();
@@ -192,9 +147,7 @@ export function setupAdmin(ctx) {
     if (!id || !pw) return;
     let credential = await appStorage().getCredential(tenant());
     let ok = credential && (await ctx.verifyCredential(credential, id, pw));
-    /* 기본값은 '아직 관리자 계정을 만들지 않은 기기'에서만 받는다.
-       한 번 바꾼 비밀번호를 기본값이 덮어쓰지 않게 한다(2026-12-07). */
-    if (!ok && !credential && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
+    if (!ok && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
       credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
       credential.isDefault = true;
       await appStorage().saveCredential(tenant(), credential);
@@ -206,18 +159,11 @@ export function setupAdmin(ctx) {
       $('#login-pw').focus();
       return;
     }
-    let sessionPw = pw;
-    if (credential.isDefault && !(ctx.state.org && ctx.state.org.sample)) {
-      const changed = await forceChangePassword(credential);
-      credential = changed.cred;
-      sessionPw = changed.pw;
-      toast('관리자 비밀번호를 바꿨습니다.', 3600);
-    }
     const session = ctx.newSession(id);
     await appStorage().setSession(tenant(), session);
     state.adminSession = session;
     // 시트에 쓰려면 비밀번호가 필요하다 — 이 탭에만(닫으면 사라짐) 둔다.
-    try { sessionStorage.setItem('gd_admin_id', id); sessionStorage.setItem('gd_admin_pw', sessionPw); } catch (_) { /* 무시 */ }
+    try { sessionStorage.setItem('gd_admin_id', id); sessionStorage.setItem('gd_admin_pw', pw); } catch (_) { /* 무시 */ }
     $('#login-pw').value = '';
     await showPanel();
     toast('관리자로 로그인했습니다.');
@@ -2126,7 +2072,7 @@ export function setupAdmin(ctx) {
       const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
       if (note) {
         note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
-          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금 쓰시는 회원용 비밀번호와 같습니다.';
+          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금과 같은 1004입니다.';
       }
       toast('시찰원 배포용 파일을 만들었습니다.');
     } catch (err) {

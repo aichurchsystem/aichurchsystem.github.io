@@ -1,6 +1,6 @@
 /* ============================================================
    성경 1년 1독 · 관리자 화면
-   - 입장: 관리자 암호(처음 1004, 화면에 인쇄하지 않음) · 5회 실패 시 1분 대기
+   - 입장: 관리자 암호(처음 Church0515, 화면에 인쇄하지 않음) · 5회 실패 시 1분 대기
    - 명부: 엑셀(CSV) 업로드 → 교인 명부 저장, 직분 자유 입력
    - 진도: 교인 앱의 읽기 기록 + 관리자가 대신 체크한 기록을 모아 순위·그래프
    - 저장 위치: Firestore bible2027/gvch (방 문서) — 기존 앱이 쓰는 경로
@@ -17,6 +17,10 @@
   var TOTAL_DAYS = 365;
   var START = '2027-01-01';
   var DEFAULT_PW = String(window.ADMIN_DEFAULT_PW || 'Church0515');
+  /* 성도 처음 비밀번호(일괄) — 2026-12-07 목사님 확정: 0000 (1004·2468 아님).
+     이미 들어온 성도의 해시는 그대로 두고, 새로 넣거나 초기화할 때만 이 값을 씁니다. */
+  var BATCH_PW = '0000';
+  function isBatchPw() { return A.admin && (A.admin.pwMode === 'batch' || A.admin.pwMode === '1004'); }
   var SESSION_KEY = 'bible2027.admin.session';
   var ROLE_SUGGEST = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
   var IGNORE_COLS = ['구역', '셀', '소속', '교구', '목장', '주소', '등록일', '세례일', '사진파일명', '번호'];
@@ -547,7 +551,7 @@
 
     /* 본인 확인 · 비밀번호 */
     var requirePw = A.admin.requirePw !== false;
-    var mode = A.admin.pwMode === '1004' ? '1004' : 'phone4';
+    var mode = isBatchPw() ? 'batch' : 'phone4';
     html += '<section class="card"><div class="chd"><h3>본인 확인 · 비밀번호</h3></div><div class="cbody" style="padding-top:4px">' +
       '<div class="pwset"><div class="line"><div style="min-width:0;flex:1"><b>본인 확인 켜기</b>' +
       '<span>이름을 고른 뒤 비밀번호를 받습니다. 끄면 이름만으로 시작합니다.</span></div>' +
@@ -555,14 +559,14 @@
       '<div class="line" style="display:block"><b style="display:block;margin-bottom:5px">처음 비밀번호</b>' +
       '<div class="opt' + (mode === 'phone4' ? ' on' : '') + '" data-act="pwmode" data-mode="phone4"><span class="rad"></span>' +
       '<div class="ot"><b>전화번호 뒤 4자리</b><span>가장 안전 · 본인이 바로 바꿀 수 있음</span></div><span class="chip gold">권장</span></div>' +
-      '<div class="opt' + (mode === '1004' ? ' on' : '') + '" data-act="pwmode" data-mode="1004"><span class="rad"></span>' +
-      '<div class="ot"><b>일괄 1004</b><span>전 교인 같은 번호 · 첫날 서로의 이름으로 들어갈 수 있음</span></div></div>' +
+      '<div class="opt' + (mode === 'batch' ? ' on' : '') + '" data-act="pwmode" data-mode="batch"><span class="rad"></span>' +
+      '<div class="ot"><b>일괄 ' + BATCH_PW + '</b><span>전 교인 같은 번호 · 첫날 서로의 이름으로 들어갈 수 있음</span></div></div>' +
       '</div></div>' +
       '<div class="warn" style="margin-top:8px">' + ico('warn', 13) + '<span>비밀번호는 화면에 보이지 않고 해시로만 저장됩니다. 잊으면 아래에서 초기화해 주세요.</span></div>' +
       '</div></section>';
 
     /* 비밀번호 초기화 */
-    html += '<section class="card"><div class="chd"><h3>비밀번호 초기화</h3><span class="right">' + (mode === '1004' ? '1004로' : '전화 뒤 4자리로') + ' 되돌림</span></div>' +
+    html += '<section class="card"><div class="chd"><h3>비밀번호 초기화</h3><span class="right">' + (mode === 'batch' ? BATCH_PW + '로' : '전화 뒤 4자리로') + ' 되돌림</span></div>' +
       '<div class="cbody" style="padding-top:4px">' +
       '<input class="inp" data-act="pw-q" placeholder="이름으로 찾기" value="' + esc(A.pwQ) + '" style="height:34px;font-size:12px;margin-bottom:5px">' +
       '<div class="pw-list" style="max-height:230px;overflow:auto">';
@@ -574,7 +578,7 @@
         var r = x.roster;
         html += '<div class="manual" data-name="' + esc(normName(x.name)) + '"><span class="av ' + avClass(x.name) + '">' + esc(firstName(x.name)) + '</span>' +
           '<div class="who"><b>' + esc(x.name) + ' <span style="font-weight:650;color:#98A0AC">' + esc(x.role || '직분 없음') + '</span></b>' +
-          '<span>' + (r.pwDefault === false ? '비밀번호 바꿈' : (r.phone4 ? '처음 비밀번호 (전화 뒤 4자리)' : '처음 비밀번호 (1004)')) + '</span></div>' +
+          '<span>' + (r.pwDefault === false ? '비밀번호 바꿈' : (r.phone4 ? '처음 비밀번호 (전화 뒤 4자리)' : '처음 비밀번호 (' + BATCH_PW + ')')) + '</span></div>' +
           '<button class="btn btn-line" data-act="reset-pw" data-id="' + esc(r.id) + '">초기화</button></div>';
       });
     }
@@ -727,7 +731,7 @@
         var phone = mapIdx.phone != null ? String(row[mapIdx.phone] || '').trim() : '';
         var p4 = phone4(phone);
         if (phone && !p4) { skipN++; issues.push({ t: 'w', h: '전화번호 형식이 아닙니다 — ' + name, d: '‘' + phone + '’ · 고친 뒤 다시 올려 주세요.' }); continue; }
-        if (!phone) issues.push({ t: 'i', h: '전화번호가 없습니다 — ' + name, d: '처음 비밀번호가 1004가 됩니다. 나중에 수정에서 채울 수 있습니다.' });
+        if (!phone) issues.push({ t: 'i', h: '전화번호가 없습니다 — ' + name, d: '처음 비밀번호가 ' + BATCH_PW + '가 됩니다. 나중에 수정에서 채울 수 있습니다.' });
         var key = normName(name) + '|' + p4;
         if (seen[key]) { skipN++; issues.push({ t: 'i', h: '같은 이름·전화번호가 두 번 있습니다 — ' + name, d: '앞줄만 등록합니다.' }); continue; }
         seen[key] = 1;
@@ -782,7 +786,7 @@
       if (hit >= 0) ups.push({ i: hit, rec: rec }); else adds.push(rec);
     });
     Promise.all(adds.map(function (rec) {
-      var seed = mode === 'reset' ? '1004' : (rec.phone4 || '1004');
+      var seed = mode === 'reset' ? BATCH_PW : (rec.phone4 || BATCH_PW);
       return sha256(seed).then(function (pwh) {
         return { id: uid('r'), name: rec.name, role: rec.role, phone4: rec.phone4, birth: rec.birth, note: rec.note, seq: rec.seq,
           addedAt: now, updatedAt: now, pwh: pwh, pwDefault: true };
@@ -931,7 +935,7 @@
       var rec = { id: uid('r'), name: an.trim().slice(0, 20), role: (($('#adRole') || {}).value || '').trim().slice(0, 20),
         phone4: (($('#adPhone') || {}).value || '').replace(/[^0-9]/g, '').slice(-4),
         birth: (($('#adBirth') || {}).value || '').trim(), note: '', addedAt: nowISO(), updatedAt: nowISO(), pwDefault: true };
-      sha256(A.admin.pwMode === '1004' ? '1004' : (rec.phone4 || '1004')).then(function (h) {
+      sha256(isBatchPw() ? BATCH_PW : (rec.phone4 || BATCH_PW)).then(function (h) {
         rec.pwh = h;
         var arr = A.roster.concat([rec]);
         saveField('roster', arr).then(function () { A.roster = arr; closeSheet(); render(); toast(rec.name + ' 님을 추가했습니다', true); })
@@ -954,7 +958,7 @@
     if (act === 'reset-pw') {
       var rp = A.roster.filter(function (x) { return x.id === id; })[0];
       if (!rp) return;
-      var seed2 = A.admin.pwMode === '1004' ? '1004' : (rp.phone4 || '1004');
+      var seed2 = isBatchPw() ? BATCH_PW : (rp.phone4 || BATCH_PW);
       sha256(seed2).then(function (h) {
         var out3 = A.roster.map(function (x) { return x.id === id ? Object.assign({}, x, { pwh: h, pwDefault: true, pwAt: nowISO() }) : x; });
         return saveField('roster', out3).then(function () { A.roster = out3; render(); toast(rp.name + ' 님 비밀번호를 초기화했습니다', true); });
@@ -962,13 +966,13 @@
       return;
     }
     if (act === 'reset-all') {
-      confirmSheet('전원 비밀번호를 초기화할까요?', (A.admin.pwMode === '1004' ? '모든 교인의 비밀번호가 1004가 됩니다.' : '모든 교인의 비밀번호가 전화번호 뒤 4자리로 돌아갑니다.') + ' 각자 바꾼 비밀번호도 초기값으로 돌아갑니다.', '전원 초기화', 'reset-all-do', true);
+      confirmSheet('전원 비밀번호를 초기화할까요?', (isBatchPw() ? '모든 교인의 비밀번호가 ' + BATCH_PW + '가 됩니다.' : '모든 교인의 비밀번호가 전화번호 뒤 4자리로 돌아갑니다.') + ' 각자 바꾼 비밀번호도 초기값으로 돌아갑니다.', '전원 초기화', 'reset-all-do', true);
       return;
     }
     if (act === 'reset-all-do') {
-      var mode2 = A.admin.pwMode === '1004' ? '1004' : '';
+      var mode2 = isBatchPw() ? BATCH_PW : '';
       Promise.all(A.roster.map(function (x) {
-        return sha256(mode2 || x.phone4 || '1004').then(function (h) { return Object.assign({}, x, { pwh: h, pwDefault: true, pwAt: nowISO() }); });
+        return sha256(mode2 || x.phone4 || BATCH_PW).then(function (h) { return Object.assign({}, x, { pwh: h, pwDefault: true, pwAt: nowISO() }); });
       })).then(function (out4) {
         return saveField('roster', out4).then(function () { A.roster = out4; closeSheet(); render(); toast('전원 초기화했습니다', true); });
       }).catch(function () { toast('저장하지 못했습니다'); });
