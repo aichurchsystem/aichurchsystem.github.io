@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="웹주보">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body>
 
@@ -24,13 +24,14 @@
     </a>
     <nav class="bar-nav" aria-label="주보 메뉴">
       <button type="button" id="installBtn">앱 설치</button>
-      <button type="button" id="archBtn">지난 주보</button>
+      <a href="archive.html">지난 주보</a>
       <a href="manage-jb7q2k9x.html">관리자</a>
     </nav>
   </div>
 </header>
 
 <section class="hero no-pic" id="top">
+  <p class="sola-bg" aria-hidden="true">Sola Scriptura</p>
   <div class="hero-in">
     <div class="hero-txt">
       <p class="kicker"><b>웹주보</b><span>Web Bulletin</span></p>
@@ -45,9 +46,11 @@
       </div>
       <p class="verse" id="hVerse"></p>
       <div class="sola-box">
-        <p class="sola">Sola Scriptura</p>
         <p class="motto" id="hMotto">말씀으로 무장하고 무릎으로 승부하라</p>
         <p class="motto-ref" id="hMottoRef">표어 · 누가복음 19:10</p>
+      </div>
+      <div class="hero-act">
+        <a class="big-arch" href="archive.html"><b>지난 주보 보기</b><span>2026년 1월 ~ 이번 주 · 49주</span></a>
       </div>
     </div>
   </div>
@@ -85,15 +88,6 @@
   </div>
 </footer>
 
-<!-- 지난 주보 -->
-<div class="sheet-bd" id="archSheet" role="dialog" aria-modal="true" aria-label="지난 주보">
-  <div class="sheetx">
-    <div class="sheetx-hd"><h3>지난 주보</h3><button type="button" class="x" data-close>닫기 ✕</button></div>
-    <div id="archList"></div>
-    <p class="sheetx-hint">주보는 주차별 파일(<code>data/날짜.json</code>)로 보관됩니다. 관리자 화면에서 새 주보를 저장하면 이 목록과 첫 화면에 함께 나타납니다.</p>
-  </div>
-</div>
-
 <!-- 앱 설치 안내 -->
 <div class="sheet-bd" id="installSheet" role="dialog" aria-modal="true" aria-label="앱 설치">
   <div class="sheetx">
@@ -105,6 +99,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

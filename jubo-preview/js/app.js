@@ -512,6 +512,7 @@
 
   function renderArch() {
     var list = $('#archList');
+    if (!list) return;
     var weeks = (state.index.weeks || []).slice().sort().reverse();
     if (state.week && weeks.indexOf(state.week) < 0 && state.data) weeks.unshift(state.week);
     if (!weeks.length) { list.innerHTML = '<p class="sheetx-hint">아직 등록된 주보가 없습니다.</p>'; return; }
@@ -563,13 +564,16 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') $$('.sheet-bd.open').forEach(function (b) { b.classList.remove('open'); });
     });
-    $('#archBtn').onclick = function () { renderArch(); $('#archSheet').classList.add('open'); };
-    $('#archList').onclick = function (e) {
-      var b = e.target.closest('.wk-item');
-      if (!b) return;
-      $('#archSheet').classList.remove('open');
-      gotoWeek(b.dataset.week);
-    };
+    var archList = $('#archList');
+    if (archList) {
+      archList.onclick = function (e) {
+        var b = e.target.closest('.wk-item');
+        if (!b) return;
+        var sheet = b.closest('.sheet-bd');
+        if (sheet) sheet.classList.remove('open');
+        gotoWeek(b.dataset.week);
+      };
+    }
   }
 
   /* ── 시작 ── */

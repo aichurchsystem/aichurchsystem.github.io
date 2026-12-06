@@ -150,7 +150,7 @@
         [{ p: 'guide.prayer', t: 'rows', label: '대표기도 · 헌금위원', cols: [{ k: 'k', label: '날짜', ex: '01일' }, { k: 'v', label: '대표기도', ex: '백형대 장로' }, { k: 'w', label: '헌금위원', ex: '권윤진 자매' }] }],
         [{ p: 'guide.meal', t: 'rows', label: '중식담당 · 섬김이', cols: [{ k: 'k', label: '날짜', ex: '01일' }, { k: 'v', label: '중식', ex: '전미영 강도사' }, { k: 'w', label: '섬김이', ex: '전미영, 전신옥' }] }],
         [{ p: 'guide.servants', t: 'rows', label: '섬기는 사람들 (인명부)', cols: [{ k: 'k', label: '직분', ex: '부목사' }, { k: 'v', label: '이름 (· 로 구분)', ex: '김성미 목사' }] }],
-        [{ p: 'guide.duty', t: 'rows', label: '강단 · 안내', cols: [{ k: 'k', label: '구분', ex: '강단' }, { k: 'v', label: '이름', ex: '전영욱 권사' }] }],
+        [{ p: 'guide.duty', t: 'rows', label: '강단 · 안내', cols: [{ k: 'k', label: '구분', ex: '강단' }, { k: 'v', label: '이름', ex: '진영옥 권사' }] }],
         [{ p: 'youth.title', t: 'text', label: '청소년 사역 제목', ex: '다음 세대를 세우는 사역' },
          { p: 'youth.caption', t: 'text', label: '사진 설명' }],
         [{ p: 'youth.img', t: 'img', label: '청소년 사역 사진' }],

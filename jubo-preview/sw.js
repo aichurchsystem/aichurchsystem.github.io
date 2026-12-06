@@ -2,16 +2,19 @@
    · 주보 내용(data/*.json)과 화면(index.html·css·js)은 '네트워크 먼저'
    · 사진은 '캐시 먼저'
    · 관리자 화면(manage-*.html, admin.*)은 캐시하지 않습니다(항상 새 파일). */
-const CACHE = 'gv-jubo-navy-v16';
+const CACHE = 'gv-jubo-navy-v20';
 const ASSETS = [
-  './', './index.html',
-  './css/style.css?v=20', './js/app.js?v=16',
+  './', './index.html', './archive.html',
+  './css/style.css?v=21', './js/app.js?v=17', './js/archive.js?v=1',
   './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
   './data/index.json', './data/2026-12-06.json',
+  './archive/archive.json',
+  './archive/2026-12-06.json', './archive/2026-11-29.json',
+  './archive/2026-11-22.json', './archive/2026-11-15.json',
   './img/logo-icon.png', './img/logo-mark.png', './img/yt-logo.svg',
   './img/pastor.jpg', './img/youth.jpg', './img/uupg.jpg',
   './img/vision-worship.jpg', './img/vision-disciple.jpg', './img/vision-mission.jpg',
-  './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png',
   './manifest.webmanifest'
 ];
 
