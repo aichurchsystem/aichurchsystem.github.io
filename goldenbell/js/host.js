@@ -462,7 +462,7 @@
     H.revealing = true;
     stopTimer();
     try {
-      if (auto) await new Promise(r => setTimeout(r, 900)); // 마지막 응답이 도착할 여유
+      await new Promise(r => setTimeout(r, 700)); // 방금 누른 응답이 도착할 여유
       const players = await GB.Sync.getPlayers(H.code);
       const deadline = (R.qStartedAt || 0) + R.time * 1000 + 1500;
       const dist = [0, 0, 0, 0];

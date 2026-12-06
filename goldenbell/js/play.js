@@ -190,12 +190,19 @@
     if (late) { toast('응답 시간이 지났습니다'); return; }
     P.submitting = true;
     $('#btnSubmit').disabled = true;
+    const prev = (P.player && P.player.answers) || {};
+    const entry = { c: P.chosen, hint: !!P.hintUsed[i], t: Date.now() };
+    // 바로 '제출 완료'로 넘겨 진행이 끊기지 않게 한다
+    P.player = Object.assign({}, P.player, { answers: Object.assign({}, prev, { [i]: entry }) });
+    renderWait(entry, R.questions[i]);
     try {
-      const ok = await GB.Sync.answer(P.code, P.pid, i, P.chosen, !!P.hintUsed[i]);
-      if (!ok) toast('이미 제출한 문제입니다');
+      const ok = await GB.Sync.answer(P.code, P.pid, i, P.chosen, !!P.hintUsed[i], prev);
+      if (!ok) {
+        toast('제출하지 못했습니다 · 전송을 다시 시도합니다', 'error');
+        setTimeout(() => GB.Sync.answer(P.code, P.pid, i, P.chosen, !!P.hintUsed[i], prev), 1200);
+      }
     } catch (e) {
       toast('제출하지 못했습니다 · 다시 눌러 주세요', 'error');
-      $('#btnSubmit').disabled = false;
     } finally {
       P.submitting = false;
     }

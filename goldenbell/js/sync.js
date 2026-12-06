@@ -209,7 +209,8 @@ window.GB = window.GB || {};
     }
   }
 
-  async function answer(code, pid, qIndex, choice, hint) {
+  /* 답 제출 — 현장 속도가 중요하므로 읽기 없이 한 번에 쓴다(중복은 화면에서 막는다) */
+  async function answer(code, pid, qIndex, choice, hint, prevAnswers) {
     const entry = { c: choice, hint: !!hint, t: Date.now() };
     if (mode === 'local') {
       const m = L.read(code, 'players', {}) || {};
@@ -221,19 +222,12 @@ window.GB = window.GB || {};
       return true;
     }
     const ref = playerCol(code).doc(pid);
+    const next = Object.assign({}, prevAnswers || {});
+    next[qIndex] = entry;
     try {
-      await db.runTransaction(async tx => {
-        const s = await tx.get(ref);
-        const d = s.exists ? s.data() : {};
-        const answers = d.answers || {};
-        if (answers[qIndex]) throw new Error('dup');
-        const next = Object.assign({}, answers);
-        next[qIndex] = entry;
-        tx.set(ref, { answers: next, lastSeen: Date.now() }, { merge: true });
-      });
+      await ref.set({ answers: next, lastSeen: Date.now() }, { merge: true });
       return true;
     } catch (e) {
-      if (String(e.message) === 'dup') return false;
       cloudFail(e, 'answer');
       return false;
     }
