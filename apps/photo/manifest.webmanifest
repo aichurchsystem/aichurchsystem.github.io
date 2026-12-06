@@ -1,0 +1,24 @@
+{
+  "name": "바로사진 — 증명사진을 그 자리에서",
+  "short_name": "바로사진",
+  "description": "벽 앞에서 찍은 사진 한 장으로 배경 흰색, 미백·잡티 정리, 규격 자동 맞춤. 증명사진을 인쇄용 PDF·JPG로 바로.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./pwa",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0B1728",
+  "theme_color": "#0B1728",
+  "categories": ["photo", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "사진 넣기", "url": "./index.html?new=1" }
+  ]
+}
