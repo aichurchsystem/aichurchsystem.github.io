@@ -203,8 +203,8 @@
 
   function updateStep() {
     var i = indexOf(S.cur);
-    $('#vPrev').disabled = i <= 0;
-    $('#vNext').disabled = i < 0 || i >= S.list.length - 1;
+    $('#vPrev').disabled = i < 0 || i >= S.list.length - 1;   /* 더 오래된 주(목록 뒤) */
+    $('#vNext').disabled = i <= 0;                              /* 더 최근 주(목록 앞) */
   }
 
   function open(week, push) {
