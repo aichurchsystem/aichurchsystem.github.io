@@ -1,19 +1,22 @@
 /**
- * lock.js — 회원용 배포본(index.html)의 비밀번호 잠금.
+ * lock.js — 회원용 배포본의 첫 화면(로그인)과 앱 시작.
  *
- * 명단·사진은 암호문으로만 HTML 안에 들어 있다(`<script type="application/json" id="sealed">`).
- * 비밀번호를 넣으면 WebCrypto 의 PBKDF2(SHA-256) 로 열쇠를 만들고 AES-GCM 으로 풀어
- * `window.__DIRECTORY_SEED__` 에 넣은 다음에야 앱(app.js)을 읽어 들인다.
+ * 명단은 이 파일에도 index.html 에도 없다. 앱을 열면 서버(Apps Script 웹앱)에
+ * 비밀번호를 보내 확인을 받고, 통과한 기기에만 명단이 내려온다.
  *
- *   · 한 번 넣은 기기에서는 다시 묻지 않는다 — 푼 열쇠(32바이트)만 기기에 둔다.
- *   · 표지 아래 [잠금] 을 누르면 그 열쇠를 지우고 다시 비밀번호를 묻는다.
- *   · 서비스 워커를 등록해 설치·오프라인에서도 열린다.
+ *   · 처음 비밀번호는 0000 이다. 들어오면 곧바로 새 비밀번호를 정하게 하고,
+ *     정하기 전에는 명단을 보여 주지 않는다(서버도 mustChange 로 막는다).
+ *   · 한 번 들어온 기기는 세션을 기억해 다시 묻지 않는다. [잠금]을 누르면 지운다.
+ *   · 사진은 서버가 준 열쇠로만 풀리는 묶음(photos.bin)으로 따로 받아 붙인다.
+ *   · 인터넷이 없으면 지난번에 받아 둔 자료로 연다(인증을 통과했던 기기에서만).
  */
 (() => {
-  const KEY_STORE = 'gd_lock_key';
   const SELF = (document.currentScript && document.currentScript.src) || location.href;
+  const SESSION = 'gd_member_session_v2';
+  const BASE_URL = new URL('../data/base.json', SELF).href;
+  const PHOTO_URL = new URL('../photos.bin', SELF).href;
+  const PHOTO_VERSION = '20261207a';
 
-  const sealedNode = document.getElementById('sealed');
   const lock = document.getElementById('lock');
   const form = document.getElementById('lock-form');
   const input = document.getElementById('lock-pw');
@@ -23,23 +26,32 @@
   const relock = document.getElementById('lock-again');
   const installBtn = document.getElementById('install-app');
 
-  const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
+  const changeForm = document.getElementById('lock-change');
+  const changeNew = document.getElementById('lock-new');
+  const changeNew2 = document.getElementById('lock-new2');
+  const changeError = document.getElementById('lock-change-error');
+  const changeSubmit = document.getElementById('lock-change-submit');
+  const changeBack = document.getElementById('lock-change-back');
+  const lockSub = document.getElementById('lock-sub');
 
-  function fromB64(text) {
-    const binary = atob(text);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  }
+  const pwButton = document.getElementById('member-pw');
+  const pwOverlay = document.getElementById('pw-overlay');
+  const pwForm = document.getElementById('pw-form');
+  const pwCurrent = document.getElementById('pw-current');
+  const pwNew = document.getElementById('pw-new');
+  const pwNew2 = document.getElementById('pw-new2');
+  const pwError = document.getElementById('pw-error');
+  const pwNote = document.getElementById('pw-note');
+  const pwCancel = document.getElementById('pw-cancel');
+  const pwSubmit = document.getElementById('pw-submit');
 
-  function toB64(bytes) {
-    let text = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      text += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(text);
+  let pendingPassword = '';
+  let currentSession = null;
+  let api = null;
+
+  function server() {
+    if (!api) api = import(new URL('sheet.js', SELF).href);
+    return api;
   }
 
   function showError(message) {
@@ -57,29 +69,45 @@
     if (lock) lock.classList.toggle('is-opening', busy);
   }
 
-  async function deriveKeyBits(password, salt, iterations) {
-    const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
-      material,
-      256
-    );
-    return new Uint8Array(bits);
+  function setChangeBusy(busy) {
+    if (!changeSubmit) return;
+    changeSubmit.disabled = busy || !changeNew.value.trim() || !changeNew2.value.trim();
+    changeSubmit.textContent = busy ? '정하는 중입니다…' : '이 비밀번호로 정하기';
   }
 
-  async function decryptSeed(bits, sealed) {
-    const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['decrypt']);
-    const buffer = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: fromB64(sealed.iv) },
-      key,
-      fromB64(sealed.ct)
-    );
-    return JSON.parse(decoder.decode(buffer));
+  function showChange() {
+    if (!changeForm) return;
+    form.hidden = true;
+    if (lockSub) lockSub.hidden = true;
+    changeForm.hidden = false;
+    if (progress) progress.hidden = true;
+    if (changeError) changeError.hidden = true;
+    setChangeBusy(false);
+    if (changeNew) changeNew.focus();
   }
 
-  async function startApp(seed) {
-    // 관리자가 '시찰원 배포용 파일'로 저장할 때 넣은 자료가 있으면 그것을 쓴다.
-    seed = window.__INMYEONG_STATE__ || seed;
+  function showLogin(message) {
+    if (!changeForm) return;
+    changeForm.hidden = true;
+    form.hidden = false;
+    if (lockSub) lockSub.hidden = false;
+    setBusy(false, '');
+    showError(message || '');
+    if (input) input.focus();
+  }
+
+  /* ── 앱 시작 ─────────────────────────────────────── */
+
+  async function baseSeed() {
+    const res = await fetch(BASE_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('기본 자료를 읽지 못했습니다.');
+    return res.json();
+  }
+
+  async function startApp(payload) {
+    const mod = await server();
+    const base = await baseSeed();
+    const seed = mod.mergeSeed(base, payload.data);
     window.__SEED_BASE__ = seed;
     window.__DIRECTORY_SEED__ = seed;
     window.__LOCKED_DEPLOY__ = true;
@@ -88,72 +116,231 @@
       lock.classList.add('is-done');
       setTimeout(() => { lock.hidden = true; }, 220);
     }
-    // 파일 하나로 나눔 주는 배포용은 앱 본문을 파일 안에 넣어 두고 여기서 읽어 들인다.
-    const inlineId = window.__APP_MODULE_ID__;
-    if (inlineId) {
-      const node = document.getElementById(inlineId);
-      if (!node) throw new Error('앱 본문을 찾지 못했습니다.');
-      const blob = new Blob([node.textContent], { type: 'text/javascript' });
-      const url = URL.createObjectURL(blob);
-      await import(url);
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      return;
-    }
+
+    // 사진은 앱을 띄운 뒤에 따로 받아 붙인다(첫 화면이 기다리지 않게).
+    if (payload.photoKey) loadPhotos(seed, payload.photoKey);
+
     await import(new URL('app.js', SELF).href);
   }
 
-  /**
-   * 시트에서 최신 명단을 받아 온다(배포본에만 있다).
-   *   · 성공하면 그것을 쓰고 기기에 남긴다.
-   *   · 실패하면 지난번 받은 자료 → 그것도 없으면 내장 자료 순으로 쓴다.
-   */
-  async function withSheet(seed) {
-    // 파일 하나로 열었을 때는(배포용 파일) 시트 연동이 없다.
-    if (location.protocol === 'file:') return seed;
-    let mod = null;
+  async function loadPhotos(seed, photoKey) {
     try {
-      mod = await import(new URL('sheet.js', SELF).href);
+      const res = await fetch(`${PHOTO_URL}?v=${PHOTO_VERSION}`, { cache: 'default' });
+      if (!res.ok) return;
+      const bundle = await (await server()).decryptPhotos(await res.arrayBuffer(), photoKey);
+      if (!bundle) return;
+      (await server()).attachPhotos(seed, bundle);
+      window.dispatchEvent(new CustomEvent('imyeongbu:photos'));
     } catch (err) {
-      return seed;
+      console.warn('사진을 붙이지 못했습니다', err);
     }
-    if (!mod || !mod.configured()) return seed;
-    const cached = mod.loadCache();
-    const merged = cached ? mod.mergeSeed(seed, cached) : seed;
+  }
+
+  /* ── 세션 ─────────────────────────────────────────── */
+
+  function readSession() {
     try {
-      const fresh = await mod.fetchSheet(6000);
-      mod.saveCache(fresh);
-      return mod.mergeSeed(seed, fresh);
+      const raw = localStorage.getItem(SESSION);
+      return raw ? JSON.parse(raw) : null;
     } catch (err) {
-      return merged;
+      return null;
     }
   }
 
-  async function unlockWithBits(bits, sealed, remember) {
-    const seed = await decryptSeed(bits, sealed);
-    forgetLinkPassword();
-    if (remember) {
-      try { localStorage.setItem(KEY_STORE, toB64(bits)); } catch (_) { /* 저장 못 해도 이번에는 열린다 */ }
+  function writeSession(session) {
+    try { localStorage.setItem(SESSION, JSON.stringify(session)); } catch (err) { /* 무시 */ }
+  }
+
+  function clearSession() {
+    try { localStorage.removeItem(SESSION); } catch (err) { /* 무시 */ }
+  }
+
+  /** 지난 배포본이 기기에 남긴 열쇠·자료를 지운다(지금은 서버가 기준). */
+  function cleanOldLocal() {
+    try {
+      localStorage.removeItem('gd_lock_key');
+      Object.keys(localStorage).forEach((key) => {
+        if (key.indexOf('gd_offline_') === 0) localStorage.removeItem(key);
+      });
+    } catch (err) { /* 무시 */ }
+  }
+
+  async function accept(payload, password) {
+    currentSession = {
+      sid: payload.sid || '',
+      photoKey: payload.photoKey || '',
+      savedAt: Date.now(),
+      orgId: 'gd7f3k'
+    };
+    writeSession(currentSession);
+    try {
+      const mod = await server();
+      mod.saveCache(payload.data);
+    } catch (err) { /* 무시 */ }
+    pendingPassword = password || '';
+    await startApp(payload);
+  }
+
+  async function login(password) {
+    const mod = await server();
+    const res = await mod.memberLogin(password);
+    if (res.ok !== true) {
+      if (res.error === 'wrong-password') throw new Error('비밀번호가 맞지 않습니다.');
+      if (!res.error) throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+      throw new Error(res.error);
     }
-    await startApp(await withSheet(seed));
+    if (res.mustChange) {
+      pendingPassword = password;
+      return { mustChange: true };
+    }
+    await accept(res, password);
+    return { ok: true };
   }
 
-  /* ── 주소에 비밀번호가 들어 있는 링크(#pw=…) ─────────
-   * 관리자 화면의 '링크만 있으면 바로 열리는 주소'로 받은 경우,
-   * 비밀번호를 넣지 않아도 열리고 주소창에서는 곧 지워진다.
-   */
-
-  function linkPassword() {
-    const raw = (location.hash || '').replace(/^#/, '');
-    if (!raw) return '';
-    try { return (new URLSearchParams(raw).get('pw') || '').trim(); } catch (_) { return ''; }
+  async function change(password, next) {
+    const mod = await server();
+    const res = await mod.memberChange(password, next);
+    if (res.ok !== true) {
+      const err = new Error(res.error === 'wrong-password' ? '현재 비밀번호가 맞지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
+      throw err;
+    }
+    await accept(res, next);
+    return { ok: true };
   }
 
-  function forgetLinkPassword() {
-    if (!location.hash) return;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { /* 무시 */ }
+  /* ── 로그인 화면 ─────────────────────────────────── */
+
+  if (input) {
+    input.addEventListener('input', () => {
+      showError('');
+      setBusy(false, '');
+    });
+    input.addEventListener('focus', () => { input.select(); });
   }
 
-  /* ── 설치 단추(beforeinstallprompt) ─────────────── */
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const password = (input.value || '').trim();
+      if (!password) return;
+      showError('');
+      setBusy(true, '비밀번호를 확인하는 중입니다…');
+      try {
+        const result = await login(password);
+        if (result && result.mustChange) {
+          setBusy(false, '');
+          showChange();
+        }
+      } catch (err) {
+        showError(err && err.message ? err.message : '비밀번호가 맞지 않습니다.');
+        setBusy(false, '');
+        input.value = '';
+        input.focus();
+      }
+    });
+  }
+
+  if (changeForm) {
+    const typed = () => {
+      setChangeBusy(false);
+      if (changeError) changeError.hidden = true;
+    };
+    changeNew.addEventListener('input', typed);
+    changeNew2.addEventListener('input', typed);
+    changeForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const next = (changeNew.value || '').trim();
+      const again = (changeNew2.value || '').trim();
+      const bad = (message) => {
+        changeError.textContent = message;
+        changeError.hidden = false;
+      };
+      if (next.length < 8) return bad('새 비밀번호는 8자 이상으로 정해 주세요.');
+      if (next !== again) return bad('두 번 넣은 값이 같지 않습니다.');
+      if (next === '0000' || next === '1004') return bad('처음 받은 값은 쓸 수 없습니다. 다른 비밀번호로 정해 주세요.');
+      setChangeBusy(true);
+      changeError.hidden = true;
+      try {
+        await change(pendingPassword, next);
+      } catch (err) {
+        changeError.textContent = err && err.message ? err.message : '바꾸지 못했습니다.';
+        changeError.hidden = false;
+        setChangeBusy(false);
+      }
+    });
+  }
+
+  if (changeBack) {
+    changeBack.addEventListener('click', () => {
+      pendingPassword = '';
+      changeNew.value = '';
+      changeNew2.value = '';
+      showLogin('');
+      if (input) { input.value = ''; input.focus(); }
+    });
+  }
+
+  /* ── 앱 안에서 비밀번호 바꾸기 ────────────────────── */
+
+  function openPwOverlay() {
+    if (!pwOverlay) return;
+    [pwCurrent, pwNew, pwNew2].forEach((node) => { if (node) node.value = ''; });
+    if (pwError) pwError.hidden = true;
+    if (pwNote) pwNote.hidden = true;
+    pwOverlay.hidden = false;
+    if (pwCurrent) pwCurrent.focus();
+  }
+
+  function closePwOverlay() {
+    if (pwOverlay) pwOverlay.hidden = true;
+  }
+
+  if (pwButton) pwButton.addEventListener('click', openPwOverlay);
+  if (pwCancel) pwCancel.addEventListener('click', closePwOverlay);
+  if (pwOverlay) {
+    pwOverlay.addEventListener('click', (event) => {
+      if (event.target === pwOverlay) closePwOverlay();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !pwOverlay.hidden) closePwOverlay();
+    });
+  }
+
+  if (pwForm) {
+    pwForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const current = (pwCurrent.value || '').trim();
+      const next = (pwNew.value || '').trim();
+      const again = (pwNew2.value || '').trim();
+      const bad = (message) => {
+        pwError.textContent = message;
+        pwError.hidden = false;
+      };
+      if (!current) return bad('지금 쓰는 비밀번호를 넣어 주세요.');
+      if (next.length < 8) return bad('새 비밀번호는 8자 이상으로 정해 주세요.');
+      if (next !== again) return bad('두 번 넣은 값이 같지 않습니다.');
+      if (next === '0000' || next === '1004') return bad('처음 받은 값은 쓸 수 없습니다.');
+      pwError.hidden = true;
+      pwSubmit.disabled = true;
+      pwSubmit.textContent = '바꾸는 중입니다…';
+      try {
+        const session = readSession();
+        const mod = await server();
+        const res = await mod.memberSet(session && session.sid, current, next);
+        if (res.ok !== true) throw new Error(res.error === 'wrong-password' ? '지금 쓰는 비밀번호가 맞지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
+        pwNote.textContent = '비밀번호를 바꿨습니다. 다음에 들어올 때 이 비밀번호를 넣어 주세요.';
+        pwNote.hidden = false;
+        [pwCurrent, pwNew, pwNew2].forEach((node) => { if (node) node.value = ''; });
+      } catch (err) {
+        bad(err && err.message ? err.message : '바꾸지 못했습니다.');
+      } finally {
+        pwSubmit.disabled = false;
+        pwSubmit.textContent = '바꾸기';
+      }
+    });
+  }
+
+  /* ── 설치 단추 ───────────────────────────────────── */
 
   let installEvent = null;
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -172,7 +359,7 @@
       try {
         const choice = await installEvent.userChoice;
         if (choice && choice.outcome === 'accepted') installBtn.hidden = true;
-      } catch (_) { /* 무시 */ }
+      } catch (err) { /* 무시 */ }
       installEvent = null;
     });
   }
@@ -180,83 +367,80 @@
   /* ── 다시 잠그기 ─────────────────────────────────── */
 
   if (relock) {
-    relock.addEventListener('click', () => {
-      try { localStorage.removeItem(KEY_STORE); } catch (_) { /* 무시 */ }
+    relock.addEventListener('click', async () => {
+      const session = readSession();
+      try {
+        const mod = await server();
+        if (session && session.sid) mod.logout(session.sid);
+      } catch (err) { /* 무시 */ }
+      clearSession();
       location.reload();
     });
   }
 
   /* ── 시작 ───────────────────────────────────────── */
 
-  let sealed = null;
-  try {
-    sealed = JSON.parse(sealedNode.textContent);
-  } catch (err) {
-    console.error('암호문을 읽지 못했습니다', err);
-  }
-
-  if (!sealed || !sealed.ct) {
-    showError('인명부 자료를 읽지 못했습니다. 링크를 다시 열어 주세요.');
-    return;
-  }
-
-  if (input) {
-    input.addEventListener('input', () => {
-      showError('');
-      setBusy(false, '');
-    });
-  }
-
-  if (form) {
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const password = (input.value || '').trim();
-      if (!password) return;
-      showError('');
-      setBusy(true, '비밀번호를 확인하고 명단을 여는 중입니다…');
-      try {
-        const bits = await deriveKeyBits(password, fromB64(sealed.salt), sealed.iterations);
-        await unlockWithBits(bits, sealed, true);
-      } catch (err) {
-        const box = lock;
-        if (box) box.classList.remove('is-opening');
-        showError('비밀번호가 올바르지 않습니다.');
-        setBusy(false, '');
-        input.value = '';
-        input.focus();
-      }
-    });
-  }
-
-  // 한 번 넣은 기기 — 저장해 둔 열쇠로 바로 연다.
   (async () => {
-    let saved = null;
-    try { saved = localStorage.getItem(KEY_STORE); } catch (_) { /* 무시 */ }
-    if (saved) {
-      setBusy(true, '명단을 여는 중입니다…');
-      try {
-        await unlockWithBits(fromB64(saved), sealed, false);
-        return;
-      } catch (err) {
-        try { localStorage.removeItem(KEY_STORE); } catch (_) { /* 무시 */ }
-        setBusy(false, '');
-        if (input) input.focus();
-      }
-    }
+    cleanOldLocal();
 
     // 받은 주소에 비밀번호가 들어 있으면(#pw=) 넣지 않아도 바로 연다.
-    const linked = linkPassword();
-    if (!linked) return;
-    if (input) input.value = linked;
-    setBusy(true, '받은 주소로 명단을 여는 중입니다…');
-    try {
-      const bits = await deriveKeyBits(linked, fromB64(sealed.salt), sealed.iterations);
-      await unlockWithBits(bits, sealed, true);
-    } catch (err) {
-      setBusy(false, '');
-      if (input) { input.value = ''; input.focus(); }
-      showError('받은 주소의 비밀번호가 지금 인명부와 맞지 않습니다. 노회에 새 비밀번호를 문의해 주세요.');
+    const hash = (location.hash || '').replace(/^#/, '');
+    let linked = '';
+    if (hash) {
+      try { linked = (new URLSearchParams(hash).get('pw') || '').trim(); } catch (err) { linked = ''; }
+      if (linked) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* 무시 */ }
+      }
     }
+
+    currentSession = readSession();
+
+    // 이 기기에 남은 세션으로 먼저 열어 본다.
+    if (currentSession && currentSession.sid) {
+      setBusy(true, '명단을 불러오는 중입니다…');
+      try {
+        const mod = await server();
+        const res = await mod.fetchData(currentSession.sid);
+        if (res.ok === true) {
+          currentSession.photoKey = res.photoKey || currentSession.photoKey;
+          writeSession(currentSession);
+          mod.saveCache(res.data);
+          await startApp(res);
+          return;
+        }
+        if (res.error === 'session-expired') clearSession();
+        throw new Error(res.error || 'no-session');
+      } catch (err) {
+        // 인터넷이 없거나 서버가 응답하지 않으면 지난번 자료로 연다.
+        const cached = await (await server()).loadCache();
+        if (cached && cached.data) {
+          try {
+            await startApp({ data: cached.data, photoKey: currentSession.photoKey });
+            return;
+          } catch (err2) { /* 아래에서 로그인 화면 */ }
+        }
+        setBusy(false, '');
+      }
+    }
+
+    if (linked) {
+      if (input) input.value = linked;
+      setBusy(true, '받은 주소로 들어가는 중입니다…');
+      try {
+        const result = await login(linked);
+        if (result && result.mustChange) {
+          setBusy(false, '');
+          showChange();
+        }
+      } catch (err) {
+        setBusy(false, '');
+        if (input) input.value = '';
+        showError(err && err.message ? err.message : '받은 주소의 비밀번호가 맞지 않습니다.');
+      }
+      return;
+    }
+
+    setBusy(false, '');
   })();
 
   // 설치·오프라인용 서비스 워커(웹 주소로 열었을 때만).

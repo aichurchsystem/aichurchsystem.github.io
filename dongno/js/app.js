@@ -1380,4 +1380,25 @@ async function boot() {
   }
 }
 
+/* ── 사진이 도착하면 화면을 다시 그린다 ─────────────
+ * 사진은 로그인 뒤에 따로 받아 붙이므로, 도착하면 지금 보이는 화면을 새 자료로 다시 그린다.
+ */
+async function refreshAfterPhotos() {
+  try {
+    if (!state.tenantId) return;
+    state.members = await storage().listMembers(state.tenantId);
+    state.churches = await storage().listChurches(state.tenantId);
+    if (state.org) applyOrg(state.org);
+    updateCoverFacts();
+    renderList();
+    const open = currentDetailMember();
+    if (open) openDetail(open);
+  } catch (err) {
+    console.warn('사진을 화면에 반영하지 못했습니다', err);
+  }
+}
+
+window.addEventListener('imyeongbu:photos', refreshAfterPhotos);
+if (window.__PHOTOS_READY__) setTimeout(refreshAfterPhotos, 0);
+
 boot();

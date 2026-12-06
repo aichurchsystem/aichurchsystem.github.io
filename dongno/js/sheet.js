@@ -1,40 +1,144 @@
 /**
- * sheet.js — 구글 시트(Apps Script 웹앱)와 자료를 주고받는다.
+ * sheet.js — 인명부 서버(구글 Apps Script 웹앱)와 이야기한다.
  *
- *   · 읽기: 앱을 열 때·[시트에서 새로고침]을 누를 때 GET 으로 최신 명단을 받는다.
- *   · 쓰기: 관리자가 앱에서 회원을 고치면 POST 로 시트의 그 줄에 쓴다(관리자만).
- *   · 받은 자료는 기기에 남겨 두어 인터넷이 없을 때 마지막 자료로 연다.
+ *   · 명단은 서버에서만 나온다. 공개 파일에는 명단도 암호문도 없다.
+ *   · 회원은 로그인(비밀번호)으로 세션을 받고, 그 세션으로만 명단을 받는다.
+ *   · 관리자는 따로 로그인해 관리자 세션을 받는다(회원 세션으로는 관리자 요청이 안 된다).
  *
- * 연결 정보(window.__SHEET__ = {url, token})는 배포본 index.html 에 들어 있다.
- * 값이 없으면(오프라인 단일 파일 등) 이 모듈은 아무 일도 하지 않는다.
+ * 주소는 앱이 찾아가야 해서 코드에 있다. 다만 그 주소만으로는 아무 자료도 나오지 않는다
+ * (비밀번호·세션을 서버가 확인한 뒤에만 응답한다). 접근 토큰은 쓰지 않는다.
  */
 
-const CONFIG = (typeof window !== 'undefined' && window.__SHEET__) || null;
-const CACHE_KEY = 'gd_sheet_cache_v1';
+const ENDPOINT = [
+  'https://script.google.com/macros/s/',
+  'AKfycbym6y3V9YEfJb-J5jKAfqvTmF8jChqq5WeDZ_oVZwEQo9XwoA3rBkzf-WZ5ZyePZOSp',
+  '/exec'
+].join('');
+
+const CACHE_KEY = 'gd_sheet_cache_v2';
+const SESSION_KEY = 'gd_member_session_v2';
+
+export function endpoint() {
+  return ENDPOINT;
+}
 
 export function configured() {
-  return !!(CONFIG && CONFIG.url && CONFIG.token);
+  return !!ENDPOINT;
 }
 
-export function sheetUrl() {
-  return CONFIG ? CONFIG.url : '';
-}
+/* ── 서버 호출 ───────────────────────────────────── */
 
-/* ── 받기 ─────────────────────────────────────────── */
-
-export async function fetchSheet(timeout = 15000) {
-  if (!configured()) throw new Error('시트 연결 정보가 없습니다.');
+async function call(body, timeout = 25000) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeout) : null;
   try {
-    const url = `${CONFIG.url}?token=${encodeURIComponent(CONFIG.token)}&t=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store', signal: controller ? controller.signal : undefined });
-    const data = await res.json();
-    if (!data || data.ok !== true) throw new Error((data && data.error) || '시트 응답이 올바르지 않습니다.');
-    return data;
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (err) {
+      throw new Error('서버 응답을 읽지 못했습니다.');
+    }
+    return data || {};
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/* ── 회원 ─────────────────────────────────────────── */
+
+export async function memberLogin(password) {
+  return call({ action: 'login', pw: String(password || '') });
+}
+
+export async function memberChange(password, next) {
+  return call({ action: 'member-change', pw: String(password || ''), next: String(next || '') });
+}
+
+export async function memberSet(sid, current, next) {
+  return call({ action: 'member-set', sid: sid || '', current: String(current || ''), next: String(next || '') });
+}
+
+export async function fetchData(sid) {
+  return call({ action: 'data', sid: sid || '' });
+}
+
+export async function logout(sid) {
+  try { return await call({ action: 'logout', sid: sid || '' }, 8000); } catch (err) { return { ok: false }; }
+}
+
+/* ── 관리자 ───────────────────────────────────────── */
+
+export async function adminLogin(id, password) {
+  return call({ action: 'admin-login', id: String(id || ''), pw: String(password || '') });
+}
+
+export async function adminChange(aid, current, next) {
+  return call({ action: 'admin-change', aid: aid || '', current: String(current || ''), next: String(next || '') });
+}
+
+export function adminProof() {
+  try { return sessionStorage.getItem('gd_admin_aid') || ''; } catch (err) { return ''; }
+}
+
+export function rememberAdmin(aid, id) {
+  try {
+    sessionStorage.setItem('gd_admin_aid', aid || '');
+    if (id) sessionStorage.setItem('gd_admin_id', id);
+  } catch (err) { /* 무시 */ }
+}
+
+export function forgetAdmin() {
+  try {
+    sessionStorage.removeItem('gd_admin_aid');
+    sessionStorage.removeItem('gd_admin_id');
+  } catch (err) { /* 무시 */ }
+}
+
+export async function saveMember(member) {
+  const aid = adminProof();
+  if (!aid) throw new Error('관리자로 다시 로그인해 주세요.');
+  const payload = { id: member.id || '' };
+  WRITABLE.forEach((key) => { if (member[key] != null) payload[key] = String(member[key]); });
+  const data = await call({ action: 'save-member', aid, member: payload });
+  if (!data || data.ok !== true) {
+    throw new Error(data && data.error === 'admin-unauthorized'
+      ? '관리자임을 확인하지 못했습니다. 다시 로그인해 주세요.'
+      : (data && data.error) || '시트에 저장하지 못했습니다.');
+  }
+  return data;
+}
+
+export async function resetMemberPassword() {
+  const aid = adminProof();
+  if (!aid) throw new Error('관리자로 다시 로그인해 주세요.');
+  const data = await call({ action: 'reset-member', aid });
+  if (!data || data.ok !== true) throw new Error((data && data.error) || '되돌리지 못했습니다.');
+  return data;
+}
+
+/* ── 기기에 남기는 것 ─────────────────────────────── */
+
+export function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+export function saveSession(session) {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (err) { /* 무시 */ }
+}
+
+export function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* 무시 */ }
 }
 
 export function loadCache() {
@@ -48,13 +152,13 @@ export function loadCache() {
 
 export function saveCache(data) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
   } catch (err) {
     /* 기기 저장이 꽉 차면 그냥 넘어간다 — 화면은 이미 받은 자료로 그린다 */
   }
 }
 
-/* ── 합치기 — 시트가 기준, 사진은 내장 자료에서 잇는다 ── */
+/* ── 합치기 — 서버가 기준, 사진은 따로 받은 묶음에서 잇는다 ── */
 
 export function mergeSeed(seed, data) {
   const base = seed || {};
@@ -76,7 +180,7 @@ export function mergeSeed(seed, data) {
       ...old,
       ...m,
       no: Number(m.no) || index + 1,
-      tenantId: old.tenantId || (oldMembers[0] && oldMembers[0].tenantId) || org.orgId || '',
+      tenantId: old.tenantId || (oldMembers[0] && oldMembers[0].tenantId) || org.orgId || base.orgId || '',
       photo: old.photo || '',
       background: old.background || '',
       consent: old.consent,
@@ -117,78 +221,43 @@ export function mergeSeed(seed, data) {
   };
 }
 
-/* ── 보내기 — 관리자만 ─────────────────────────────── */
+/* ── 사진 묶음(photos.bin) 풀기 ───────────────────── */
+
+function hexBytes(hex) {
+  const clean = String(hex || '').trim();
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+  return out;
+}
+
+export async function decryptPhotos(buffer, photoKey) {
+  if (!buffer || !photoKey) return null;
+  const iv = new Uint8Array(buffer.slice(0, 12));
+  const body = new Uint8Array(buffer.slice(12));
+  const key = await crypto.subtle.importKey('raw', hexBytes(photoKey), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, body);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/** 사진 묶음을 자료에 붙인다. 자료 객체를 그 자리에서 고친다(화면은 다시 그리면 된다). */
+export function attachPhotos(seed, bundle) {
+  if (!seed || !bundle) return seed;
+  const members = bundle.members || {};
+  (seed.members || []).forEach((m) => {
+    const hit = members[m.id] || members[`${m.name || ''}|${m.church || ''}`];
+    if (hit) {
+      if (hit.photo) m.photo = hit.photo;
+      if (hit.background) m.background = hit.background;
+    }
+  });
+  (seed.churches || []).forEach((c) => {
+    const hit = (bundle.churches || {})[c.id];
+    if (hit && hit.photo) c.photo = hit.photo;
+  });
+  if (bundle.org && bundle.org.heroPhoto) seed.org.heroPhoto = bundle.org.heroPhoto;
+  return seed;
+}
 
 const WRITABLE = ['name', 'rank', 'position', 'sachal', 'church', 'churchRole', 'mobile', 'phone',
   'email', 'address', 'birth', 'school', 'degree', 'ordinationDate', 'evangelistExamDate',
   'licentiateExamDate', 'denominationJoinDate', 'joinedDate', 'status', 'note'];
-
-export function adminProof() {
-  try {
-    const id = sessionStorage.getItem('gd_admin_id') || '';
-    const pw = sessionStorage.getItem('gd_admin_pw') || '';
-    return id && pw ? { id: id, pw: pw } : null;
-  } catch (err) {
-    return null;
-  }
-}
-
-export function rememberAdmin(id, pw) {
-  try {
-    sessionStorage.setItem('gd_admin_id', id);
-    sessionStorage.setItem('gd_admin_pw', pw);
-  } catch (err) {
-    /* 무시 */
-  }
-}
-
-export function forgetAdmin() {
-  try {
-    sessionStorage.removeItem('gd_admin_pw');
-    sessionStorage.removeItem('gd_admin_id');
-  } catch (err) {
-    /* 무시 */
-  }
-}
-
-export async function saveMember(member, timeout = 15000) {
-  if (!configured()) throw new Error('시트 연결 정보가 없습니다.');
-  const admin = adminProof();
-  if (!admin) throw new Error('관리자로 다시 로그인해 주세요.');
-  const payload = { id: member.id || '' };
-  WRITABLE.forEach((key) => { if (member[key] != null) payload[key] = String(member[key]); });
-
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), timeout) : null;
-  try {
-    const res = await fetch(CONFIG.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token: CONFIG.token, action: 'save-member', admin, member: payload }),
-      signal: controller ? controller.signal : undefined
-    });
-    const data = await res.json();
-    if (!data || data.ok !== true) {
-      throw new Error(data && data.error === 'admin-unauthorized'
-        ? '시트가 관리자임을 확인하지 못했습니다.'
-        : (data && data.error) || '시트에 저장하지 못했습니다.');
-    }
-    return data;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
-export async function changeAdmin(next) {
-  if (!configured()) throw new Error('시트 연결 정보가 없습니다.');
-  const admin = adminProof();
-  if (!admin) throw new Error('관리자로 다시 로그인해 주세요.');
-  const res = await fetch(CONFIG.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ token: CONFIG.token, action: 'change-admin', admin, next })
-  });
-  const data = await res.json();
-  if (!data || data.ok !== true) throw new Error((data && data.error) || '시트에 저장하지 못했습니다.');
-  return data;
-}

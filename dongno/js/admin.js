@@ -71,7 +71,7 @@ export function setupAdmin(ctx) {
   /* ── 화면 전환 ──────────────────────────────────── */
 
   function hideAuthScreens() {
-    ['#admin-login', '#admin-setup', '#admin-reset'].forEach((sel) => { const n = $(sel); if (n) n.hidden = true; });
+    ['#admin-login', '#admin-setup', '#admin-reset', '#admin-newpw'].forEach((sel) => { const n = $(sel); if (n) n.hidden = true; });
   }
 
   function showLogin(message = '') {
@@ -94,50 +94,53 @@ export function setupAdmin(ctx) {
     $('#setup-code').focus();
   }
 
-  async function open() {
-    await refreshSession();
-    if (state.adminSession) {
-      await showPanel();
-      return;
-    }
-    const credential = await ensureCredential();
-    if (credential) {
-      $('#login-id').value = credential.id || DEFAULT_ADMIN_ID;
-      showLogin();
-    } else {
-      await showSetup();
+  /* ── 서버 인증 ───────────────────────────────────
+   * 관리자 화면은 서버(Apps Script)가 관리자임을 확인해 준 경우에만 열린다.
+   * 회원 비밀번호로는 관리자 로그인이 되지 않는다(서버가 따로 확인한다).
+   */
+
+  let pendingAdmin = null; // 첫 로그인에서 새 비밀번호를 정하기 전까지
+
+  async function adminApi() {
+    try {
+      return await import(new URL('sheet.js', import.meta.url).href);
+    } catch (err) {
+      return null;
     }
   }
 
-  /**
-   * 관리자 계정이 없으면 기본 계정(pastor / Pastor2026!)을 만들어 둔다.
-   * 비밀번호는 해시로만 저장하고, 기본값인 동안은 관리자 화면에 바꾸라는 안내를 띄운다.
-   */
-  async function ensureCredential() {
-    const existing = await appStorage().getCredential(tenant());
-    const staleDefault = existing && existing.isDefault
-      && String(existing.id || '').trim().toLowerCase() !== DEFAULT_ADMIN_ID.toLowerCase();
-    if (existing && !staleDefault) return existing;
-    try {
-      const credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
-      credential.isDefault = true;
-      await appStorage().saveCredential(tenant(), credential);
-      return credential;
-    } catch (err) {
-      console.warn('기본 관리자 계정을 만들지 못했습니다', err);
-      return null;
+  async function open() {
+    hideAuthScreens();
+    await refreshSession();
+    if (state.adminSession && state.adminSession.mode === 'server') {
+      await showPanel();
+      return;
     }
+    $('#login-id').value = DEFAULT_ADMIN_ID;
+    showLogin();
   }
 
   function closeToDirectory() {
     ctx.showDirectory();
   }
 
-  /* ── 로그인 ─────────────────────────────────────── */
+  async function finishAdminLogin(id, pw, aid) {
+    const session = ctx.newSession(id);
+    session.mode = 'server';
+    session.aid = aid;
+    await appStorage().setSession(tenant(), session);
+    state.adminSession = session;
+    const mod = await adminApi();
+    if (mod) mod.rememberAdmin(aid, id);
+    $('#login-pw').value = '';
+    await showPanel();
+    toast('관리자로 로그인했습니다.');
+  }
 
   function updateLoginButton() {
-    const filled = $('#login-id').value.trim() && $('#login-pw').value;
-    $('#login-submit').disabled = !filled;
+    const id = $('#login-id').value.trim();
+    const pw = $('#login-pw').value;
+    $('#login-submit').disabled = !(id && pw);
   }
 
   async function submitLogin(event) {
@@ -145,91 +148,72 @@ export function setupAdmin(ctx) {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
     if (!id || !pw) return;
-    let credential = await appStorage().getCredential(tenant());
-    let ok = credential && (await ctx.verifyCredential(credential, id, pw));
-    if (!ok && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
-      credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
-      credential.isDefault = true;
-      await appStorage().saveCredential(tenant(), credential);
-      ok = true;
-    }
-    if (!ok) {
-      showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
-      $('#login-pw').value = '';
-      $('#login-pw').focus();
+    const mod = await adminApi();
+    if (!mod) {
+      showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
       return;
     }
-    const session = ctx.newSession(id);
-    await appStorage().setSession(tenant(), session);
-    state.adminSession = session;
-    // 시트에 쓰려면 비밀번호가 필요하다 — 이 탭에만(닫으면 사라짐) 둔다.
-    try { sessionStorage.setItem('gd_admin_id', id); sessionStorage.setItem('gd_admin_pw', pw); } catch (_) { /* 무시 */ }
-    $('#login-pw').value = '';
-    await showPanel();
-    toast('관리자로 로그인했습니다.');
-    if (credential.isDefault) {
-      toast('지금은 처음 받은 기본 비밀번호입니다. [기본 설정]에서 새 비밀번호로 바꿔 주세요.', 4200);
+    $('#login-submit').disabled = true;
+    try {
+      const res = await mod.adminLogin(id, pw);
+      if (res.ok !== true) {
+        showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
+        $('#login-pw').value = '';
+        $('#login-pw').focus();
+        return;
+      }
+      if (res.mustChange) {
+        pendingAdmin = { id: res.adminId || id, currentPw: pw, aid: res.aid };
+        showNewPassword();
+        return;
+      }
+      pendingAdmin = null;
+      await finishAdminLogin(res.adminId || id, pw, res.aid);
+    } catch (err) {
+      showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    } finally {
+      $('#login-submit').disabled = false;
     }
   }
 
-  async function submitSetup(event) {
-    event.preventDefault();
-    const code = $('#setup-code').value.trim();
-    const id = $('#setup-id').value.trim();
-    const pw = $('#setup-pw').value;
-    const pw2 = $('#setup-pw2').value;
-    const expected = (state.org && state.org.adminSetupCode) || '';
-
-    if (!expected) {
-      showSetup('이 노회에는 관리자 설정 코드가 없습니다. 자료 파일의 adminSetupCode를 확인해 주세요.');
-      return;
-    }
-    if (code !== expected) { showSetup('관리자 설정 코드가 올바르지 않습니다.'); return; }
-    if (id.length < 3) { showSetup('아이디는 3자 이상으로 정해 주세요.'); return; }
-    if (pw.length < 4) { showSetup('비밀번호는 4자 이상으로 정해 주세요.'); return; }
-    if (pw !== pw2) { showSetup('비밀번호 확인이 일치하지 않습니다.'); return; }
-
-    const credential = await ctx.makeCredential(id, pw);
-    await appStorage().saveCredential(tenant(), credential);
-    const session = ctx.newSession(id);
-    await appStorage().setSession(tenant(), session);
-    state.adminSession = session;
-    ['#setup-code', '#setup-id', '#setup-pw', '#setup-pw2'].forEach((s) => { $(s).value = ''; });
-    await showPanel();
-    toast('관리자 계정을 만들었습니다.');
-  }
-
-  /* ── 비밀번호 재설정(설정 코드) ─────────────────── */
-
-  function showReset(message = '') {
+  function showNewPassword(message = '') {
     hideAuthScreens();
     $('#admin-panel').hidden = true;
-    $('#admin-reset').hidden = false;
-    ['#reset-code', '#reset-pw', '#reset-pw2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
-    const err = $('#reset-error');
+    $('#admin-newpw').hidden = false;
+    ['#newpw-new', '#newpw-new2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
+    const err = $('#newpw-error');
     if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
-    $('#reset-code').focus();
+    $('#newpw-new').focus();
   }
 
-  async function submitReset(event) {
+  async function submitNewPassword(event) {
     event.preventDefault();
-    const err = $('#reset-error');
+    const err = $('#newpw-error');
     const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
     err.hidden = true;
-    const code = $('#reset-code').value.trim();
-    const pw = $('#reset-pw').value;
-    const pw2 = $('#reset-pw2').value;
-    const expected = org().adminSetupCode || '';
-    if (!expected) { showErr('이 노회에는 설정 코드가 없습니다. 자료 파일의 adminSetupCode를 확인해 주세요.'); return; }
-    if (code !== expected) { showErr('설정 코드가 올바르지 않습니다.'); return; }
-    if (pw.length < 4) { showErr('비밀번호는 4자 이상으로 정해 주세요.'); return; }
-    if (pw !== pw2) { showErr('비밀번호 확인이 일치하지 않습니다.'); return; }
-    const existing = await appStorage().getCredential(tenant());
-    const id = (existing && existing.id) || DEFAULT_ADMIN_ID;
-    const credential = await ctx.makeCredential(id, pw);
-    await appStorage().saveCredential(tenant(), credential);
-    showLogin('비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.');
-    toast('비밀번호를 바꿨습니다.');
+    if (!pendingAdmin) { showLogin(''); return; }
+    const next = $('#newpw-new').value.trim();
+    const again = $('#newpw-new2').value.trim();
+    if (next.length < 8) return showErr('새 비밀번호는 8자 이상으로 정해 주세요.');
+    if (next !== again) return showErr('두 번 넣은 값이 같지 않습니다.');
+    if (next === '1004' || next === '0000') return showErr('처음 받은 값은 쓸 수 없습니다.');
+    const mod = await adminApi();
+    if (!mod) return showErr('서버에 연결하지 못했습니다.');
+    $('#newpw-submit').disabled = true;
+    try {
+      const res = await mod.adminChange(pendingAdmin.aid, pendingAdmin.currentPw, next);
+      if (res.ok !== true) {
+        throw new Error(res.error === 'wrong-password' ? '지금 쓰는 비밀번호가 맞지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
+      }
+      const id = pendingAdmin.id;
+      pendingAdmin = null;
+      await finishAdminLogin(id, next, res.aid);
+      toast('관리자 비밀번호를 정했습니다.');
+    } catch (e) {
+      showErr(e && e.message ? e.message : '바꾸지 못했습니다.');
+    } finally {
+      $('#newpw-submit').disabled = false;
+    }
   }
 
   async function logout() {    const ok = await confirmDialog({
@@ -239,6 +223,10 @@ export function setupAdmin(ctx) {
     });
     if (!ok) return;
     await appStorage().clearSession(tenant());
+    try {
+      const mod = await adminApi();
+      if (mod) mod.forgetAdmin();
+    } catch (e) { /* 무시 */ }
     appStorage().forgetOrg();
     state.adminSession = null;
     state.tenantId = '';
@@ -260,9 +248,10 @@ export function setupAdmin(ctx) {
     $('#admin-panel').hidden = false;
     state.metaInfo = await appStorage().getMeta(tenant());
     $('#admin-sample-note').hidden = !(state.org && state.org.sample);
-    const credential = await appStorage().getCredential(tenant());
+    const credId = $('#cred-id');
+    if (credId) credId.value = (state.adminSession && state.adminSession.id) || DEFAULT_ADMIN_ID;
     const warn = $('#admin-default-pw');
-    if (warn) warn.hidden = !(credential && credential.isDefault);
+    if (warn) warn.hidden = true;
     const storeNote = $('#admin-store-note');
     if (storeNote) {
       const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1662,31 +1651,58 @@ export function setupAdmin(ctx) {
     const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
     err.hidden = true;
 
-    const nextId = $('#cred-id').value.trim();
+    const nextId = ($('#cred-id').value || '').trim() || DEFAULT_ADMIN_ID;
     const current = $('#cred-current').value;
     const next = $('#cred-new').value;
     const next2 = $('#cred-new2').value;
 
-    if (!nextId) return showErr('아이디를 넣어 주세요.');
     if (!current) return showErr('현재 비밀번호를 넣어 주세요.');
-    if (next.length < 4) return showErr('새 비밀번호는 4자 이상이어야 합니다.');
+    if (next.length < 8) return showErr('새 비밀번호는 8자 이상이어야 합니다.');
     if (next !== next2) return showErr('새 비밀번호 확인이 일치하지 않습니다.');
+    if (next === '1004' || next === '0000') return showErr('처음 받은 값은 쓸 수 없습니다.');
 
-    const credential = await appStorage().getCredential(tenant());
-    const ok = credential && (await ctx.verifyCredential(credential, credential.id, current));
-    if (!ok) return showErr('현재 비밀번호가 올바르지 않습니다.');
+    const mod = await adminApi();
+    if (!mod) return showErr('서버에 연결하지 못했습니다.');
+    const aid = state.adminSession && state.adminSession.aid;
+    try {
+      const res = await mod.adminChange(aid, current, next);
+      if (res.ok !== true) {
+        return showErr(res.error === 'wrong-password' ? '현재 비밀번호가 올바르지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
+      }
+      const session = ctx.newSession(nextId);
+      session.mode = 'server';
+      session.aid = res.aid;
+      await appStorage().setSession(tenant(), session);
+      state.adminSession = session;
+      mod.rememberAdmin(res.aid, nextId);
+      ['#cred-current', '#cred-new', '#cred-new2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
+      toast('관리자 비밀번호를 바꿨습니다.');
+    } catch (e) {
+      showErr('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    }
+  }
 
-    const updated = await ctx.makeCredential(nextId, next);
-    await appStorage().saveCredential(tenant(), updated);
-    const session = ctx.newSession(nextId);
-    await appStorage().setSession(tenant(), session);
-    state.adminSession = session;
-    // 시트의 관리자 비밀번호도 같이 바꾼다(이 기기의 옛 비밀번호로 확인).
-    if (ctx.changeSheetAdmin) ctx.changeSheetAdmin(nextId, next);
-    $('#cred-current').value = '';
-    $('#cred-new').value = '';
-    $('#cred-new2').value = '';
-    toast('관리자 계정을 바꿨습니다.');
+  /** 관리자만 — 회원 비밀번호를 처음 값(0000)으로 되돌린다. */
+  async function resetMemberPassword() {
+    const ok = await confirmDialog({
+      title: '회원 비밀번호 되돌리기',
+      message: '회원 비밀번호를 처음 값(0000)으로 되돌립니다. 회원은 다시 들어와 새 비밀번호를 정해야 하고, 다른 기기의 회원 로그인도 풀립니다.',
+      okLabel: '되돌리기'
+    });
+    if (!ok) return;
+    const mod = await adminApi();
+    if (!mod) { toast('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000); return; }
+    try {
+      await mod.resetMemberPassword();
+      const note = $('#reset-member-note');
+      if (note) {
+        note.textContent = '되돌렸습니다. 회원에게 0000으로 들어와 새 비밀번호를 정해 달라고 알려 주세요.';
+        note.hidden = false;
+      }
+      toast('회원 비밀번호를 0000으로 되돌렸습니다.');
+    } catch (e) {
+      toast(e && e.message ? e.message : '되돌리지 못했습니다.', 5000);
+    }
   }
 
   /* ── 시찰 설정 ──────────────────────────────────── */
@@ -2072,7 +2088,7 @@ export function setupAdmin(ctx) {
       const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
       if (note) {
         note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
-          + '받은 사람은 크롬·엣지·사파리로 열면 되고, 비밀번호는 지금과 같은 1004입니다.';
+          + '받은 사람은 크롬·엣지·사파리로 열면 됩니다. 이 파일은 잠금 없이 명단이 들어 있으니 시찰원에게만 주세요.';
       }
       toast('시찰원 배포용 파일을 만들었습니다.');
     } catch (err) {
@@ -2108,9 +2124,6 @@ export function setupAdmin(ctx) {
     $('#login-id').addEventListener('input', updateLoginButton);
     $('#login-pw').addEventListener('input', updateLoginButton);
     $('#login-back').addEventListener('click', closeToDirectory);
-    $('#login-forgot')?.addEventListener('click', () => showReset());
-    $('#reset-form')?.addEventListener('submit', submitReset);
-    $('#reset-back')?.addEventListener('click', () => showLogin());
     $('#texts-form')?.addEventListener('submit', submitTexts);
     $('#sachal-form')?.addEventListener('submit', submitSachal);
     $('#sachal-add')?.addEventListener('click', () => {
@@ -2132,8 +2145,9 @@ export function setupAdmin(ctx) {
       educationDraft.push({ role: '', name: '' });
       renderListEditor('#education-editor', educationDraft);
     });
-    $('#setup-form').addEventListener('submit', submitSetup);
-    $('#setup-back').addEventListener('click', closeToDirectory);
+    $('#newpw-form').addEventListener('submit', submitNewPassword);
+    $('#newpw-back').addEventListener('click', () => { pendingAdmin = null; showLogin(); });
+    $('#reset-member-pw')?.addEventListener('click', resetMemberPassword);
 
     $('#admin-logout').addEventListener('click', logout);
     $('#admin-to-directory').addEventListener('click', () => ctx.showDirectory());
