@@ -25,7 +25,7 @@ html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{
   background:var(--bg);color:var(--ink);font-family:var(--sans);
   font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
+  text-rendering:optimizeLegibility;word-break:keep-all;overflow-wrap:break-word;
 }
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -239,7 +239,7 @@ table.ord tr.raw td.ti{color:var(--ink2);font-weight:600}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .vcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 3px 12px rgba(16,50,100,.06);display:flex;flex-direction:column}
 .vcard figure{margin:0;position:relative}
-.vcard img{width:100%;height:212px;object-fit:cover}
+.vcard img{width:100%;height:236px;object-fit:cover}
 .vcard .k{position:absolute;left:12px;top:12px;font-family:var(--serif);font-size:15px;font-weight:700;color:#0B2A5C;background:rgba(255,255,255,.92);padding:2px 9px;border-radius:999px}
 .vcard .b{padding:16px 17px 20px;flex:1}
 .vcard .en{font-family:var(--serif);font-size:26px;color:#0B2A5C;letter-spacing:.01em;line-height:1.1}

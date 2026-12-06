@@ -181,7 +181,7 @@
         '</div>' +
         '<div class="blocks">' +
           '<div class="blk">' +
-            '<div class="band-h">담임목사 소개 · ' + esc(p.name) + ' ' + esc(p.title) + '</div>' +
+            '<div class="band-h">담임목사 · ' + esc(p.name) + ' ' + esc(p.title) + '</div>' +
             '<div class="body">' +
               '<div class="kv"><span class="k">학력</span></div>' +
               '<ul class="pastor-edu">' + edu + '</ul>' +
@@ -338,7 +338,12 @@
           attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, NGA'
         })
       };
-      layers.map.addTo(map);
+      var startLayer = 'map';
+      try {
+        var ql = new URLSearchParams(location.search).get('layer');
+        if (ql === 'sat' || ql === 'topo') startLayer = ql;
+      } catch (e) {}
+      layers[startLayer].addTo(map);
 
       var failed = {};
       Object.keys(layers).forEach(function (k) {
@@ -351,7 +356,7 @@
 
       var marker = L.marker([MAP_LAT, MAP_LNG]).addTo(map)
         .bindPopup('<b>글로벌비전교회</b><br>' + (d_place ? d_place.address : '서울 광진구 구의강변로3가길 33 (2층)'));
-      marker.openPopup();
+      if (el.clientWidth >= 640) marker.openPopup();
 
       /* 지도 종류 바꾸기 (일반·위성·지형) */
       var switchCtl = L.control({ position: 'topright' });
@@ -360,9 +365,9 @@
         box.setAttribute('role', 'group');
         box.setAttribute('aria-label', '지도 종류');
         box.innerHTML =
-          '<button type="button" data-l="map" class="on" aria-pressed="true">일반</button>' +
-          '<button type="button" data-l="sat" aria-pressed="false">위성</button>' +
-          '<button type="button" data-l="topo" aria-pressed="false">지형</button>';
+          '<button type="button" data-l="map"' + (startLayer === 'map' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>일반</button>' +
+          '<button type="button" data-l="sat"' + (startLayer === 'sat' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>위성</button>' +
+          '<button type="button" data-l="topo"' + (startLayer === 'topo' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>지형</button>';
         L.DomEvent.disableClickPropagation(box);
         L.DomEvent.disableScrollPropagation(box);
         box.addEventListener('click', function (ev) {
