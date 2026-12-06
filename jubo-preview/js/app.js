@@ -418,7 +418,7 @@
     $('#hName').textContent = d.cover.name;
     $('#hEn').textContent = d.cover.en;
     $('#hVerse').innerHTML = esc(d.motto.verse) + '<span class="ref">(' + esc(d.motto.ref) + ')</span>';
-    $('#hMotto').textContent = d.cover.banner;
+    $('#hMotto').innerHTML = esc(d.cover.banner || '').replace(/(말씀|무릎)/g, '<b class="hl">$1</b>');
     $('#hMottoRef').textContent = '표어 · ' + (d.motto.text || '');
     document.title = '웹주보 · ' + d.cover.name + ' · ' + d.dateLabel;
 
