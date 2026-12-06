@@ -789,12 +789,28 @@
     }
   });
 
+  /* 오래된 방 정리 — 이 기기에서 만든 지 7일이 지난 방은 지운다 */
+  async function cleanupOld() {
+    try {
+      const week = 7 * 24 * 3600 * 1000, now = Date.now();
+      const list = GB.recent.list();
+      const keep = [];
+      for (const r of list) {
+        if (now - (r.when || 0) > week) {
+          try { if (await GB.Sync.getRoom(r.code)) await GB.Sync.deleteRoom(r.code); } catch (e) { }
+        } else keep.push(r);
+      }
+      if (keep.length !== list.length) localStorage.setItem('gb.recent.v1', JSON.stringify(keep));
+    } catch (e) { }
+  }
+
   /* ---------- 시작 ---------- */
   async function boot() {
     loadSettings();
     GB.Sync.init();
     GB.Sync.watchConnection();
     const params = new URLSearchParams(location.search);
+    cleanupOld();
     await GB.Bank.load();
     $('#loading').hidden = true;
     if (GB.Bank.state.error) toast('문제 은행을 불러오지 못했습니다: ' + GB.Bank.state.error, 'error');
