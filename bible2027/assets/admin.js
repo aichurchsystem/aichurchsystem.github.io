@@ -1,7 +1,7 @@
 /* ============================================================
    성경 1년 1독 · 관리자 화면
    - 입장: 관리자 암호(처음 1004, 화면에 인쇄하지 않음) · 5회 실패 시 1분 대기
-   - 명부: 엑셀(CSV) 업로드 → 교인 명부 저장, 직분 자유 입력
+   - 명부: 엑셀(.xlsx)·CSV 업로드 → 교인 명부 저장, 직분 자유 입력
    - 진도: 교인 앱의 읽기 기록 + 관리자가 대신 체크한 기록을 모아 순위·그래프
    - 저장 위치: Firestore bible2027/gvch (방 문서) — 기존 앱이 쓰는 경로
      · roster      교인 명부 배열
@@ -388,8 +388,9 @@
     var up = A.upload;
     var step = !up ? 1 : 4;
     var html = '<div class="page-hd"><div><h1>교인 명부 엑셀 올리기</h1>' +
-      '<p>엑셀에서 <b>CSV(쉼표로 구분)</b>로 저장해 올리면 머리글 이름으로 열을 찾아 채웁니다. 열 순서가 달라도 됩니다.</p></div>' +
-      '<div class="right"><button class="btn btn-line btn-sm" data-act="template">공통 양식 내려받기</button></div></div>';
+      '<p>엑셀 파일(.xlsx)을 그대로 올리면 머리글 이름으로 열을 찾아 채웁니다. CSV도 됩니다. 열 순서가 달라도 됩니다.</p></div>' +
+      '<div class="right"><button class="btn btn-line btn-sm" data-act="template">양식 내려받기(엑셀)</button>' +
+      '<button class="btn btn-line btn-sm" data-act="template-csv" style="margin-left:6px">CSV 양식</button></div></div>';
 
     html += '<div class="steps">' +
       '<span class="s ' + (up ? 'done' : 'on') + '"><b>1</b>파일 선택</span><i class="ln"></i>' +
@@ -398,12 +399,12 @@
       '<span class="s"><b>4</b>등록</span></div>';
 
     if (!up) {
-      html += '<div class="adn info">' + ico('info', 14) + '<span><b>엑셀(.xlsx)은 바로 읽지 못합니다.</b> 엑셀에서 <b>다른 이름으로 저장 → CSV UTF-8</b>로 저장한 뒤 올려 주세요. 구역·셀 열은 무시하고 <b>이름 · 직분 · 전화번호 · 생년월일</b>만 씁니다.</span></div>';
+      html += '<div class="adn info">' + ico('info', 14) + '<span><b>엑셀 파일을 그대로 올리면 됩니다.</b> .xlsx · .xls · CSV 모두 첫 시트(첫 표)를 읽습니다. 구역·셀 열은 무시하고 <b>이름 · 직분 · 전화번호 · 생년월일</b>만 씁니다.</span></div>';
       html += '<section class="card"><div class="cbody" style="padding:14px">' +
         '<div class="drop big" id="dropZone">' +
-        ico('upload', 26) + '<span><b>교인 명부 CSV 파일을 여기에 끌어다 놓으세요.</b><br>또는 아래 버튼으로 파일을 고르세요.</span>' +
-        '<button class="btn btn-gold btn-sm" data-act="pick">CSV 파일 고르기</button>' +
-        '<input type="file" id="fileInput" accept=".csv,text/csv" hidden>' +
+        ico('upload', 26) + '<span><b>교인 명부 엑셀(.xlsx) 파일을 여기에 끌어다 놓으세요.</b><br>CSV 파일도 바로 읽습니다. 또는 아래 버튼으로 파일을 고르세요.</span>' +
+        '<button class="btn btn-gold btn-sm" data-act="pick">엑셀·CSV 파일 고르기</button>' +
+        '<input type="file" id="fileInput" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>' +
         '</div>' +
         '<div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">' +
         '<span class="chip">이름 <b style="color:#8E4527">필수</b></span><span class="chip">전화번호</span><span class="chip">생년월일</span><span class="chip">직분</span>' +
@@ -419,13 +420,13 @@
       '<span class="ft"><b>' + esc(up.name) + '</b><span>' + esc(up.sizeText) + ' · 첫 줄 머리글 · ' + up.rowCount + '행</span></span>' +
       '<span class="ok">' + ico('check', 10) + '정상</span>' +
       '<span class="acts"><button class="btn btn-line btn-sm" data-act="pick">다시 선택</button></span></div>' +
-      '<div class="drop" id="dropZone">' + ico('upload', 16) + '<span>다른 CSV 파일을 끌어다 놓으세요.</span>' +
+      '<div class="drop" id="dropZone">' + ico('upload', 16) + '<span>다른 엑셀·CSV 파일을 끌어다 놓으세요.</span>' +
       '<button class="btn btn-line btn-sm" data-act="pick">파일 고르기</button>' +
-      '<input type="file" id="fileInput" accept=".csv,text/csv" hidden></div>' +
+      '<input type="file" id="fileInput" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div>' +
       '</div></section>';
 
     html += '<section class="card"><div class="chd"><h3>2. 열 맞추기</h3><span class="right">머리글 ' + up.headers.length + '개</span></div>' +
-      '<div class="cbody" style="padding-top:4px"><table class="maptbl"><thead><tr><th class="cl">열</th><th>CSV 머리글</th><th>앱 항목</th><th>쓰임</th></tr></thead><tbody>';
+      '<div class="cbody" style="padding-top:4px"><table class="maptbl"><thead><tr><th class="cl">열</th><th>머리글</th><th>앱 항목</th><th>쓰임</th></tr></thead><tbody>';
     up.headers.forEach(function (h, i) {
       var f = up.map[h] || '';
       var label = { name: '이름', role: '직분', phone: '전화번호', birth: '생년월일', note: '비고', seq: '번호' }[f] || '쓰지 않음';
@@ -441,7 +442,7 @@
     html += '<section class="card"><div class="chd"><h3>3. 검사 결과</h3><span class="right" style="color:' + (up.issues.length ? 'var(--clay)' : '#3E6B38') + '">' +
       (up.issues.length ? '확인 필요 ' + up.issues.length + '건' : '문제 없음') + '</span></div>' +
       '<div class="cbody" style="padding-top:4px">' +
-      '<div class="sumrow"><span class="k">CSV에서 읽은 행</span><span class="v">' + up.rowCount + '행</span></div>' +
+      '<div class="sumrow"><span class="k">파일에서 읽은 행</span><span class="v">' + up.rowCount + '행</span></div>' +
       '<div class="sumrow"><span class="k">새로 등록</span><span class="v g">' + up.newN + '명</span></div>' +
       '<div class="sumrow"><span class="k">이미 있는 교인 · 정보 업데이트</span><span class="v">' + up.updN + '명</span></div>' +
       '<div class="sumrow"><span class="k">등록에서 뺌</span><span class="v c">' + up.skipN + '행</span></div>' +
@@ -468,8 +469,8 @@
       '</div></section>';
     html += '</div></div>';
 
-    html += '<div class="strip" style="margin-top:12px">' + ico('file', 15) + '<span><b>교인 명부 양식</b> — 이름 · 전화번호 · 생년월일 · 직분. 구역·셀 열은 쓰지 않습니다.</span>' +
-      '<span class="cols"><i>이름</i><i>전화번호</i><i>생년월일</i><i>직분</i></span></div>';
+    html += '<div class="strip" style="margin-top:12px">' + ico('file', 15) + '<span><b>엑셀 양식</b> — 이름 · 전화번호 · 생년월일 · 직분 · 비고. 위의 <b>양식 내려받기(엑셀)</b>를 누르면 바로 입력할 수 있는 파일이 받아집니다. 구역·셀·주소 열은 쓰지 않습니다.</span>' +
+      '<span class="cols"><i>이름</i><i>전화번호</i><i>생년월일</i><i>직분</i><i>비고</i></span></div>';
     return html;
   }
 
@@ -669,16 +670,36 @@
     return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
   }
   var HEAD = {
-    name: ['이름', '성명', '교인명', 'name'],
+    name: ['이름', '성명', '교인명', '성함', 'name'],
+    phone: ['전화번호', '휴대폰번호', '휴대전화', '휴대폰', '핸드폰', '전화', '연락처', 'phone', 'mobile', 'tel'],
+    birth: ['생년월일', '생일', '출생일', 'birth', 'birthday'],
     role: ['직분', '직책', '직급', '직위', 'role'],
-    phone: ['전화번호', '휴대폰', '휴대전화', '전화', '연락처', 'phone', 'mobile'],
-    birth: ['생년월일', '생일', 'birth', 'birthday'],
     note: ['비고', '메모', 'note'],
-    seq: ['번호', '순번', 'no']
+    seq: ['번호', '순번', '연번', 'no']
   };
+  var HEAD_ORDER = ['name', 'phone', 'birth', 'role', 'note', 'seq'];
+  function headNorm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\s\u00a0()\[\]{}\/\\·ㆍ,.\-_*:]/g, '')
+      .toLowerCase();
+  }
   function headKey(h) {
-    var n = String(h || '').replace(/\s+/g, '').toLowerCase();
-    for (var k in HEAD) if (HEAD[k].indexOf(n) >= 0) return k;
+    var n = headNorm(h);
+    if (!n) return '';
+    if (n.indexOf('주민') >= 0) return '';
+    for (var a = 0; a < HEAD_ORDER.length; a++) {
+      var k = HEAD_ORDER[a], list = HEAD[k];
+      for (var i = 0; i < list.length; i++) if (headNorm(list[i]) === n) return k;
+    }
+    /* ‘연락처(휴대폰)’, ‘이름(성명)’처럼 괄호·군더더기가 붙은 머리글 */
+    for (var b = 0; b < HEAD_ORDER.length; b++) {
+      var k2 = HEAD_ORDER[b], list2 = HEAD[k2];
+      if (k2 === 'seq') continue;
+      for (var j = 0; j < list2.length; j++) {
+        var alias = headNorm(list2[j]);
+        if (alias.length >= 2 && (n.indexOf(alias) >= 0 || (n.length >= 2 && alias.indexOf(n) >= 0))) return k2;
+      }
+    }
     return '';
   }
   function phone4(v) {
@@ -697,30 +718,78 @@
     if (m) return m[1] + '-' + m[2] + '-' + m[3];
     return d;
   }
+  /* 파일 하나를 표(행 배열)로 읽는다 — 엑셀(.xlsx/.xls)은 첫 시트, CSV는 그대로 */
+  function cellText(v) {
+    if (v == null) return '';
+    if (v instanceof Date) return iso(v);
+    if (typeof v === 'number') return isFinite(v) ? String(v) : '';
+    return String(v).trim();
+  }
+  function rowsFromAOA(aoa) {
+    return (aoa || []).map(function (r) {
+      var row = (r || []).map(cellText);
+      while (row.length && row[row.length - 1] === '') row.pop();
+      return row;
+    }).filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+  }
+  function readSheet(file) {
+    return new Promise(function (resolve, reject) {
+      var name = String(file.name || '').toLowerCase();
+      var isExcel = /\.(xlsx|xls)$/.test(name) || /sheet|excel/.test(String(file.type || '').toLowerCase());
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('파일을 읽지 못했습니다')); };
+      if (isExcel) {
+        if (typeof XLSX === 'undefined') { reject(new Error('엑셀 읽기 부품을 불러오지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요')); return; }
+        reader.onload = function () {
+          try {
+            var wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
+            var ws = wb.Sheets[wb.SheetNames[0]];
+            if (!ws) { reject(new Error('읽을 시트가 없습니다')); return; }
+            resolve(rowsFromAOA(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false })));
+          } catch (err) { reject(new Error('엑셀 파일을 읽지 못했습니다. 파일이 열리는지 확인해 주세요')); }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        reader.onload = function () { resolve(parseCSV(reader.result)); };
+        reader.readAsText(file, 'utf-8');
+      }
+    });
+  }
+  /* 첫 줄이 ‘○○년 교인 명부’ 같은 제목 행이면 건너뛰고 머리글 줄을 찾는다 */
+  function findHeaderRow(rows) {
+    var limit = Math.min(rows.length, 6);
+    for (var i = 0; i < limit; i++) {
+      var keys = (rows[i] || []).map(headKey).filter(Boolean);
+      if (keys.indexOf('name') >= 0 && keys.length >= 2) return i;
+    }
+    for (var j = 0; j < limit; j++) {
+      if ((rows[j] || []).map(headKey).filter(Boolean).length >= 3) return j;
+    }
+    return 0;
+  }
   function handleFile(file) {
     if (!file) return;
-    if (/\.(xlsx|xls)$/i.test(file.name)) {
-      toast('엑셀 파일은 CSV로 저장해서 올려 주세요');
-      return;
-    }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var rows = parseCSV(reader.result);
+    readSheet(file).then(function (rows) {
       if (rows.length < 2) { toast('읽을 내용이 없습니다. 첫 줄이 머리글인지 확인해 주세요'); return; }
-      var headers = rows[0].map(function (h) { return String(h).trim(); });
+      var hIdx = findHeaderRow(rows);
+      var headers = (rows[hIdx] || []).map(function (h) { return String(h).trim(); });
       var map = {}, mapIdx = {};
       headers.forEach(function (h, i) {
         var k = headKey(h);
         if (k && !mapIdx[k]) { mapIdx[k] = i; map[h] = k; }
       });
       var issues = [], parsed = [], seen = {};
-      var newN = 0, updN = 0, skipN = 0;
+      var newN = 0, updN = 0, skipN = 0, exampleN = 0;
       var hasName = mapIdx.name != null;
+      if (hIdx > 0) {
+        issues.push({ t: 'i', h: '앞의 ' + hIdx + '줄은 제목으로 보고 건너뛰였습니다', d: '머리글은 ' + (hIdx + 1) + '번째 줄입니다.' });
+      }
       if (!hasName) {
         issues.push({ t: 'w', h: '머리글에 ‘이름’ 열이 없습니다', d: '첫 줄에 이름 머리글이 있어야 합니다. 양식을 내려받아 확인해 주세요.' });
       }
-      for (var r = 1; r < rows.length; r++) {
+      for (var r = hIdx + 1; r < rows.length; r++) {
         var row = rows[r];
+        if (row && row.some(function (c) { return String(c).indexOf('예시입니다') >= 0; })) { exampleN++; continue; }
         var name = String(row[mapIdx.name] == null ? '' : row[mapIdx.name]).trim();
         if (!name) { skipN++; issues.push({ t: 'w', h: (r + 1) + '행 — 이름이 없습니다', d: '이 줄은 등록에서 뺍니다.' }); continue; }
         var role = mapIdx.role != null ? String(row[mapIdx.role] || '').trim() : '';
@@ -745,26 +814,45 @@
         if (exists) updN++; else newN++;
         parsed.push(rec);
       }
+      if (!parsed.length && exampleN) {
+        issues.push({ t: 'i', h: '예시 줄 ' + exampleN + '개만 있습니다', d: '양식의 예시(홍길동)를 지우고 실제 명부를 넣어 주세요.' });
+      }
       A.upload = {
         name: file.name, sizeText: (file.size > 1024 ? Math.round(file.size / 1024) + 'KB' : file.size + 'B'),
-        headers: headers, map: map, mapIdx: mapIdx, rowCount: rows.length - 1,
+        headers: headers, map: map, mapIdx: mapIdx, rowCount: Math.max(0, rows.length - 1 - hIdx - exampleN),
         parsed: parsed, issues: issues, newN: newN, updN: updN, skipN: skipN, mode: 'keep'
       };
       render();
-      toast(parsed.length + '명을 읽었습니다', true);
-    };
-    reader.readAsText(file, 'utf-8');
+      toast(parsed.length + '명을 읽었습니다' + (exampleN ? ' (예시 ' + exampleN + '줄 건너뜀)' : ''), true);
+    }).catch(function (err) {
+      toast((err && err.message) ? err.message : '파일을 읽지 못했습니다');
+    });
   }
   function downloadTemplate() {
-    var rows = [['이름', '전화번호', '생년월일', '직분'],
-      ['홍길동', '010-0000-0000', '1980-01-01', '장로'],
-      ['김은혜', '010-1111-2222', '1995-03-15', '청년부']];
+    var header = ['이름', '전화번호', '생년월일', '직분', '비고'];
+    var rows = [
+      ['홍길동', '010-1234-5678', '1980-01-01', '장로', '예시입니다. 지우고 쓰세요'],
+      ['김은혜', '010-1111-2222', '1995-03-15', '청년부', '예시입니다. 지우고 쓰세요']
+    ];
+    if (window.ExcelTemplate) {
+      window.ExcelTemplate.download('교인명부-양식.xlsx', {
+        sheets: [{ name: '교인명부', header: header, rows: rows, widths: [12, 16, 14, 10, 30] }]
+      });
+      toast('엑셀 양식을 내려받았습니다', true);
+      return;
+    }
+    downloadTemplateCSV();
+  }
+  function downloadTemplateCSV() {
+    var rows = [['이름', '전화번호', '생년월일', '직분', '비고'],
+      ['홍길동', '010-1234-5678', '1980-01-01', '장로', '예시입니다. 지우고 쓰세요'],
+      ['김은혜', '010-1111-2222', '1995-03-15', '청년부', '예시입니다. 지우고 쓰세요']];
     var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = '교인명부-양식.csv';
     document.body.appendChild(a); a.click(); a.remove();
-    toast('양식을 내려받았습니다');
+    toast('CSV 양식을 내려받았습니다');
   }
   function register() {
     var up = A.upload;
@@ -885,6 +973,7 @@
     if (act === 'cancel') { A.upload = null; render(); return; }
     if (act === 'pick') { var fi = $('#fileInput'); if (fi) fi.click(); return; }
     if (act === 'template') { downloadTemplate(); return; }
+    if (act === 'template-csv') { downloadTemplateCSV(); return; }
     if (act === 'register') { register(); return; }
     if (act === 'add-open') { sheetAdd(); return; }
     if (act === 'edit') { sheetEdit(id); return; }

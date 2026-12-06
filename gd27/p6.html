@@ -140,7 +140,7 @@
             <span class="icw"><svg class="ic"><use href="#i-ul"/></svg></span>
             <div class="t">
               <b>명단 일괄 업로드</b>
-              <p>끌어다 놓기 · 이름·노회·교회·연락처</p>
+              <p>엑셀(.xlsx) 그대로 · 이름·노회·교회·연락처</p>
             </div>
             <button class="btn sm" id="pickFile">파일 선택</button>
             <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
@@ -149,7 +149,8 @@
             <button class="dbtn" data-dl="attend"><svg class="ic"><use href="#i-dl"/></svg>출석 결과</button>
             <button class="dbtn" data-dl="gift"><svg class="ic"><use href="#i-dl"/></svg>자료·명찰 배부</button>
             <button class="dbtn" data-dl="key"><svg class="ic"><use href="#i-dl"/></svg>카드키 수령</button>
-            <button class="dbtn" data-dl="template"><svg class="ic"><use href="#i-dl"/></svg>명단 양식</button>
+            <button class="dbtn" data-dl="template"><svg class="ic"><use href="#i-dl"/></svg>양식 내려받기(엑셀)</button>
+            <button class="dbtn" data-dl="templateCsv"><svg class="ic"><use href="#i-dl"/></svg>CSV 양식</button>
             <button class="dbtn wide" data-dl="all"><svg class="ic"><use href="#i-file"/></svg>전체 결과 한 파일로 내려받기</button>
           </div>
         </section>
@@ -201,6 +202,7 @@
 <script src="assets/js/seed.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script src="assets/vendor/xlsx.min.js"></script>
+<script src="assets/vendor/excel-template.js"></script>
 <script src="assets/js/store.js"></script>
 <script defer src="assets/vendor/firebase-app-compat.js"></script>
 <script defer src="assets/vendor/firebase-auth-compat.js"></script>

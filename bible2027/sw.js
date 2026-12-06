@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.2.0-bg';
+var VERSION = 'bible2027-v1.2.1-bg';
 var SHELL = [
   './',
   'index.html',
@@ -19,6 +19,8 @@ var SHELL = [
   'assets/vendor/firebase-app-compat.js',
   'assets/vendor/firebase-auth-compat.js',
   'assets/vendor/firebase-firestore-compat.js',
+  'assets/vendor/xlsx.full.min.js',
+  'assets/vendor/excel-template.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
