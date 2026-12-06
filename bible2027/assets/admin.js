@@ -28,12 +28,13 @@
   var IGNORE_COLS = ['구역', '셀', '소속', '교구', '목장', '주소', '등록일', '세례일', '사진파일명', '번호'];
 
   var A = {
-    plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
+    plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null, meds: [], medsLoaded: false,
     quizBank: [], quizUpload: null,
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
     tries: 0, lockUntil: 0, ready: false, conn: 'connecting', connText: '연결 중',
-    db: null, busy: false, dirty: false
+    db: null, busy: false, dirty: false,
+    selected: {}, reset: null, fsPreview: '', roomDoc: null, pendingRemove: null
   };
 
   /* ---------------------------------------------------------------- utils */
@@ -117,10 +118,36 @@
 
   /* ---------------------------------------------------------------- 사람 */
   function hiddenIds() { return Array.isArray(A.admin.hidden) ? A.admin.hidden : []; }
+  /* 빼기 — 방 문서의 제외 목록(admin.removed).
+     보안 규칙상 남의 참가자 문서는 지울 수 없어(403) 문서는 두고,
+     명부·함께·인원·순위 어디에도 나오지 않게 이 목록으로 거른다. */
+  function removedList() { return Array.isArray(A.admin.removed) ? A.admin.removed : []; }
+  /* 값은 '뺀 시각'. 그 뒤에 다시 등록(joinedAt)하면 새 사람으로 다시 보인다. */
+  function removedKeys() {
+    var set = {};
+    removedList().forEach(function (x) { if (!x) return; if (x.uid) set['u:' + x.uid] = x.at || '1'; if (x.rid) set['r:' + x.rid] = x.at || '1'; });
+    hiddenIds().forEach(function (u) { if (!set['u:' + u]) set['u:' + u] = '1'; });
+    return set;
+  }
+  function isRemoved(key, at) {
+    var k = removedKeys()[key];
+    if (!k) return false;
+    if (k === '1') return true;                 /* 예전 숨기기 */
+    return !(at && String(at) > String(k));     /* 뺀 뒤 다시 등록했으면 새 사람 */
+  }
+  function yearReset() { var y = A.admin.yearReset; return (y && y.at) ? y : null; }
+  function yearResetAt() { var y = yearReset(); return y ? String(y.at) : ''; }
+  function docVisible(m) {
+    if (!m || !m.name) return false;
+    if (isRemoved('u:' + m.id, m.joinedAt)) return false;
+    if (m.rosterId && isRemoved('r:' + m.rosterId, m.joinedAt)) return false;
+    var y = yearResetAt();
+    if (y && String(m.epoch || '') !== y) return false;   /* 지난해 기록은 새해 명부에 세지 않는다 */
+    return true;
+  }
   function docList() {
-    var hid = hiddenIds();
     return Object.keys(A.members).map(function (id) { var m = A.members[id]; m.id = id; return m; })
-      .filter(function (m) { return m && m.name && hid.indexOf(m.id) < 0; });
+      .filter(docVisible);
   }
   function buildPerson(r, m) {
     var uidv = m ? m.id : '';
@@ -214,6 +241,214 @@
     return ROLE_SUGGEST.filter(function (r) { return seen[r]; }).concat(extra);
   }
 
+  /* ---------------------------------------------------------------- 글자 크기 */
+  /* 참석자 화면 글자 크기를 관리자가 정한다: 소(s) · 중(m) · 대(l).
+     기본값은 중. 참석자 기기에서 따로 고른 값이 있으면 그쪽이 우선이다(app.js). */
+  function fontSizeOf() {
+    var v = A.admin && A.admin.fontSize;
+    return (v === 's' || v === 'm' || v === 'l') ? v : 'm';
+  }
+  function applyFontScale() {
+    var v = A.fsPreview || fontSizeOf();
+    if (document.documentElement.getAttribute('data-fs') !== v) document.documentElement.setAttribute('data-fs', v);
+  }
+  var FS_LABEL = { s: '소', m: '중', l: '대' };
+  var FS_NOTE = { s: '지금보다 조금 크게', m: '한 단계 더 크게 (권장)', l: '두 단계 더 크게 · 노안이 심할 때' };
+
+  /* ---------------------------------------------------------------- 엑셀(.xlsx) 내려받기 */
+  function xlsxReady() { return !!(window.ExcelTemplate && window.ExcelTemplate.download); }
+  function xlsxName(prefix) { return prefix + '-' + todayISO() + '.xlsx'; }
+  function xlsxDownload(name, sheets) {
+    if (!xlsxReady()) { toast('엑셀 생성기를 불러오지 못했습니다. 새로고침해 주세요'); return; }
+    try { window.ExcelTemplate.download(name, { sheets: sheets }); }
+    catch (e) { toast('엑셀 파일을 만들지 못했습니다'); return; }
+    toast(name + ' 내려받았습니다', true);
+  }
+  function sheetAttendees(rows) {
+    rows = rows || people();
+    return {
+      name: '참석자', header: ['이름', '직분', '명부', '완료일수', '읽은장', '진도%', '연속일', '점수', '읽기점수', '묵상점수', '퀴즈점수', '독수', '퀴즈푼날', '시작', '마지막읽기'],
+      widths: [16, 12, 8, 10, 9, 8, 8, 9, 10, 10, 10, 7, 10, 12, 12],
+      formats: { 3: 'int', 4: 'int', 5: 'dec1', 6: 'int', 7: 'dec1', 8: 'dec1', 9: 'dec1', 10: 'dec1', 11: 'int', 12: 'int' },
+      rows: rows.map(function (x) {
+        return [x.name, x.role || '', x.inRoster ? '명부' : '앱', x.days, x.chapters, Math.round(x.pct * 10) / 10, x.streak,
+          Math.round(scoreOf(x) * 10) / 10, Math.round((x.scores.read || 0) * 10) / 10, Math.round((x.scores.med || 0) * 10) / 10,
+          Math.round((x.scores.quiz || 0) * 10) / 10, x.rounds || 1, x.quizDays || 0,
+          x.start || '', x.lastDay ? dateOfDay(x.lastDay) : ''];
+      })
+    };
+  }
+  function sheetReading(rows) {
+    rows = rows || people();
+    var out = [];
+    rows.forEach(function (x) {
+      Object.keys(x.done).forEach(function (k) {
+        var d = +k; if (!(d >= 1 && d <= TOTAL_DAYS)) return;
+        var at = String(x.done[k] || '');
+        var adminCheck = A.adminChecks.some(function (c) {
+          return c && +c.day === d && ((x.uid && c.uid === x.uid) || (x.roster && c.rid === x.roster.id) || (!x.uid && !x.roster && normName(c.name) === normName(x.name)));
+        });
+        out.push([x.name, x.role || '', d, dateOfDay(d), planOf(d).chapters || 0, (x.member && x.member.dayRounds && +x.member.dayRounds[k]) || 1,
+          at ? at.slice(0, 16).replace('T', ' ') : '', adminCheck ? '관리자' : '본인']);
+      });
+    });
+    out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[2] - b[2]; });
+    return { name: '읽기체크', header: ['이름', '직분', '일차', '날짜', '장수', '독수', '체크시각', '체크한사람'],
+      widths: [16, 12, 7, 12, 7, 7, 18, 11], formats: { 2: 'int', 4: 'int', 5: 'int' }, rows: out };
+  }
+  function sheetScores(rows) {
+    rows = rows || people();
+    return { name: '점수·독수', header: ['이름', '직분', '총점', '읽기', '묵상', '퀴즈', '독수', '완료일수', '읽은장', '퀴즈푼날'],
+      widths: [16, 12, 9, 8, 8, 8, 7, 9, 9, 10], formats: { 2: 'dec1', 3: 'dec1', 4: 'dec1', 5: 'dec1', 6: 'int', 7: 'int', 8: 'int', 9: 'int' },
+      rows: rows.map(function (x) {
+        return [x.name, x.role || '', Math.round(scoreOf(x) * 10) / 10, Math.round((x.scores.read || 0) * 10) / 10,
+          Math.round((x.scores.med || 0) * 10) / 10, Math.round((x.scores.quiz || 0) * 10) / 10,
+          x.rounds || 1, x.days, x.chapters, x.quizDays || 0];
+      }) };
+  }
+  function sheetMeds(resetAt) {
+    var out = (A.meds || []).filter(function (m) { return m && (!resetAt || String(m.at || '') >= resetAt); });
+    out.sort(function (a, b) { return String(a.at || '') < String(b.at || '') ? 1 : -1; });
+    return { name: '묵상', header: ['이름', '직분', '일차', '공개', '올린시각', '묵상'],
+      widths: [16, 12, 7, 7, 18, 70], formats: { 2: 'int' },
+      rows: out.map(function (m) {
+        return [m.name || '', m.dept || '', +m.day || '', m.public ? '공개' : '나만', String(m.at || '').slice(0, 16).replace('T', ' '), String(m.text || '')];
+      }) };
+  }
+  function sheetQuiz(rows) {
+    rows = rows || people();
+    var out = [];
+    rows.forEach(function (x) {
+      var q = (x.member && x.member.quiz) || {};
+      Object.keys(q).forEach(function (k) {
+        var v = q[k] || {};
+        out.push([x.name, x.role || '', +k, +v.c || 0, +v.t || 0,
+          Math.round(((window.BQ && BQ.quizScore) ? BQ.quizScore(+v.c || 0, +v.t || 0) : 0) * 10) / 10]);
+      });
+    });
+    out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[2] - b[2]; });
+    return { name: '퀴즈', header: ['이름', '직분', '일차', '맞은수', '문항수', '점수'],
+      widths: [16, 12, 7, 8, 8, 9], formats: { 2: 'int', 3: 'int', 4: 'int', 5: 'dec1' }, rows: out };
+  }
+  function sheetRoles(rows) {
+    rows = rows || people();
+    var names = roleCounts(rows);
+    return { name: '직분별', header: ['직분', '인원'], widths: [18, 8], formats: { 1: 'int' },
+      rows: names.map(function (r) { return [r, rows.filter(function (x) { return x.role === r; }).length]; }) };
+  }
+  function exportRoster() {
+    var rows = people();
+    xlsxDownload(xlsxName('성경읽기-명부'), [sheetAttendees(rows), sheetReading(rows), sheetScores(rows), sheetRoles(rows)]);
+  }
+  function exportScores() {
+    var rows = people();
+    xlsxDownload(xlsxName('성경읽기-점수독수'), [sheetScores(rows), sheetAttendees(rows), sheetQuiz(rows)]);
+  }
+  function exportResetBackup() {
+    var rows = people();
+    var at = yearResetAt();
+    var meta = {
+      name: '요약', header: ['항목', '내용'], widths: [22, 46],
+      rows: [
+        ['내려받은 때', nowISO().slice(0, 19).replace('T', ' ')],
+        ['방', 'bible2027/' + ROOM],
+        ['참석자', rows.length + '명'],
+        ['명부에 올린 교인', A.roster.length + '명'],
+        ['읽기 체크', rows.reduce(function (n, x) { return n + Object.keys(x.done).length; }, 0) + '건'],
+        ['공개 묵상', (A.meds || []).filter(function (m) { return !at || String(m.at || '') >= at; }).length + '편 (비공개 묵상은 보안 규칙상 관리자도 내려받을 수 없습니다)'],
+        ['퀴즈 기록', rows.reduce(function (n, x) { var q = (x.member && x.member.quiz) || {}; return n + Object.keys(q).length; }, 0) + '건'],
+        ['목적', '연도 초기화 전 보관용 — 초기화하면 화면·집계에서 사라집니다']
+      ]
+    };
+    xlsxDownload(xlsxName('성경읽기-기록백업'), [meta, sheetAttendees(rows), sheetReading(rows), sheetScores(rows), sheetMeds(at), sheetQuiz(rows)]);
+  }
+
+  /* ---------------------------------------------------------------- 빼기 · 초기화 실행 */
+  function removeEntries(list, done) {
+    if (!list || !list.length || A.busy) return;
+    A.busy = true;
+    var now = nowISO();
+    var rmRid = {}, add = [];
+    list.forEach(function (x) {
+      if (x.roster && x.roster.id) rmRid[x.roster.id] = 1;
+      add.push({
+        uid: x.uid || '', rid: (x.roster && x.roster.id) || '', name: x.name || '', at: now,
+        r: x.roster ? Object.assign({}, x.roster) : null   /* 되돌릴 때 명부 줄을 되살린다 */
+      });
+    });
+    var roster = A.roster.filter(function (r) { return !rmRid[r.id]; });
+    var adm = Object.assign({}, A.admin, { removed: removedList().concat(add), updatedAt: now });
+    var jobs = [];
+    if (roster.length !== A.roster.length) jobs.push(saveField('roster', roster));
+    jobs.push(saveField('admin', adm));
+    Promise.all(jobs).then(function () {
+      A.busy = false;
+      A.roster = roster; A.admin = adm; A.selected = {};
+      closeSheet(); render();
+      toast((list.length === 1 ? list[0].name + ' 님을' : list.length + '명을') + ' 명부에서 뺐습니다', true);
+      if (done) done();
+    }).catch(function () {
+      A.busy = false;
+      toast('저장하지 못했습니다. 연결을 확인해 주세요');
+    });
+  }
+  function personByKey(key) {
+    var rows = people();
+    for (var i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i];
+    return null;
+  }
+  function selectedPeople() {
+    return Object.keys(A.selected).filter(function (k) { return A.selected[k]; }).map(personByKey).filter(Boolean);
+  }
+  function nextStartDate() {
+    var start = String((A.roomDoc && A.roomDoc.startDate) || START);
+    var y = parseInt(start.slice(0, 4), 10);
+    if (!(y > 1900)) y = new Date().getFullYear();
+    return (y + 1) + '-01-01';
+  }
+  function resetCounts() {
+    var rows = people();
+    var checks = 0, quiz = 0;
+    rows.forEach(function (x) {
+      checks += Object.keys(x.done).length;
+      var q = (x.member && x.member.quiz) || {};
+      quiz += Object.keys(q).length;
+    });
+    var at = yearResetAt();
+    var meds = (A.meds || []).filter(function (m) { return m && (!at || String(m.at || '') >= at); }).length;
+    var start = String((A.roomDoc && A.roomDoc.startDate) || START);
+    return { people: rows.length, roster: A.roster.length, checks: checks, quiz: quiz, meds: meds,
+      year: start.slice(0, 4) || String(new Date().getFullYear()), next: nextStartDate() };
+  }
+  function doYearReset(pw, typed) {
+    if (A.busy) return;
+    if (String(typed || '').trim() !== '초기화') { toast('확인 글자 ‘초기화’를 그대로 적어 주세요'); return; }
+    A.busy = true;
+    waitAdmin().then(function () {
+      var stored = A.admin && A.admin.pwh;
+      sha256(pw).then(function (h) {
+        var ok = stored ? (h && h === stored) : (String(pw || '').trim() === DEFAULT_PW);
+        if (!ok) { A.busy = false; toast('관리자 암호가 맞지 않습니다'); return; }
+        var now = nowISO();
+        var c = resetCounts();
+        var adm = Object.assign({}, A.admin, {
+          removed: [], hidden: [],
+          yearReset: { at: now, year: c.year, next: c.next, by: '관리자', people: c.people },
+          updatedAt: now
+        });
+        var room = { startDate: c.next, adminChecks: [], roster: [], admin: adm };
+        A.db.doc('bible2027/' + ROOM).set(room, { merge: true }).then(function () {
+          A.admin = adm; A.adminChecks = []; A.roster = []; A.selected = {}; A.reset = null;
+          A.busy = false; closeSheet(); render();
+          toast(c.year + '년 기록을 초기화했습니다 · ' + c.next.slice(0, 4) + '년부터 새로 시작합니다', true);
+        }).catch(function () {
+          A.busy = false;
+          toast('초기화하지 못했습니다. 연결을 확인해 주세요');
+        });
+      });
+    });
+  }
+
   /* ---------------------------------------------------------------- Firebase */
   function setConn(state, text) {
     A.conn = state; A.connText = text;
@@ -242,12 +477,23 @@
       A.quizBank = Array.isArray(d.quizBank) ? d.quizBank : [];
       if (window.BQ) window.BQ.setCustom(A.quizBank);
       A.room = d;
+      A.roomDoc = d;
       A.adminLoaded = true;
+      applyFontScale();
       if (A._adminRes) { var res0 = A._adminRes; A._adminRes = null; res0(); }
       setConn('live', '실시간 연결');
       A.ready = true;
       scheduleRender();
     }, function () { setConn('error', '연결 안 됨'); scheduleRender(); });
+    /* 연도 초기화 백업용 — 공개 묵상만 읽힌다(비공개는 규칙상 관리자도 못 읽음) */
+    A.db.collection('bible2027/' + ROOM + '/meditations').where('public', '==', true).limit(2000)
+      .onSnapshot(function (snap) {
+        var out = [];
+        snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; out.push(d); });
+        out.sort(function (a, b) { return String(a.at || '') < String(b.at || '') ? 1 : -1; });
+        A.meds = out; A.medsLoaded = true;
+        scheduleRender();
+      }, function () { A.medsLoaded = true; });
     A.db.collection('bible2027/' + ROOM + '/members').onSnapshot(function (snap) {
       var m = {};
       snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; m[doc.id] = d; });
@@ -287,10 +533,11 @@
   }
   function render() {
     if (!A.ready) {
-      $('#scroll').innerHTML = '<div class="card"><div class="cbody" style="padding:26px 16px;text-align:center;color:var(--muted);font-size:12px;font-weight:650">교인 명부와 진도 기록을 불러오는 중입니다…</div></div>';
+      $('#scroll').innerHTML = '<div class="card"><div class="cbody" style="padding:26px 16px;text-align:center;color:var(--muted);font-size:calc(13px * var(--fs,1));font-weight:650">교인 명부와 진도 기록을 불러오는 중입니다…</div></div>';
     } else if (A.route === 'upload') $('#scroll').innerHTML = viewUpload();
     else if (A.route === 'quiz') $('#scroll').innerHTML = viewQuiz();
     else if (A.route === 'manage') $('#scroll').innerHTML = viewManage();
+    else if (A.route === 'settings') $('#scroll').innerHTML = viewSettings();
     else $('#scroll').innerHTML = viewBoard();
     renderChrome();
     if (A.dirty) { A.dirty = false; }
@@ -298,7 +545,7 @@
   function renderChrome() {
     var rows = people();
     var st = stats(rows);
-    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>' }[A.route];
+    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>', settings: '관리자 <b>› 설정</b>' }[A.route];
     var tb = $('#crumb'); if (tb) tb.innerHTML = crumb;
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
@@ -319,10 +566,12 @@
       if (A.q && normName(x.name).indexOf(normName(A.q)) < 0) return false;
       return true;
     });
+    var selN = list.filter(function (x) { return A.selected[x.key]; }).length;
 
     var html = '<div class="page-hd"><div><h1>진도표</h1>' +
       '<p>명부와 앱 기록을 합쳐 매번 다시 계산합니다 · 순위는 고정하지 않습니다.</p></div>' +
-      '<div class="right"><button class="btn btn-line btn-sm" data-act="add-open">직접 추가</button>' +
+      '<div class="right"><button class="btn btn-line btn-sm" data-act="export-roster">명부 엑셀</button>' +
+      '<button class="btn btn-line btn-sm" data-act="add-open">직접 추가</button>' +
       '<button class="btn btn-gold btn-sm" data-route="upload">엑셀 올리기</button></div></div>';
 
     html += '<div class="mini">' +
@@ -334,7 +583,7 @@
       '</div>';
 
     if (!A.roster.length) {
-      html += '<div class="adn info">' + ico('info', 14) + '<span>아직 올린 명부가 없습니다. <b>엑셀 올리기</b>에서 교인 명부(CSV)를 올리면 여기에 진도표가 만들어집니다. 앱에 직접 들어온 교인은 이름만으로 함께 집계됩니다.</span></div>';
+      html += '<div class="adn info">' + ico('info', 14) + '<span>아직 올린 명부가 없습니다. <b>엑셀 올리기</b>에서 교인 명부(엑셀)를 올리면 여기에 진도표가 만들어집니다. 앱에 직접 들어온 교인은 이름만으로 함께 집계됩니다.</span></div>';
     }
 
     /* 상위 10명 그래프 */
@@ -387,7 +636,7 @@
           '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + '</span></div>' +
           '<div class="rr-p">' + x.rounds + '독<span>' + x.days2 + '일 2독' + (x.days3 ? ' · ' + x.days3 + '일 3독' : '') + '</span></div>' +
           '<div class="rr-s"><b>' + fmt1(scoreOf(x)) + '점</b>' + x.days + '일</div></div>';
-      }).join('') + '</div>' : '<div style="padding:8px 2px 10px;font-size:11px;color:var(--muted);font-weight:640">아직 2독 이상 표시한 교인이 없습니다.</div>') +
+      }).join('') + '</div>' : '<div style="padding:8px 2px 10px;font-size:calc(12px * var(--fs,1));color:var(--muted);font-weight:640">아직 2독 이상 표시한 교인이 없습니다.</div>') +
       '</div></section>';
 
     /* 퀴즈 문제은행 현황 */
@@ -407,6 +656,8 @@
       '<div class="cbody"><div class="toolbar">' +
       '<input class="inp" data-act="q" placeholder="이름으로 찾기" value="' + esc(A.q) + '">' +
       '<button class="tabchip' + (A.missOnly ? ' on' : '') + '" data-act="miss">미참여<span class="n">' + st.miss + '</span></button>' +
+      '<button class="tabchip" data-act="sel-all">' + (list.length && list.every(function (x) { return A.selected[x.key]; }) ? '선택 해제' : '전체 선택') + '</button>' +
+      (selN ? '<button class="tabchip selgo" data-act="remove-selected">선택한 ' + selN + '명 빼기</button>' : '') +
       '</div>' +
       '<div class="hscroll" style="margin-bottom:4px">' +
       '<button class="tabchip' + (!A.role ? ' on' : '') + '" data-act="role" data-role="">전체<span class="n">' + rows.length + '</span></button>' +
@@ -416,20 +667,21 @@
       }).join('') + '</div>';
 
     if (!list.length) {
-      html += '<div style="padding:16px 2px 18px;font-size:11.5px;color:var(--muted);font-weight:640;line-height:1.6">' +
+      html += '<div style="padding:16px 2px 18px;font-size:calc(12.5px * var(--fs,1));color:var(--muted);font-weight:640;line-height:1.6">' +
         (rows.length ? '조건에 맞는 교인이 없습니다.' : '명부가 비어 있습니다. 엑셀로 올리거나 직접 추가해 주세요.') + '</div>';
     } else {
       list.forEach(function (x) {
         var miss = x.week === 0;
-        html += '<div class="roster-row2' + (miss ? ' miss' : '') + '">' +
-          '<div class="nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + (x.inRoster ? '' : ' · 명부 밖') + '</span></div>' +
+        var sel = !!A.selected[x.key];
+        html += '<div class="roster-row2' + (miss ? ' miss' : '') + (sel ? ' sel' : '') + '">' +
+          '<label class="pick" aria-label="' + esc(x.name) + ' 선택"><input type="checkbox" data-act="pick-one" data-key="' + esc(x.key) + '"' + (sel ? ' checked' : '') + '></label>' +
+          '<button class="nm" data-act="row-open" data-key="' + esc(x.key) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + (x.inRoster ? '' : ' · 명부 밖') + '</span></button>' +
           '<div class="wk">' + (x.today ? '오늘 읽음' : '이번 주 ' + x.week + '일') + '<span>' + x.chapters.toLocaleString('ko-KR') + '장</span></div>' +
           '<div class="last">' + (x.lastDay ? fmtMD(dateOfDay(x.lastDay)) : '—') + '</div>' +
-          '<div class="go">' + (x.inRoster ? '<button class="btn btn-line" data-act="edit" data-id="' + esc(x.roster.id) + '">수정</button>'
-            : '<button class="btn btn-line" data-act="hide" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">숨기기</button>') + '</div></div>';
+          '<div class="go"><button class="btn btn-line btn-del" data-act="remove" data-key="' + esc(x.key) + '">빼기</button></div></div>';
       });
     }
-    html += '<div class="cfoot">이름을 눌러 고칠 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.</div>';
+    html += '<div class="cfoot">이름을 누르면 고칠 수 있고, <b>빼기</b>를 누르면 명부·함께 탭·인원·순위에서 모두 빠집니다. 내려받는 파일은 엑셀(.xlsx) 하나입니다.</div>';
     html += '</div></section>';
     return html;
   }
@@ -486,7 +738,7 @@
         '<td class="fld">' + label + '</td><td>' + need + '</td></tr>';
     });
     html += '</tbody></table>' +
-      '<div style="margin-top:7px;font-size:9.5px;font-weight:620;color:var(--muted-2);line-height:1.55">머리글 이름으로 찾기 때문에 <b>열 순서가 달라도</b> 됩니다. ‘구역·셀·소속’ 열은 받지 않고, ‘직분·직책’ 열만 읽습니다.</div>' +
+      '<div style="margin-top:7px;font-size:calc(12px * var(--fs,1));font-weight:620;color:var(--muted-2);line-height:1.55">머리글 이름으로 찾기 때문에 <b>열 순서가 달라도</b> 됩니다. ‘구역·셀·소속’ 열은 받지 않고, ‘직분·직책’ 열만 읽습니다.</div>' +
       '</div></section>';
     html += '</div><div class="colR">';
 
@@ -499,12 +751,12 @@
       '<div class="sumrow"><span class="k">등록에서 뺌</span><span class="v c">' + up.skipN + '행</span></div>' +
       '</div>';
     if (up.issues.length) {
-      html += '<div class="chd" style="padding-top:2px"><h3 style="font-size:12px">확인이 필요한 줄</h3></div><div class="cbody" style="padding-top:2px">';
+      html += '<div class="chd" style="padding-top:2px"><h3 style="font-size:calc(13px * var(--fs,1))">확인이 필요한 줄</h3></div><div class="cbody" style="padding-top:2px">';
       up.issues.slice(0, 8).forEach(function (is) {
         html += '<div class="issue"><span class="ico ' + (is.t === 'w' ? 'w' : 'i') + '">' + ico(is.t === 'w' ? 'warn' : 'info', 12) + '</span>' +
           '<div class="tx"><b>' + esc(is.h) + '</b><span>' + esc(is.d) + '</span></div></div>';
       });
-      if (up.issues.length > 8) html += '<div style="font-size:10px;color:var(--muted);font-weight:650;padding-top:6px">외 ' + (up.issues.length - 8) + '건</div>';
+      if (up.issues.length > 8) html += '<div style="font-size:calc(12px * var(--fs,1));color:var(--muted);font-weight:650;padding-top:6px">외 ' + (up.issues.length - 8) + '건</div>';
       html += '</div>';
     }
     html += '</section>';
@@ -516,7 +768,7 @@
       '<div class="ot"><b>새로 시작</b><span>이 화면의 진도 집계를 지금부터 다시 셉니다(교인 앱 기록은 그대로)</span></div></div>' +
       '<div class="actions"><button class="btn btn-line" data-act="cancel">취소</button>' +
       '<button class="btn btn-gold" data-act="register"' + (up.parsed.length ? '' : ' disabled') + '>' + (up.newN + up.updN) + '명 등록하기</button></div>' +
-      '<div style="margin-top:7px;font-size:9.5px;font-weight:620;color:var(--muted-2);text-align:center;line-height:1.55">등록에서 뺀 ' + up.skipN + '행은 올리지 않습니다. 고친 뒤 다시 올리면 됩니다.</div>' +
+      '<div style="margin-top:7px;font-size:calc(12px * var(--fs,1));font-weight:620;color:var(--muted-2);text-align:center;line-height:1.55">등록에서 뺀 ' + up.skipN + '행은 올리지 않습니다. 고친 뒤 다시 올리면 됩니다.</div>' +
       '</div></section>';
     html += '</div></div>';
 
@@ -564,7 +816,7 @@
     html += '<section class="card"><div class="chd"><h3>체크 이력</h3><span class="right">최근 ' + Math.min(uniq.length, 20) + '건</span></div>' +
       '<div class="cbody" style="padding-top:4px">';
     if (!uniq.length) {
-      html += '<div style="padding:14px 2px;font-size:11.5px;color:var(--muted);font-weight:640;line-height:1.6">아직 체크 기록이 없습니다. 2027년 1월 1일부터 쌓입니다.</div>';
+      html += '<div style="padding:14px 2px;font-size:calc(12.5px * var(--fs,1));color:var(--muted);font-weight:640;line-height:1.6">아직 체크 기록이 없습니다. 2027년 1월 1일부터 쌓입니다.</div>';
     } else {
       uniq.slice(0, 20).forEach(function (l) {
         var p = planOf(l.day);
@@ -581,10 +833,10 @@
     var waiting = rows.filter(function (x) { return !x.today; });
     html += '<section class="card"><div class="chd"><h3>수동 체크</h3><span class="right">오늘 아직 체크하지 않은 교인 · ' + waiting.length + '명</span></div>' +
       '<div class="cbody" style="padding-top:4px">' +
-      '<input class="inp" data-act="manual-q" placeholder="이름으로 찾기" value="' + esc(A.manualQ) + '" style="height:34px;font-size:12px;margin-bottom:5px">' +
+      '<input class="inp" data-act="manual-q" placeholder="이름으로 찾기" value="' + esc(A.manualQ) + '" style="height:34px;font-size:calc(13px * var(--fs,1));margin-bottom:5px">' +
       '<div class="manual-list" style="max-height:222px;overflow:auto">';
     if (!waiting.length) {
-      html += '<div style="padding:12px 2px;font-size:11.5px;color:#3E6B38;font-weight:700">오늘은 모두 체크했습니다.</div>';
+      html += '<div style="padding:12px 2px;font-size:calc(12.5px * var(--fs,1));color:#3E6B38;font-weight:700">오늘은 모두 체크했습니다.</div>';
     } else {
       waiting.forEach(function (x) {
         html += '<div class="manual" data-name="' + esc(normName(x.name)) + '"><span class="av ' + avClass(x.name) + '">' + esc(firstName(x.name)) + '</span>' +
@@ -616,11 +868,11 @@
     /* 비밀번호 초기화 */
     html += '<section class="card"><div class="chd"><h3>비밀번호 초기화</h3><span class="right">' + (mode === '1004' ? '1004로' : '전화 뒤 4자리로') + ' 되돌림</span></div>' +
       '<div class="cbody" style="padding-top:4px">' +
-      '<input class="inp" data-act="pw-q" placeholder="이름으로 찾기" value="' + esc(A.pwQ) + '" style="height:34px;font-size:12px;margin-bottom:5px">' +
+      '<input class="inp" data-act="pw-q" placeholder="이름으로 찾기" value="' + esc(A.pwQ) + '" style="height:34px;font-size:calc(13px * var(--fs,1));margin-bottom:5px">' +
       '<div class="pw-list" style="max-height:230px;overflow:auto">';
     var pwList = rows.filter(function (x) { return x.roster; });
     if (!pwList.length) {
-      html += '<div style="padding:10px 2px;font-size:11px;color:var(--muted);font-weight:650">명부에 등록된 교인이 없습니다.</div>';
+      html += '<div style="padding:10px 2px;font-size:calc(12px * var(--fs,1));color:var(--muted);font-weight:650">명부에 등록된 교인이 없습니다.</div>';
     } else {
       pwList.forEach(function (x) {
         var r = x.roster;
@@ -630,7 +882,7 @@
           '<button class="btn btn-line" data-act="reset-pw" data-id="' + esc(r.id) + '">초기화</button></div>';
       });
     }
-    html += '</div></div><div class="cfoot"><button class="btn btn-line btn-sm" data-act="reset-all" style="height:26px;font-size:10px">전원 초기화</button> ' +
+    html += '</div></div><div class="cfoot"><button class="btn btn-line btn-sm" data-act="reset-all" style="height:26px;font-size:calc(12px * var(--fs,1))">전원 초기화</button> ' +
       '명부를 다시 올려도 이미 바꾼 비밀번호는 유지됩니다.</div></section>';
 
     html += '</div></div>';
@@ -676,9 +928,9 @@
       '<div class="cbody" style="padding-top:4px">' +
       '<div class="adn info">' + ico('info', 14) + '<span><b>성경 문제만</b> 넣어 주세요. 한 문항은 <b>책 · 장 · 성구 · 문제 · 보기 4개 · 정답 번호 · 해설</b>입니다. 양식을 내려받아 그대로 채우면 됩니다.</span></div>' +
       '<div class="drop" id="quizDrop">' + ico('upload', 22) + '<span><b>문제은행 파일을 여기에 끌어다 놓으세요.</b><br>' +
-      (up ? esc(up.name) + ' · ' + up.n + '문항 읽음' : 'JSON 또는 CSV · 양식과 같은 머리글이면 열 순서는 달라도 됩니다') + '</span>' +
+      (up ? esc(up.name) + ' · ' + up.n + '문항 읽음' : '엑셀(.xlsx) 양식 · 같은 머리글이면 열 순서는 달라도 됩니다') + '</span>' +
       '<button class="btn btn-gold btn-sm" data-act="quiz-pick">파일 고르기</button>' +
-      '<input type="file" id="quizFile" accept=".json,.csv,text/csv,application/json" hidden></div>' +
+      '<input type="file" id="quizFile" accept=".xlsx,.xls,.json,.csv,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>' +
       '<div class="actions" style="margin-top:9px"><button class="btn btn-line" data-act="quiz-template">CSV 양식 내려받기</button>' +
       '<button class="btn btn-gold" data-act="quiz-save"' + (up && up.rows.length ? '' : ' disabled') + '>' + (up ? up.rows.length + '문항 저장하기' : '파일을 먼저 골라 주세요') + '</button></div>' +
       '<div class="cfoot" style="margin:12px -14px -14px;padding-left:14px;padding-right:14px">올린 문제는 이 방(bible2027/' + ROOM + ')의 quizBank에만 저장되어 같은 방의 교인 앱이 함께 씁니다. 기존에 올린 문제를 지우지 않고 이어 붙입니다.</div>' +
@@ -712,7 +964,7 @@
         });
       }).slice(0, 24).map(function (p) {
         return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 90px"><div class="rr-nm"><b>' + esc(p.label) + '</b><span>' + p.md + ' (' + p.wd + ')</span></div><div class="rr-s"><b>' + esc(p.title) + '</b></div></div>';
-      }).join('') || '<div style="padding:10px 2px;font-size:11px;color:var(--green,#3E6B38);font-weight:700">모든 날에 본문 문제가 있습니다.</div>') +
+      }).join('') || '<div style="padding:10px 2px;font-size:calc(12px * var(--fs,1));color:var(--green,#3E6B38);font-weight:700">모든 날에 본문 문제가 있습니다.</div>') +
       '</div><div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">앞 24일만 보입니다. 같은 책 복습 문제로 채워져 지금도 10문제는 나갑니다.</div></div></section>';
     html += '</div></div>';
     return html;
@@ -770,30 +1022,167 @@
   }
   function handleQuizFile(file) {
     if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      var rows = [];
-      try {
-        rows = /\.json$/i.test(file.name) ? quizRowsFromJSON(reader.result) : quizRowsFromCSV(reader.result);
-      } catch (err) { toast('파일을 읽지 못했습니다. 양식을 확인해 주세요'); return; }
+    var done = function (rows) {
       rows = rows.filter(function (r) { return r.q && r.b && Array.isArray(r.o) && r.o.filter(function (x) { return x; }).length >= 2; });
       if (!rows.length) { toast('문제를 찾지 못했습니다. 책·문제·보기 열을 확인해 주세요'); return; }
       A.quizUpload = { name: file.name, n: rows.length, rows: rows };
       render();
       toast(rows.length + '문항을 읽었습니다', true);
     };
+    if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var wb = window.XLSX.read(new Uint8Array(fr.result), { type: 'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          done(userRowsFromAOA(window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false })));
+        } catch (err) { toast('엑셀 파일을 읽지 못했습니다. 양식을 확인해 주세요'); }
+      };
+      fr.readAsArrayBuffer(file);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var rows = [];
+      try {
+        rows = /\.json$/i.test(file.name) ? quizRowsFromJSON(reader.result) : quizRowsFromCSV(reader.result);
+      } catch (err) { toast('파일을 읽지 못했습니다. 양식을 확인해 주세요'); return; }
+      done(rows);
+    };
     reader.readAsText(file, 'utf-8');
   }
   function downloadQuizTemplate() {
-    var rows = [['책', '장', '성구', '문제', '보기1', '보기2', '보기3', '보기4', '정답', '해설'],
-      ['창세기', '1', '창 1:1', '태초에 하나님이 지으신 것은?', '천지', '바다', '해와 달', '사람', '1', '창세기 1:1'],
-      ['요한복음', '3', '요 3:16', '하나님이 세상을 이처럼 사랑하사 주신 것은?', '독생자', '천사', '율법', '땅', '1', '요한복음 3:16']];
-    var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = '성경퀴즈-문제은행-양식.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('문제은행 양식을 내려받았습니다');
+    var rows = [['창세기', 1, '창 1:1', '태초에 하나님이 지으신 것은?', '천지', '바다', '해와 달', '사람', 1, '창세기 1:1'],
+      ['요한복음', 3, '요 3:16', '하나님이 세상을 이처럼 사랑하사 주신 것은?', '독생자', '천사', '율법', '땅', 1, '요한복음 3:16']];
+    xlsxDownload(xlsxName('성경퀴즈-문제은행-양식'), [{
+      name: '문제은행',
+      header: ['책', '장', '성구', '문제', '보기1', '보기2', '보기3', '보기4', '정답', '해설'],
+      widths: [14, 6, 12, 46, 16, 16, 16, 16, 6, 24],
+      formats: { 1: 'int', 8: 'int' },
+      rows: rows
+    }]);
+  }
+  /* 엑셀 표(2차원 배열) → 문제은행 문항 */
+  function userRowsFromAOA(aoa) { return quizRowsFromAOA(aoa); }
+  function quizRowsFromAOA(aoa) {
+    if (!aoa || aoa.length < 2) return [];
+    var head = (aoa[0] || []).map(function (h) { return String(h).trim(); });
+    var idx = {};
+    head.forEach(function (h, i) { var k = qHeadKey(h); if (k) idx[k] = i; });
+    var out = [];
+    for (var r = 1; r < aoa.length; r++) {
+      var row = aoa[r] || [];
+      var cell = function (k) { return idx[k] != null ? String(row[idx[k]] == null ? '' : row[idx[k]]).trim() : ''; };
+      var o = [cell('o1'), cell('o2'), cell('o3'), cell('o4')];
+      var ans = cell('a');
+      var aNum = +String(ans).replace(/[^0-9]/g, '') - 1;
+      if (!(aNum >= 0 && aNum < 4) && o.indexOf(ans) >= 0) aNum = o.indexOf(ans);
+      out.push({ b: cell('book'), c: cell('ch'), r: cell('ref'), q: cell('q'), o: o, a: aNum, e: cell('e') });
+    }
+    return out;
+  }
+
+  /* ---------- 설정 ---------- */
+  function viewSettings() {
+    var c = resetCounts();
+    var fs = A.fsPreview || fontSizeOf();
+    var html = '<div class="page-hd"><div><h1>설정</h1>' +
+      '<p>참석자 화면 글자 크기를 정하고, 한 해가 끝나면 기록을 초기화합니다.</p></div></div>';
+
+    /* 글자 크기 */
+    html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>참석자 화면 글자 크기</h3>' +
+      '<span class="right">관리자가 정하면 참석자 화면에 그대로 적용됩니다</span></div><div class="cbody" style="padding-top:6px">' +
+      '<div class="fsseg">' + ['s', 'm', 'l'].map(function (k) {
+        return '<button class="fsbtn' + (fs === k ? ' on' : '') + '" data-act="fs" data-fs="' + k + '">' +
+          '<b>' + FS_LABEL[k] + '</b><span>' + FS_NOTE[k] + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="fsprev" aria-hidden="true"><div class="fp-k">참석자 화면 미리보기</div>' +
+      '<div class="fp-r"><b>김은혜</b><span>청년부 · 12일 · 132장</span></div>' +
+      '<div class="fp-r"><b>이서연</b><span>권사 · 9일 · 104장</span></div>' +
+      '<div class="fp-n">글자 크기 미리보기 · 지금 고른 크기로 참석자 화면이 보입니다</div></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">참석자가 자기 기기에서 따로 고른 크기가 있으면 그쪽이 우선입니다. 아무것도 고르지 않은 기기는 여기서 정한 크기로 봅니다.</div>' +
+      '</div></section>';
+
+    /* 내려받기 */
+    html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>엑셀로 내려받기</h3><span class="right">두 번 누르면 엑셀이 열립니다</span></div>' +
+      '<div class="cbody" style="padding-top:4px"><div class="actions" style="margin:0">' +
+      '<button class="btn btn-line" data-act="export-roster">명부·진도 내려받기</button>' +
+      '<button class="btn btn-line" data-act="export-scores">점수·독수 내려받기</button></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">명부·읽기 체크·점수·독수·공개 묵상이 시트로 나뉘어 담깁니다. 비공개 묵상은 보안 규칙상 관리자도 내려받을 수 없습니다.</div>' +
+      '</div></section>';
+
+    /* 뺀 사람 */
+    var rm = removedList();
+    if (rm.length) {
+      html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>뺀 사람</h3>' +
+        '<span class="right">' + rm.length + '명 · 잘못 뺐으면 되돌릴 수 있습니다</span></div>' +
+        '<div class="cbody" style="padding-top:4px"><div class="rlist" style="max-height:230px;overflow:auto">' +
+        rm.slice().reverse().map(function (x, i) {
+          return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 74px">' +
+            '<div class="rr-nm"><b>' + esc(x.name || '이름 없음') + '</b><span>' + String(x.at || '').slice(0, 10) + ' 뺌</span></div>' +
+            '<div class="rr-s"><button class="btn btn-line" data-act="unremove" data-i="' + (rm.length - 1 - i) + '">되돌리기</button></div></div>';
+        }).join('') + '</div>' +
+        '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">되돌리면 다시 명부·함께·순위에 나옵니다. 지운 기록 자체는 돌아오지 않습니다(참가자 문서는 그대로 남아 있어 그 기기 기록은 다시 보입니다).</div>' +
+        '</div></section>';
+    }
+
+    /* 연도 초기화 */
+    html += '<section class="card resetcard"><div class="chd"><h3>' + esc(c.year) + '년 연도 초기화</h3>' +
+      '<span class="right">한 해가 끝나면 한 번</span></div><div class="cbody" style="padding-top:6px">' +
+      '<div class="mini" style="margin-bottom:8px">' +
+      '<div class="m"><span>참석자</span><b>' + c.people + '<i>명</i></b></div>' +
+      '<div class="m"><span>읽기 체크</span><b>' + c.checks + '<i>건</i></b></div>' +
+      '<div class="m"><span>공개 묵상</span><b>' + c.meds + '<i>편</i></b></div>' +
+      '<div class="m"><span>퀴즈</span><b>' + c.quiz + '<i>건</i></b></div></div>' +
+      '<div class="warn">' + ico('warn', 13) + '<span>초기화하면 <b>' + esc(c.year) + '년 기록 ' + c.people + '명분</b>이 화면과 집계에서 모두 사라집니다. ' +
+      '명부·읽기 체크·묵상·점수·독수·퀴즈가 함께 비워지고, 성도들은 <b>' + esc(c.next.slice(0, 4)) + '년 1월 1일</b>부터 다시 등록해 새로 시작합니다. 되돌릴 수 없습니다.</span></div>' +
+      '<div class="actions" style="margin-top:10px"><button class="btn btn-line" data-act="export-backup">초기화 전 백업 (엑셀)</button>' +
+      '<button class="btn btn-danger" data-act="reset-open">연도 초기화</button></div>' +
+      '</div></section>';
+    return html;
+  }
+  function sheetReset(step) {
+    A.reset = { step: step || 1 };
+    if (step === 2) return openResetStep2();
+    var c = resetCounts();
+    openSheet('<div class="sh-top"><div><h2>연도 초기화</h2><p><b>' + esc(c.year) + '년 기록 ' + c.people + '명분</b>이 모두 사라집니다. 되돌릴 수 없습니다.</p></div>' +
+      '<button class="x" data-act="sheet-close">' + ico('close', 14) + '</button></div>' +
+      '<div class="sh-body">' +
+      '<div class="sumrow"><span class="k">참석자</span><span class="v">' + c.people + '명 (명부 ' + c.roster + '명)</span></div>' +
+      '<div class="sumrow"><span class="k">읽기 체크</span><span class="v">' + c.checks + '건</span></div>' +
+      '<div class="sumrow"><span class="k">공개 묵상</span><span class="v">' + c.meds + '편</span></div>' +
+      '<div class="sumrow"><span class="k">퀴즈 기록</span><span class="v">' + c.quiz + '건</span></div>' +
+      '<div class="sumrow"><span class="k">점수·독수</span><span class="v">모두 지움</span></div>' +
+      '<div class="sumrow"><span class="k">새 시작</span><span class="v g">' + esc(c.next.slice(0, 4)) + '년 1월 1일</span></div>' +
+      '<div class="warn" style="margin-top:9px">' + ico('warn', 13) + '<span>먼저 백업을 내려받으시길 권합니다. 지난해 기록은 백업 파일에만 남습니다.</span></div>' +
+      '<div class="actions" style="margin-top:9px"><button class="btn btn-line" data-act="export-backup">백업 내려받기 (엑셀)</button></div>' +
+      '<div class="sheet-note">백업 없이도 진행할 수 있지만, 되돌릴 수 없으니 한 번 내려받아 두시길 권합니다.</div>' +
+      '</div><div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
+      '<button class="btn btn-danger" data-act="reset-next">백업 확인 · 계속</button></div>');
+  }
+  function openResetStep2() {
+    var c = resetCounts();
+    openSheet('<div class="sh-top"><div><h2>마지막 확인</h2><p><b>' + esc(c.year) + '년 기록 ' + c.people + '명분</b>이 모두 사라집니다. 되돌릴 수 없습니다.</p></div>' +
+      '<button class="x" data-act="sheet-close">' + ico('close', 14) + '</button></div>' +
+      '<div class="sh-body">' +
+      '<div class="field"><label>관리자 암호</label><input class="inp" id="rsPw" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="관리자 암호"></div>' +
+      '<div class="field"><label>확인 글자 — <b>초기화</b> 라고 적어 주세요</label><input class="inp" id="rsWord" placeholder="초기화" autocomplete="off"></div>' +
+      '<div class="warn">' + ico('warn', 13) + '<span>누르는 즉시 지워집니다. 초기화 뒤에는 성도들이 <b>' + esc(c.next.slice(0, 4)) + '년</b> 등록 화면에서 이름을 다시 적고 시작합니다.</span></div>' +
+      '<div class="actions" style="margin-top:9px"><button class="btn btn-line" data-act="reset-back">이전</button>' +
+      '<button class="btn btn-danger" data-act="reset-go" id="rsGo" disabled>초기화 실행</button></div>' +
+      '</div><div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button></div>');
+    var w = $('#rsWord');
+    if (w) {
+      var en = function () {
+        var b = $('#rsGo'); if (!b) return;
+        var okWord = String($('#rsWord') ? $('#rsWord').value : '').trim() === '초기화';
+        var okPw = String($('#rsPw') ? $('#rsPw').value : '').trim().length >= 4;
+        b.disabled = !(okWord && okPw);
+      };
+      w.addEventListener('input', en);
+      var p = $('#rsPw'); if (p) p.addEventListener('input', en);
+      w.focus();
+    }
   }
 
   /* ---------------------------------------------------------------- 시트 */
@@ -1176,6 +1565,100 @@
     var id = t.getAttribute('data-id');
 
     if (act === 'sheet-close') { closeSheet(); return; }
+    if (act === 'export-roster') { exportRoster(); return; }
+    if (act === 'export-scores') { exportScores(); return; }
+    if (act === 'export-backup') { exportResetBackup(); return; }
+    if (act === 'sel-all') {
+      var vis = people().filter(function (x) {
+        if (A.missOnly && x.week > 0) return false;
+        if (A.role && normName(x.role) !== normName(A.role)) return false;
+        if (A.q && normName(x.name).indexOf(normName(A.q)) < 0) return false;
+        return true;
+      });
+      var allOn = vis.length && vis.every(function (x) { return A.selected[x.key]; });
+      A.selected = {};
+      if (!allOn) vis.forEach(function (x) { A.selected[x.key] = true; });
+      render(); return;
+    }
+    if (act === 'remove-selected') {
+      var pick = selectedPeople();
+      if (!pick.length) { toast('먼저 뺄 사람을 골라 주세요'); return; }
+      A.pendingRemove = pick;
+      confirmSheet('선택한 ' + pick.length + '명을 뺄까요?',
+        esc(pick.map(function (x) { return x.name; }).join(', ')) + ' 님을 명부에서 뺍니다.<br>기록도 함께 사라지며 되돌릴 수 없습니다.<br>다시 등록하면 새 사람으로 들어올 수는 있습니다.',
+        '선택한 ' + pick.length + '명 빼기', 'remove-do', true);
+      return;
+    }
+    if (act === 'remove') {
+      var one = personByKey(t.getAttribute('data-key'));
+      if (!one) return;
+      A.pendingRemove = [one];
+      confirmSheet(esc(one.name) + ' 님을 뺄까요?',
+        esc(one.name) + ' 님을 명부에서 뺍니다.<br>기록도 함께 사라지며 되돌릴 수 없습니다.<br>다시 등록하면 새 사람으로 들어올 수는 있습니다.',
+        '명부에서 빼기', 'remove-do', true);
+      return;
+    }
+    if (act === 'remove-do') {
+      var list = A.pendingRemove || [];
+      A.pendingRemove = null;
+      removeEntries(list);
+      return;
+    }
+    if (act === 'row-open') {
+      var p1 = personByKey(t.getAttribute('data-key'));
+      if (!p1) return;
+      if (p1.roster) { sheetEdit(p1.roster.id); return; }
+      A.pendingRemove = [p1];
+      openSheet('<div class="sh-top"><div><h2>' + esc(p1.name) + '</h2><p>앱으로 들어온 참석자입니다 · 명부에는 없습니다</p></div>' +
+        '<button class="x" data-act="sheet-close">' + ico('close', 14) + '</button></div>' +
+        '<div class="sh-body"><div class="sumrow"><span class="k">직분</span><span class="v">' + esc(p1.role || '—') + '</span></div>' +
+        '<div class="sumrow"><span class="k">완료</span><span class="v">' + p1.days + '일 · ' + p1.chapters.toLocaleString('ko-KR') + '장</span></div>' +
+        '<div class="sumrow"><span class="k">점수</span><span class="v">' + fmt1(scoreOf(p1)) + '점</span></div>' +
+        '<div class="sumrow"><span class="k">독수</span><span class="v">' + (p1.rounds || 1) + '독</span></div>' +
+        '<div class="sheet-note">이 사람을 빼면 함께 탭·인원·순위에서도 사라집니다. 앱에서 다시 등록하면 새 사람으로 들어옵니다.</div></div>' +
+        '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">닫기</button>' +
+        '<button class="btn" style="background:#F6E6DD;border:1px solid #E0B9A6;color:#8E4527" data-act="remove">빼기</button></div>');
+      return;
+    }
+    if (act === 'fs') {
+      var fv = t.getAttribute('data-fs');
+      A.fsPreview = fv;
+      applyFontScale();
+      var adm = Object.assign({}, A.admin, { fontSize: fv, updatedAt: nowISO() });
+      saveField('admin', adm).then(function () {
+        A.admin = adm; A.fsPreview = '';
+        render();
+        toast('참석자 화면 글자 크기를 ‘' + FS_LABEL[fv] + '’로 바꿨습니다 · 참석자 화면에 적용되었습니다', true);
+      }).catch(function () { A.fsPreview = ''; applyFontScale(); render(); toast('저장하지 못했습니다'); });
+      render();
+      return;
+    }
+    if (act === 'unremove') {
+      var idx = +t.getAttribute('data-i');
+      var list2 = removedList().slice();
+      if (!(idx >= 0 && idx < list2.length)) return;
+      var gone = list2.splice(idx, 1)[0];
+      var adm5 = Object.assign({}, A.admin, { removed: list2, updatedAt: nowISO() });
+      var jobs = [saveField('admin', adm5)];
+      if (gone && gone.r && gone.r.id && !A.roster.some(function (r) { return r.id === gone.r.id; })) {
+        var back = A.roster.concat([gone.r]);
+        jobs.push(saveField('roster', back));
+      }
+      Promise.all(jobs).then(function () {
+        A.admin = adm5;
+        if (gone && gone.r && gone.r.id && !A.roster.some(function (r) { return r.id === gone.r.id; })) A.roster = A.roster.concat([gone.r]);
+        render();
+        toast((gone && gone.name ? gone.name + ' 님을' : '뺀 사람을') + ' 되돌렸습니다', true);
+      }).catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
+    if (act === 'reset-open') { sheetReset(1); return; }
+    if (act === 'reset-next') { sheetReset(2); return; }
+    if (act === 'reset-back') { sheetReset(1); return; }
+    if (act === 'reset-go') {
+      doYearReset(($('#rsPw') || {}).value, ($('#rsWord') || {}).value);
+      return;
+    }
     if (act === 'q') return;
     if (act === 'role') { A.role = t.getAttribute('data-role') || ''; A.dirty = true; render(); return; }
     if (act === 'miss') { A.missOnly = !A.missOnly; render(); return; }
@@ -1188,16 +1671,13 @@
     if (act === 'add-open') { sheetAdd(); return; }
     if (act === 'edit') { sheetEdit(id); return; }
     if (act === 'del') {
+      var pend = A.editing ? personByKey('r:' + A.editing) : null;
       var rr = A.roster.filter(function (x) { return x.id === id; })[0];
       if (!rr) return;
-      confirmSheet('명부에서 뺄까요?', '‘' + esc(rr.name) + '’ 님을 명부에서 뺍니다. 교인 앱의 기록은 지워지지 않습니다.', '명부에서 빼기', 'del-do', true);
-      return;
-    }
-    if (act === 'del-do') {
-      var did = A.editing;
-      var out = A.roster.filter(function (x) { return x.id !== did; });
-      saveField('roster', out).then(function () { A.roster = out; closeSheet(); render(); toast('명부에서 뺐습니다'); })
-        .catch(function () { toast('저장하지 못했습니다'); });
+      A.pendingRemove = pend ? [pend] : [{ key: 'r:' + rr.id, name: rr.name, uid: '', roster: rr }];
+      confirmSheet(esc(rr.name) + ' 님을 뺄까요?',
+        esc(rr.name) + ' 님을 명부에서 뺍니다.<br>기록도 함께 사라지며 되돌릴 수 없습니다.<br>다시 등록하면 새 사람으로 들어올 수는 있습니다.',
+        '명부에서 빼기', 'remove-do', true);
       return;
     }
     if (act === 'role-pick') {
@@ -1390,6 +1870,12 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t) return;
+    if (t.getAttribute && t.getAttribute('data-act') === 'pick-one') {
+      var key = t.getAttribute('data-key');
+      if (t.checked) A.selected[key] = true; else delete A.selected[key];
+      render();
+      return;
+    }
     if (t.id === 'fileInput' && t.files && t.files[0]) handleFile(t.files[0]);
     if (t.id === 'quizFile' && t.files && t.files[0]) handleQuizFile(t.files[0]);
   });
@@ -1399,7 +1885,7 @@
   });
   window.addEventListener('hashchange', function () {
     var h = (location.hash || '').replace('#', '');
-    if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0 && h !== A.route) {
+    if (['board', 'upload', 'quiz', 'manage', 'settings'].indexOf(h) >= 0 && h !== A.route) {
       A.route = h; closeSheet(); render();
     }
   });

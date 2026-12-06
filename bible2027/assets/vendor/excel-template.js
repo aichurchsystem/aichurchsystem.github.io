@@ -7,6 +7,7 @@
      ExcelTemplate.download('교인명부-양식.xlsx', {
        sheets: [{ name: '교인명부', header: ['이름','연락처'], rows: [['홍길동','010-0000-0000']], widths: [12,16] }]
      });
+   숫자 서식: sheet.formats = { 열번호: 'dec1' | 'int' }  (소수 1자리 · 천 단위 정수)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -133,11 +134,17 @@
       });
       xml += '</row>';
     }
+    var formats = sheet.formats || {};
     rows.forEach(function (row, r) {
       var rn = r + (header.length ? 2 : 1);
       xml += '<row r="' + rn + '">';
       (row || []).forEach(function (v, c) {
-        xml += cellXml(colName(c) + rn, v, 0);
+        var st = 0;
+        if (typeof v === 'number' && isFinite(v)) {
+          if (formats[c] === 'dec1') st = 2;
+          else if (formats[c] === 'int') st = 3;
+        }
+        xml += cellXml(colName(c) + rn, v, st);
       });
       xml += '</row>';
     });
@@ -157,10 +164,13 @@
     '<fill><patternFill patternType="solid"><fgColor rgb="FFF6EBD8"/><bgColor indexed="64"/></patternFill></fill>' +
     '</fills>' +
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    '<numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="#,##0"/></numFmts>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="2">' +
+    '<cellXfs count="4">' +
     '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
     '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
     '</cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
     '</styleSheet>';
