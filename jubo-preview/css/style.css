@@ -70,8 +70,8 @@ b,strong{font-weight:800}
 .verse .ref{font-size:15.5px;color:var(--gold);margin-left:6px;white-space:nowrap}
 .sola-box{margin-top:16px;text-align:right;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
 .sola{font-family:var(--serif);font-style:italic;font-size:clamp(30px,3.6vw,44px);letter-spacing:.02em;color:rgba(255,255,255,.42);line-height:1.2}
-.motto{font-size:clamp(20px,2.2vw,25px);font-weight:800;color:var(--gold);letter-spacing:-.01em;margin-top:2px}
-.motto-ref{font-size:14.5px;color:rgba(255,255,255,.72);margin-top:4px}
+.motto{font-size:clamp(24px,2.8vw,32px);text-align:right;font-weight:800;color:var(--gold);letter-spacing:-.01em;margin-top:2px}
+.motto-ref{font-size:15.5px;color:rgba(255,255,255,.75);margin-top:5px;text-align:right}
 .hero.no-pic .hero-in{grid-template-columns:1fr;max-width:820px}
 .hero.no-pic .hero-txt{max-width:none}
 .hero-pic{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(2,15,40,.35);margin:0}
