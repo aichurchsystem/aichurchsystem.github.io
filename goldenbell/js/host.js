@@ -29,6 +29,7 @@
       time: 20,
       hint: true
     },
+    rangeOpen: new Set(['sg_ot']),
     adminPage: 1,
     adminFilter: 'all',
     adminSearch: ''
@@ -140,6 +141,7 @@
 
   /* ---------- 범위 화면 ---------- */
   let rangeTab = 'subject';
+  const allUnits = () => H.settings.subjects.reduce((a, sk) => a.concat(GB.Bank.units(sk).map(u => u.name)), []);
   function renderRange() {
     $$('[data-range-tab]').forEach(b => b.classList.toggle('on', b.dataset.rangeTab === rangeTab));
     $('#tree').hidden = rangeTab !== 'subject';
@@ -151,19 +153,22 @@
         const units = GB.Bank.units(k);
         const sel = units.filter(u => !s.units.length || s.units.includes(u.name));
         const n = GB.Bank.filter({ subjects: [k], units: s.units, level: s.level, target: s.target }).length;
+        const open = H.rangeOpen.has(k);
+        const allOn = sel.length === units.length;
         const rows = units.map(u => {
           const on = !s.units.length || s.units.includes(u.name);
           return `<button class="brow ${on ? 'on' : ''}" data-unit="${esc(u.name)}" data-s="${k}">
             <span class="bx"><svg><use href="#i-check"/></svg></span>${esc(u.name)}<em>· ${u.n}</em></button>`;
         }).join('');
         return `<div class="tgroup">
-          <button class="trow test on" data-s="${k}" data-toggle="1">
-            <span class="tbox"><svg><use href="#i-check"/></svg></span>
-            <b>${esc(GB.Bank.subjectLabel(k))}</b>
+          <div class="trow test ${allOn ? 'on' : (sel.length ? 'part' : '')} ${open ? 'open' : ''}" data-s="${k}">
+            <span class="tbox" data-select="1"><svg><use href="#i-check"/></svg></span>
+            <b data-select="1">${esc(GB.Bank.subjectLabel(k))}</b>
             <span class="tmeta">${units.length}단원 · ${n}문항</span>
             <span class="tcount">${sel.length}/${units.length}</span>
-          </button>
-          <div class="tbooks open">${rows}</div>
+            <span class="ttoggle" data-open="1">${open ? '접기' : '펼치기'} <svg><use href="#i-down"/></svg></span>
+          </div>
+          <div class="tbooks ${open ? 'open' : ''}">${rows}</div>
         </div>`;
       }).join('');
       $('#tree').innerHTML = `<button class="trow top on"><span class="tbox"><svg><use href="#i-check"/></svg></span><b>${s.subjects.length === GB.Bank.state.subjects.length ? '6과목 전체' : '선택한 과목'}</b><span class="tmeta">${poolCount()}문항</span><span class="tstate">선택됨</span></button>` + html;
@@ -178,15 +183,23 @@
         H.settings.units = allSelected ? [] : cur;
         saveSettings(); renderRange();
       });
-      $$('#tree [data-toggle]').forEach(b => b.onclick = () => {
-        const subj = b.dataset.s;
-        const units = GB.Bank.units(subj).map(u => u.name);
-        let cur = H.settings.units.length ? H.settings.units.slice() : GB.Bank.state.subjects.reduce((a, s) => a.concat(GB.Bank.units(s.k).map(u => u.name)), []);
-        const allOn = units.every(u => cur.includes(u));
-        cur = allOn ? cur.filter(u => !units.includes(u)) : Array.from(new Set(cur.concat(units)));
-        const allSelected = H.settings.subjects.every(sk => GB.Bank.units(sk).every(u => cur.includes(u.name)));
-        H.settings.units = allSelected ? [] : cur;
-        saveSettings(); renderRange();
+      $$('#tree .trow.test').forEach(row => {
+        const k = row.dataset.s;
+        row.querySelectorAll('[data-select]').forEach(el => el.onclick = e => {
+          e.stopPropagation();
+          const units = GB.Bank.units(k).map(u => u.name);
+          let cur = H.settings.units.length ? H.settings.units.slice() : allUnits();
+          const allOn = units.every(u => cur.includes(u));
+          cur = allOn ? cur.filter(u => !units.includes(u)) : Array.from(new Set(cur.concat(units)));
+          const allSelected = H.settings.subjects.every(sk => GB.Bank.units(sk).every(u => cur.includes(u.name)));
+          H.settings.units = allSelected ? [] : cur;
+          saveSettings(); renderRange();
+        });
+        row.querySelectorAll('[data-open]').forEach(el => el.onclick = e => {
+          e.stopPropagation();
+          if (H.rangeOpen.has(k)) H.rangeOpen.delete(k); else H.rangeOpen.add(k);
+          renderRange();
+        });
       });
     } else {
       renderPick();
@@ -347,7 +360,6 @@
     $('#lobbyLink').textContent = 'aichurchsystem.github.io/goldenbell';
     GB.qr($('#lobbyQR'), GB.playURL(H.code), 200);
     $('#joinCount').textContent = H.players.length;
-    $('#joinTotal').textContent = H.players.length;
     $('#whoGrid').innerHTML = H.players.length
       ? H.players.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)).map(p =>
         `<span class="w joined"><i>${esc((p.name || '?')[0])}</i>${esc(p.name)}</span>`).join('')
@@ -369,9 +381,9 @@
     toast('전광판 창을 띄웠습니다 · 교회 스크린으로 옮기세요');
   }
   $('#closeRoom').onclick = async () => {
-    if (!confirm('방을 닫을까요? 참가자 화면이 종료되고 문제 기록이 지워집니다.')) return;
-    await GB.Sync.updateRoom(H.code, { state: 'closed' });
-    toast('방을 닫았습니다');
+    if (!confirm('방을 닫을까요? 참가자 화면이 종료됩니다. 다시 열 수 있습니다.')) return;
+    await GB.Sync.updateRoom(H.code, { state: 'closed', prevState: H.room.state || 'lobby' });
+    toast('방을 닫았습니다 · 최근 방에서 다시 열 수 있습니다');
     show(2);
   };
 
@@ -768,7 +780,7 @@
       else if (H.screen === 3) show(2);
       else if (H.screen === 4 || H.screen === 5) {
         if (confirm('진행을 멈추고 방을 닫을까요? 참가자 화면이 종료됩니다.')) {
-          if (H.code) GB.Sync.updateRoom(H.code, { state: 'closed' });
+          if (H.code) GB.Sync.updateRoom(H.code, { state: 'closed', prevState: H.room ? H.room.state : 'lobby' });
           show(2);
         }
       }
@@ -791,6 +803,11 @@
     if (code) {
       const room = await GB.Sync.getRoom(code);
       if (room) {
+        if (room.state === 'closed') {
+          if (!confirm('닫힌 방(' + code + ')입니다. 다시 열까요?')) { show(2); return; }
+          await GB.Sync.updateRoom(code, { state: room.prevState || 'lobby' });
+          room.state = room.prevState || 'lobby';
+        }
         H.code = code; H.room = room;
         H.settings.title = room.title;
         attach();
