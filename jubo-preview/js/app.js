@@ -181,7 +181,7 @@
         '</div>' +
         '<div class="blocks">' +
           '<div class="blk">' +
-            '<div class="band-h">담임목사 · ' + esc(p.name) + ' ' + esc(p.title) + '</div>' +
+            '<div class="band-h">' + esc(p.name) + ' ' + esc(p.title) + '</div>' +
             '<div class="body">' +
               '<div class="kv"><span class="k">학력</span></div>' +
               '<ul class="pastor-edu">' + edu + '</ul>' +

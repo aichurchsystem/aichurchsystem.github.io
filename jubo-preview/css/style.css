@@ -97,6 +97,8 @@ b,strong{font-weight:800}
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
 .tabs-in::-webkit-scrollbar{display:none}
+.tabs:after{content:'';position:absolute;right:0;top:0;bottom:0;width:34px;pointer-events:none;
+  background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.96))}
 .tabs a{
   flex:none;padding:8px 15px;border-radius:999px;font-size:16px;font-weight:700;color:var(--primary);
   white-space:nowrap;transition:background .15s,color .15s;
