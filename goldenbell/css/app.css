@@ -302,3 +302,10 @@ body.play .grain { position: fixed; }
 .hintchip { max-width: 620px; min-width: 0; }
 .hintchip b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
 .hintchip .lbl { white-space: nowrap; color: rgba(235,220,184,.9); }
+
+/* 관리자 — 입력 폼을 조금 더 조밀하게 (CSV 영역이 화면에 보이도록) */
+.admin-form { gap: 10px; }
+.admin-form label { gap: 4px; }
+.admin-form input, .admin-form select { height: 46px; font-size: 16px; }
+.admin-form textarea { height: 58px; }
+.admin-actions .btn { height: 56px; font-size: 19px; }
