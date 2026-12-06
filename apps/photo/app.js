@@ -135,9 +135,28 @@ async function onFiles(fileList) {
 }
 
 /* ───────── 화면 전환 ───────── */
+/* 사진이 하나도 없을 때: 특정 인물 사진을 미리 채우지 않고 빈 증명사진 틀만 보여 준다 */
+function renderEmpty() {
+  const empty = S.photos.length === 0;
+  const view = $('viewEdit');
+  if (view) view.classList.toggle('is-empty', empty);
+  const box = $('stageEmpty');
+  if (box) box.hidden = !empty;
+  const sp = currentSpec();
+  const size = $('esSize');
+  if (size) size.textContent = `${(sp.wmm / 10).toFixed(1)} × ${(sp.hmm / 10).toFixed(1)} cm`;
+  if (empty) {
+    $('stageBad').hidden = true;
+    $('stageHint').style.opacity = '0';
+    const cv = $('preview');
+    cv.width = 1; cv.height = 1;
+    cv.getContext('2d').clearRect(0, 0, 1, 1);
+  }
+}
 function showEdit() {
   $('viewStart').hidden = true;
   $('viewEdit').hidden = false;
+  renderEmpty();
 }
 function showStart() {
   $('viewEdit').hidden = true;
@@ -220,7 +239,7 @@ function thumbURL(p) {
 }
 
 function selectPhoto(i) {
-  if (!S.photos[i]) return;
+  if (!S.photos[i]) { S.cur = -1; renderEmpty(); return; }
   S.cur = i;
   S.previewCache = null;
   const p = S.photos[i];
@@ -229,6 +248,7 @@ function selectPhoto(i) {
   buildFilmstrip();
   updateSpecTitle();
   syncSliders();
+  renderEmpty();
   drawPreview(true);
 }
 
@@ -271,7 +291,7 @@ function paint(cv, base, box, sp) {
 
 function drawPreview(hiRes = false) {
   const p = photo();
-  if (!p || !p.analysis) return;
+  if (!p || !p.analysis) { renderEmpty(); return; }
   const sp = currentSpec();
   const box = cropBox(p.analysis, sp, p.settings);
   const base = baseFor(p, sp, hiRes);
@@ -493,8 +513,12 @@ function bind() {
     await clearStore();
     buildFilmstrip();
     $('btnClear').hidden = true;
+    const resume = $('btnResume'); if (resume) resume.hidden = true;
+    renderEmpty();
     toast('이 폰의 사진을 모두 지웠습니다');
   };
+  const resume = $('btnResume');
+  if (resume) resume.onclick = () => { if (S.photos.length) { showEdit(); selectPhoto(0); } };
   $('btnSave').onclick = () => openSaveSheet();
   $('btnSaveJpg').onclick = () => openSaveSheet();
   $('saveSheet').addEventListener('click', (e) => {
@@ -576,7 +600,17 @@ async function restore() {
       } catch (e) { console.warn(e); }
     }
     busy(false);
-    if (S.photos.length) { S.specId = S.photos[0].specId || S.specId; showEdit(); selectPhoto(0); }
+    // 앱을 열자마자 인물 사진이 편집 중이면 안 되므로, 편집 화면으로 바로 들어가지 않고
+    // 첫 화면에 "이어서 편집" 버튼만 띄운다. 누를 때만 편집 화면을 연다.
+    if (S.photos.length) {
+      S.specId = S.photos[0].specId || S.specId;
+      $('btnClear').hidden = false;
+      const resume = $('btnResume');
+      if (resume) {
+        resume.textContent = `이전에 넣은 사진 ${S.photos.length}장 이어서 편집`;
+        resume.hidden = false;
+      }
+    }
   } catch (e) { busy(false); console.warn(e); }
 }
 
