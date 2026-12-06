@@ -75,6 +75,8 @@
       $('#bExplain').innerHTML = `<b>${esc(q.r || '')}</b> · ${esc(q.e || '')}`;
       const st = R.stats || { pct: 0 };
       $('#bFbPct').innerHTML = `${st.pct}<span style="font-size:40px">%</span>`;
+      GB.qr($('#bQR3'), GB.playURL(B.code), 96);
+      $('#bLink2').textContent = 'aichurchsystem.github.io/goldenbell';
       $('#bRank').innerHTML = B.players.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5)
         .map((p, k) => `<li><span class="r">${k + 1}</span><span>${esc(p.name)}</span><span class="sc">${p.score || 0}</span></li>`).join('');
     }
