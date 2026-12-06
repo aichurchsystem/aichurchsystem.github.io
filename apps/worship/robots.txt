@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /Church/jubo/manage-jb7q2k9x.html

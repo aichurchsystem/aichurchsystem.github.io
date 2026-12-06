@@ -1,0 +1,20 @@
+{
+  "name": "목사님의 앱 — 글로벌비전교회",
+  "short_name": "목사님의 앱",
+  "description": "박재용 목사의 앱 목록 — 목회일지·성경 1년 1독·교회 인명부·웹주보·노회 인명부·교회정보팀",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0B1728",
+  "theme_color": "#0B1728",
+  "icons": [
+    { "src": "presbytery/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "presbytery/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "presbytery/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

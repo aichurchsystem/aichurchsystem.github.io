@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>목회일지</title>
+<meta name="description" content="박재용 목사 목회 일지 — 구글 캘린더 자동 연동 · 일지·스케줄·상담·캘린더·목회 메모·설교 준비">
+<meta property="og:title" content="박재용 목사 목회일지">
+<meta property="og:description" content="구글 캘린더와 자동으로 맞춰지는 목회 일지 — 일지·스케줄·상담·캘린더·목회 메모·설교 준비">
+<meta property="og:site_name" content="목회일지">
+<meta name="theme-color" content="#0a1017">
+<meta name="app-version" content="20261203a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="목회일지">
+<link rel="manifest" href="manifest.json?v=20261130e">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-180.png">
+<link rel="stylesheet" href="styles.css?v=20261201b">
+<link rel="stylesheet" href="workout.css?v=20261130e">
+<link rel="stylesheet" href="sermon-notes.css?v=20261130e">
+<script>window.APP_VERSION='20261203a';</script>
+<script>
+/* ── 설치 신호를 가장 먼저 받아 둔다 ────────────────────────────────
+   크롬이 "이 앱은 홈 화면에 깔 수 있다"고 알려 주는 순간(beforeinstallprompt)은
+   아주 이르게 올 수 있어, 화면 스크립트보다 먼저 여기서 잡아 둔다.
+   실제 버튼 표시·동작은 install.js 가 맡는다. */
+window.__mjBIP=null;window.__mjInstalled=false;
+window.addEventListener('beforeinstallprompt',function(e){
+  try{e.preventDefault()}catch(err){}
+  window.__mjBIP=e;document.documentElement.classList.add('caninstall');
+});
+window.addEventListener('appinstalled',function(){window.__mjInstalled=true});
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn nav-back" id="btnBack" title="이전 화면" aria-label="이전 화면으로">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+  </button>
+  <button class="icon-btn home-back" id="btnHome" title="메인으로" aria-label="메인으로 가기">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.8V19h11V9.8"/></svg>
+    <span>홈</span>
+  </button>
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <img src="icons/icon-192.png" alt="" width="28" height="28" style="border-radius:8px;display:block">
+    </span>
+    <div>
+      <h1><span class="who">박재용 목사</span> <span class="appname">목회 일지</span></h1>
+      <span class="sub" id="barDate">오늘</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn cover-back" id="btnCover" data-action="cover" title="표지로" aria-label="표지로">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15v11h-15z"/><path d="M8 10.5h8M8 13.5h5"/></svg>
+    </button>
+    <button class="icon-btn" id="btnInstall" title="홈 화면에 추가" aria-label="홈 화면에 추가" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v9M8.5 9l3.5 3.5L15.5 9"/><path d="M4.5 14.5v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>
+    </button>
+    <button class="icon-btn" id="btnExport" title="JSON 내보내기" aria-label="JSON 내보내기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v12M7.5 11l4.5 4.5 4.5-4.5M4.5 20.5h15"/></svg>
+    </button>
+    <button class="icon-btn" id="btnImport" title="JSON 가져오기" aria-label="JSON 가져오기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5v-12M7.5 13 12 8.5l4.5 4.5M4.5 3.5h15"/></svg>
+    </button>
+    <button class="icon-btn" id="btnAdmin" data-action="admin" title="관리자" aria-label="관리자 (앱 글자 고치기)">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.4a7.6 7.6 0 0 0 0-4.8l1.5-1.2-1.9-3.3-1.8.7a7.7 7.7 0 0 0-4.1-2.4L12.6 1h-1.2l-.3 2.4a7.7 7.7 0 0 0-4.1 2.4l-1.8-.7L3.3 8.4l1.5 1.2a7.6 7.6 0 0 0 0 4.8l-1.5 1.2 1.9 3.3 1.8-.7a7.7 7.7 0 0 0 4.1 2.4l.3 2.4h1.2l.3-2.4a7.7 7.7 0 0 0 4.1-2.4l1.8.7 1.9-3.3z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="screen on" id="sc-cover"></section>
+  <section class="screen" id="sc-home"></section>
+  <section class="screen" id="sc-journal"></section>
+  <section class="screen" id="sc-schedule"></section>
+  <section class="screen" id="sc-counsel"></section>
+  <section class="screen" id="sc-calendar"></section>
+  <section class="screen" id="sc-notes"></section>
+  <section class="screen" id="sc-sermons"></section>
+  <section class="screen" id="sc-vehicle"></section>
+  <section class="screen" id="sc-food"></section>
+  <section class="screen" id="sc-workout"></section>
+  <section class="screen" id="sc-report"></section>
+  <section class="screen" id="sc-admin"></section>
+</main>
+
+<nav class="tabbar" id="tabs" aria-label="주요 화면"></nav>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+<script src="seed.js?v=20261130e"></script>
+<script src="seed-restaurants.js?v=20261203d"></script>
+<script src="seed-verses.js?v=20261203a"></script>
+<script src="seed-church-calendar.js?v=20261130e"></script>
+<script src="seed-sermons.js?v=20261130e"></script>
+<script src="core.js?v=20261203d"></script>
+<script src="text.js?v=20261130e"></script>
+<script src="icons.js?v=20261130e"></script>
+<script src="gcal.js?v=20261201b"></script>
+<script src="view-cover.js?v=20261130e"></script>
+<script src="view-home.js?v=20261130e"></script>
+<script src="view-journal.js?v=20261130e"></script>
+<script src="view-schedule.js?v=20261201b"></script>
+<script src="view-counsel.js?v=20261130e"></script>
+<script src="view-calendar.js?v=20261201b"></script><!-- 메모(2026-11-26 목사님 지시로 화면에서 내림 — 자료는 그대로 두고 화면만 띄우지 않는다)
+<script src="view-notes.js?v=20261130e"></script>
+-->
+<script src="mjauto.js?v=20261130e"></script>
+<script src="view-sermons.js?v=20261130e"></script>
+<script src="view-sermon-diary.js?v=20261130e"></script>
+<script src="seed-topics.js?v=20261130e"></script>
+<script src="view-sermon-notes.js?v=20261130e"></script>
+<script src="view-snote-blocks.js?v=20261130e"></script>
+<script src="view-snote-study.js?v=20261130e"></script>
+<script src="view-recorder.js?v=20261130e"></script>
+<script src="view-vehicle.js?v=20261130e"></script>
+<script src="view-car-diary.js?v=20261130e"></script>
+<script src="view-food.js?v=20261202b"></script>
+<script src="view-report.js?v=20261130e"></script>
+<script src="view-workout.js?v=20261130e"></script>
+<script src="view-admin.js?v=20261130e"></script>
+<script src="install.js?v=20261130e"></script><script>
+/* ── 서비스워커 ──────────────────────────────────────────────
+   새 버전이 준비되면 한 번만 새로고침하고, sw.js 자체는 늘 새로 확인한다. */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloaded)return;reloaded=true;location.reload();
+  });
+  try{
+    navigator.serviceWorker.register('sw.js?v=20261203d',{updateViaCache:'none'}).then(function(r){      try{r.update()}catch(e){}
+    }).catch(function(){});
+  }catch(e){}
+})();
+
+/* ── 빈 화면 감시기 ──────────────────────────────────────────
+   스크립트 하나가 늦거나 실패해 메인이 비어 있으면, 손으로 눌러 들어갈 수 있는
+   타일 메뉴를 즉시 대신 그린다. (앱이 아무것도 안 보이는 일은 없게) */
+(function(){
+  var TILES=[['report','에스더 보고'],['journal','오늘 일지'],['schedule','스케줄'],['counsel','상담 일지'],
+             ['sermons','설교 노트'],['vehicle','차량 관리'],['food','다녀온 곳'],['workout','운동일지']];
+  function drawFallback(){
+    if(window.__mjBooted)return;
+    var el=document.getElementById('sc-home');
+    if(!el||el.innerHTML.trim().length>0)return;
+    if(window.App&&App.homeFallback){try{App.homeFallback();return}catch(e){}}
+    el.innerHTML='<div style="padding:4px 2px 0">'
+      +'<div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:4px">박재용 목사 목회 일지</div>'
+      +'<div style="font-size:13px;color:#a9b7ca;margin-bottom:12px">메뉴를 불러오는 중입니다. 아래에서 바로 들어갈 수 있습니다.</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+      +TILES.map(function(t){return '<button type="button" data-action="tab" data-tab="'+t[0]+'" '
+        +'style="min-height:96px;border-radius:16px;border:1px solid rgba(255,255,255,.14);'
+        +'background:linear-gradient(160deg,#16202e,#101925);color:#fff;font-size:16px;font-weight:800">'+t[1]+'</button>'}).join('')
+      +'</div></div>';
+  }
+  setTimeout(drawFallback,1800);
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(drawFallback,1200)});
+  window.addEventListener('error',function(){setTimeout(drawFallback,300)},true);
+})();
+</script>
+</body>
+</html>

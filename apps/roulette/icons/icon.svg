@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="34%" r="78%">
+    <stop offset="0" stop-color="#10303d"/><stop offset="0.55" stop-color="#071823"/>
+    <stop offset="1" stop-color="#02070b"/>
+  </radialGradient>
+  <radialGradient id="ball" cx="35%" cy="26%" r="82%">
+    <stop offset="0" stop-color="#6ff2f0" stop-opacity="0.92"/>
+    <stop offset="0.32" stop-color="#23a7bc" stop-opacity="0.85"/>
+    <stop offset="0.72" stop-color="#0b4a60" stop-opacity="0.95"/>
+    <stop offset="1" stop-color="#062230"/>
+  </radialGradient>
+  <radialGradient id="ball2" cx="36%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#bdf6ff"/>
+    <stop offset="1" stop-color="#5ec8d8"/>
+  </radialGradient>
+  <radialGradient id="ball3" cx="36%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#ffd3f4"/>
+    <stop offset="1" stop-color="#e06fc8"/>
+  </radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff3c9"/><stop offset="0.45" stop-color="#ffd070"/>
+    <stop offset="1" stop-color="#e79a2c"/>
+  </linearGradient>
+  <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+    <path d="M42 0H0V42" fill="none" stroke="#4fe0e6" stroke-width="1" opacity="0.10"/>
+  </pattern>
+  <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+    <stop offset="0.35" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.55"/>
+  </radialGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#grid)"/>
+<g transform="translate(256 256) scale(1.0) translate(-256 -256)">
+<circle cx="256" cy="252" r="196" fill="#2fe0e6" opacity="0.10"/>
+<circle cx="256" cy="252" r="176" fill="#2fe0e6" opacity="0.07"/>
+<circle cx="256" cy="252" r="150" fill="url(#ball)" stroke="#7df6f0" stroke-width="5"/>
+<circle cx="256" cy="252" r="150" fill="none" stroke="#b8fffb" stroke-width="1.6" opacity="0.45"/>
+<ellipse cx="204" cy="188" rx="62" ry="40" fill="#eaffff" opacity="0.20" transform="rotate(-28 204 188)"/>
+<ellipse cx="196" cy="176" rx="26" ry="15" fill="#ffffff" opacity="0.34" transform="rotate(-28 196 176)"/>
+<circle cx="316" cy="330" r="30" fill="url(#ball2)" stroke="#c9fffd" stroke-width="2.4" opacity="0.95"/>
+<circle cx="196" cy="318" r="21" fill="url(#ball3)" stroke="#ffd9f6" stroke-width="2" opacity="0.92"/>
+<polygon points="256.00,154.00 280.10,216.83 347.30,220.33 294.99,262.67 312.43,327.67 256.00,291.00 199.57,327.67 217.01,262.67 164.70,220.33 231.90,216.83" fill="url(#gold)" stroke="#fff6d8" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<rect width="512" height="512" fill="url(#vig)"/>
+</svg>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹주보 관리자 — 글로벌비전교회</title>
+<meta name="theme-color" content="#35527F">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+  :root{--blue:#5B7FB4;--deep:#35527F;--ink:#181A1D;--muted:#5B626D;--line:#D8D3C6;--bg:#EFECE3;--card:#FFFDF8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-bottom:96px}
+  header{background:var(--deep);color:#fff;padding:14px 16px}
+  header h1{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  header p{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:3px}
+  main{max-width:720px;margin:0 auto;padding:12px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:12px;overflow:hidden}
+  section>h2{background:#F4F1E8;border-bottom:1px solid var(--line);padding:9px 12px;font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--deep)}
+  .body{padding:10px 12px 14px}
+  .row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+  .row.one{grid-template-columns:1fr}
+  .row.three{grid-template-columns:repeat(3,1fr)}
+  label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px}
+  input[type=text],input[type=date],textarea,select{
+    width:100%;border:1px solid var(--line);border-radius:3px;padding:9px 10px;font:inherit;font-size:15px;
+    background:#fff;color:var(--ink)
+  }
+  textarea{min-height:76px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus,select:focus{outline:2px solid rgba(91,127,180,.4);border-color:var(--blue)}
+  .ord-row{display:grid;grid-template-columns:28px 1fr 120px;gap:6px;align-items:center;margin-bottom:5px}
+  .ord-row .n{font-size:11px;color:var(--muted);font-weight:700}
+  .ord-row.grp{margin:10px 0 4px}
+  .ord-row.grp input{font-weight:800;background:#EEF2F8;border-color:#C9D6E8}
+  .hint{font-size:12px;color:var(--muted);line-height:1.55;margin:-2px 0 8px}
+  .block{border:1px solid var(--line);border-radius:3px;padding:10px;margin-bottom:10px;background:#fff}
+  .block h3{font-size:13px;font-weight:800;color:var(--deep);margin-bottom:6px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;z-index:20}
+  .bar button{flex:1;min-width:96px;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:3px;font:inherit;font-size:14px;font-weight:700;color:var(--deep)}
+  .bar button.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+  .bar button:active{transform:translateY(1px)}
+  .note{background:#FFF6DC;border:1px solid #E8D59B;border-radius:3px;padding:9px 11px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+  .note b{color:#7A5A12}
+  .msg{position:fixed;left:50%;top:68px;transform:translateX(-50%);background:rgba(24,26,29,.94);color:#fff;padding:9px 14px;border-radius:4px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:88vw;text-align:center}
+  .msg.show{opacity:1}
+  .gift-row{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-bottom:5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>웹주보 관리자</h1>
+  <p>주간 내용을 입력하면 주보 JSON이 만들어지고, 바로 미리보기로 확인하실 수 있습니다. 서버 없이 이 화면에서 모두 됩니다.</p>
+</header>
+
+<main>
+  <div class="note"><b>쓰는 순서</b> — ① 주간 내용을 입력합니다 ② <b>미리보기</b>로 종이 주보 모양을 확인합니다 ③ <b>JSON 내려받기</b>로 파일을 받아 웹주보 <code>data/</code> 폴더에 넣습니다. 다음 주에는 <b>JSON 붙여넣기</b>로 지난 주보를 불러와 바뀐 부분만 고치시면 됩니다.</div>
+
+  <section><h2>1. 이번 주 기본 정보</h2><div class="body">
+    <div class="row">
+      <div><label for="f-week">주일 날짜 (파일 이름)</label><input id="f-week" type="date" data-p="week"></div>
+      <div><label for="f-issue">주차 (예: 제48주)</label><input id="f-issue" type="text" data-p="issue"></div>
+    </div>
+    <div class="row">
+      <div><label for="f-volume">권·호 (예: 제17권 47호)</label><input id="f-volume" type="text" data-p="volume"></div>
+      <div><label for="f-season">절기 (예: 대림절 1)</label><input id="f-season" type="text" data-p="season"></div>
+    </div>
+    <div class="row one"><div><label for="f-motto">표어</label><input id="f-motto" type="text" data-p="motto.text"></div></div>
+    <div class="row">
+      <div><label for="f-sermon">설교 제목</label><input id="f-sermon" type="text" data-p="worship.sermon"></div>
+      <div><label for="f-scripture">성경 본문</label><input id="f-scripture" type="text" data-p="worship.scripture"></div>
+    </div>
+  </div></section>
+
+  <section><h2>2. 예배 순서 · 기도자 · 봉헌자</h2><div class="body">
+    <p class="hint">순서의 제목과 담당을 고칩니다. 기도자·봉헌자·성경봉독은 아래 칸에 적으면 순서표의 해당 줄에 그대로 들어갑니다.</p>
+    <div class="row three">
+      <div><label for="f-pray">예배기도</label><input id="f-pray" type="text" data-p="order.groups.1.items.1.by"></div>
+      <div><label for="f-offer">봉헌</label><input id="f-offer" type="text" data-p="order.groups.2.items.1.by"></div>
+      <div><label for="f-read">성경봉독</label><input id="f-read" type="text" data-p="order.groups.1.items.2.by"></div>
+    </div>
+    <div id="ordForm"></div>
+  </div></section>
+
+  <section><h2>3. 알립니다 (광고)</h2><div class="body">
+    <p class="hint">한 줄에 한 항목씩 적으시면 ①②③ 번호가 붙습니다. <b>굵게**</b> 표시는 <code>**이렇게**</code> 감싸 주세요.</p>
+    <div id="noticeForm"></div>
+    <div class="block">
+      <h3>2026년 표어 · 실천방안</h3>
+      <div class="row"><div><label>표어</label><input type="text" data-p="notices.3.mottoBlock.text"></div>
+        <div><label>성구</label><input type="text" data-p="notices.3.mottoBlock.ref"></div></div>
+      <div class="row one"><div><label>성구 본문</label><input type="text" data-p="notices.3.mottoBlock.verse"></div></div>
+      <div class="row one"><div><label>실천방안 5가지 (한 줄에 하나)</label>
+        <textarea data-p="notices.3.mottoBlock.steps" data-lines="1"></textarea></div></div>
+    </div>
+  </div></section>
+
+  <section><h2>4. 헌금자 명단 (향기로운 예물)</h2><div class="body">
+    <p class="hint">이름은 쉼표로 구분합니다. 예: 박재용, 전자옥, 김성미</p>
+    <div id="giftForm"></div>
+  </div></section>
+
+  <section><h2>5. 지난 주보 불러오기 · JSON</h2><div class="body">
+    <div class="row">
+      <div><label for="f-load">저장된 주보</label><select id="f-load"></select></div>
+      <div><label>&nbsp;</label><button id="btnLoad" style="width:100%;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:3px;font:inherit;font-weight:700;color:var(--deep)">불러오기</button></div>
+    </div>
+    <label for="f-paste">JSON 붙여넣기</label>
+    <textarea id="f-paste" placeholder='{ "week": "2026-12-06", ... }' style="min-height:110px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button id="btnPaste" style="flex:1;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:3px;font:inherit;font-weight:700;color:var(--deep)">붙여넣은 JSON 불러오기</button>
+      <button id="btnCopy" style="flex:1;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:3px;font:inherit;font-weight:700;color:var(--deep)">JSON 복사</button>
+    </div>
+    <p class="hint" style="margin-top:8px">내려받은 파일 이름은 <code>2026-12-06.json</code> 처럼 날짜로 저장하시고, 웹주보의 <code>data/</code> 폴더에 넣으시면 지난 주보 목록에 나타납니다. <code>data/index.json</code>의 주차 목록에도 그 날짜를 한 줄 추가해 주세요.</p>
+  </div></section>
+</main>
+
+<div class="bar">
+  <button id="btnPreview" class="pri">미리보기</button>
+  <button id="btnDownload">JSON 내려받기</button>
+</div>
+<div class="msg" id="msg"></div>
+
+<script src="js/seed.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

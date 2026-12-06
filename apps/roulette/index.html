@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>경품 추첨기</title>
+<meta name="theme-color" content="#03070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2726%27 fill=%27%230b2b36%27 stroke=%27%235ef0ec%27 stroke-width=%273%27/%3E%3Ccircle cx=%2726%27 cy=%2726%27 r=%276%27 fill=%27%23d8fffd%27/%3E%3Ccircle cx=%2739%27 cy=%2738%27 r=%274%27 fill=%27%23ffb04a%27/%3E%3C/svg%3E">
+<meta name="description" content="노회·교회 명단으로 경품을 뽑는 무대용 추첨기">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="경품 추첨기">
+<style>
+:root{
+  --gold:#2fe0e6; --gold-l:#d8fffd; --gold-d:#0f7a84;
+  --ink:#03080d; --text:#eef7fb; --dim:#8fa6b8;
+  --cy:#3fe6e6; --cy-l:#b6fffb; --cy-d:#0b6f7c;
+  --mag:#ff45cf; --amb:#ffb04a; --mnt:#43f0a8; --wht:#e8f4ff;
+  --serif:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',system-ui,sans-serif;
+  --mono:'JetBrains Mono','SFMono-Regular',ui-monospace,'Roboto Mono',monospace;
+  --s:640px;
+  --mw:calc(var(--s)*1.14);
+  --mh:calc(var(--s)*1.00);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#03070c}
+body{
+  font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+  background:#03070c; color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+/* ── 16:9 무대 ──
+   1600×900 설계 좌표를 창 크기에 맞춰 통째로 확대/축소한다.
+   노트북·프로젝터 화면을 레터박스 없이 꽉 채우고, 요소 비율은 언제나 그대로다. */
+#app169{position:fixed;left:50%;top:50%;width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;
+  display:flex;flex-direction:column;overflow:hidden;background:#03070c}
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none}
+.stage-lit{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(46% 34% at 50% -4%, rgba(64,232,226,.13), transparent 72%),
+    radial-gradient(80% 54% at 50% 44%, rgba(28,120,150,.10), transparent 76%),
+    radial-gradient(60% 40% at 50% 104%, rgba(30,90,140,.16), transparent 72%),
+    linear-gradient(180deg,#041019 0%,#030b13 52%,#01060c 100%)}
+.stage-lit::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:
+    linear-gradient(rgba(80,220,232,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(80,220,232,.055) 1px,transparent 1px);
+  background-size:56px 56px,56px 56px;
+  -webkit-mask:radial-gradient(ellipse 62% 52% at 50% 46%,#000 12%,transparent 78%);
+  mask:radial-gradient(ellipse 62% 52% at 50% 46%,#000 12%,transparent 78%)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 86% 78% at 50% 44%, transparent 40%, rgba(1,4,8,.86) 100%)}
+
+/* 머리글은 무대 위에 떠 있는 띠 — 구가 그 아래까지 올라와 화면 높이를 꽉 쓴다 */
+header{position:absolute;left:0;right:0;top:0;height:60px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:6px 20px 2px;pointer-events:none}
+header > *{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%, #0d3440, #061118 62%, #03080d);
+  border:1px solid rgba(86,232,226,.42);
+  box-shadow:0 6px 18px rgba(0,0,0,.6), 0 0 16px rgba(64,226,222,.22), inset 0 1px 0 rgba(180,255,252,.2)}
+.brand-mark svg{width:26px;height:26px;display:block}
+.brand h1{font-family:var(--serif);font-size:32px;font-weight:800;letter-spacing:.02em;line-height:1.06;color:#f2fbfd;
+  white-space:nowrap;text-shadow:0 3px 18px rgba(0,0,0,.75)}
+.brand h1 em{font-style:normal;
+  background:linear-gradient(180deg,#f2fffe,#5ef0ec 52%,#12a6b4);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:10.5px;color:#7f97a8;letter-spacing:.22em;margin-top:3px;font-family:var(--mono)}
+.devtag{margin-left:4px;align-self:center;font-size:10.5px;font-weight:700;color:#7d93a6;
+  letter-spacing:.05em;border:1px solid rgba(86,232,226,.16);border-radius:99px;
+  padding:3px 10px;white-space:nowrap;background:rgba(255,255,255,.025)}
+.tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(86,232,226,.18);color:#d6ecf2;
+  border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:background .16s,border-color .16s,color .16s}
+.iconbtn:hover{background:rgba(86,232,226,.10);border-color:rgba(86,232,226,.4);color:#d8fffd}
+.iconbtn svg{width:14px;height:14px;flex-shrink:0}
+.iconbtn.off{color:#71798a;border-color:rgba(255,255,255,.07)}
+/* 앱 설치 버튼 — 설치할 수 있을 때만 보인다 */
+#btnInstall{display:none}
+#btnInstall.show{display:inline-flex}
+
+main{flex:1;display:flex;min-height:0;position:relative;z-index:1}
+.stage{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  padding:60px 0 70px}
+
+.backdrop{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.backdrop::before{content:"";position:absolute;left:50%;top:-16%;width:124%;height:124%;transform:translateX(-50%);
+  background:radial-gradient(ellipse 44% 50% at 50% 40%, rgba(60,230,230,.12), rgba(40,120,170,.05) 54%, transparent 76%)}
+.beam{position:absolute;left:50%;top:-22%;width:112%;height:96%;transform:translateX(-50%);
+  background:radial-gradient(ellipse 26% 74% at 50% 0%, rgba(120,245,255,.11), transparent 72%);
+  filter:blur(34px)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:26%;
+  background:
+    radial-gradient(ellipse 32% 92% at 50% 22%, rgba(60,220,235,.12), rgba(30,120,170,.03) 54%, transparent 76%),
+    linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.5))}
+
+.machine{position:relative;width:var(--mw);height:var(--mh);flex-shrink:0;z-index:2}
+.machine .helix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#helixBack{z-index:1}
+#helixFront{z-index:6}
+#helixFlow{z-index:7;left:calc(var(--s)*.07);top:0;width:var(--s);height:var(--s)}
+.scene.shake .machine{animation:shake .16s linear infinite}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}
+  50%{transform:translate(1.5px,-1px)}75%{transform:translate(-1px,-1.5px)}}
+
+/* 구 뒤 발광 */
+.halo{position:absolute;left:calc(var(--s)*.57);top:calc(var(--s)*.50);width:calc(var(--s)*1.42);height:calc(var(--s)*1.42);
+  transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle, rgba(45,210,230,.16) 0 30%, rgba(30,140,190,.07) 48%, rgba(30,140,190,0) 70%)}
+
+.globe{position:absolute;left:calc(var(--s)*.07);top:0;
+  width:var(--s);height:var(--s);border-radius:50%;z-index:3}
+.globe-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%, rgba(10,32,44,.30), rgba(5,16,26,.52) 64%, rgba(2,8,14,.70))}
+.globe-clip::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, transparent 62%, rgba(40,190,220,.10) 88%, rgba(70,225,245,.22) 100%)}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.globe-rim{position:absolute;inset:-1px;border-radius:50%;pointer-events:none;z-index:5;
+  border:1.6px solid rgba(150,245,255,.40);
+  box-shadow:0 0 24px rgba(50,210,240,.22)}
+.globe-rim::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 200deg, rgba(255,255,255,0) 0 178deg,
+    rgba(198,255,255,.72) 226deg, rgba(255,255,255,0) 262deg,
+    rgba(140,240,255,.55) 316deg, rgba(255,255,255,0) 352deg);
+  -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 5px));
+  mask:radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 5px))}
+
+/* 추첨 중 스캔라인 */
+.scan{position:absolute;left:0;right:0;top:0;height:14%;z-index:5;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg, rgba(120,255,255,0) 0%, rgba(120,255,255,.10) 62%, rgba(180,255,255,.34) 96%, rgba(120,255,255,0) 100%);
+  mix-blend-mode:screen}
+.scan.on{opacity:1;animation:scanDown 1.05s linear infinite}
+@keyframes scanDown{0%{transform:translateY(-14%)}100%{transform:translateY(100%)}}
+
+/* 위쪽 주입 노즐 */
+.drum{position:absolute;left:calc(var(--s)*.46);top:calc(var(--s)*-.008);
+  width:calc(var(--s)*.22);height:calc(var(--s)*.05);z-index:9;pointer-events:none}
+.drum::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(180deg, #1b3038, #081319 58%, #0a1d24);
+  border:1px solid rgba(110,235,245,.30);
+  box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(190,255,255,.22), 0 0 18px rgba(50,210,230,.20)}
+.drum::after{content:"";position:absolute;left:14%;right:14%;top:66%;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(120,250,255,.75),transparent);
+  box-shadow:0 0 10px rgba(90,240,255,.8)}
+.hole{position:absolute;width:calc(var(--s)*.020);height:calc(var(--s)*.008);border-radius:50%;
+  left:50%;top:50%;margin-left:calc(var(--s)*-.010);margin-top:calc(var(--s)*-.004);z-index:1;
+  background:radial-gradient(ellipse at 50% 34%, #02080c 0 54%, #123039 76%, #2f6d76 100%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.95), 0 1px 0 rgba(180,255,255,.22)}
+.hole.h1{transform:translate(0,calc(var(--s)*.016))}
+.hole.h2{transform:translate(calc(var(--s)*.066),0)}
+.hole.h3{transform:translate(calc(var(--s)*-.066),0)}
+.hole.h4{transform:translate(0,calc(var(--s)*-.014))}
+.hole.lit{background:radial-gradient(ellipse at 50% 34%, #f2ffff 0 42%, #6ff0ff 72%, #0b5f70 100%);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5), 0 0 14px rgba(120,245,255,.95)}
+
+/* 아래 정면 출구 — 발광 링 */
+.exit-ring{position:absolute;left:calc(var(--s)*.57);top:calc(var(--s)*.90);
+  width:calc(var(--s)*.15);height:calc(var(--s)*.15);margin-left:calc(var(--s)*-.075);margin-top:calc(var(--s)*-.075);
+  border-radius:50%;z-index:6;pointer-events:none;opacity:.72;transition:opacity .3s, box-shadow .3s;
+  border:2px solid rgba(140,250,255,.62);
+  background:radial-gradient(circle at 50% 44%, rgba(2,12,18,.86) 0 56%, rgba(20,90,110,.34) 78%, rgba(90,230,250,.10) 100%);
+  box-shadow:0 0 26px rgba(60,225,245,.45), inset 0 0 22px rgba(70,230,250,.35)}
+.exit-ring::after{content:"";position:absolute;inset:-32%;border-radius:50%;
+  border:1px solid rgba(110,245,255,.24);box-shadow:0 0 18px rgba(70,225,245,.22)}
+.exit-ring.live{opacity:1;box-shadow:0 0 44px rgba(80,240,255,.8), inset 0 0 26px rgba(110,245,255,.5)}
+.exit-ring.live::after{animation:ringPulse .9s ease-out infinite}
+@keyframes ringPulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+/* 바닥 크래들 */
+.cradle{position:absolute;left:0;right:0;bottom:0;height:calc(var(--s)*.30);z-index:6;pointer-events:none}
+.cradle svg{width:100%;height:100%;display:block;overflow:visible}
+
+.flight{position:absolute;inset:0;pointer-events:none}
+.flight.back{z-index:2}
+.flight.front{z-index:8}
+
+.hero-glow{position:absolute;left:calc(var(--s)*.57);top:calc(var(--s)*.50);width:0;height:0;
+  z-index:10;pointer-events:none;opacity:0;transition:opacity .4s}
+.hero-glow.on{opacity:1}
+.hero-glow .ray{position:absolute;left:50%;top:50%;width:calc(var(--s)*2.2);height:calc(var(--s)*2.2);
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(120,245,255,.20) 0 4deg, transparent 4deg 14deg,
+    rgba(120,245,255,.14) 14deg 18deg, transparent 18deg 28deg);
+  -webkit-mask:radial-gradient(circle, #000 3%, rgba(0,0,0,.45) 30%, transparent 60%);
+  mask:radial-gradient(circle, #000 3%, rgba(0,0,0,.45) 30%, transparent 60%);
+  animation:spin 24s linear infinite}
+.hero-glow .burst{position:absolute;left:50%;top:50%;width:calc(var(--s)*1.6);height:calc(var(--s)*1.6);
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle, rgba(110,240,255,.24), rgba(60,200,255,.06) 46%, transparent 68%);
+  filter:blur(16px)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-label{position:absolute;left:calc(var(--s)*.57);top:calc(var(--s)*.655);transform:translate(-50%,0) scale(.92);
+  z-index:11;pointer-events:none;opacity:0;text-align:center;width:min(130%,680px);
+  transition:opacity .3s ease, transform .38s cubic-bezier(.2,1.5,.4,1)}
+.hero-label.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.hero-label .hno{margin-top:4px;font-family:var(--mono);font-size:17px;font-weight:800;
+  letter-spacing:.16em;color:#9ff6ff;text-shadow:0 0 16px rgba(90,240,255,.7)}
+.hero-label .cap{display:inline-flex;align-items:center;gap:10px;font-size:13px;
+  font-weight:800;letter-spacing:.42em;color:#a8fffb;text-indent:.42em}
+.hero-label .cap::before,.hero-label .cap::after{content:"";width:22px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(86,232,226,.85))}
+.hero-label .cap::after{background:linear-gradient(90deg,rgba(86,232,226,.85),transparent)}
+.hero-label .nm{margin-top:4px;font-family:var(--serif);font-size:108px;font-weight:800;
+  line-height:1.04;word-break:keep-all;
+  background:linear-gradient(180deg,#ffffff 8%,#b9fff9 54%,#2fd8d8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 12px rgba(0,0,0,.95)) drop-shadow(0 0 26px rgba(80,225,255,.45))}
+/* 당첨 3줄 — 이름(가장 큼) · 노회 · 교회. 빈 값은 줄째로 빠지고 이름 위치는 그대로다 */
+.hero-label .hsub{margin-top:2px;font-family:var(--serif);font-weight:700;color:#cfe9f1;
+  line-height:1.24;letter-spacing:.02em;
+  text-shadow:0 2px 10px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.8)}
+.hero-label .hsub.p1{font-size:34px;color:#def7fc}
+.hero-label .hsub.p2{font-size:29px;color:#bad3de}
+.hero-label .hsub.idle{display:none}
+.hero-label::before{content:"";position:absolute;left:50%;top:56%;width:150%;height:300%;transform:translate(-50%,-50%);
+  z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(3,4,8,.94) 0%, rgba(3,4,8,.72) 42%, rgba(3,4,8,0) 74%);
+  filter:blur(10px)}
+/* 당첨 순간에는 구를 한 단계 죽여 이름을 띄운다 */
+.machine.hero .globe{filter:brightness(.62) saturate(.85)}
+.machine.hero .helix{opacity:.45}
+
+.stage-actions{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:8px 0 9px;z-index:14;
+  background:linear-gradient(180deg, transparent, rgba(2,6,11,.42) 46%, rgba(2,5,10,.88))}
+.action-row{display:flex;align-items:center;gap:12px}
+.draw-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:none;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.10em;
+  padding:10px 44px;border-radius:999px;color:#02181c;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,0) 34%),
+    linear-gradient(180deg,#e9fffe 0%,#8df3f3 30%,#2fd2dc 62%,#0e7f93 100%);
+  box-shadow:0 12px 30px rgba(20,190,215,.30), 0 3px 0 #07525f, inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -6px 14px rgba(4,80,95,.34), 0 0 26px rgba(60,225,245,.28);
+  transition:transform .1s, filter .18s; overflow:hidden; isolation:isolate}
+.draw-btn svg{width:1.1em;height:1.1em}
+.draw-btn::after{content:"";position:absolute;top:-20%;left:-60%;width:36%;height:140%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+  animation:sweep 4.4s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%{left:-60%}58%{left:135%}100%{left:135%}}
+.draw-btn:hover{filter:brightness(1.05)}
+.draw-btn:active{transform:translateY(2px) scale(.99)}
+.draw-btn:disabled{filter:grayscale(.45) brightness(.78);cursor:default;box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.3)}
+.hint{font-size:11.5px;color:#8995ab;letter-spacing:.06em;line-height:1.2}
+.hint b{color:#e6cd96;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet-btn{display:none}
+
+.pool-note{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:12;
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(9,12,18,.72);border:1px solid rgba(86,232,226,.20);border-radius:999px;
+  padding:5px 12px;font-size:11.5px;color:#c9d3e3;letter-spacing:.02em;backdrop-filter:blur(6px)}
+.pool-note b{color:#ffe0a2;font-variant-numeric:tabular-nums}
+.pool-note button{border:none;background:none;color:#7f8b9d;cursor:pointer;font-size:13px;line-height:1;padding:0 2px}
+
+.panel{width:372px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;position:relative;
+  background:linear-gradient(180deg, rgba(19,23,32,.94), rgba(8,10,15,.97));
+  border:1px solid rgba(86,232,226,.16);border-radius:18px;padding:14px 15px 12px;z-index:15;
+  margin:64px 18px 14px 0;align-self:flex-start;max-height:calc(100% - 78px);min-height:250px;overflow:hidden;
+  box-shadow:0 26px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  scrollbar-width:thin}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:rgba(86,232,226,.2);border-radius:3px}
+.panel::before{content:"";position:absolute;left:24px;right:24px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(86,232,226,.5),transparent)}
+.panel-grab{display:none}
+.sec{display:flex;flex-direction:column;gap:7px;min-height:0;flex:0 0 auto}
+.sec.grow{flex:1 1 auto;min-height:170px}
+.panel > .opts,.panel > .prog-card,.panel > .panel-btns,.panel > .mini{flex:0 0 auto}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-head h2{font-size:13.5px;font-weight:800;color:#d3dbe9;letter-spacing:.10em;display:flex;align-items:center;gap:6px}
+.sec-head h2::before{content:"";width:3px;height:12px;border-radius:2px;
+  background:linear-gradient(180deg,#a8fffb,#0f7a84)}
+.count{font-size:12px;font-weight:800;color:#03161a;background:linear-gradient(180deg,#7df6f0,#12b9c4);
+  padding:2px 9px;border-radius:99px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+.count.dim{background:rgba(255,255,255,.08);color:#a9b6cb}
+.toolrow{display:flex;gap:6px}
+.tool{flex:1;border-radius:9px;border:1px solid rgba(86,232,226,.22);background:rgba(86,232,226,.06);
+  color:#f0dfb7;padding:8px 4px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;
+  white-space:nowrap;transition:background .15s}
+.tool:hover{background:rgba(86,232,226,.14)}
+.tool:active{transform:translateY(1px)}
+.searchrow{display:flex;gap:6px;align-items:center}
+.searchrow input{flex:1;min-width:0;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);color:#fff;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none}
+.searchrow input::placeholder{color:#78859c}
+.searchrow input:focus{border-color:rgba(86,232,226,.6)}
+.chk.small{font-size:11.5px;gap:5px;white-space:nowrap}
+.list{position:relative;overflow-y:auto;min-height:110px;flex:1 1 auto;max-height:none;
+  padding-right:2px;scrollbar-width:thin;border:1px solid rgba(255,255,255,.05);border-radius:10px;
+  background:rgba(255,255,255,.015)}
+.list::-webkit-scrollbar{width:6px}
+.list::-webkit-scrollbar-thumb{background:rgba(86,232,226,.2);border-radius:3px}
+.lspacer{width:1px;opacity:0}
+.lrows{position:absolute;left:0;right:0;top:0}
+.item{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;font-size:12.5px;
+  border-bottom:1px solid rgba(255,255,255,.04)}
+.item:hover{background:rgba(86,232,226,.07)}
+.item .bno{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  font-size:9px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.42), inset 0 1px 2px rgba(255,255,255,.55)}
+.item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8edf6}
+.item .sub{font-size:10.5px;color:#8b97aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+.item.out .name{color:#7d8798;text-decoration:line-through}
+.item .ops{display:flex;gap:1px;flex-shrink:0;opacity:.4}
+.item:hover .ops{opacity:1}
+.item .ops button{width:18px;height:18px;border-radius:5px;border:none;background:rgba(255,255,255,.06);
+  color:#a4b2c9;font-size:9px;cursor:pointer;font-family:inherit;display:grid;place-items:center;line-height:1}
+.item .ops button:hover{background:rgba(255,255,255,.18);color:#fff}
+.item .ops button.del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
+.empty{padding:16px 8px;text-align:center;font-size:12px;color:#7c8798;line-height:1.7}
+.opts{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.065);border-radius:10px;padding:8px 10px}
+.rules{font-size:11px;color:#8f9bb0;letter-spacing:.02em}
+.rules b{color:#e6cd96}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c6d0e0;cursor:pointer;user-select:none}
+.chk input{appearance:none;width:15px;height:15px;border-radius:5px;border:1px solid rgba(255,255,255,.26);
+  background:rgba(255,255,255,.05);cursor:pointer;position:relative;flex-shrink:0}
+.chk input:checked{background:linear-gradient(180deg,#7df6f0,#12b9c4);border-color:rgba(86,232,226,.9)}
+.chk input:checked::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;
+  border:solid #03161a;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.sel{display:flex;align-items:center;gap:5px;font-size:12px;color:#c6d0e0}
+.sel select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;
+  border-radius:7px;padding:3px 2px 3px 6px;font-size:12px;font-family:inherit;font-weight:700;cursor:pointer;outline:none}
+.prog-card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid rgba(255,255,255,.065);border-radius:12px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:7px}
+.prog-top{display:flex;align-items:baseline;justify-content:space-between;font-size:11px;color:#8d99ad;letter-spacing:.12em}
+.prog-top b{font-family:var(--serif);font-size:24px;font-weight:700;color:#a8fffb;line-height:1;font-variant-numeric:tabular-nums}
+.prog-top em{font-style:normal;font-size:11px;color:#8d99ad;margin-left:3px;letter-spacing:0}
+.prog-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#7df6f0,#12b9c4);transition:width .45s cubic-bezier(.2,.9,.3,1);
+  box-shadow:0 0 10px rgba(86,232,226,.5)}
+.prog-sub{display:flex;justify-content:space-between;font-size:11px;color:#7f8b9e}
+.prog-sub b{color:#dfe6f2;font-weight:800;font-variant-numeric:tabular-nums}
+.won-sec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.whead{display:flex;align-items:center;gap:9px;padding:0 2px 9px;
+  border-bottom:1px solid rgba(86,232,226,.16);margin-bottom:2px;flex-shrink:0}
+.whead h2{font-size:30px;font-weight:800;letter-spacing:.01em;color:#eefcff;line-height:1;
+  display:flex;align-items:center;gap:10px}
+.whead h2::before{content:"";width:4px;height:26px;border-radius:2px;
+  background:linear-gradient(180deg,#a8fffb,#0f7a84);box-shadow:0 0 12px rgba(86,232,226,.5)}
+.wdot{font-size:22px;color:#4d6a7c;font-weight:800;line-height:1}
+.wcount{font-size:26px;font-weight:900;color:#7df6f0;line-height:1;font-variant-numeric:tabular-nums}
+.won-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;flex:1 1 auto;padding-right:2px}
+.won-list::-webkit-scrollbar{width:6px}
+.won-list::-webkit-scrollbar-thumb{background:rgba(86,232,226,.2);border-radius:3px}
+.wtag{display:flex;align-items:flex-start;gap:9px;background:linear-gradient(180deg,rgba(86,232,226,.15),rgba(86,232,226,.045));
+  border:1px solid rgba(86,232,226,.30);color:#c9fffb;border-radius:10px;padding:7px 10px;font-size:12px;
+  animation:tagin .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tagin{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.wtag i{font-style:normal;font-size:10.5px;font-weight:900;color:#03161a;background:linear-gradient(180deg,#7df6f0,#12b9c4);
+  width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-top:2px}
+.wtag .wt{flex:1;min-width:0;display:flex;flex-direction:column}
+.wtag .wt b{font-size:20px;font-weight:800;color:#f2ffff;line-height:1.26;letter-spacing:.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wtag .wt span{font-size:12px;color:#9dc4d2;line-height:1.32;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wtag .wt span.hide{display:none}
+.wtag em{font-style:normal;font-size:10px;color:#b39a72;font-variant-numeric:tabular-nums;flex-shrink:0;margin-top:2px}
+.panel-btns{display:flex;gap:7px}
+.mini{flex:1;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
+  color:#ccd6e6;padding:9px 4px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;
+  white-space:nowrap;transition:background .15s,color .15s}
+.mini:hover{background:rgba(255,255,255,.10);color:#fff}
+.mini.wide{width:100%;flex:none;padding:8px 4px}
+.mini.danger{color:#f0a6ac;border-color:rgba(200,80,90,.26)}
+.mini.danger:hover{background:rgba(200,60,70,.2)}
+
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;
+  background:
+    radial-gradient(56% 52% at 50% 42%, rgba(38,50,84,.5), transparent 70%),
+    radial-gradient(100% 100% at 50% 50%, rgba(6,8,14,.92), rgba(2,3,6,.98))}
+.overlay.show{display:flex;animation:fadein .28s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.overlay::before{content:"";position:absolute;left:50%;top:0;width:1200px;height:1100px;transform:translate(-50%,-52%);
+  background:radial-gradient(circle, rgba(70,225,250,.14), transparent 62%);pointer-events:none;filter:blur(12px)}
+.win-card{position:relative;text-align:center;animation:pop .55s cubic-bezier(.2,1.35,.4,1);
+  padding:32px 52px 28px;min-width:520px;max-width:min(92vw,760px);border-radius:22px;
+  background:linear-gradient(180deg, rgba(24,28,38,.88), rgba(9,11,16,.95));
+  border:1px solid rgba(86,232,226,.28);
+  box-shadow:0 40px 90px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.09), 0 0 90px rgba(60,220,245,.10)}
+.win-card::before,.win-card::after{content:"";position:absolute;width:46px;height:46px;pointer-events:none;
+  border:1px solid rgba(86,232,226,.5)}
+.win-card::before{left:12px;top:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.win-card::after{right:12px;bottom:12px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+@keyframes pop{0%{transform:scale(.72);opacity:0}70%{transform:scale(1.03)}100%{transform:scale(1)}}
+.win-ball-wrap{position:relative;display:flex;justify-content:center;margin-bottom:16px}
+.win-ball-wrap::before{content:"";position:absolute;left:50%;top:50%;width:250%;height:250%;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle, rgba(90,235,255,.30), transparent 60%);
+  filter:blur(10px);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.95)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.win-ball{--d:136px;position:relative;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.win-cap{display:inline-flex;align-items:center;gap:12px;font-size:14px;font-weight:800;
+  letter-spacing:.5em;color:#a8fffb;text-indent:.5em;margin-bottom:6px}
+.win-cap::before,.win-cap::after{content:"";width:34px;height:1px;background:rgba(86,232,226,.7)}
+.win-name{font-family:var(--serif);font-size:116px;font-weight:700;line-height:1.06;word-break:keep-all;
+  background:linear-gradient(180deg,#ffffff 10%,#b9fff9 56%,#2fd8d8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 20px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(230,180,90,.3))}
+/* 당첨 카드 3줄 — 이름 아래 노회 · 교회 */
+.win-subs{margin-top:6px;display:flex;flex-direction:column;gap:1px}
+.win-subs span{font-family:var(--serif);font-weight:700;letter-spacing:.02em;
+  text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.win-subs span.p1{font-size:44px;color:#def7fc}
+.win-subs span.p2{font-size:38px;color:#aecad7}
+.win-subs span.hide{display:none}
+.win-prog{margin-top:12px;font-size:12.5px;color:#9fb6c6;letter-spacing:.14em;min-height:16px}
+.win-no{display:block;margin-top:6px;font-family:var(--mono);font-size:19px;font-weight:800;
+  letter-spacing:.18em;color:#8ff6ff;text-shadow:0 0 18px rgba(80,240,255,.6)}
+.win-actions{margin-top:24px;display:flex;gap:10px;justify-content:center}
+.win-actions .btn-main{border:none;border-radius:14px;padding:14px 46px;font-size:15.5px;font-weight:800;font-family:inherit;
+  cursor:pointer;color:#03161a;letter-spacing:.06em;
+  background:linear-gradient(180deg,#e9fffe,#8df3f3 55%,#2fd2dc);
+  box-shadow:0 10px 26px rgba(20,190,215,.28), inset 0 1px 0 rgba(255,255,255,.85), 0 3px 0 #07525f}
+.win-actions .btn-main:active{transform:translateY(1px)}
+canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
+
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:75;
+  background:rgba(3,4,8,.8);backdrop-filter:blur(4px);padding:20px}
+.modal.show{display:flex}
+.modal .box{background:linear-gradient(180deg,#141922,#090b10);border:1px solid rgba(86,232,226,.22);
+  border-radius:18px;padding:22px;width:min(94vw,560px);max-height:88vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:13px;
+  box-shadow:0 30px 70px rgba(0,0,0,.8);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+.modal .box.wide{width:min(94vw,680px)}
+.modal h3{font-family:var(--serif);font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px}
+.modal h3::before{content:"";width:3px;height:17px;border-radius:2px;background:linear-gradient(180deg,#a8fffb,#0f7a84)}
+.modal p,.modal li{font-size:13px;color:#b9c4d6;line-height:1.7}
+.modal ul,.modal ol{padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.modal b{color:#a8fffb;font-weight:700}
+.modal textarea{width:100%;height:170px;border-radius:10px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);color:#fff;padding:10px;font-size:13px;font-family:inherit;resize:vertical;outline:none}
+.modal textarea:focus{border-color:rgba(86,232,226,.6)}
+.modal select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff;
+  border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit}
+.modal .btnrow{display:flex;gap:9px;justify-content:flex-end;margin-top:2px}
+.modal button{border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:800;
+  font-family:inherit;cursor:pointer}
+.m-cancel{background:rgba(255,255,255,.08);color:#dfe6f2;border:1px solid rgba(255,255,255,.14)!important}
+.m-ok{background:linear-gradient(180deg,#b6fffb,#12b9c4);color:#03161a}
+.m-tbl{width:100%;border-collapse:collapse;font-size:11.5px;color:#c3cddd}
+.m-tbl th,.m-tbl td{border-bottom:1px solid rgba(255,255,255,.07);padding:4px 6px;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.m-tbl th{color:#8f9bb0;font-weight:600}
+.maprow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c3cddd}
+.maprow label{width:62px;flex-shrink:0;color:#8f9bb0}
+.maprow select{flex:1}
+.note{font-size:11.5px;color:#8f9bb0;line-height:1.6}
+.errlist{max-height:140px;overflow:auto;font-size:11.5px;color:#f0b3b8;background:rgba(200,60,70,.08);
+  border:1px solid rgba(200,80,90,.2);border-radius:8px;padding:8px 10px;white-space:pre-line}
+.dupwarn{font-size:13px;font-weight:800;line-height:1.62;color:#ffe2b0;background:rgba(255,168,58,.12);
+  border:1px solid rgba(255,168,58,.46);border-radius:10px;padding:11px 13px;margin:0;word-break:keep-all}
+
+.busy{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:85;min-width:300px;
+  display:none;flex-direction:column;gap:9px;padding:14px 18px;border-radius:14px;
+  background:rgba(5,14,22,.97);border:1px solid rgba(86,232,226,.36);color:#d9fbff;
+  font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:0 18px 46px rgba(0,0,0,.7), 0 0 30px rgba(50,220,245,.14)}
+.busy.on{display:flex}
+.busy i{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.busy i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#7df6f0,#12b9c4);
+  box-shadow:0 0 10px rgba(80,240,255,.7);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:80;
+  background:rgba(14,17,24,.97);border:1px solid rgba(86,232,226,.32);color:#c9fffb;
+  padding:12px 22px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .25s, transform .25s;box-shadow:0 16px 36px rgba(0,0,0,.6);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.ball{position:absolute;left:50%;top:50%;
+  width:var(--d);height:var(--d);margin-left:calc(var(--d) / -2);margin-top:calc(var(--d) / -2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:50%;will-change:transform;
+  background:
+    radial-gradient(circle at 33% 25%, #fff 0 2.5%, var(--c1) 11%, var(--c2) 50%, var(--c3) 96%);
+  box-shadow:
+    inset 0 calc(var(--d)*-.05) calc(var(--d)*.11) rgba(0,0,0,.45),
+    inset 0 calc(var(--d)*.025) calc(var(--d)*.06) rgba(255,255,255,.28);
+  overflow:hidden}
+.ball::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(0,0,0,.16) 82%, rgba(0,0,0,.38) 97%),
+    radial-gradient(circle at 78% 84%, rgba(200,255,255,.30), transparent 24%)}
+.ball .bl-glint{position:absolute;left:21%;top:13%;width:19%;height:12%;border-radius:50%;transform:rotate(-24deg);
+  background:radial-gradient(ellipse at 42% 42%, rgba(255,255,255,.92), rgba(255,255,255,0) 74%);pointer-events:none}
+.ball .bl-spec{position:absolute;left:64%;top:34%;width:8%;height:6%;border-radius:50%;
+  background:rgba(255,255,255,.8);filter:blur(.4px);opacity:.7}
+.ball .bl-num{position:absolute;top:3.5%;left:50%;transform:translateX(-50%);font-family:var(--mono);font-weight:800;
+  letter-spacing:.02em;line-height:1;font-size:calc(var(--d)*0.20);color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.75)}
+.ball.no-num .bl-name{margin-top:0}
+.ball .bl-name{font-weight:900;color:#fff;line-height:1.02;text-align:center;word-break:keep-all;
+  font-size:calc(var(--d)*var(--nf,.30));max-width:calc(var(--d)*0.80);
+  margin-top:calc(var(--d)*0.10);padding:0 calc(var(--d)*0.03);
+  text-shadow:0 1px 2px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.8), 0 0 6px rgba(0,0,0,.5);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.win-ball{position:relative;left:auto;top:auto;margin:0}
+.fball{box-shadow:0 calc(var(--d)*.16) calc(var(--d)*.4) rgba(0,0,0,.6),
+  inset 0 calc(var(--d)*-.05) calc(var(--d)*.11) rgba(0,0,0,.45),
+  inset 0 calc(var(--d)*.025) calc(var(--d)*.06) rgba(255,255,255,.28)}
+.fball::before{content:"";position:absolute;inset:-10%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle, rgba(90,235,255,.26), transparent 62%);filter:blur(4px)}
+
+/* ── 관리자 ── */
+.admin{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(58% 58% at 50% 36%, rgba(18,28,40,.94), rgba(2,4,8,.975))}
+.admin.show{display:flex;animation:fadein .2s ease}
+.admin-card{width:1210px;max-width:calc(100% - 44px);height:806px;max-height:calc(100% - 32px);
+  display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#141a24,#080b11);border:1px solid rgba(86,232,226,.24);
+  box-shadow:0 40px 100px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06)}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:13px 20px;border-bottom:1px solid rgba(86,232,226,.16);flex-shrink:0}
+.admin-head .ah-t{display:flex;align-items:center;gap:12px;min-width:0}
+.admin-head h2{font-size:21px;font-weight:800;color:#eafcff;letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;white-space:nowrap}
+.admin-head h2::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,#a8fffb,#0f7a84)}
+.admin-head .note{font-size:11px;color:#7d93a6;letter-spacing:.02em}
+
+/* 숨은 배수 패널을 여는 5회 탭 — 제목 글자만 겨냥하지 않도록 제목·개발자 표시 묶음 전체를 받는다.
+   패딩만큼 음수 마진을 주어 겉모양과 자리는 그대로 두고, 손가락이 닿는 면적만 넓힌다. */
+.admin-head .ah-t:first-child{padding:9px 12px;margin:-9px -12px;border-radius:12px;cursor:default;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.admin-head #adTitleTap{cursor:default;-webkit-user-select:none;user-select:none}
+.admin-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:13px 18px 16px;min-height:0}
+.ad-col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.ad-sec{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:11px 13px;
+  background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px;min-height:0}
+.ad-sec h3{font-size:12px;font-weight:800;color:#a8fffb;letter-spacing:.12em;display:flex;align-items:center;gap:7px}
+.ad-sec h3::before{content:"";width:3px;height:11px;border-radius:2px;background:linear-gradient(180deg,#a8fffb,#0f7a84)}
+.ad-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad-field label{font-size:10.5px;color:#8fa6b8;letter-spacing:.06em}
+.ad-in{width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);
+  color:#fff;padding:7px 9px;font-size:12.5px;font-family:inherit;outline:none}
+.ad-in:focus{border-color:rgba(86,232,226,.6);background:rgba(86,232,226,.07)}
+.ad-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ad-btns{display:flex;gap:7px;flex-wrap:wrap}
+.ad-btn{border-radius:9px;border:1px solid rgba(86,232,226,.26);background:rgba(86,232,226,.07);
+  color:#d9fffd;padding:8px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+.ad-btn:hover{background:rgba(86,232,226,.16)}
+.ad-btn.primary{background:linear-gradient(180deg,#e9fffe,#8df3f3 55%,#2fd2dc);color:#03161a;border:none}
+.ad-btn.primary:hover{filter:brightness(1.04)}
+.ad-help{font-size:10.5px;color:#7a8ea1;line-height:1.5}
+.ad-stats{font-size:11.5px;color:#8fa6b8;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.ad-stats b{color:#a8fffb;font-weight:800;font-variant-numeric:tabular-nums}
+.ad-rows{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.ad-rows::-webkit-scrollbar{width:6px}
+.ad-rows::-webkit-scrollbar-thumb{background:rgba(86,232,226,.2);border-radius:3px}
+.ad-row{display:grid;grid-template-columns:24px 1.06fr 1fr 1fr 24px;gap:5px;align-items:center}
+.ad-row .n{font-size:10px;color:#6f8496;text-align:right;font-variant-numeric:tabular-nums}
+.ad-row .ad-in{padding:6px 8px;font-size:12px}
+.ad-del{border:none;background:rgba(255,255,255,.06);color:#a4b2c9;border-radius:6px;cursor:pointer;
+  font-size:11px;height:26px;font-family:inherit}
+.ad-del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
+.cdot{color:#5d7286;font-weight:700}
+
+/* ── 숨은 배수 패널 (관리자 제목을 연속 5번 누르면 열린다) ── */
+.mulpanel{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  background:rgba(2,4,8,.74)}
+.mulpanel.show{display:flex}
+.mul-card{width:560px;max-width:calc(100% - 36px);max-height:calc(100% - 60px);display:flex;flex-direction:column;gap:9px;
+  padding:14px 16px 16px;border-radius:14px;background:linear-gradient(180deg,#141a24,#080b11);
+  border:1px solid rgba(255,176,74,.30);box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.mul-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mul-head h3{font-size:13px;font-weight:800;color:#ffe3b8;letter-spacing:.12em}
+.mul-rows{flex:1 1 auto;min-height:80px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.mul-rows::-webkit-scrollbar{width:6px}
+.mul-rows::-webkit-scrollbar-thumb{background:rgba(255,176,74,.25);border-radius:3px}
+.mul-row{display:grid;grid-template-columns:1fr 76px;gap:8px;align-items:center;cursor:default}
+.mul-row .nm{font-size:12.5px;color:#e8edf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mul-row .nm .sub{font-size:10.5px;color:#7d93a6;margin-left:6px}
+.mul-row input{width:100%;text-align:center;font-variant-numeric:tabular-nums;border-radius:7px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:6px 4px;
+  font-size:12.5px;font-family:inherit;outline:none}
+.mul-row input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.mul-row input.zero{color:#93a3b6}
+.mul-rules{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding-right:2px}
+.mul-sub{font-size:10px;letter-spacing:.1em;color:#7d93a6;display:flex;align-items:center;gap:6px}
+.rule-row{display:grid;grid-template-columns:1fr 1fr 52px 46px 24px;gap:5px;align-items:center}
+.rule-on{border:1px solid rgba(86,232,226,.3);background:rgba(86,232,226,.1);color:#a9fbdd;
+  border-radius:6px;cursor:pointer;font-size:10px;font-weight:700;height:26px;font-family:inherit;padding:0}
+.rule-on.off{border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#7d93a6}
+.ad-btn.danger{border-color:rgba(255,120,130,.38);background:rgba(200,60,70,.14);color:#ffd9dc}
+.ad-btn.danger:hover{background:rgba(200,60,70,.24)}
+.rule-row input{width:100%;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:#fff;padding:6px 7px;font-size:12px;font-family:inherit;outline:none}
+.rule-row input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.rule-row input.rw{text-align:center;font-variant-numeric:tabular-nums}
+.rule-del{border:none;background:rgba(255,255,255,.06);color:#a4b2c9;border-radius:6px;cursor:pointer;
+  font-size:11px;height:26px;font-family:inherit}
+.rule-del:hover{background:rgba(200,60,70,.35);color:#ffd9dc}
+.mul-start{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8fa6b8}
+.mul-start input{width:58px;text-align:center;border-radius:7px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);color:#fff;padding:6px 4px;font-size:12.5px;font-family:inherit;outline:none}
+.mul-start input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+.mul-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
+  border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
+.mul-foot .ad-btn{align-self:flex-end;min-width:118px}
+.mul-foot .ad-help{font-size:10.5px;line-height:1.55}
+.pwpanel{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:rgba(2,4,8,.78)}
+.pwpanel.show{display:flex}
+.pw-card{width:320px;max-width:calc(100% - 36px);display:flex;flex-direction:column;gap:10px;
+  padding:16px 18px 18px;border-radius:14px;background:linear-gradient(180deg,#141a24,#080b11);
+  border:1px solid rgba(86,232,226,.28);box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.pw-card h3{font-size:13px;font-weight:800;color:#a8fffb;letter-spacing:.1em}
+.pw-card input{width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  color:#fff;padding:9px 11px;font-size:15px;letter-spacing:.28em;font-family:inherit;outline:none;text-align:center}
+.pw-card input:focus{border-color:rgba(86,232,226,.6);background:rgba(86,232,226,.08)}
+.pw-msg{font-size:11px;color:#ffb3b8;min-height:14px;letter-spacing:.02em}
+.pw-card .ad-btns{justify-content:flex-end}
+.mul-pw{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8fa6b8}
+.mul-pw input{flex:1;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:#fff;padding:6px 9px;font-size:12.5px;letter-spacing:.2em;font-family:inherit;outline:none}
+.mul-pw input:focus{border-color:rgba(255,176,74,.7);background:rgba(255,176,74,.10)}
+@media (max-width:560px){.mul-foot .ad-btn{align-self:stretch}}
+
+/* ── 오프라인 실행 배지 · 단일 HTML 파일 저장 ── */
+.netbadge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;
+  font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  color:#a9fbdd;background:rgba(67,240,168,.10);border:1px solid rgba(67,240,168,.34)}
+.netbadge[hidden]{display:none}
+.netbadge i{width:6px;height:6px;border-radius:50%;background:#43f0a8;flex-shrink:0;
+  box-shadow:0 0 8px rgba(67,240,168,.9)}
+#btnOffline{border-color:rgba(255,176,74,.30);color:#ffe3b8}
+#btnOffline:hover{background:rgba(255,176,74,.12);border-color:rgba(255,176,74,.55);color:#fff3dc}
+
+@media (max-width:1240px){
+  #btnOffline .lbl{display:none}
+  #btnOffline{padding:8px 10px}
+}
+@media (max-width:940px){
+  .brand-sub{display:none}
+  .iconbtn{padding:7px 10px;font-size:12px}
+  .panel{width:300px}
+}
+@media (max-width:860px){
+  header{padding:8px 12px 3px}
+  .brand-mark{width:34px;height:34px}
+  .brand h1{font-size:19px}
+  .scene{padding-bottom:80px}
+  .stage-actions{padding:12px 0 14px;gap:6px}
+  .hint{font-size:11px}
+  .pool-note{top:4px;font-size:10.5px;padding:4px 10px}
+  .sheet-btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+    border:1px solid rgba(86,232,226,.28);background:rgba(255,255,255,.06);color:#e8edf6;
+    padding:11px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}
+  .sheet-btn .cnt{font-size:10.5px;font-weight:900;color:#03161a;background:linear-gradient(180deg,#7df6f0,#12b9c4);
+    border-radius:99px;padding:1px 7px}
+  .panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:82vh;max-height:82vh;border-left:none;
+    border-top:1px solid rgba(86,232,226,.22);border-radius:20px 20px 0 0;padding:6px 15px 18px;
+    transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);z-index:40;
+    box-shadow:0 -24px 50px rgba(0,0,0,.7);margin:0;overflow-y:auto;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .panel.open{transform:translateY(0)}
+  .list{max-height:none;flex:1 1 auto;min-height:120px}
+  .sec.grow{flex:1 1 auto;min-height:0}
+  .panel-grab{display:flex;justify-content:center;padding:4px 0 8px;cursor:pointer}
+  .panel-grab span{width:46px;height:5px;border-radius:99px;background:rgba(86,232,226,.35)}
+  .sheet-backdrop{position:fixed;inset:0;background:rgba(3,4,8,.6);z-index:35;display:none;backdrop-filter:blur(2px)}
+  .sheet-backdrop.on{display:block}
+  .won-list{max-height:96px}
+  .win-ball{--d:106px}
+  .win-card{padding:24px 20px 22px}
+}
+/* 좁은 화면 — 오버레이가 무대 밖에 있어 화면을 그대로 쓸 수 있다.
+   관리자 화면은 화면을 가득 채우고 두 단을 한 단으로 쌓아 스크롤한다. */
+@media (max-width:860px){
+  .admin-card{width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;border:none}
+  .admin-head{padding:9px 12px 10px;flex-wrap:wrap;gap:8px 12px;align-items:flex-start}
+  .admin-head .note{display:none}
+  .admin-head #adClose{margin-left:auto}
+  .admin-head .ah-t:first-child{padding:6px 8px;margin:-6px -8px}
+  .admin-body{display:block;padding:10px 12px 20px;overflow-y:auto}
+  .ad-col{display:block}
+  .ad-col>.ad-sec{margin-bottom:10px}
+  .ad-rows{min-height:150px;max-height:44vh}
+  .mul-pw{flex-wrap:wrap}
+  .mul-pw .ad-btn{white-space:nowrap}
+  .modal .box{width:calc(100% - 28px)}
+}
+
+@media (max-height:820px) and (min-width:861px){
+  /* 세로가 짧은 창 — 관리자 카드(설계 806px)의 내용을 줄여 자르지 않고 통째로 스크롤한다 */
+  .admin-body{overflow-y:auto}
+  .ad-sec{flex:0 0 auto}
+  .ad-rows{flex:0 0 auto;min-height:110px;max-height:32vh}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .draw-btn::after,.hero-glow .ray{animation:none}
+}
+</style>
+<!--PRIZE_STATE-->
+</head>
+<body>
+
+<!-- 화면 전체를 덮는 오버레이 — 16:9 무대(#app169)의 축소 배율을 받지 않도록 무대 밖에 둔다.
+     휴대폰처럼 작은 화면에서도 관리자 화면·안내창이 실제 크기로 보인다. -->
+<div class="modal" id="modal">
+  <div class="box" id="mBox">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="btnrow" id="mRow">
+      <button class="m-cancel" id="mCancel">취소</button>
+      <button class="m-ok" id="mOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin" id="admin">
+  <div class="admin-card">
+    <div class="admin-head">
+      <div class="ah-t">
+        <h2 id="adTitleTap">관리자</h2>
+        <span class="devtag">앱 개발자 박재용</span>
+      </div>
+      <div class="ah-t">
+        <span class="note">바꾼 내용은 이 브라우저에 저장됩니다 · 번호는 순서대로 자동 재정렬됩니다</span>
+        <button class="iconbtn" id="adClose">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="ad-col">
+        <section class="ad-sec">
+          <h3>무대 제목</h3>
+          <div class="ad-field"><label>맨 위 큰 제목 (기본값 경품 추첨기)</label><input class="ad-in" id="adTitle" maxlength="34" placeholder="경품 추첨기"></div>
+          <div class="ad-btns">
+            <button class="ad-btn primary" id="adSaveTitle">제목 저장</button>
+            <button class="ad-btn" id="adTitleReset">기본값으로</button>
+          </div>
+          <p class="ad-help">무대 맨 위 큰 제목만 바뀝니다. 그 아래 작은 줄은 고정 문구입니다.</p>
+        </section>
+        <section class="ad-sec">
+          <h3>참가자 한 명 추가</h3>
+          <div class="ad-two">
+            <div class="ad-field"><label>이름 *</label><input class="ad-in" id="adName" placeholder="홍길동"></div>
+            <div class="ad-field"><label>노회</label><input class="ad-in" id="adPresby" placeholder="서울강동노회"></div>
+          </div>
+          <div class="ad-two">
+            <div class="ad-field"><label>교회</label><input class="ad-in" id="adChurch" placeholder="예시교회"></div>
+            <div class="ad-field"><label>직분</label><input class="ad-in" id="adRole" placeholder="목사"></div>
+          </div>
+          <div class="ad-two">
+            <div class="ad-field"><label>휴대전화</label><input class="ad-in" id="adPhone" placeholder="010-0000-0000"></div>
+            <div class="ad-field"><label>&nbsp;</label><div class="ad-btns"><button class="ad-btn primary" id="adAdd">명단에 추가</button></div></div>
+          </div>
+          <p class="ad-help">붙여넣기는 한 줄에 한 사람 — 이름 [탭] 노회 [탭] 교회 순서입니다. 빈 칸은 비워 두어도 됩니다. 같은 사람은 두 번 등록되지 않습니다.</p>
+        </section>
+        <section class="ad-sec">
+          <h3>운영</h3>
+          <div class="ad-two">
+            <div class="ad-field"><label>한 번에 뽑을 인원</label>
+              <select class="ad-in" id="numCount">
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+                <option>20</option><option>30</option><option>50</option>
+              </select>
+            </div>
+            <div class="ad-field"><label>현황</label>
+              <div class="ad-stats">참가자 <b id="adStatTotal">0</b> · 당첨 <b id="adStatDone">0</b> · 남은 <b id="adStatLeft">0</b></div>
+            </div>
+          </div>
+          <div class="ad-btns">
+            <button class="ad-btn" id="btnUndo">↩ 마지막 취소</button>
+            <button class="ad-btn" id="btnReset">당첨 초기화</button>
+            <button class="ad-btn" id="btnExport">당첨자 CSV</button>
+            <button class="ad-btn" id="btnClear">명단 전체 삭제</button>
+          </div>
+          <p class="ad-help">무대 화면에는 당첨자 이름만 나옵니다. 명단·설정은 이 관리자 화면에서 다룹니다.</p>
+        </section>
+      </div>
+      <div class="ad-col">
+        <section class="ad-sec" style="flex:1;min-height:0">
+          <h3>명단 편집 <span class="count dim" id="adCnt" style="margin-left:auto">0</span></h3>
+          <div class="ad-btns">
+            <button class="ad-btn primary" id="btnPaste">붙여넣기</button>
+            <button class="ad-btn" id="btnExcel">엑셀 · CSV 올리기</button>
+            <button class="ad-btn" id="btnTpl">양식 내려받기</button>
+          </div>
+          <input class="ad-in" id="adSearch" placeholder="이름 · 노회 · 교회로 찾기">
+          <div class="ad-rows" id="adRows"></div>
+          <p class="ad-help" id="adHint">칸을 고치면 바로 저장됩니다.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="pwpanel" id="pwPanel" role="dialog" aria-label="비밀번호">
+    <div class="pw-card">
+      <h3>비밀번호</h3>
+      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="비밀번호">
+      <div class="pw-msg" id="pwMsg"></div>
+      <div class="ad-btns"><button class="ad-btn" id="pwCancel">취소</button><button class="ad-btn primary" id="pwOk">확인</button></div>
+    </div>
+  </div>
+  <div class="mulpanel" id="mulPanel" role="dialog" aria-label="배수">
+    <div class="mul-card">
+      <div class="mul-head">
+        <h3>배수</h3>
+        <button class="iconbtn" id="mulClose">닫기 ✕</button>
+      </div>
+      <input class="ad-in" id="mulSearch" placeholder="이름으로 찾기">
+      <div class="mul-pw">
+        <span>비밀번호 바꾸기</span>
+        <input id="mulPw" type="password" autocomplete="off" maxlength="12" placeholder="새 비밀번호">
+        <button class="ad-btn" id="mulPwSave">바꾸기</button>
+      </div>
+      <div class="mul-start">
+        <span>배수 적용 시작</span>
+        <input id="mulStart" type="text" inputmode="numeric" autocomplete="off" value="3">
+        <span class="ad-help" id="mulCount"></span>
+      </div>
+      <div class="mul-sub">규칙 · 이름에 걸리는 사람 전부</div>
+      <div class="mul-rules" id="mulRules"></div>
+      <div class="ad-btns"><button class="ad-btn" id="mulAddRule">규칙 추가</button>
+        <button class="ad-btn" id="mulAllOff">모두 끄기</button>
+        <button class="ad-btn" id="mulStartReset">적용 시작 10로</button>
+        <button class="ad-btn danger" id="mulResetAll">전체 초기화</button></div>
+      <div class="mul-rows" id="mulRows"></div>
+      <div class="mul-foot">
+        <span class="ad-help">1이면 보통 · 10이면 10배 자주 뽑힙니다 · 0이면 뽑히지 않습니다<br>10이면 판에서 10번 돌린 뒤 11번째부터 적용 · 새 판은 추첨 초기화로 시작합니다</span>
+        <button class="ad-btn primary" id="mulSave">저장 후 닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="busy" id="busy"><span id="busyTxt">처리 중…</span><i><b id="busyBar"></b></i></div>
+<div class="toast" id="toast"></div>
+
+
+<div id="app169">
+
+<canvas id="ambient"></canvas>
+<div class="stage-lit"></div>
+<div class="vignette"></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="10" stroke="#2fe0e6" stroke-width="0.9" opacity=".45"/>
+        <path d="M16 5.4l1.5 3.4 3.7.5-2.7 2.6.7 3.7-3.2-1.8-3.2 1.8.7-3.7-2.7-2.6 3.7-.5L16 5.4z" fill="#f0cd8b" opacity=".95"/>
+        <path d="M7.2 22.4c1.6 2 3.9 3.3 6.5 3.6M24.8 22.4c-1.6 2-3.9 3.3-6.5 3.6" stroke="#2fe0e6" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1 id="appTitle"><em>경품 추첨기</em></h1>
+      <div class="brand-sub" id="appSub">공기 혼합식 · 드럼 회전 추첨</div>
+    </div>
+    <span class="devtag">앱 개발자 박재용</span>
+  </div>
+  <div class="tools">
+    <span class="netbadge" id="netBadge" hidden><i></i><span id="netBadgeTxt">오프라인 실행</span></span>
+    <button class="iconbtn" id="btnOffline" title="인터넷 없는 컴퓨터에서 열 수 있는 단일 HTML 파일로 저장합니다">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v9.6"/><path d="M8.4 9.8 12 13.4l3.6-3.6"/><rect x="4.2" y="16.6" width="15.6" height="3.8" rx="1.3"/></svg>
+      <span class="lbl">오프라인 저장</span>
+    </button>
+    <button class="iconbtn" id="btnSound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="w1" d="M15.5 8.5a5 5 0 010 7"/><path class="w2" d="M18.5 5.8a9 9 0 010 12.4"/></svg>
+      <span id="soundTxt">소리 켬</span>
+    </button>
+    <button class="iconbtn" id="btnAdmin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 008.4 19.4a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 8.4a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010 3.05V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.51 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg>
+      관리자
+    </button>
+    <button class="iconbtn" id="btnHelp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 114 2c-.9.7-1.6 1.2-1.6 2.3"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>
+      사용법
+    </button>
+    <button class="iconbtn" id="btnInstall">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v10.2"/><path d="M8.1 10.3 12 14.2l3.9-3.9"/><path d="M4.6 16.4v2.1a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-2.1"/></svg>
+      앱 설치
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="scene" id="scene">
+      <div class="backdrop"><div class="beam"></div><div class="floor"></div></div>
+
+      <div class="machine" id="machine">
+        <div class="halo"></div>
+
+        <div class="globe" id="globe">
+          <div class="globe-clip">
+            <canvas id="field"></canvas>
+            <canvas id="glassLayer"></canvas>
+            <div class="scan" id="scanLine"></div>
+          </div>
+          <div class="globe-rim"></div>
+        </div>
+
+        <canvas class="helix" id="helixFront"></canvas>
+        <canvas class="helix" id="helixFlow"></canvas>
+
+        <div class="drum" id="drum">
+          <span class="hole h1"></span><span class="hole h2"></span>
+          <span class="hole h3"></span><span class="hole h4"></span>
+        </div>
+
+        <div class="exit-ring" id="exitRing"></div>
+
+        <div class="cradle">
+          <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="tiG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#07161d"/><stop offset=".26" stop-color="#3d7280"/>
+                <stop offset=".5" stop-color="#c8f4ff"/><stop offset=".74" stop-color="#3d7280"/>
+                <stop offset="1" stop-color="#07161d"/>
+              </linearGradient>
+              <radialGradient id="padG" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#8ff8ff" stop-opacity=".42"/>
+                <stop offset=".5" stop-color="#31c9e0" stop-opacity=".14"/>
+                <stop offset="1" stop-color="#31c9e0" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="500" cy="252" rx="392" ry="66" fill="url(#padG)"/>
+            <ellipse cx="500" cy="250" rx="318" ry="42" fill="none" stroke="url(#tiG)" stroke-width="5" opacity=".5"/>
+            <path d="M182 250 A318 42 0 0 0 818 250" fill="none" stroke="#7df0ff" stroke-width="2.4" opacity=".55"/>
+            <ellipse cx="500" cy="250" rx="336" ry="50" fill="none" stroke="#2ea8c4" stroke-width="1" opacity=".28"/>
+            <g opacity=".85">
+              <rect x="176" y="214" width="7" height="18" rx="3.5" fill="#7df0ff" opacity=".7"/>
+              <rect x="817" y="214" width="7" height="18" rx="3.5" fill="#7df0ff" opacity=".55"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flight back" id="flightBack"></div>
+        <div class="flight front" id="flightFront"></div>
+
+        <div class="hero-glow" id="heroGlow"><span class="ray"></span><span class="burst"></span></div>
+        <div class="hero-label" id="heroLabel">
+          <div class="nm" id="heroName"></div>
+          <div class="hsub p1 idle" id="heroPresby"></div>
+          <div class="hsub p2 idle" id="heroChurch"></div>
+        </div>
+      </div>
+
+      <div class="pool-note" id="poolNote" style="display:none"></div>
+    </div>
+
+    <div class="stage-actions">
+      <div class="action-row">
+        <button class="draw-btn" id="drawBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 10-3.1 6.3"/><path d="M20 6.5V12h-5.5"/></svg>
+          <span id="drawLabel">추첨 시작</span>
+        </button>
+        <button class="sheet-btn" id="sheetBtn">명단 <span class="cnt" id="sheetCnt">0</span></button>
+      </div>
+      <div class="hint" id="hint">스페이스바로도 추첨</div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="panel-grab" id="panelGrab"><span></span></div>
+    <div class="sec won-sec">
+      <div class="whead">
+        <h2>당첨자</h2><span class="wdot">·</span><span class="wcount" id="cntWon">0</span>
+      </div>
+      <div class="won-list" id="wonList"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<input type="file" id="fileInput" accept=".xlsx,.csv,.txt" style="display:none">
+
+<div class="overlay" id="overlay">
+  <div class="win-card">
+    <div class="win-ball-wrap"><div class="win-ball ball" id="winBall"></div></div>
+    <div class="win-name" id="winName"></div>
+    <div class="win-subs"><span class="p1 hide" id="winPresby"></span><span class="p2 hide" id="winChurch"></span></div>
+    <div class="win-prog" id="winProg"></div>
+    <div class="win-actions"><button class="btn-main" id="btnNext">확인</button></div>
+  </div>
+</div>
+
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+'use strict';
+/* =========================================================
+   경품 추첨기 — 비너스 방식 · 대규모 명단
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const MAX_VISIBLE = 50;
+
+/* 추첨 공 5색 — 미래 톤 (시안 · 마젠타 · 앰버 · 민트 · 펄) */
+const BANDS = [
+  { max: 10, c: ['#eaffff', '#18c9dc', '#044c5c'] },
+  { max: 20, c: ['#ffe6fb', '#e83fc4', '#5a0746'] },
+  { max: 30, c: ['#fff3dd', '#efa63a', '#5f3604'] },
+  { max: 40, c: ['#e6fff2', '#1fc98b', '#044b32'] },
+  { max: 45, c: ['#ffffff', '#a8c0d6', '#41566c'] }
+];
+function ballColor(no, total) {
+  if (total < 11) return BANDS[(no - 1) % 5].c;
+  const k = ((no - 1) % 45) + 1;
+  for (const b of BANDS) if (k <= b.max) return b.c;
+  return BANDS[0].c;
+}
+const SAMPLE_NAMES = [
+  '김민수','이서연','박준호','최유진','정현우','강하늘','조은비','윤재석','장서준','임지훈',
+  '한지민','오세훈','서지우','신동혁','권나연','황준영','안소희','송민재','전유나','홍길동',
+  '배수현','문재영','고은결','류지혁','심아름','양승재','구민서','탁영수','편지호','길하윤',
+  '마주원','표승민','연다은','제갈성','남기훈','궁서연','피재현','어준혁','수민지','함윤아',
+  '도경수','위하준','차은우','주현영','석지원'
+];
+/* 데모 명단의 교회 — 3줄 당첨 표시가 어떻게 보이는지 확인하려고 넣어 둔다 */
+const DEMO_CHURCHES = ['구의교회', '강변교회', '자양교회', '화양교회', '중곡교회'];
+
+/* ---------- 상태 ---------- */
+let pool = [];                 // {id, name, presby, church, role, phone, no, extra}
+let poolById = new Map();
+let drawn = [];                // {id, name, presby, church, no, at}
+let drawnIds = new Set();
+let visibleIds = new Set();
+let lastRound = [];            // 방금 회차 당첨 id들
+let idc = 0, soundOn = true, state = 'idle';
+let plan = { total: 0, done: 0 }, roundIds = [];
+let noteHidden = false;
+const uid = () => 'p' + (++idc).toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- 배수 (앱 안에서만 쓰는 값 · 어떤 화면에도 숫자로 드러내지 않는다) ----------
+   0이면 그 사람은 뽑히지 않는다. 값이 모두 1이면 예전과 똑같은 균등 추첨이다. */
+function normW(v) {
+  const n = Number(v);
+  if (v === '' || v === null || v === undefined || !isFinite(n)) return 1;
+  return Math.max(0, Math.min(100, Math.round(n * 10) / 10));
+}
+/* 이름(과 필요하면 교회)으로 미리 정해 둔 배수 — 명단을 새로 올려도 남는다.
+   같은 이름이 여럿이면 모두 함께 적용된다. 교회를 비우면 이름만으로 걸린다. */
+const RULE_KEY = 'prizeWheelWeightV2';   /* 판 단위 구조 — 이전 키(V1)의 값은 읽지 않는다 */
+const DEFAULT_PW = '0515';               /* 숨은 패널 비밀번호 — 바꾸면 그 값이 저장된다 */
+function hashPw(v) {
+  let h = 2166136261;
+  const t = String(v == null ? '' : v);
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+const SEED_RULES = [{ n: '박재용', c: '', w: 10, on: true }, { n: '박재용', c: '글로벌비전', w: 10, on: true }];
+const SEED_START = 10;     // 한 판에서 이만큼 돌린 뒤부터 배수를 적용한다
+let wRules = [];
+let wState = { start: SEED_START, n: 0 };   // n = 지금까지 추첨한 횟수
+function normName(s) { return String(s || '').replace(/\s+/g, ''); }
+function loadRules() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(RULE_KEY) || 'null'); } catch (e) { raw = null; }
+  wRules = [];
+  wState = { start: SEED_START, n: 0, pw: hashPw(DEFAULT_PW) };
+  const hasStored = raw !== null && typeof raw === 'object';
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.rules) ? raw.rules : null);
+  if (raw && !Array.isArray(raw) && raw.rules) {
+    wState.start = Math.max(0, Math.min(1000, Math.round(raw.start === undefined ? SEED_START : +raw.start)));
+    wState.n = Math.max(0, Math.min(100000, Math.round(+raw.n || 0)));
+    if (typeof raw.pw === 'string' && raw.pw) wState.pw = raw.pw;
+  }
+  if (list) {
+    for (const r of list) {
+      if (!r) continue;
+      const n = String(r.n || r.name || '').trim();
+      if (!n) continue;
+      wRules.push({ n, c: String(r.c || r.church || '').trim(), w: normW(r.w), on: r.on !== false });
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (const k of Object.keys(raw)) {
+      if (k === 'start' || k === 'n' || k === 'rules') continue;
+      wRules.push({ n: k, c: '', w: normW(raw[k]), on: true });
+    }
+  }
+  /* 한 번도 저장된 적이 없을 때만 씨앗 규칙을 심는다(비워 둔 상태도 그대로 지킨다) */
+  if (!hasStored) wRules = SEED_RULES.map(r => ({ n: r.n, c: r.c, w: r.w, on: true }));
+  saveRules();
+}
+function saveRules() {
+  try {
+    localStorage.setItem(RULE_KEY, JSON.stringify({ rules: wRules, start: wState.start, n: wState.n, pw: wState.pw || hashPw(DEFAULT_PW) }));
+  } catch (e) {}
+}
+/* 이번 추첨에 배수를 적용할 차례인가 — start 미만이면 전원 똑같이 뽑는다 */
+function weightedActive() { return wState.n >= Math.max(0, wState.start || 0); }
+/* 이 사람에게 걸리는 규칙 — 하나만 적용한다.
+   이름만 맞는 규칙보다 교회까지 맞는 규칙을 우선한다(두 규칙이 겹쳐도 배수는 중첩되지 않는다). */
+function ruleIndexFor(p) {
+  if (!p) return -1;
+  const nm = normName(p.name), ch = normName(p.church);
+  let nameOnly = -1;
+  for (let i = 0; i < wRules.length; i++) {
+    const r = wRules[i];
+    if (r.on === false) continue;   /* 꺼진 규칙은 없는 것과 같다 */
+    if (normName(r.n) !== nm) continue;
+    const rc = normName(r.c);
+    if (!rc) { if (nameOnly < 0) nameOnly = i; continue; }
+    if (ch.indexOf(rc) >= 0) return i;
+  }
+  return nameOnly;
+}
+function ruleWeightOf(p) { const i = ruleIndexFor(p); return i < 0 ? null : wRules[i].w; }
+function weightOf(p) {
+  if (!p) return 0;
+  const r = ruleWeightOf(p);
+  const n = r !== null ? r : +p.w;
+  return (isFinite(n) && n > 0) ? Math.min(100, n) : 0;
+}
+/* 이번 추첨에 실제로 뽑을 수 있는 사람들 */
+function activeRemaining() {
+  const rem = remainingList();
+  return weightedActive() ? drawableList(rem) : rem;
+}
+function weightSum(list) { let s = 0; for (const p of list) s += weightOf(p); return s; }
+function drawableList(list) { return list.filter(p => weightOf(p) > 0); }
+function randFloat(max) {
+  if (window.crypto && crypto.getRandomValues) {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return (a[0] / 4294967296) * max;
+  }
+  return Math.random() * max;
+}
+/* 남은 사람들의 배수 합에 대한 균등 난수로 한 명을 고른다 */
+function pickWeighted(rem) {
+  const total = weightSum(rem);
+  if (!(total > 0)) return null;
+  const r = randFloat(total);
+  let acc = 0;
+  for (const p of rem) {
+    acc += weightOf(p);
+    if (r < acc) return p;
+  }
+  const can = drawableList(rem);
+  return can.length ? can[can.length - 1] : null;
+}
+/* 한 번의 추첨에서 한 명을 고른다 — 배수 적용 전(또는 모두 1)이면 예전과 똑같이 균등 */
+function drawOne(rem, active) {
+  if (!rem || !rem.length) return null;
+  if (active) return pickWeighted(rem);   /* 배수 0뿐이면 null — 아무도 뽑지 않는다 */
+  return rem[randInt(rem.length)];
+}
+
+/* ---------- 저장 (명단은 브라우저 안에만) ---------- */
+function save() {
+  try {
+    localStorage.setItem('prizeWheel2', JSON.stringify({
+      pool: pool.map(p => ({ id: p.id, name: p.name, presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: p.no, w: normW(p.w) })),
+      drawn: drawn.map(d => ({ id: d.id, name: d.name, presby: d.presby || '', church: d.church || '', no: d.no, at: d.at })),
+      count: +$('numCount').value || 1,
+      sound: soundOn,
+      note: noteHidden
+    }));
+  } catch (e) { toast('저장 공간이 부족해 명단을 저장하지 못했어요.'); }
+}
+function load() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem('prizeWheel2') || 'null'); } catch (e) { raw = null; }
+  if (raw && Array.isArray(raw.pool) && raw.pool.length) {
+    pool = raw.pool.map(p => ({ id: p.id || uid(), name: p.name || '', presby: p.presby || '', church: p.church || '', role: p.role || '', phone: p.phone || '', no: +p.no || 0, w: normW(p.w) }));
+    drawn = (raw.drawn || []).map(d => ({ id: d.id, name: d.name, presby: d.presby || '', church: d.church || '', no: +d.no || 0, at: d.at || 0 }));
+    $('numCount').value = Math.min(50, Math.max(1, +raw.count || 1));
+    soundOn = raw.sound !== false;
+    noteHidden = !!raw.note;
+    return true;
+  }
+  return false;
+}
+function reindexPool() {
+  poolById = new Map(pool.map(p => [p.id, p]));
+  // 번호는 명단(엑셀)에 적혀 온 사람만 쓴다. 자동으로 매기지 않는다.
+  pool.forEach(p => { p.no = +p.no || 0; });
+  drawn.forEach(d => { const p = poolById.get(d.id); if (p) d.no = p.no; });
+}
+
+/* ---------- 소리 ---------- */
+let ac = null, master = null;
+function actx() {
+  if (!soundOn) return null;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  } catch (e) { return null; }
+}
+function synth(f, dur, type, vol, delay) {
+  const a = actx(); if (!a) return;
+  const t = a.currentTime + (delay || 0);
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || .15, t + .015);
+  g.gain.exponentialRampToValueAtTime(.0001, t + (dur || .3));
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + (dur || .3) + .05);
+}
+function tickSound(p) { synth(1500 + Math.random() * 500, .045, 'square', .05 + .03 * (1 - p)); }
+let tickTimer = null;
+function startTicks(dur) {
+  clearTimeout(tickTimer);
+  if (!soundOn) return;
+  const t0 = performance.now();
+  const run = () => {
+    const p = (performance.now() - t0) / dur;
+    if (p >= 1) return;
+    tickSound(p);
+    tickTimer = setTimeout(run, 120 - 65 * p);
+  };
+  run();
+}
+function startWind(dur) {
+  const a = actx(); if (!a) return;
+  try {
+    const n = Math.floor(a.sampleRate * dur);
+    const buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const p = i / n;
+      d[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * Math.min(1, p * 3)) * Math.pow(1 - p, .5);
+    }
+    const src = a.createBufferSource(); src.buffer = buf;
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(420, a.currentTime);
+    lp.frequency.linearRampToValueAtTime(1500, a.currentTime + dur * .5);
+    lp.frequency.linearRampToValueAtTime(600, a.currentTime + dur);
+    const g = a.createGain(); g.gain.value = .15;
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start();
+  } catch (e) {}
+}
+function whoosh() {
+  const a = actx(); if (!a) return;
+  const dur = .5, n = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.6);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(380, a.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(2100, a.currentTime + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(.18, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
+  src.connect(bp); bp.connect(g); g.connect(master);
+  src.start();
+}
+function fanfare() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => synth(f, .55, 'triangle', .18, i * .095));
+  [523.25, 659.25, 783.99, 1046.5].forEach(f => synth(f, 1.5, 'sine', .07, .42));
+  synth(1567.98, .7, 'sine', .065, .42);
+}
+
+/* =========================================================
+   크기
+   ========================================================= */
+const sceneEl = $('scene'), machineEl = $('machine'), globeEl = $('globe');
+const fieldCv = $('field'), glassCv = $('glassLayer');
+const flightBack = $('flightBack'), flightFront = $('flightFront'), drumEl = $('drum');
+const heroGlow = $('heroGlow'), heroLabel = $('heroLabel');
+const helixFrontCv = $('helixFront'), helixFlowCv = $('helixFlow');
+const exitRingEl = $('exitRing'), scanEl = $('scanLine');
+const actionsEl = document.querySelector('.stage-actions');
+
+let D = 640, Spx = 640, Rpx = 320, dPx = 90, ballR = .14;
+let dimF = 1, fieldW = 0;
+/* 16:9 무대(1600×900 설계 좌표) */
+const STAGE_W = 1600, STAGE_H = 900;
+let K = 1;                 // 무대 배율 — 설계 px → 화면 px
+let PIX = 1;               // 캔버스 해상도 배율
+const appEl = document.getElementById('app169');
+
+function fitStage() {
+  const k = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H);
+  K = Math.max(.2, k);
+  document.documentElement.style.setProperty('--k', K.toFixed(5));
+  PIX = Math.max(.8, Math.min(2, (window.devicePixelRatio || 1) * K));
+  fitMachine();
+}
+
+function fitMachine() {
+  if (!sceneEl) return;
+  const sw = sceneEl.offsetWidth, sh = sceneEl.offsetHeight;
+  if (!sw || !sh) return;
+  const actH = actionsEl ? actionsEl.offsetHeight : 74;
+  const padT = 58;                 // 상단 제목 띠
+  sceneEl.style.paddingTop = padT + 'px';
+  sceneEl.style.paddingBottom = actH + 'px';
+  const availH = sh - padT - actH - 2;
+  const availW = sw - 10;
+  D = Math.max(150, Math.min(availH, availW / 1.14));
+  document.documentElement.style.setProperty('--s', D.toFixed(1) + 'px');
+  layout();
+}
+
+/* =========================================================
+   canvas
+   ========================================================= */
+const fctx = fieldCv.getContext('2d'), gctx = glassCv.getContext('2d');
+let balls = [];
+const S = { t: 0, speed: 1, turb: 1 };
+let lastT = 0;
+const rand = (a, b) => a + Math.random() * (b - a);
+const sprites = { ball: new Map(), coat: null, glow: null };
+
+function hexShade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
+  return `rgb(${r},${g},${b})`;
+}
+function mkCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+  return c;
+}
+/* 원경 공은 한 번만 흐리게 구워 캐시한다(매 프레임 필터 비용 없음) */
+function soften(cv, s) {
+  const cv2 = mkCanvas(cv.width, cv.height), x2 = cv2.getContext('2d');
+  x2.filter = `blur(${Math.max(1, s * .009).toFixed(2)}px)`;
+  x2.drawImage(cv, 0, 0);
+  return cv2;
+}
+
+function paintBody(x, s, c) {
+  const r = s / 2;
+  let g = x.createRadialGradient(s * .34, s * .24, s * .02, s * .52, s * .58, s * .7);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(.1, c[0]);
+  g.addColorStop(.42, c[1]);
+  g.addColorStop(.8, c[2]);
+  g.addColorStop(1, hexShade(c[2], .62));
+  x.fillStyle = g; x.beginPath(); x.arc(r, r, r * .998, 0, 7); x.fill();
+  g = x.createRadialGradient(s * .5, s * .92, s * .02, s * .5, s * .84, s * .44);
+  g.addColorStop(0, 'rgba(220,252,255,.26)'); g.addColorStop(1, 'rgba(220,252,255,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+  x.globalAlpha = .04;
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * r * .95;
+    x.fillStyle = Math.random() < .5 ? '#fff' : '#000';
+    x.beginPath(); x.arc(r + Math.cos(a) * rr, r + Math.sin(a) * rr, .5, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+
+function makeCoatSprite() {
+  const s = dPx, k = Math.min(3, PIX * 1.7);
+  const cv = mkCanvas(s * k, s * k), x = cv.getContext('2d');
+  x.scale(k, k);
+  const r = s / 2;
+  let g = x.createRadialGradient(r, r, r * .56, r, r, r * .995);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(.66, 'rgba(3,10,16,.10)');
+  g.addColorStop(.9, 'rgba(2,8,14,.22)');
+  g.addColorStop(1, 'rgba(1,5,10,.36)');
+  x.fillStyle = g; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+
+  x.save(); x.beginPath(); x.arc(r, r, r * .99, 0, 7); x.clip();
+  x.save(); x.filter = `blur(${Math.max(1, s * .05)}px)`;
+  g = x.createRadialGradient(s * .3, s * .2, 0, s * .3, s * .2, s * .4);
+  g.addColorStop(0, 'rgba(230,255,255,.22)'); g.addColorStop(1, 'rgba(230,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+  x.save(); x.filter = `blur(${Math.max(.6, s * .012)}px)`;
+  g = x.createRadialGradient(s * .33, s * .22, 0, s * .33, s * .22, s * .1);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s * .6, s * .55);
+  x.restore();
+  x.save(); x.filter = `blur(${Math.max(.4, s * .007)}px)`;
+  g = x.createRadialGradient(s * .66, s * .34, 0, s * .66, s * .34, s * .055);
+  g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+  x.save(); x.filter = `blur(${Math.max(1, s * .04)}px)`;
+  g = x.createRadialGradient(s * .8, s * .86, 0, s * .8, s * .86, s * .26);
+  g.addColorStop(0, 'rgba(170,250,255,.20)'); g.addColorStop(1, 'rgba(170,250,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+  x.restore();
+  return cv;
+}
+
+function labelFit(name) {
+  let s = String(name).trim().replace(/\s+/g, ' ');
+  if ([...s].length > 12) s = [...s].slice(0, 12).join('');
+  const n = [...s].length;
+  const W = .78;
+  const one = Math.min(.42, W / n);
+  if (n <= 3 || one >= .30) return { lines: [s], size: one, two: false };
+  const arr = [...s];
+  const cut = Math.ceil(n / 2);
+  let best = cut, bestD = 99;
+  for (let i = 1; i < n; i++) {
+    if (arr[i - 1] === ' ' || arr[i] === ' ') {
+      const d = Math.abs(i - cut);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+  }
+  let l1 = arr.slice(0, best).join('').trim();
+  let l2 = arr.slice(best).join('').trim();
+  if (!l1 || !l2) { l1 = arr.slice(0, cut).join(''); l2 = arr.slice(cut).join(''); }
+  const maxLen = Math.max([...l1].length, [...l2].length);
+  return { lines: [l1, l2], size: Math.min(.215, W / maxLen), two: true };
+}
+const nameMode = () => true;
+
+function paintLabel(x, s, name, no, withName) {
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const put = (txt, y, size, mono) => {
+    x.font = `${mono ? 800 : 900} ${size}px ` + (mono
+      ? "'JetBrains Mono',ui-monospace,'Roboto Mono',monospace"
+      : "'Pretendard','Noto Sans KR',sans-serif");
+    x.lineWidth = Math.max(1, size * .17);
+    x.strokeStyle = 'rgba(2,7,11,.92)';
+    x.strokeText(txt, s / 2, y);
+    x.fillStyle = '#ffffff';
+    x.fillText(txt, s / 2, y);
+  };
+  if (no) put(String(no), s * .205, s * .205, true);
+  if (withName) {
+    const { lines, size, two } = labelFit(name);
+    const base = no ? .575 : .515;
+    if (two) {
+      put(lines[0], s * (no ? .445 : .385), s * size, false);
+      put(lines[1], s * (no ? .675 : .615), s * size, false);
+    } else {
+      put(lines[0], s * base, s * size, false);
+    }
+  }
+}
+
+/* 공 한 개 = 몸체 + 번호/이름 + 광택을 한 장에 구워 그린다(프레임당 1회 drawImage) */
+function makeBallSprite(no, name, c, far, withName) {
+  const s = dPx, k = Math.min(3, PIX * 1.7);
+  const cv = mkCanvas(s * k, s * k), x = cv.getContext('2d');
+  x.scale(k, k);
+  paintBody(x, s, c);
+  paintLabel(x, s, name, no, withName);
+  if (sprites.coat) x.drawImage(sprites.coat, 0, 0, s, s);
+  return far ? soften(cv, s) : cv;
+}
+
+function ballNameHTML(name) {
+  const { lines, size } = labelFit(name);
+  return `<span class="bl-name" style="--nf:${size}">${lines.map(esc).join('<br>')}</span>`;
+}
+function makeBallEl(name, no, d) {
+  const el = document.createElement('div');
+  el.className = 'ball';
+  const c = ballColor(no || pool.length + 1, Math.max(pool.length, 1));
+  el.style.setProperty('--d', d + 'px');
+  el.style.setProperty('--c1', c[0]);
+  el.style.setProperty('--c2', c[1]);
+  el.style.setProperty('--c3', c[2]);
+  el.classList.toggle('no-num', !no);
+  el.innerHTML = (no ? `<span class="bl-num">${no}</span>` : '') + ballNameHTML(name) +
+    `<span class="bl-glint"></span><span class="bl-spec"></span>`;
+  return el;
+}
+
+function makeGlow(W) {
+  const cv = mkCanvas(W, W), x = cv.getContext('2d'), r = W / 2;
+  const g = x.createRadialGradient(r, r * 1.2, 0, r, r * 1.2, r * .95);
+  g.addColorStop(0, 'rgba(255,226,175,.16)');
+  g.addColorStop(.55, 'rgba(180,205,245,.03)');
+  g.addColorStop(1, 'rgba(120,150,210,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, W);
+  return cv;
+}
+
+function makeGlass() {
+  const s = fieldW;
+  glassCv.width = s; glassCv.height = s;
+  const x = gctx, r = s / 2;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, s, s);
+  x.save(); x.beginPath(); x.arc(r, r, r * .995, 0, 7); x.clip();
+
+  let g = x.createRadialGradient(r, r, r * .52, r, r, r * .99);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(.58, 'rgba(6,9,16,.04)');
+  g.addColorStop(.84, 'rgba(4,6,12,.26)');
+  g.addColorStop(.95, 'rgba(2,4,8,.58)');
+  g.addColorStop(1, 'rgba(2,4,8,.40)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+
+  x.save(); x.filter = `blur(${r * .1}px)`;
+  x.translate(r * .34, r * .26); x.rotate(-.55);
+  g = x.createRadialGradient(0, 0, 0, 0, 0, r * .34);
+  g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, r * .34, r * .2, 0, 0, 7); x.fill();
+  x.restore();
+
+  x.save(); x.filter = `blur(${r * .014}px)`;
+  g = x.createRadialGradient(r * .30, r * .15, 0, r * .30, r * .15, r * .062);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+  x.save(); x.filter = `blur(${r * .01}px)`;
+  g = x.createRadialGradient(r * .2, r * .30, 0, r * .2, r * .30, r * .04);
+  g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+
+  x.save(); x.filter = `blur(${r * .04}px)`;
+  g = x.createLinearGradient(r * .03, 0, r * .3, 0);
+  g.addColorStop(0, 'rgba(205,228,255,0)');
+  g.addColorStop(.38, 'rgba(222,240,255,.36)');
+  g.addColorStop(1, 'rgba(205,228,255,0)');
+  x.fillStyle = g; x.beginPath(); x.ellipse(r * .1, r * .55, r * .08, r * .38, .06, 0, 7); x.fill();
+  x.restore();
+  x.save(); x.filter = `blur(${r * .05}px)`;
+  g = x.createLinearGradient(r * 1.7, 0, r * 1.97, 0);
+  g.addColorStop(0, 'rgba(190,215,245,0)');
+  g.addColorStop(.55, 'rgba(200,222,250,.16)');
+  g.addColorStop(1, 'rgba(190,215,245,0)');
+  x.fillStyle = g; x.beginPath(); x.ellipse(r * 1.9, r * .56, r * .07, r * .34, 0, 0, 7); x.fill();
+  x.restore();
+
+  x.save(); x.filter = `blur(${r * .08}px)`;
+  g = x.createRadialGradient(r, r * .98, 0, r, r * .98, r * .5);
+  g.addColorStop(0, 'rgba(255,222,168,.18)'); g.addColorStop(1, 'rgba(255,222,168,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  x.restore();
+
+  x.save();
+  x.strokeStyle = 'rgba(226,240,255,.36)';
+  x.lineWidth = Math.max(1.5, r * .016);
+  x.beginPath(); x.arc(r, r, r * .958, Math.PI * 1.08, Math.PI * 1.62); x.stroke();
+  x.strokeStyle = 'rgba(240,208,152,.26)';
+  x.beginPath(); x.arc(r, r, r * .962, Math.PI * .14, Math.PI * .56); x.stroke();
+  x.strokeStyle = 'rgba(210,230,255,.20)';
+  x.lineWidth = Math.max(1, r * .01);
+  x.beginPath(); x.arc(r, r, r * .972, 0, 7); x.stroke();
+  x.restore();
+
+  x.globalAlpha = .12;
+  for (let i = 0; i < 26; i++) {
+    const a = rand(0, 6.283), rr = rand(r * .25, r * .93);
+    const x0 = r + Math.cos(a) * rr, y0 = r + Math.sin(a) * rr;
+    const len = rand(r * .04, r * .15), ang = a + rand(1.1, 2.4);
+    x.strokeStyle = Math.random() < .6 ? '#ffffff' : '#bcd4ff';
+    x.lineWidth = .8;
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len); x.stroke();
+  }
+  x.globalAlpha = 1;
+  x.restore();
+}
+
+/* ---------- 구 안 공 = 표본(최대 50) ---------- */
+function syncBalls() {
+  const keep = new Map(balls.filter(b => !b.manual).map(b => [b.id, b]));
+  const ids = [...visibleIds];
+  balls = ids.map((id, i) => {
+    const p = poolById.get(id);
+    const k = keep.get(id);
+    if (k) { k.name = p.name; k.no = p.no; return k; }
+    const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * .7;
+    return {
+      id, name: p.name, no: p.no, manual: false, hidden: false,
+      x: Math.cos(a) * rr * .9, y: Math.sin(a) * rr * .8, z: Math.cos(a * 1.7) * rr * .8,
+      p1: Math.random() * 6.283, p2: Math.random() * 6.283, p3: Math.random() * 6.283,
+      p4: Math.random() * 6.283, p5: Math.random() * 6.283,
+      wk: .8 + Math.random() * .5, rtT: Math.random() * 6.283,
+      br: .46 + .58 * Math.random()
+    };
+  });
+  /* 공이 구 전체에 고르게 퍼지도록 구면에 균등한 기준점을 준다 */
+  const n = Math.max(1, balls.length);
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  balls.forEach((b, i) => {
+    const y = 1 - (i + .5) * 2 / n;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = GA * i;
+    b.bx = Math.cos(th) * r; b.by = y; b.bz = Math.sin(th) * r;
+  });
+}
+function clampAll() {
+  const lim = .95 - ballR * .9;
+  for (const b of balls) {
+    const rr = Math.hypot(b.x, b.y, b.z);
+    if (rr > lim && rr > 0) { const s = lim / rr; b.x *= s; b.y *= s; b.z *= s; }
+    if (!isFinite(b.x) || !isFinite(b.y) || !isFinite(b.z)) { b.x = 0; b.y = 0; b.z = 0; }
+  }
+}
+function remainingList() {
+  return pool.filter(p => !drawnIds.has(p.id));
+}
+function fillVisible(randomize) {
+  const rem = remainingList();
+  const want = Math.min(MAX_VISIBLE, rem.length);
+  for (const id of [...visibleIds]) {
+    if (drawnIds.has(id) || !poolById.has(id)) visibleIds.delete(id);
+  }
+  if (visibleIds.size > want) {
+    const arr = [...visibleIds];
+    while (arr.length > want) { const i = randInt(arr.length); visibleIds.delete(arr[i]); arr.splice(i, 1); }
+  }
+  if (visibleIds.size < want) {
+    const cand = rem.filter(p => !visibleIds.has(p.id));
+    while (visibleIds.size < want && cand.length) {
+      const i = randInt(cand.length);
+      visibleIds.add(cand[i].id);
+      cand.splice(i, 1);
+    }
+  }
+  syncBalls();
+}
+
+function layout() {
+  Spx = globeEl.offsetWidth;
+  if (!Spx) return;
+  Rpx = Spx / 2;
+  const n = Math.max(1, Math.min(MAX_VISIBLE, visibleIds.size || 1));
+  /* 50개 기준 공 지름 = 구 지름의 12.6% · 공이 적으면 더 크게(최대 20%) */
+  const dd = Math.min(.40, Math.max(.252, .252 * Math.pow(MAX_VISIBLE / n, .16)));
+  dPx = dd * Rpx;
+  ballR = dPx / 2 / Rpx;
+  fieldW = Math.round(Spx * PIX);
+  fieldCv.width = fieldW; fieldCv.height = fieldW;
+  fieldCv.style.width = '100%'; fieldCv.style.height = '100%';
+  glassCv.style.width = '100%'; glassCv.style.height = '100%';
+  sprites.ball.clear();
+  sprites.coat = makeCoatSprite();
+  sprites.glow = makeGlow(fieldW);
+  makeGlass();
+  buildHelix();
+}
+
+/* =========================================================
+   나선형 투명 관 (helix)
+   ========================================================= */
+const HEX = { turns: 2.6, phi0: .17, phi1: .762, R: .532, tr: .026, cx: .57 };
+let helixActive = false;
+const helixFlowCtx = helixFlowCv.getContext('2d');
+
+/* 구 표면을 감고 내려오는 나선 — 구 중심 기준 구면 위의 나선 */
+function helixAt(t) {
+  const phi = Math.PI * (HEX.phi0 + (HEX.phi1 - HEX.phi0) * t);
+  const th = Math.PI / 2 - Math.PI * 2 * HEX.turns * (1 - t);
+  const R = HEX.R * Spx;
+  const sp = Math.sin(phi);
+  return {
+    x: HEX.cx * Spx + R * sp * Math.cos(th),
+    y: Spx * .5 - R * Math.cos(phi),
+    z: sp * Math.sin(th),
+    k: 1 + .06 * sp * Math.sin(th)
+  };
+}
+
+function makeTubeStamp(tr) {
+  const r = tr * 1.06, size = Math.ceil(r * 2.3);
+  const cv = mkCanvas(size * PIX, size * PIX), x = cv.getContext('2d');
+  x.scale(PIX, PIX);
+  const h = size / 2;
+  const g = x.createRadialGradient(h, h, r * .1, h, h, r);
+  g.addColorStop(0, 'rgba(140,230,250,.005)');
+  g.addColorStop(.55, 'rgba(160,240,255,.007)');
+  g.addColorStop(.78, 'rgba(208,250,255,.020)');
+  g.addColorStop(.93, 'rgba(240,255,255,.045)');
+  g.addColorStop(1, 'rgba(200,250,255,0)');
+  x.fillStyle = g;
+  x.beginPath(); x.arc(h, h, r, 0, 7); x.fill();
+  return { cv, size };
+}
+
+function buildHelix() {
+  const mw = machineEl.clientWidth, mh = machineEl.clientHeight;
+  if (!mw || !mh || !Spx) return;
+  helixFrontCv.width = Math.round(mw * PIX);
+  helixFrontCv.height = Math.round(mh * PIX);
+  helixFlowCv.width = Math.round(Spx * PIX);
+  helixFlowCv.height = Math.round(Spx * PIX);
+  const tr = HEX.tr * Spx;
+  const ctx = helixFrontCv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(PIX, 0, 0, PIX, 0, 0);
+
+  const st = makeTubeStamp(tr);
+  const cx = HEX.cx * Spx, cy = Spx * .5, rin = Spx * .5 - tr * .55;
+  const N = 4200;
+  for (let i = 0; i <= N; i++) {
+    const p = helixAt(i / N);
+    const dx = p.x - cx, dy = p.y - cy;
+    /* 구 뒤쪽은 유리구에 가려 보이지 않는다 */
+    if (p.z < 0 && dx * dx + dy * dy < rin * rin) continue;
+    const zf = (p.z + 1) / 2;
+    /* 구 앞쪽(공들이 보이는 안쪽)은 더 투명하게 그려 공·이름을 가리지 않게 */
+    const inside = dx * dx + dy * dy < (Spx * .5 - tr * .4) ** 2;
+    ctx.globalAlpha = (.42 + .58 * zf) * (inside ? .46 : 1);
+    ctx.drawImage(st.cv, p.x - st.size / 2, p.y - st.size / 2, st.size, st.size);
+  }
+  ctx.globalAlpha = 1;
+
+  /* 유리관 하이라이트 — 위쪽 가장자리 밝은 반사, 아래쪽 어두운 면 */
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const paths = { lit: [], dark: [], core: [] };
+  for (let i = 0; i <= N; i++) {
+    const p = helixAt(i / N);
+    const dx = p.x - cx, dy = p.y - cy;
+    if (p.z < 0 && dx * dx + dy * dy < rin * rin) { paths.lit.push(null); continue; }
+    paths.lit.push(p);
+  }
+  const strokeOffset = (arr, off, style, w) => {
+    let open = false;
+    ctx.beginPath();
+    for (const p of arr) {
+      if (!p) { open = false; continue; }
+      if (!open) { ctx.moveTo(p.x, p.y + off); open = true; }
+      else ctx.lineTo(p.x, p.y + off);
+    }
+    ctx.strokeStyle = style; ctx.lineWidth = w; ctx.stroke();
+  };
+  strokeOffset(paths.lit, -tr * .46, 'rgba(240,255,255,.34)', Math.max(1, tr * .16));
+  strokeOffset(paths.lit, tr * .48, 'rgba(6,30,44,.30)', Math.max(1, tr * .22));
+  strokeOffset(paths.lit, 0, 'rgba(190,250,255,.10)', Math.max(.8, tr * .09));
+  drawHelixFlow(0);
+}
+
+let lastOverlay = 0;
+function drawHelixFlow(now) {
+  const ctx = helixFlowCtx;
+  if (!ctx || !helixFlowCv.width) return;
+  if (now && now - lastOverlay < (helixActive ? 33 : 70)) return;
+  lastOverlay = now || 0;
+  const t0 = (now || 0) / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, helixFlowCv.width, helixFlowCv.height);
+  ctx.setTransform(PIX, 0, 0, PIX, -PIX * Spx * .07, 0);
+  drawHolo(ctx, HEX.cx * Spx, Spx * .5, t0);
+  if (!helixActive) return;
+  const base = ((now || 0) % 2100) / 2100;
+  for (let i = 0; i < 18; i++) {
+    const t = (base + i / 18) % 1;
+    const p = helixAt(t);
+    const rad = HEX.tr * Spx * (1.5 + 1.1 * p.z);
+    const a = (.08 + .14 * Math.max(0, p.z)) * (1 - Math.abs(.5 - t) * 1.2);
+    const gg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, rad));
+    gg.addColorStop(0, `rgba(200,255,255,${Math.max(0, a).toFixed(3)})`);
+    gg.addColorStop(1, 'rgba(120,240,255,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, rad), 0, 7); ctx.fill();
+  }
+}
+
+/* 구를 감싸 도는 홀로그램 링 (캔버스로 그려 합성 비용을 낮춘다) */
+function holoRing(ctx, cx, cy, R, tilt, ang, col, seg) {
+  const n = seg || 54;
+  const ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt);
+  let prev = null;
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * Math.PI * 2;
+    const x0 = Math.cos(a), z0 = Math.sin(a);
+    const x1 = x0 * ca + z0 * sa, z1 = -x0 * sa + z0 * ca;
+    const y1 = -z1 * st, z2 = z1 * ct;
+    const p = { x: cx + x1 * R, y: cy + y1 * R, z: z2 };
+    if (prev) {
+      const z = (p.z + prev.z) / 2;
+      const al = z > 0 ? (.16 + .40 * z) : (.05 + .10 * (z + 1));
+      ctx.strokeStyle = `rgba(${col},${al.toFixed(3)})`;
+      ctx.lineWidth = 1 + 1.1 * Math.max(0, z);
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    prev = p;
+  }
+}
+function drawHolo(ctx, cx, cy, t) {
+  const R = Spx * .545;
+  holoRing(ctx, cx, cy, R, 1.16, t * .22, '120,245,255', 54);
+  holoRing(ctx, cx, cy, R * 1.03, -.62 + .18 * Math.sin(t * .35), -t * .13, '110,230,255', 54);
+  holoRing(ctx, cx, cy, R * .99, .05, t * .07 + 1.2, '150,255,255', 40);
+}
+
+/* =========================================================
+   움직임
+   ========================================================= */
+function step(dt) {
+  S.t += dt;
+  const sp = S.speed, tb = S.turb;
+  /* 교반 중에는 기본자리 자체가 소용돌이친다 */
+  S.rot = (S.rot || 0) + dt * (S.swirlV || 0);
+  const cr = Math.cos(S.rot), sr = Math.sin(S.rot);
+  for (const b of balls) {
+    if (b.manual) continue;
+    const t = S.t * sp * b.wk;
+    let x = Math.sin(t * .95 + b.p1) + .62 * Math.sin(t * 1.63 + b.p2);
+    let y = Math.sin(t * .72 + b.p3) + .62 * Math.sin(t * 1.31 + b.p4);
+    let z = Math.sin(t * .87 + b.p5) + .62 * Math.sin(t * 1.49 + b.p1 + b.p5);
+    const wob = .50 + .40 * (.5 + .5 * Math.sin(t * .47 + b.rtT));
+    const Rr = Math.min(.97, wob + (tb - 1) * .07);
+    const m = Math.hypot(x, y, z) || .001;
+    /* 자기 구역(기준점) 방향으로 치우치며 흩날린다 */
+    const bbx = (b.bx || 0) * cr - (b.bz || 0) * sr;
+    const bbz = (b.bx || 0) * sr + (b.bz || 0) * cr;
+    let dx = bbx * .76 + (x / m) * .24;
+    let dy = (b.by || 0) * .76 + (y / m) * .24;
+    let dz = bbz * .76 + (z / m) * .24;
+    const L = Math.hypot(dx, dy, dz) || .001;
+    b.x = dx / L * Rr; b.y = dy / L * Rr; b.z = dz / L * Rr;
+  }
+  const minD = ballR * 2.04, minD2 = minD * minD;
+  for (let i = 0; i < balls.length; i++) {
+    const a = balls[i]; if (a.manual) continue;
+    for (let j = i + 1; j < balls.length; j++) {
+      const c = balls[j]; if (c.manual) continue;
+      const dx = c.x - a.x, dy = c.y - a.y, dz = c.z - a.z;
+      const q = dx * dx + dy * dy + dz * dz;
+      if (q > minD2 || q < 1e-7) continue;
+      const d = Math.sqrt(q), nx = dx / d, ny = dy / d, nz = dz / d;
+      const push = (minD - d) * .5;
+      a.x -= nx * push; a.y -= ny * push; a.z -= nz * push;
+      c.x += nx * push; c.y += ny * push; c.z += nz * push;
+    }
+  }
+  clampAll();
+}
+
+const FOCUS = 5.2;
+function drawField() {
+  if (!fieldW) return;
+  const W = fieldW, c = fctx, r = W / 2, px = r / Rpx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, W, W);
+
+  if (sprites.glow) {
+    c.globalAlpha = Math.min(1, .7 + .3 * (S.turb - 1));
+    c.drawImage(sprites.glow, 0, 0, W, W);
+    c.globalAlpha = 1;
+  }
+  /* 유리구 안쪽 상단 반사 */
+  let g = c.createRadialGradient(r * .66, r * .30, r * .04, r * .70, r * .36, r * .72);
+  g.addColorStop(0, 'rgba(150,245,255,.10)');
+  g.addColorStop(.5, 'rgba(90,210,240,.04)');
+  g.addColorStop(1, 'rgba(90,210,240,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, W);
+
+  const order = balls.filter(b => !b.hidden).slice().sort((a, b) => a.z - b.z);
+  const coat = sprites.coat;
+
+  for (const b of order) {
+    const k = FOCUS / (FOCUS - b.z * .85);
+    let sx = b.x * Rpx * k, sy = b.y * Rpx * k;
+    const rd = Math.hypot(sx, sy);
+    const maxR = Math.max(Rpx * .30, Rpx - dPx * k * .52);
+    if (rd > maxR && rd > 0) { const s2 = maxR / rd; sx *= s2; sy *= s2; }
+    const cx = r + sx * px, cy = r + sy * px;
+    const size = dPx * k * px;
+    const depth = (b.z + 1) / 2;
+    const far = !b.manual && b.z < -.05;
+    const alpha = (b.manual ? 1 : dimF) * (far ? .52 : (.84 + .16 * depth));
+    const withName = b.manual || b.z >= -.05;
+
+    const cidx = b.no || ((pool.findIndex(x => x.id === b.id) + 1) || 1);
+    const key = b.no + '|' + cidx + '|' + b.name + '|' + Math.round(dPx) + '|' + (far ? 1 : 0) + (withName ? 1 : 0);
+    let spr = sprites.ball.get(key);
+    if (!spr) { spr = makeBallSprite(b.no, b.name, ballColor(cidx, pool.length), far, withName); sprites.ball.set(key, spr); }
+    c.globalAlpha = alpha;
+    c.drawImage(spr, cx - size / 2, cy - size / 2, size, size);
+    c.globalAlpha = 1;
+  }
+
+  const t = Math.max(0, S.turb - 1);
+  if (t > .05) {
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * 6.283 + S.t * .5;
+      const p = (S.t * .55 + i * .37) % 1;
+      const yy = r * (1.02 - p * 1.7);
+      const xx = r + Math.cos(a) * r * (.14 + p * .24);
+      const rad = r * (.018 + .03 * (1 - p));
+      const gg = c.createRadialGradient(xx, yy, 0, xx, yy, rad);
+      gg.addColorStop(0, `rgba(220,235,255,${(.05 * t).toFixed(3)})`);
+      gg.addColorStop(1, 'rgba(220,235,255,0)');
+      c.fillStyle = gg; c.beginPath(); c.arc(xx, yy, rad, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+}
+
+const RING = { cx: 500, cy: 470, rx: 470, ry: 150, vw: 1000, vh: 1091 };
+function ringAt(a, box, drop) {
+  const cx = box.width * (RING.cx / RING.vw);
+  const cy = box.height * (RING.cy / RING.vh);
+  const rx = box.width * (RING.rx / RING.vw);
+  const ry = box.height * (RING.ry / RING.vh);
+  return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) + (drop || 0), z: Math.sin(a) };
+}
+function globeAt(nx, ny) {
+  const g = globeEl.getBoundingClientRect(), m = machineEl.getBoundingClientRect();
+  return {
+    x: (g.left - m.left) + g.width / 2 + nx * g.width / 2,
+    y: (g.top - m.top) + g.height / 2 + ny * g.height / 2
+  };
+}
+function loop(now) {
+  if (document.hidden) { lastT = now; requestAnimationFrame(loop); return; }
+  const dt = Math.min(.04, Math.max(0, (now - (lastT || now)) / 1000));
+  lastT = now;
+  step(dt);
+  drawField();
+  drawHelixFlow(now);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   난수 (균등)
+   ========================================================= */
+function randInt(n) {
+  if (n <= 0) return 0;
+  if (window.crypto && crypto.getRandomValues) {
+    const a = new Uint32Array(1);
+    const lim = Math.floor(4294967296 / n) * n;
+    let v;
+    do { crypto.getRandomValues(a); v = a[0]; } while (v >= lim);
+    return v % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+
+/* =========================================================
+   목록 (가상 스크롤)
+   ========================================================= */
+const ROW = 30;
+let viewCache = [], viewKey = '';
+function buildView() {
+  const q = (($('inpSearch') && $('inpSearch').value) || '').trim().toLowerCase();
+  const onlyWon = !!($('chkOnlyWon') && $('chkOnlyWon').checked);
+  const key = q + '|' + onlyWon + '|' + pool.length + '|' + drawn.length;
+  if (key === viewKey) return viewCache;
+  viewKey = key;
+  const base = onlyWon ? drawn : pool;
+  viewCache = q ? base.filter(p => p.name.toLowerCase().includes(q)) : base.slice();
+  return viewCache;
+}
+function paintList() {
+  if (!$('lrows') || !$('lspacer')) return;
+  const rows = buildView();
+  const listEl = $('list');
+  $('lspacer').style.height = (rows.length * ROW) + 'px';
+  if (!rows.length) {
+    $('lrows').innerHTML = '<div class="empty">참가자가 없어요.<br>붙여넣기나 엑셀로 명단을 올려 주세요.</div>';
+    return;
+  }
+  const top = listEl.scrollTop;
+  const start = Math.max(0, Math.floor(top / ROW) - 3);
+  const end = Math.min(rows.length, start + 30);
+  let html = '';
+  for (let i = start; i < end; i++) {
+    const p = rows[i];
+    const isOut = drawnIds.has(p.id);
+    const c = ballColor(p.no || i + 1, pool.length);
+    html += `<div class="item ${isOut ? 'out' : ''}" data-i="${i}">` +
+      (p.no ? `<span class="bno" style="background:radial-gradient(circle at 33% 26%,#fff 0%,${c[0]} 18%,${c[1]} 62%,${c[2]} 100%)">${p.no}</span>` : '') +
+      `<span class="name">${esc(p.name)}</span>` +
+      (() => { const sub = p.church || p.presby || '';
+        return sub ? `<span class="sub">${esc(sub)}</span>` : ''; })() +
+      `<span class="ops"><button data-act="del" class="del" title="삭제">✕</button></span></div>`;
+  }
+  $('lrows').innerHTML = html;
+  $('lrows').style.transform = `translateY(${start * ROW}px)`;
+}
+if ($('list')) $('list').addEventListener('scroll', paintList);
+if ($('lrows')) $('lrows').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act="del"]');
+  if (!btn) return;
+  const row = btn.closest('.item');
+  const rows = buildView();
+  const p = rows[+row.dataset.i];
+  if (!p) return;
+  removeParticipant(p.id);
+});
+if ($('inpSearch')) $('inpSearch').addEventListener('input', () => { viewKey = ''; if ($('list')) $('list').scrollTop = 0; paintList(); });
+if ($('chkOnlyWon')) $('chkOnlyWon').addEventListener('change', () => { viewKey = ''; if ($('list')) $('list').scrollTop = 0; paintList(); });
+
+function removeParticipant(id) {
+  const i = pool.findIndex(p => p.id === id);
+  if (i < 0) return;
+  pool.splice(i, 1);
+  drawn = drawn.filter(d => d.id !== id);
+  drawnIds = new Set(drawn.map(d => d.id));
+  visibleIds.delete(id);
+  reindexPool();
+  fillVisible();
+  afterChange();
+  toast('명단에서 뺐어요.');
+}
+
+function renderCounts() {
+  const total = pool.length, done = drawn.length;
+  const left = total - done;
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  set('cntItems', total);
+  set('cntWon', done);
+  set('sheetCnt', total);
+  set('remainTxt', left);
+  set('progLeft', left);
+  set('progDone', done);
+  set('progTotal', total);
+  set('adStatTotal', total.toLocaleString('ko-KR'));
+  set('adStatDone', done.toLocaleString('ko-KR'));
+  set('adStatLeft', left.toLocaleString('ko-KR'));
+  set('noteTotal', total.toLocaleString('ko-KR'));
+  set('noteShown', Math.min(MAX_VISIBLE, left));
+  const bar = $('progBar'); if (bar) bar.style.width = (total ? (done / total * 100) : 0) + '%';
+  $('drawBtn').disabled = left <= 0 || state !== 'idle';
+}
+function renderWon() {
+  const l = $('wonList');
+  l.innerHTML = '';
+  if (!drawn.length) { l.innerHTML = '<div class="empty" style="padding:8px 4px;text-align:left">아직 없음</div>'; return; }
+  const total = drawn.length;
+  drawn.slice().reverse().slice(0, 300).forEach((d, i) => {
+    const t = document.createElement('div');
+    t.className = 'wtag';
+    const time = d.at ? new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const seq = total - i;
+    const presby = d.presby || '', church = d.church || '';
+    t.innerHTML = `<i>${seq}</i><div class="wt"><b>${esc(d.name)}</b>` +
+      `<span class="${presby ? '' : 'hide'}">${esc(presby)}</span>` +
+      `<span class="${church ? '' : 'hide'}">${esc(church)}</span></div><em>${time}</em>`;
+    l.appendChild(t);
+  });
+  l.scrollTop = 0;
+}
+function setSubLine(el, v, hideCls) {
+  if (!el) return;
+  el.textContent = v || '';
+  el.classList.toggle(hideCls, !v);
+}
+/* 이름 길이에 맞춰 가장 큰 글씨를 고른다 */
+function fitName(el, name, base, maxW) {
+  if (!el) return;
+  const n = Math.max(1, [...String(name || '')].length);
+  const px = Math.max(44, Math.min(base, maxW / n));
+  el.style.fontSize = px.toFixed(0) + 'px';
+}
+function afterChange() {
+  withPresby(pool);
+  reindexPool();
+  renderCounts(); renderWon(); viewKey = ''; paintList(); save(); layout();
+  if ($('admin').classList.contains('show')) renderAdminRows();
+}
+
+/* =========================================================
+   명단 추가
+   ========================================================= */
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function escXml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c])); }
+
+/* =========================================================
+   중복 등록 방지 — 같은 사람은 명단에 한 번만
+   ========================================================= */
+const normPhone = v => String(v || '').replace(/[^0-9]/g, '');
+/* 앱이 동명이인에게 붙인 꼬리표 '이름(2)'를 떼고 사람을 가른다 */
+const baseName = v => String(v || '').trim().replace(/\s*\(\d+\)$/, '');
+/* 이름이 같고 (전화번호가 같거나, 번호가 비어 있을 때는 교회까지 같으면) 같은 사람으로 본다.
+   이름이 같아도 번호·교회가 다르면 동명이인으로 따로 등록한다. */
+function sameEntry(p, name, phone, church) {
+  if (!p || baseName(p.name) !== baseName(name)) return false;
+  const a = normPhone(p.phone), b = normPhone(phone);
+  if (a && b) return a === b;
+  const ca = String(p.church || '').trim(), cb = String(church || '').trim();
+  return !ca || !cb || ca === cb;
+}
+function dupIndex(list) {
+  const idx = new Map();
+  (list || []).forEach(p => dupIndexAdd(idx, p));
+  return idx;
+}
+function dupIndexAdd(idx, p) {
+  const k = baseName(p.name);
+  if (!idx.has(k)) idx.set(k, []);
+  idx.get(k).push(p);
+}
+function dupInIndex(idx, name, phone, church) {
+  const arr = idx.get(baseName(name));
+  if (!arr) return null;
+  for (const p of arr) if (sameEntry(p, name, phone, church)) return p;
+  return null;
+}
+/* 등록 결과 안내 — 중복으로 건너뛴 사람이 있으면 분명하게 알린다 */
+function showAddResult(added, dup, incoming, errs) {
+  errs = errs || [];
+  const n = v => Number(v || 0).toLocaleString('ko-KR');
+  let html = added ? `<p><b>${n(added)}명을 등록했어요.</b></p>` : '<p><b>새로 등록된 사람이 없습니다.</b></p>';
+  if (dup) html += `<p class="dupwarn">중복 등록 방지: 이미 명단에 있는 ${n(dup)}명은 등록하지 않았습니다.</p>`;
+  html += `<p class="note">들어온 ${n(incoming)}명 중 등록 ${n(added)}명 · 중복 ${n(dup)}명 · 오류 ${errs.length}건<br>
+    현재 참가자 ${n(pool.length)}명</p>`;
+  if (errs.length) html += '<p class="note">등록하지 않은 행</p><div class="errlist">' + esc(errs.slice(0, 40).join('\n')) + (errs.length > 40 ? '\n…' : '') + '</div>';
+  showModal(dup && !added ? '중복 등록 방지' : '등록 결과', html, '확인', null, false);
+}
+
+/* 대량 등록 — 진행 표시를 띄우고 400건마다 브라우저에 양보한다 */
+async function addParticipants(list) {
+  let added = 0, dup = 0;
+  const nameCount = new Map();
+  const idx = dupIndex(pool);
+  pool.forEach(p => nameCount.set(p.name, (nameCount.get(p.name) || 0) + 1));
+  const big = list.length > 600;
+  if (big) showBusy(`명단 ${list.length.toLocaleString('ko-KR')}명 등록 중…`);
+  for (let i = 0; i < list.length; i++) {
+    const raw = list[i];
+    const name = String(raw.name || '').trim();
+    if (!name) continue;
+    const phone = String(raw.phone || '').trim();
+    const church = String(raw.church || '').trim();
+    if (dupInIndex(idx, name, phone, church)) { dup++; continue; }
+    let nm = name;
+    if (nameCount.get(nm)) {
+      let k = 2;
+      while (nameCount.get(nm + '(' + k + ')')) k++;
+      nm = nm + '(' + k + ')';
+    }
+    nameCount.set(nm, 1);
+    const rec = {
+      id: uid(), name: nm, presby: raw.presby || '', church, role: raw.role || '',
+      phone, no: +raw.no || 0, w: 1, extra: raw.extra || null
+    };
+    pool.push(rec);
+    dupIndexAdd(idx, rec);
+    added++;
+    if (big && i % 400 === 0) {
+      setBusy(i + 1, list.length);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  if (big) setBusy(list.length, list.length);
+  /* 명단을 새로 올리면 새 판 — 배수는 모두 1로, 추첨 횟수도 0부터 */
+  if (added) { pool.forEach(p => { p.w = 1; }); wState.n = 0; saveRules(); }
+  reindexPool();
+  fillVisible();
+  afterChange();
+  if (big) hideBusy();
+  return { added, dup };
+}
+
+/* ---------- 붙여넣기 ---------- */
+$('btnPaste').onclick = () => {
+  showModal('명단 붙여넣기', `
+    <p>한 줄에 한 사람씩 붙여넣으세요. <b>이름</b> 뒤에 <b>노회</b>·<b>교회</b>를 탭이나 쉼표로 붙이면 함께 들어갑니다.<br>
+    <span class="note">예) 김민수 &#9; 서울강동노회 &#9; 구의교회 &nbsp; / &nbsp; 이서연, 서울강동노회<br>
+    이름만 넣어도 됩니다. 엑셀에 없는 값은 비워 두어도 그대로 진행됩니다.</span></p>
+    <textarea id="pasteArea" placeholder="김민수&#9;서울강동노회&#9;구의교회&#10;이서연&#9;서울강동노회&#10;박준호"></textarea>
+    <p class="note"><b>이미 명단에 있는 사람</b>은 중복으로 보고 등록하지 않습니다. 같은 이름의 다른 사람이라면 전화번호·교회를 다르게 적어 주세요(이름만 같고 다른 정보가 없으면 같은 사람으로 봅니다).</p>
+  `, '등록', () => {
+    const txt = ($('pasteArea') && $('pasteArea').value) || '';
+    const rows = parseTextList(txt);
+    if (!rows.length) { toast('등록할 이름이 없어요.'); return; }
+    addParticipants(rows).then(r => {
+      showAddResult(r.added, r.dup, rows.length, []);
+    });
+  }, true);
+};
+
+function parseTextList(txt) {
+  return txt.split(/[\n\r]+/).map(line => {
+    const parts = line.split(/\t|,|;/).map(s => s.trim());
+    while (parts.length && !parts[parts.length - 1]) parts.pop();
+    if (!parts.length || !parts[0]) return null;
+    return { name: parts[0], presby: parts[1] || '', church: parts[2] || '', role: parts[3] || '', phone: parts[4] || '' };
+  }).filter(Boolean);
+}
+
+/* ---------- 엑셀 · CSV ---------- */
+$('btnExcel').onclick = () => $('fileInput').click();
+$('fileInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const rows = await readTableFile(f);
+    openMapping(rows, f.name);
+  } catch (err) {
+    showModal('파일을 읽지 못했어요', `<p>${esc(err.message || err)}</p>
+      <p class="note">엑셀(.xlsx)이 열리지 않으면, 같은 내용을 CSV(UTF-8)로 저장해 올려 주세요.</p>`, '알겠습니다', null, false);
+  }
+});
+
+async function readTableFile(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.csv') || name.endsWith('.txt')) {
+    const buf = await file.arrayBuffer();
+    return parseCSV(decodeText(buf));
+  }
+  const buf = await file.arrayBuffer();
+  return await parseXLSX(buf);
+}
+
+function decodeText(buf) {
+  let t = new TextDecoder('utf-8').decode(buf);
+  if (t.includes('\uFFFD')) {
+    try { t = new TextDecoder('euc-kr').decode(buf); } catch (e) {}
+  }
+  return t.replace(/^\uFEFF/, '');
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',' || ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (ch === '\r') { }
+    else cell += ch;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+/* ZIP 읽기 (xlsx) — 브라우저 내장 해제 사용, 외부 전송 없음 */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('엑셀 파일 구조를 읽을 수 없어요.');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const out = {};
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const cmtLen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const fname = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+    const lnameLen = dv.getUint16(lho + 26, true);
+    const lextraLen = dv.getUint16(lho + 28, true);
+    const start = lho + 30 + lnameLen + lextraLen;
+    out[fname] = { method, data: u8.subarray(start, start + csize) };
+    off += 46 + nameLen + extraLen + cmtLen;
+  }
+  return out;
+}
+async function inflateEntry(e) {
+  if (!e) return '';
+  if (e.method === 0) return new TextDecoder().decode(e.data);
+  if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저에서는 엑셀을 읽을 수 없어요. CSV로 올려 주세요.');
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([e.data]).stream().pipeThrough(ds);
+  const ab = await new Response(stream).arrayBuffer();
+  return new TextDecoder().decode(ab);
+}
+function colIndex(ref) {
+  let n = 0;
+  for (const ch of ref.replace(/[^A-Z]/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+}
+async function parseXLSX(buf) {
+  const files = await unzip(buf);
+  const sheetKey = Object.keys(files).find(n => /^xl\/worksheets\/sheet1\.xml$/.test(n));
+  if (!sheetKey) throw new Error('엑셀에서 첫 번째 시트를 찾지 못했어요.');
+  const sharedXml = files['xl/sharedStrings.xml'] ? await inflateEntry(files['xl/sharedStrings.xml']) : '';
+  const shared = [];
+  if (sharedXml) {
+    const doc = new DOMParser().parseFromString(sharedXml, 'text/xml');
+    for (const si of doc.getElementsByTagName('si')) {
+      shared.push([...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+    }
+  }
+  const xml = await inflateEntry(files[sheetKey]);
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const rows = [];
+  for (const rNode of doc.getElementsByTagName('row')) {
+    const arr = [];
+    for (const cNode of rNode.getElementsByTagName('c')) {
+      const ref = cNode.getAttribute('r') || '';
+      const idx = ref ? colIndex(ref) : arr.length;
+      const t = cNode.getAttribute('t');
+      let v = '';
+      if (t === 's') {
+        const iv = cNode.getElementsByTagName('v')[0];
+        v = iv ? (shared[+iv.textContent] || '') : '';
+      } else if (t === 'inlineStr') {
+        v = [...cNode.getElementsByTagName('t')].map(x => x.textContent).join('');
+      } else {
+        const iv = cNode.getElementsByTagName('v')[0];
+        v = iv ? iv.textContent : '';
+      }
+      arr[idx] = v;
+    }
+    rows.push(arr.map(v => v == null ? '' : v));
+  }
+  return rows;
+}
+
+/* ---------- 열 매핑 ---------- */
+let pendingRows = [], pendingMap = { name: -1, presby: -1, church: -1, role: -1, phone: -1 }, headerRow = -1;
+
+const DEFAULT_PRESBY = '서울강동노회';
+function withPresby(list){
+  (list || []).forEach(p => { if (p && !p.presby) p.presby = DEFAULT_PRESBY; });
+  return list;
+}
+
+const HEADERS = {
+  name: ['이름', '성명', '참가자', '참가자명', '이름(필수)', 'name', '성함', '목사명'],
+  presby: ['노회', '소속노회', '노회명', 'presbytery', 'presby'],
+  church: ['소속교회', '교회', '소속', 'church', '교회명', '담임교회', '출석교회', '소속교회명', '교회이름', '시무교회', '당회'],
+  role: ['직분', '직책', '구분', 'role', '직위'],
+  phone: ['휴대전화', '전화', '연락처', '휴대폰', 'phone', 'mobile', '전화번호', '핸드폰']
+};
+const normHead = v => String(v == null ? '' : v).replace(/\s|\(|\)|\[|\]|·|\.|:|\//g, '').toLowerCase();
+
+function detectColumns(rows) {
+  let hr = -1, map = { name: -1, presby: -1, church: -1, role: -1, phone: -1 };
+  for (let i = 0; i < Math.min(rows.length, 12); i++) {
+    const r = rows[i].map(v => String(v).trim());
+    const found = {};
+    r.forEach((cell, j) => {
+      for (const key of Object.keys(HEADERS)) {
+        if (found[key] != null) continue;
+        const nc = normHead(cell);
+        if (HEADERS[key].some(h => nc === normHead(h) || (nc && nc.startsWith(normHead(h))))) found[key] = j;
+      }
+    });
+    if (found.name != null) { hr = i; map = { name: found.name, presby: found.presby ?? -1, church: found.church ?? -1, role: found.role ?? -1, phone: found.phone ?? -1 }; break; }
+  }
+  if (hr < 0) {
+    /* 머리글이 없으면 첫 열을 이름으로 */
+    hr = rows.findIndex(r => r.some(c => String(c).trim()));
+    if (hr < 0) hr = 0;
+    map = { name: 0, presby: 1, church: 2, role: 3, phone: 4 };
+  }
+  return { hr, map };
+}
+
+function openMapping(rows, filename) {
+  if (!rows.length) { toast('표에 내용이 없어요.'); return; }
+  pendingRows = rows;
+  const det = detectColumns(rows);
+  headerRow = det.hr;
+  pendingMap = det.map;
+  const cols = Math.max(...rows.slice(0, 30).map(r => r.length));
+  const head = rows[headerRow] || [];
+  const options = (sel) => {
+    let s = '<option value="-1">(없음)</option>';
+    for (let i = 0; i < cols; i++) {
+      const label = (head[i] ? String(head[i]).slice(0, 18) : String.fromCharCode(65 + i) + '열');
+      s += `<option value="${i}" ${sel === i ? 'selected' : ''}>${esc(label)}</option>`;
+    }
+    return s;
+  };
+  const preview = rows.slice(headerRow + 1, headerRow + 6).map(r =>
+    '<tr>' + Array.from({ length: Math.min(cols, 6) }, (_, i) => `<td>${esc(String(r[i] || '').slice(0, 20))}</td>`).join('') + '</tr>'
+  ).join('');
+  showModal('명단 파일 확인', `
+    <p class="note"><b>${esc(filename)}</b> · ${Math.max(0, rows.length - headerRow - 1)}행을 읽었습니다. 어느 열을 쓸지 확인해 주세요. 이 파일은 브라우저 밖으로 나가지 않습니다.</p>
+    <div class="maprow"><label>이름</label><select id="mapName">${options(pendingMap.name)}</select></div>
+    <div class="maprow"><label>노회</label><select id="mapPresby">${options(pendingMap.presby)}</select></div>
+    <div class="maprow"><label>교회</label><select id="mapChurch">${options(pendingMap.church)}</select></div>
+    <div class="maprow"><label>직분</label><select id="mapRole">${options(pendingMap.role)}</select></div>
+    <div class="maprow"><label>전화</label><select id="mapPhone">${options(pendingMap.phone)}</select></div>
+    <p class="note">미리보기 (앞 5행)</p>
+    <table class="m-tbl"><tr>${Array.from({ length: Math.min(cols, 6) }, (_, i) => `<th>${esc(head[i] ? String(head[i]).slice(0, 12) : String.fromCharCode(65 + i))}</th>`).join('')}</tr>${preview}</table>
+  `, '등록하기', () => {
+    pendingMap = {
+      name: +$('mapName').value, presby: +$('mapPresby').value, church: +$('mapChurch').value,
+      role: +$('mapRole').value, phone: +$('mapPhone').value
+    };
+    importRows();
+  }, true, 'wide');
+}
+
+function importRows() {
+  const rows = pendingRows.slice(headerRow + 1);
+  const errs = [];
+  const list = [];
+  rows.forEach((r, i) => {
+    const name = pendingMap.name >= 0 ? String(r[pendingMap.name] || '').trim() : '';
+    const lineNo = headerRow + 2 + i;
+    if (!name) {
+      if (r.some(c => String(c).trim() !== '')) errs.push(`${lineNo}행: 이름 없음`);
+      return;
+    }
+    if (name.length > 20) { errs.push(`${lineNo}행: 이름이 너무 길어요 (${name.slice(0, 10)}…)`); }
+    list.push({
+      name,
+      presby: pendingMap.presby >= 0 ? String(r[pendingMap.presby] || '').trim() : '',
+      church: pendingMap.church >= 0 ? String(r[pendingMap.church] || '').trim() : '',
+      role: pendingMap.role >= 0 ? String(r[pendingMap.role] || '').trim() : '',
+      phone: pendingMap.phone >= 0 ? String(r[pendingMap.phone] || '').trim() : ''
+    });
+  });
+  if (!list.length) {
+    showModal('등록할 사람이 없어요', `<p>이름 열을 다시 확인해 주세요.</p>${errs.length ? '<div class="errlist">' + esc(errs.slice(0, 20).join('\n')) + '</div>' : ''}`, '닫기', null, false);
+    return;
+  }
+  importRowsAsync(list, errs);
+}
+
+async function importRowsAsync(list, errs) {
+  const r = await addParticipants(list);
+  showAddResult(r.added, r.dup, list.length, errs);
+}
+
+/* ---------- 양식 내려받기 ---------- */
+const TPL_HEAD = ['이름', '노회', '시찰', '직분', '교회직책', '소속교회', '휴대전화', '전도사합격일', '강도사합격일', '목사임직일', '노회전입일', '학교', '학위', '주소', '노회직책', '기타', '정보동의'];
+const TPL_ROW = ['홍길동', '서울강동노회', '제1시찰', '목사', '담임목사', '예시교회', '010-1234-5678', '2005-03-10', '2007-02-15', '2010-04-15', '2012-01-05', '백석대학교', '실천신학 박사', '서울시 강동구', '시찰장', '', 'Y'];
+const TPL_GUIDE = [
+  ['인명부 등록양식 작성안내'],
+  ['항목', '작성법'],
+  ['이름', '필수. 같은 이름과 같은 전화번호가 이미 있으면 중복으로 봅니다.'],
+  ['노회', '당첨 표시 둘째 줄에 나옵니다. 예) 서울강동노회'],
+  ['시찰', '"제1시찰" 형식으로 적습니다.'],
+  ['직분', '목사 · 강도사 · 전도사 · 장로 · 권사 중 하나.'],
+  ['교회직책', '담임목사 / 부목사 / 교육전도사 등.'],
+  ['소속교회', '목록에 없으면 자동으로 추가됩니다.'],
+  ['날짜', '2010-04-15 또는 2010.04.15 형식으로 적습니다.'],
+  ['목사임직일', '안수년수를 이 날짜 기준으로 계산합니다.'],
+  ['정보동의', 'Y 또는 N. 비우면 Y로 봅니다.'],
+  ['빈 칸', '비워 두면 기존 정보를 지우지 않습니다.']
+];
+
+$('btnTpl').onclick = () => {
+  try {
+    const blob = buildXlsx([
+      { name: '인명부등록양식', rows: [['서울강동노회 인명부 등록양식'], TPL_HEAD, TPL_ROW] },
+      { name: '작성안내', rows: TPL_GUIDE }
+    ]);
+    downloadBlob(blob, '인명부등록양식.xlsx');
+    toast('등록양식을 내려받았어요.');
+  } catch (e) {
+    toast('양식을 만들지 못했어요: ' + e.message);
+  }
+};
+
+/* 최소 xlsx 쓰기 (외부 라이브러리 없이) */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), chunks = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true);
+    dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    chunks.push(lh, data);
+    const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, eocd], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function sheetXml(rows) {
+  const cols = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((r, i) => {
+    s += `<row r="${i + 1}">`;
+    r.forEach((v, j) => {
+      if (v == null || v === '') return;
+      s += `<c r="${cols[j]}${i + 1}" t="inlineStr"><is><t xml:space="preserve">${escXml(String(v))}</t></is></c>`;
+    });
+    s += '</row>';
+  });
+  return s + '</sheetData></worksheet>';
+}
+function buildXlsx(sheets) {
+  const files = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${escXml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + '</Relationships>' }
+  ];
+  sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }));
+  return zipStore(files);
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* ---------- 당첨자 내보내기 ---------- */
+$('btnExport').onclick = () => {
+  if (!drawn.length) { toast('당첨자가 아직 없어요.'); return; }
+  const rows = [['번호', '이름', '노회', '교회', '당첨시각']];
+  drawn.forEach(d => {
+    const p = poolById.get(d.id) || {};
+    rows.push([d.no || '', d.name, d.presby || p.presby || '', d.church || p.church || '',
+      d.at ? new Date(d.at).toLocaleString('ko-KR') : '']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '당첨자목록.csv');
+  toast('당첨자 목록을 내려받았어요.');
+};
+
+/* =========================================================
+   추첨 연출
+   ========================================================= */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* 추첨 시작 직후 공을 휘젓는 시간 — 이 값 하나로 교반 길이를 조절한다 */
+const CHURN_MS = 2200;
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function animate(dur, fn) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function f(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      fn(t);
+      if (t < 1) requestAnimationFrame(f); else res();
+    })(performance.now());
+  });
+}
+let wballEl = null;
+
+async function startDraw() {
+  if (state !== 'idle') return;
+  if ($('admin').classList.contains('show')) return;
+  if ($('mulPanel') && $('mulPanel').classList.contains('show')) return;
+  const rem = remainingList();
+  if (!rem.length) { toast('추첨할 사람이 없어요.'); return; }
+  const wOn = weightedActive();
+  if (wOn && !(weightSum(rem) > 0)) { toast('뽑을 수 있는 사람이 없어요. 명단을 확인해 주세요.'); return; }
+  if (!plan.total) { plan = { total: Math.max(1, Math.min(50, +$('numCount').value || 1, (wOn ? drawableList(rem) : rem).length)), done: 0 }; roundIds = []; }
+
+  /* 모집단 전체에서 추첨 — 배수가 모두 1이거나 적용 전이면 예전과 똑같이 균등하다 */
+  const winner = drawOne(rem, wOn);
+  if (!winner) { toast('뽑을 수 있는 사람이 없어요. 명단을 확인해 주세요.'); return; }
+  wState.n++;   /* 지금까지 추첨한 횟수 — 적용 시작 판단에만 쓰고 화면에는 내보내지 않는다 */
+  saveRules();
+
+  state = 'drawing';
+  $('drawBtn').disabled = true;
+  $('drawLabel').textContent = '추첨 중';
+  heroGlow.classList.remove('on');
+  heroLabel.classList.remove('on');
+  machineEl.classList.remove('hero');
+  drumEl.querySelectorAll('.hole').forEach(h => h.classList.remove('lit'));
+  sceneEl.classList.add('shake');
+
+  if (!winner.presby) winner.presby = DEFAULT_PRESBY;
+
+  S.speed = 1; S.turb = 1; S.swirlV = 0;
+  startTicks(CHURN_MS);
+  startWind(1.2);
+  await animate(CHURN_MS, t => {
+    const e = Math.pow(t, .8);
+    S.speed = 1 + 2.2 * e;
+    S.turb = 1 + 2.4 * e;
+    S.swirlV = 3.6 * e;
+  });
+  sceneEl.classList.remove('shake');
+  S.speed = 1.3; S.turb = 1.45; S.swirlV = .4;
+
+  /* 구 안에 있으면 그 공, 없으면 무리 가운데서 떠오르는 공 */
+  let wb = balls.find(b => b.id === winner.id);
+  if (!wb) {
+    wb = {
+      id: winner.id, name: winner.name, no: winner.no, manual: true, hidden: false,
+      x: rand(-.15, .15), y: .15, z: 0, p1: 0, p2: 0, p3: 0, p4: 0, p5: 0, wk: 1, rtT: 0
+    };
+    balls.push(wb);
+  }
+  const b0 = { x: wb.x, y: wb.y, z: wb.z };
+  wb.manual = true;
+  whoosh();
+  await animate(520, t => {
+    const e = easeInOut(t);
+    wb.x = b0.x * (1 - e);
+    wb.y = b0.y * (1 - e) + (-.78) * e;
+    wb.z = b0.z * (1 - e);
+  });
+
+  dimF = .55;
+  scanEl.classList.add('on');
+  const holes = drumEl.querySelectorAll('.hole');
+  synth(760, .14, 'square', .07, 0);
+  await animate(380, t => {
+    wb.y = -.78 - .06 * easeInOut(t);
+    drumEl.style.filter = `brightness(${(1 + .5 * Math.sin(t * Math.PI)).toFixed(3)})`;
+  });
+  holes[1].classList.add('lit');
+  synth(980, .2, 'triangle', .1, 0);
+  wb.hidden = true;
+
+  /* 나선형 투명 관을 타고 2.6바퀴 돌며 내려온다 */
+  const heroD = Spx * .30;
+  const bd = Spx * .058;
+  helixActive = true;
+  exitRingEl.classList.add('live');
+  wballEl = makeBallEl(winner.name, winner.no, bd);
+  wballEl.classList.add('fball');
+  wballEl.style.cssText += 'position:absolute;left:0;top:0;margin:0;transform-origin:50% 50%;';
+  flightFront.appendChild(wballEl);
+  wballEl.style.transform = 'translate3d(-9999px,-9999px,0)';
+
+  const DUR = 3000;
+  let lastTick = -1;
+  await animate(DUR, t => {
+    const p = helixAt(t);
+    wballEl.style.transform =
+      `translate3d(${(p.x - bd / 2).toFixed(1)}px,${(p.y - bd / 2).toFixed(1)}px,0) scale(${p.k.toFixed(3)})`;
+    const target = p.z >= 0 ? flightFront : flightBack;
+    if (wballEl.parentNode !== target) target.appendChild(wballEl);
+    const q = Math.floor(t * HEX.turns * 4);
+    if (q !== lastTick) { lastTick = q; if (q > 0) synth(1250 + Math.random() * 260, .035, 'square', .04, 0); }
+  });
+
+  /* 출구 링을 통과해 카메라 앞으로 떠오른다 */
+  const ex = helixAt(1);
+  if (wballEl.parentNode !== flightFront) flightFront.appendChild(wballEl);
+  const hx = HEX.cx * Spx, hy = Spx * .50;
+  await animate(620, t => {
+    const e = easeOut(t);
+    const x = ex.x + (hx - ex.x) * e;
+    const y = ex.y + (hy - ex.y) * e;
+    const sc = 1 + (heroD / bd - 1) * e;
+    wballEl.style.transform = `translate3d(${(x - bd / 2).toFixed(1)}px,${(y - bd / 2).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+  });
+  wballEl.remove();
+  wballEl = makeBallEl(winner.name, winner.no, heroD);
+  wballEl.classList.add('fball');
+  wballEl.style.cssText += `position:absolute;left:0;top:0;margin:0;transform-origin:50% 50%;
+    transform:translate3d(${(hx - heroD / 2).toFixed(1)}px,${(hy - heroD / 2).toFixed(1)}px,0)`;
+  flightFront.appendChild(wballEl);
+
+  heroGlow.classList.add('on');
+  helixActive = false;
+  exitRingEl.classList.remove('live');
+  scanEl.classList.remove('on');
+  $('heroName').textContent = winner.name;
+  fitName($('heroName'), winner.name, 108, 660);
+  setSubLine($('heroPresby'), winner.presby, 'idle');
+  setSubLine($('heroChurch'), winner.church, 'idle');
+  heroLabel.classList.add('on');
+  machineEl.classList.add('hero');
+  fanfare();
+  confettiBurst();
+
+  /* 기록 */
+  drawn.push({ id: winner.id, name: winner.name, presby: winner.presby || DEFAULT_PRESBY, church: winner.church || '', no: winner.no, at: Date.now() });
+  drawnIds.add(winner.id);
+  roundIds.push(winner.id);
+  plan.done++;
+  fillVisible();
+  afterChange();
+  $('drawBtn').disabled = true;
+
+  await wait(1900);
+  openOverlay(winner);
+}
+
+function endDrawState() {
+  plan = { total: 0, done: 0 };
+  state = 'idle';
+  $('drawLabel').textContent = '추첨 시작';
+  machineEl.classList.remove('orbit');
+  renderCounts();
+}
+
+function openOverlay(winner) {
+  heroGlow.classList.remove('on');
+  heroLabel.classList.remove('on');
+  machineEl.classList.remove('hero');
+  if (wballEl) { wballEl.remove(); wballEl = null; }
+  const b = $('winBall');
+  const c = ballColor(winner.no || (pool.findIndex(x => x.id === winner.id) + 1) || 1, pool.length);
+  b.innerHTML = (winner.no ? `<span class="bl-num">${winner.no}</span>` : '') + ballNameHTML(winner.name) +
+    `<span class="bl-glint"></span><span class="bl-spec"></span>`;
+  b.style.setProperty('--c1', c[0]);
+  b.style.setProperty('--c2', c[1]);
+  b.style.setProperty('--c3', c[2]);
+  $('winName').textContent = winner.name;
+  fitName($('winName'), winner.name, 116, 640);
+  setSubLine($('winPresby'), winner.presby, 'hide');
+  setSubLine($('winChurch'), winner.church, 'hide');
+  const left = Math.min(plan.total - plan.done, activeRemaining().length);
+  $('winProg').textContent = plan.total > 1 ? `${plan.done} / ${plan.total}명 추첨 완료` : '';
+  $('btnNext').textContent = left > 0 ? `다음 (${plan.done + 1}/${plan.total})` : '확인';
+  $('overlay').classList.add('show');
+  fanfare();
+  confettiBurst();
+  synth(1318.5, .45, 'sine', .10, .12);
+}
+
+function closeOverlay() {
+  $('overlay').classList.remove('show');
+  heroGlow.classList.remove('on');
+  heroLabel.classList.remove('on');
+  machineEl.classList.remove('hero', 'orbit');
+  helixActive = false;
+  exitRingEl.classList.remove('live');
+  scanEl.classList.remove('on');
+  drawHelixFlow(0);
+  if (wballEl) { wballEl.remove(); wballEl = null; }
+  drumEl.querySelectorAll('.hole').forEach(h => h.classList.remove('lit'));
+  drumEl.style.filter = '';
+  dimF = 1;
+
+  const left = plan.total - plan.done;
+  state = 'idle';
+  $('drawLabel').textContent = '추첨 시작';
+  afterChange();
+
+  if (left > 0 && activeRemaining().length) {
+    setTimeout(() => { if (state === 'idle') startDraw(); }, 420);
+  } else {
+    if (roundIds.length) { lastRound = roundIds.slice(); roundIds = []; }
+    plan = { total: 0, done: 0 };
+  }
+}
+
+/* 마지막 취소: 회차 전체 복구 */
+$('btnUndo').onclick = () => {
+  if (state !== 'idle') return;
+  if (!drawn.length) { toast('취소할 당첨 기록이 없어요.'); return; }
+  const ids = lastRound.length ? lastRound.slice() : [drawn[drawn.length - 1].id];
+  const names = [];
+  ids.forEach(id => {
+    const i = drawn.findIndex(d => d.id === id);
+    if (i >= 0) { names.push(drawn[i].name); drawn.splice(i, 1); }
+    drawnIds.delete(id);
+  });
+  lastRound = [];
+  roundIds = [];
+  fillVisible();
+  afterChange();
+  toast(`${names.length}명의 당첨을 취소했어요.`);
+};
+
+/* 명단 전체 삭제 */
+$('btnClear').onclick = () => {
+  if (state !== 'idle') return;
+  if (!pool.length) { toast('명단이 이미 비어 있어요.'); return; }
+  showModal('명단 전체 삭제', `<p>참가자 <b>${pool.length.toLocaleString('ko-KR')}명</b>과 당첨 기록을 모두 지웁니다.<br>
+    이 작업은 되돌릴 수 없습니다. 계속할까요?</p>`, '모두 삭제', () => {
+    pool = []; drawn = []; drawnIds = new Set(); visibleIds = new Set();
+    lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wState.n = 0; saveRules();
+    reindexPool();
+    fillVisible(); afterChange();
+    toast('명단을 비웠어요.');
+  }, true);
+};
+
+/* 초기화 */
+$('btnReset').onclick = () => {
+  if (state !== 'idle') return;
+  showModal('전체 초기화', `<p>당첨 기록을 모두 지우고 <b>전원을 다시 추첨 대상</b>으로 되돌립니다.<br>
+    참가자 명단(${pool.length.toLocaleString('ko-KR')}명)은 그대로 남습니다. 계속할까요?</p>`, '초기화', () => {
+    drawn = []; drawnIds = new Set(); lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wState.n = 0; saveRules();
+    fillVisible();
+    afterChange();
+    toast('초기화했어요. 전원 다시 추첨 대상입니다.');
+  }, true);
+};
+
+/* 안내 숨기기 */
+if ($('noteHide')) $('noteHide').onclick = () => { noteHidden = true; save(); renderCounts(); };
+
+/* =========================================================
+   UI · 모달
+   ========================================================= */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function showBusy(txt) {
+  $('busyTxt').textContent = txt;
+  $('busyBar').style.width = '0%';
+  $('busy').classList.add('on');
+}
+function setBusy(done, total) {
+  $('busyTxt').textContent = `명단 ${done.toLocaleString('ko-KR')} / ${total.toLocaleString('ko-KR')}명 등록 중…`;
+  $('busyBar').style.width = Math.round(done / total * 100) + '%';
+}
+function hideBusy() { $('busy').classList.remove('on'); }
+let modalOk = null;
+function showModal(title, html, okText, onOk, cancel, wide) {
+  $('mTitle').textContent = title;
+  $('mBody').innerHTML = html;
+  $('mOk').textContent = okText || '확인';
+  $('mCancel').style.display = cancel ? '' : 'none';
+  $('mRow').style.display = '';
+  $('mBox').className = 'box' + (wide ? ' wide' : '');
+  modalOk = onOk;
+  $('modal').classList.add('show');
+}
+$('mOk').onclick = () => {
+  const f = modalOk;
+  modalOk = null;
+  $('modal').classList.remove('show');
+  if (f) f();
+};
+$('mCancel').onclick = () => { $('modal').classList.remove('show'); modalOk = null; };
+
+$('btnSound').onclick = () => {
+  soundOn = !soundOn;
+  $('soundTxt').textContent = soundOn ? '소리 켬' : '소리 끔';
+  $('btnSound').classList.toggle('off', !soundOn);
+  const svg = $('btnSound').querySelector('svg');
+  svg.querySelectorAll('.w1,.w2').forEach(p => p.style.opacity = soundOn ? '1' : '.18');
+  if (soundOn) synth(880, .12, 'sine', .12, 0);
+  save();
+};
+$('drawBtn').onclick = () => startDraw();
+$('btnNext').onclick = closeOverlay;
+$('overlay').onclick = e => { if (e.target === $('overlay')) closeOverlay(); };
+$('numCount').onchange = save;
+
+document.addEventListener('keydown', e => {
+  if ($('pwPanel') && $('pwPanel').classList.contains('show')) {
+    if (e.key === 'Escape') closePw();
+    return;
+  }
+  if ($('mulPanel') && $('mulPanel').classList.contains('show')) {
+    if (e.key === 'Escape') closeMul();
+    if (e.code === 'Space') e.preventDefault();
+    return;
+  }
+  if ($('admin').classList.contains('show')) {
+    if (e.key === 'Escape') closeAdmin();
+    if (e.code === 'Space') e.preventDefault();
+    return;
+  }
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    if ($('overlay').classList.contains('show')) closeOverlay();
+    else startDraw();
+  }
+});
+
+const panel = $('panel'), backdrop = $('sheetBackdrop');
+function closeSheet() { panel.classList.remove('open'); backdrop.classList.remove('on'); }
+$('sheetBtn').onclick = () => { panel.classList.toggle('open'); backdrop.classList.toggle('on'); };
+$('panelGrab').onclick = closeSheet;
+backdrop.onclick = closeSheet;
+
+$('btnHelp').onclick = () => {
+  showModal('사용법', `
+    <ul>
+      <li><b>1.</b> <b>붙여넣기</b>로 이름을 여러 개 한 번에 넣거나, <b>엑셀·CSV</b>로 명단을 올립니다.<br>
+        <span class="note">혼합구 안에는 최대 50명의 공만 보입니다. 실제 추첨은 명단 전체에서 합니다.</span></li>
+      <li><b>2.</b> <b>추첨 시작</b>을 누르면 터빈 바람에 공이 흩날리다가 드럼이 하나를 잡고, 그 공이 구를 감싼 투명한 관을 타고 한 바퀴 반을 돌아 정면으로 나옵니다.</li>
+      <li><b>3.</b> 당첨자는 <b>자동으로 빠지고 다시 뽑히지 않습니다</b>. 당첨자 목록과 남은 인원이 오른쪽에 표시됩니다.</li>
+      <li><b>4.</b> <b>마지막 취소</b>는 방금 회차를 되돌리고, <b>전체 초기화</b>는 전원을 다시 대상으로 되돌립니다.</li>
+      <li><b>5.</b> 명단은 <b>이 브라우저 안에만</b> 저장됩니다. 어디로도 전송하지 않습니다.</li>
+      <li><b>6.</b> 노트북·휴대폰에서 <b>앱 설치</b>로 바탕화면에 깔면 주소창 없이 앱처럼 열립니다. 한 번 열어 두면 <b>인터넷이 끊겨도</b> 같은 화면이 그대로 열립니다.</li>
+      <li><b>7.</b> 인터넷이 아예 없는 컴퓨터라면 <b>오프라인 저장</b>을 눌러 <b>비너스-경품추첨기-오프라인.html</b> 파일을 받아 두세요. 그 파일 하나만 있으면 인터넷도 설치도 필요 없이 <b>더블클릭</b>으로 추첨이 됩니다(지금 명단·당첨 기록도 함께 담깁니다).</li>
+    </ul>
+  `, '알겠습니다', null, false);
+};
+
+/* =========================================================
+   컨페티 · 배경 먼지
+   ========================================================= */
+const cvs = $('confetti'), ctx = cvs.getContext('2d');
+let parts = [], rafC = null;
+function sizeCvs() { cvs.width = STAGE_W; cvs.height = STAGE_H; }
+sizeCvs();
+/* 화면 좌표(확대 적용된 rect) → 무대 설계 좌표(1600×900) */
+function stageBox(el) {
+  const r = el.getBoundingClientRect(), sr = appEl.getBoundingClientRect();
+  const k = (sr.width / STAGE_W) || 1;
+  return { left: (r.left - sr.left) / k, top: (r.top - sr.top) / k,
+    right: (r.right - sr.left) / k, width: r.width / k, height: r.height / k };
+}
+function makeSpark() {
+  const s = 24, cv = mkCanvas(s, s), x = cv.getContext('2d');
+  const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, 'rgba(232,255,255,1)');
+  g.addColorStop(.25, 'rgba(150,245,255,.7)');
+  g.addColorStop(1, 'rgba(90,225,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  return cv;
+}
+const sparkSpr = makeSpark();
+function confettiBurst() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gold = ['#b6fffb', '#2fe0e6', '#ff45cf', '#43f0a8', '#e8f4ff', '#1fa8c8'];
+  const accents = ['#9fe8ff', '#f3d9f4', '#c8f0ff'];
+  const N = reduce ? 40 : 150;
+  const mr = stageBox(machineEl);
+  const sx = [Math.max(40, mr.left - 10), Math.min(STAGE_W - 40, mr.right + 10)];
+  const sy = mr.top + mr.height * .34;
+  for (let i = 0; i < N; i++) {
+    const side = i % 2;
+    const isGold = Math.random() < .72;
+    parts.push({
+      x: sx[side] + rand(-60, 60), y: sy + rand(-90, 90),
+      vx: (side ? -1 : 1) * rand(.6, 7.5), vy: rand(-15, -6), g: rand(.16, .3),
+      w: rand(4, 9), h: rand(7, 15), r: rand(0, 6.28), vr: rand(-9, 9), sw: rand(0, 6.28),
+      c: isGold ? gold[(Math.random() * gold.length) | 0] : accents[(Math.random() * accents.length) | 0],
+      kind: Math.random() < .22 ? 'spark' : 'foil', l: 1
+    });
+  }
+  if (!rafC) tickC();
+}
+function tickC() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  let alive = false;
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .995; p.r += p.vr; p.sw += .11; p.l -= .0042;
+    if (p.y < cvs.height + 60 && p.l > 0) {
+      alive = true;
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
+      if (p.kind === 'spark') {
+        const sz = p.w * 4.2;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(sparkSpr, -sz / 2, -sz / 2, sz, sz);
+      } else {
+        ctx.rotate(p.r);
+        const sx = Math.abs(Math.cos(p.sw));
+        const g = ctx.createLinearGradient(-p.w / 2, 0, p.w / 2, 0);
+        g.addColorStop(0, 'rgba(255,255,255,.85)');
+        g.addColorStop(.4, p.c);
+        g.addColorStop(1, 'rgba(0,0,0,.35)');
+        ctx.fillStyle = g;
+        ctx.fillRect(-p.w * sx / 2, -p.h / 2, p.w * sx, p.h);
+      }
+      ctx.restore();
+    }
+  }
+  if (!alive) { parts = []; ctx.clearRect(0, 0, cvs.width, cvs.height); rafC = null; return; }
+  rafC = requestAnimationFrame(tickC);
+}
+
+const amb = $('ambient'), actx2 = amb.getContext('2d');
+let motes = [];
+function sizeAmb() {
+  amb.width = STAGE_W; amb.height = STAGE_H;
+  motes = [];
+  const n = matchMedia('(prefers-reduced-motion: reduce)').matches ? 8 : 18;
+  for (let i = 0; i < n; i++) {
+    motes.push({ x: Math.random() * STAGE_W, y: Math.random() * STAGE_H, r: rand(.5, 1.8), v: rand(.08, .3), a: rand(.05, .2) });
+  }
+}
+function drawAmb() {
+  actx2.clearRect(0, 0, amb.width, amb.height);
+  for (const m of motes) {
+    m.y -= m.v;
+    if (m.y < -6) { m.y = amb.height + 6; m.x = Math.random() * amb.width; }
+    const g = actx2.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3);
+    g.addColorStop(0, `rgba(170,250,255,${m.a})`);
+    g.addColorStop(1, 'rgba(170,250,255,0)');
+    actx2.fillStyle = g;
+    actx2.beginPath(); actx2.arc(m.x, m.y, m.r * 3, 0, 7); actx2.fill();
+  }
+  setTimeout(drawAmb, 70);
+}
+
+/* =========================================================
+   관리자 — 제목·부제, 수기 등록, 명단 편집
+   비밀번호·잠금 없음. 버튼 한 번으로 바로 열린다.
+   ========================================================= */
+const TITLE_KEY = 'prizeWheelTitleV1';
+const DEFAULT_TITLE = '경품 추첨기';
+const DEFAULT_SUB = '공기 혼합식 · 드럼 회전 추첨';
+let appTitle = { t: DEFAULT_TITLE, s: DEFAULT_SUB };
+
+function renderTitle() {
+  const words = String(appTitle.t || DEFAULT_TITLE).trim().split(/\s+/).filter(Boolean);
+  const h = $('appTitle');
+  if (!words.length) { h.innerHTML = ''; return; }
+  if (words.length === 1) h.innerHTML = `<em>${esc(words[0])}</em>`;
+  else {
+    const last = words.pop();
+    h.innerHTML = esc(words.join(' ')) + ' <em>' + esc(last) + '</em>';
+  }
+  $('appSub').textContent = DEFAULT_SUB;
+  /* 제목이 길면 서체를 한 단계 줄여 오른쪽 버튼과 부딪히지 않게 */
+  const n = [...appTitle.t].length;
+  h.style.fontSize = n <= 12 ? '32px' : n <= 20 ? '27px' : '23px';
+}
+function saveTitle(t) {
+  appTitle = { t: String(t || DEFAULT_TITLE).trim().slice(0, 34) || DEFAULT_TITLE, s: DEFAULT_SUB };
+  try { localStorage.setItem(TITLE_KEY, JSON.stringify(appTitle)); } catch (e) {}
+  renderTitle();
+}
+function loadTitle() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TITLE_KEY) || 'null');
+    if (raw && typeof raw.t === 'string' && raw.t.trim()) appTitle = { t: raw.t.slice(0, 34), s: DEFAULT_SUB };
+  } catch (e) {}
+  renderTitle();
+}
+
+const AD_MAX = 60;
+function renderAdminRows() {
+  const q = ($('adSearch').value || '').trim().toLowerCase();
+  const rows = q ? pool.filter(p => `${p.name} ${p.presby || ''} ${p.church || ''} ${p.role || ''}`.toLowerCase().includes(q)) : pool;
+  $('adCnt').textContent = pool.length;
+  const v = rows.slice(0, AD_MAX);
+  $('adRows').innerHTML = v.length ? v.map(p => `<div class="ad-row" data-id="${p.id}">
+      <span class="n">${p.no ? p.no : ""}</span>
+      <input class="ad-in" data-f="name" value="${esc(p.name)}" placeholder="이름">
+      <input class="ad-in" data-f="presby" value="${esc(p.presby || '')}" placeholder="노회">
+      <input class="ad-in" data-f="church" value="${esc(p.church || '')}" placeholder="교회">
+      <button class="ad-del" title="명단에서 빼기">✕</button></div>`).join('')
+    : '<div class="empty">찾은 사람이 없어요.</div>';
+  $('adHint').textContent = rows.length > AD_MAX
+    ? `전체 ${pool.length.toLocaleString('ko-KR')}명 중 ${AD_MAX}명만 보입니다. 검색으로 좁혀 수정하세요.`
+    : '칸을 고치면 바로 저장되고 번호가 다시 매겨집니다.';
+}
+function openAdmin() {
+  $('admin').classList.add('show');
+  $('adTitle').value = appTitle.t;
+  $('adSearch').value = '';
+  renderAdminRows();
+  renderCounts();
+  setTimeout(() => { try { $('adName').focus(); } catch (e) {} }, 40);
+}
+function closeAdmin() { closeMul(); closePw(); $('admin').classList.remove('show'); }
+
+/* =========================================================
+   숨은 배수 패널 — 관리자 제목을 연속 5번 누르면 열린다.
+   평소 화면(추첨·관리자)에는 어떤 표시도 남기지 않는다.
+   ========================================================= */
+const MUL_MAX = 60;
+function fmtW(v) { return String(Math.round(normW(v) * 10) / 10); }
+function renderMulRules() {
+  if (!$('mulRules')) return;
+  $('mulRules').innerHTML = wRules.length ? wRules.map((r, i) => `<div class="rule-row" data-i="${i}">
+      <input data-rf="n" value="${esc(r.n)}" placeholder="이름">
+      <input data-rf="c" value="${esc(r.c || '')}" placeholder="교회(비우면 이름만)">
+      <input class="rw" data-rf="w" value="${fmtW(r.w)}" inputmode="decimal" autocomplete="off">
+      <button class="rule-on${r.on === false ? ' off' : ''}" data-act="on">${r.on === false ? '끔' : '사용'}</button>
+      <button class="rule-del" title="규칙 빼기">✕</button></div>`).join('')
+    : '<div class="empty">규칙 없음</div>';
+}
+function renderMulRows() {
+  if (!$('mulRows')) return;
+  const q = ($('mulSearch').value || '').trim().toLowerCase();
+  const rows = q ? pool.filter(p => `${p.name} ${p.presby || ''} ${p.church || ''}`.toLowerCase().includes(q)) : pool;
+  const v = rows.slice(0, MUL_MAX);
+  $('mulRows').innerHTML = v.length ? v.map(p => {
+    const byRule = ruleWeightOf(p) !== null;
+    return `<label class="mul-row" data-id="${p.id}">
+      <span class="nm">${esc(p.name)}<span class="sub">${esc(p.church || p.presby || '')}${byRule ? ' · 규칙' : ''}</span></span>
+      <input class="mw${weightOf(p) > 0 ? '' : ' zero'}" type="text" inputmode="decimal" autocomplete="off" value="${fmtW(weightOf(p))}">
+    </label>`;
+  }).join('') : '<div class="empty">찾은 사람이 없어요.</div>';
+}
+let mulOpenedAt = 0, pwOpenedAt = 0;   /* 방금 열린 패널을 탭의 뒤따르는 click 이 닫지 않게 */
+function openMul() {
+  mulOpenedAt = Date.now();
+  $('mulPanel').classList.add('show');
+  $('mulSearch').value = '';
+  $('mulStart').value = String(wState.start);
+  $('mulCount').textContent = '이 판에서 ' + wState.n + '번 돌림';
+  renderMulRules();
+  renderMulRows();
+}
+$('mulStart').addEventListener('change', () => {
+  wState.start = Math.max(0, Math.min(1000, Math.round(+$('mulStart').value || 0)));
+  $('mulStart').value = String(wState.start);
+  saveRules();
+});
+function closeMul() {
+  const el = $('mulPanel'); if (el) el.classList.remove('show');
+}
+/* 관리자 제목을 연속 5번 두드리면 비밀번호 창이 열린다 — 숨은 배수 패널의 입구.
+   · 탭 영역: 제목 글자만이 아니라 '앱 개발자' 표시까지 포함한 머리 묶음 전체
+   · 간격: 1.6초까지 허용 — 천천히 다섯 번 눌러도 열린다
+   · 마우스·터치·펜을 pointerup 하나로 세어, 터치가 만들어 내는 click 과 겹쳐 두 번 세지 않는다
+   · 14px 넘게 끌면 스크롤·글자 선택으로 보고 세지 않는다 */
+const MUL_TAP_NEED = 5, MUL_TAP_GAP = 1600, MUL_TAP_SLOP = 14;
+let mulTapN = 0, mulTapT = 0;
+function mulTapHit() {
+  const now = Date.now();
+  mulTapN = (mulTapT && now - mulTapT <= MUL_TAP_GAP) ? mulTapN + 1 : 1;
+  mulTapT = now;
+  if (mulTapN >= MUL_TAP_NEED) { mulTapN = 0; mulTapT = 0; openPw(); }
+}
+(function () {
+  const zone = document.querySelector('.admin-head .ah-t');
+  if (!zone) return;
+  if (!window.PointerEvent) { zone.addEventListener('click', mulTapHit); return; }
+  let down = null;
+  zone.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.isPrimary === false) return;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  }, true);
+  zone.addEventListener('pointercancel', () => { down = null; }, true);
+  zone.addEventListener('pointerup', e => {
+    const d = down; down = null;
+    if (!d || d.id !== e.pointerId || e.button > 0) return;
+    if (Math.abs(e.clientX - d.x) > MUL_TAP_SLOP || Math.abs(e.clientY - d.y) > MUL_TAP_SLOP) return;
+    mulTapHit();
+  }, true);
+})();
+$('mulClose').onclick = closeMul;
+function openPw() {
+  pwOpenedAt = Date.now();
+  $('pwInput').value = '';
+  $('pwMsg').textContent = '';
+  $('pwPanel').classList.add('show');
+  setTimeout(() => { try { $('pwInput').focus(); } catch (e) {} }, 40);
+}
+function closePw() { $('pwPanel').classList.remove('show'); $('pwInput').value = ''; }
+function tryPw() {
+  const v = $('pwInput').value;
+  if (hashPw(v) === (wState.pw || hashPw(DEFAULT_PW))) {
+    closePw(); openMul();
+  } else {
+    $('pwMsg').textContent = '비밀번호가 맞지 않습니다.';
+    $('pwInput').value = '';
+    $('pwInput').focus();
+  }
+}
+$('pwOk').onclick = tryPw;
+$('pwCancel').onclick = closePw;
+$('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryPw(); } });
+$('pwPanel').addEventListener('click', e => {
+  if (Date.now() - pwOpenedAt < 450) return;       /* 여는 탭의 뒤따르는 click 은 무시 */
+  if (e.target === $('pwPanel')) closePw();
+});
+$('mulPwSave').onclick = () => {
+  const v = $('mulPw').value;
+  if (!String(v).trim()) { toast('비밀번호를 넣어 주세요.'); $('mulPw').focus(); return; }
+  wState.pw = hashPw(v);
+  saveRules();
+  $('mulPw').value = '';
+  toast('저장했어요.');
+};
+$('mulPanel').addEventListener('click', e => {
+  if (Date.now() - mulOpenedAt < 450) return;      /* 여는 탭의 뒤따르는 click 은 무시 */
+  if (e.target === $('mulPanel')) closeMul();
+});
+$('mulSearch').addEventListener('input', renderMulRows);
+$('mulRules').addEventListener('change', e => {
+  const inp = e.target.closest('input[data-rf]'); if (!inp) return;
+  const i = +inp.closest('.rule-row').dataset.i;
+  if (!wRules[i]) return;
+  const f = inp.dataset.rf;
+  if (f === 'w') inp.value = fmtW(wRules[i].w = normW(inp.value));
+  else wRules[i][f] = inp.value.trim();
+  saveRules();
+});
+$('mulRules').addEventListener('click', e => {
+  const row = e.target.closest('.rule-row');
+  if (!row) return;
+  const i = +row.dataset.i;
+  if (!wRules[i]) return;
+  if (e.target.closest('.rule-del')) { wRules.splice(i, 1); saveRules(); renderMulRules(); return; }
+  if (e.target.closest('[data-act="on"]')) {
+    wRules[i].on = wRules[i].on === false; saveRules(); renderMulRules();
+  }
+});
+$('mulAllOff').onclick = () => {
+  wRules.forEach(r => { r.on = false; });
+  saveRules(); renderMulRules();
+  $('mulCount').textContent = '모두 끔 · 이 판에서 ' + wState.n + '번 돌림';
+};
+$('mulStartReset').onclick = () => {
+  wState.start = SEED_START; wState.n = 0;
+  $('mulStart').value = String(SEED_START);
+  $('mulCount').textContent = '이 판에서 0번 돌림';
+  saveRules();
+};
+/* 전체 초기화 — 당첨 기록·판 상태·추첨 횟수·배수 규칙을 모두 지워 처음처럼 공평하게.
+   올려 둔 명단(참가자)은 그대로 둔다. */
+$('mulResetAll').onclick = () => {
+  showModal('전체 초기화', '<p>당첨 기록과 배수 규칙을 <b>모두 지워</b> 처음 상태로 돌립니다. 그러면 <b>전원이 똑같이</b> 뽑힙니다.<br>올려 둔 <b>명단은 그대로</b> 남습니다. 되돌릴 수 없습니다. 계속할까요?</p>', '전체 초기화', () => {
+    drawn = []; drawnIds = new Set(); lastRound = []; roundIds = []; plan = { total: 0, done: 0 };
+    wRules = []; wState = { start: SEED_START, n: 0, pw: wState.pw || hashPw(DEFAULT_PW) };
+    pool.forEach(p => { p.w = 1; });
+    saveRules();
+    fillVisible(); afterChange();
+    if ($('mulPanel') && $('mulPanel').classList.contains('show')) {
+      $('mulStart').value = String(wState.start);
+      $('mulCount').textContent = '이 판에서 0번 돌림';
+      renderMulRules(); renderMulRows();
+    }
+    toast('처음 상태로 돌렸어요. 전원 똑같이 추첨합니다.');
+  }, true);
+};
+$('mulAddRule').onclick = () => {
+  wRules.push({ n: '', c: '', w: 1, on: true }); saveRules(); renderMulRules();
+  const inp = $('mulRules').querySelector('.rule-row:last-child input[data-rf="n"]');
+  if (inp) inp.focus();
+};
+$('mulRows').addEventListener('change', e => {
+  const inp = e.target.closest('input.mw'); if (!inp) return;
+  const row = inp.closest('.mul-row'); const p = poolById.get(row.dataset.id);
+  if (!p) return;
+  const i = ruleIndexFor(p);
+  if (i >= 0) { wRules[i].w = normW(inp.value); saveRules(); }
+  else p.w = normW(inp.value);
+  inp.value = fmtW(weightOf(p));
+  inp.classList.toggle('zero', weightOf(p) <= 0);
+  afterChange();
+});
+$('mulSave').onclick = () => { afterChange(); closeMul(); toast('저장했어요.'); };
+/* 한 명씩 추가 — 같은 사람이 이미 명단에 있으면 넣지 않고 알린다 */
+async function addOneManual(raw) {
+  const name = String(raw.name || '').trim();
+  if (!name) return { added: 0, dup: false };
+  const phone = String(raw.phone || '').trim();
+  const church = String(raw.church || '').trim();
+  const hit = dupInIndex(dupIndex(pool), name, phone, church);
+  if (hit) return { added: 0, dup: true, existing: hit };
+  let nm = name, k = 2;
+  while (pool.some(p => p.name === nm)) { nm = name + '(' + k + ')'; k++; }
+  const rec = { id: uid(), name: nm, presby: raw.presby || '', church,
+    role: raw.role || '', phone, no: +raw.no || 0, w: 1, extra: null };
+  pool.push(rec);
+  reindexPool(); fillVisible(); afterChange();
+  return { added: 1, dup: false, person: rec };
+}
+
+$('btnAdmin').onclick = openAdmin;
+$('adClose').onclick = closeAdmin;
+$('adSearch').addEventListener('input', renderAdminRows);
+$('adSaveTitle').onclick = () => {
+  saveTitle($('adTitle').value);
+  toast('무대 제목을 바꿨어요.');
+};
+$('adTitleReset').onclick = () => {
+  $('adTitle').value = DEFAULT_TITLE;
+  saveTitle(DEFAULT_TITLE);
+  toast('기본 제목으로 돌렸어요.');
+};
+$('adAdd').onclick = () => {
+  const raw = {
+    name: $('adName').value.trim(), presby: $('adPresby').value.trim(), church: $('adChurch').value.trim(),
+    role: $('adRole').value.trim(), phone: $('adPhone').value.trim()
+  };
+  if (!raw.name) { toast('이름을 넣어 주세요.'); $('adName').focus(); return; }
+  addOneManual(raw).then(r => {
+    renderAdminRows();
+    if (r.dup) {
+      const e = r.existing || {};
+      const sub = [String(e.presby || '').trim(), String(e.church || '').trim(), String(e.phone || '').trim()]
+        .filter(Boolean).join(' · ');
+      showModal('중복 등록 불가', `
+        <p class="dupwarn">${esc(raw.name)}님은 이미 명단에 등록되어 있습니다. 중복 등록은 할 수 없습니다.</p>
+        ${sub ? `<p class="note">명단에 있는 정보: ${esc(sub)}</p>` : ''}
+        <p class="note">같은 이름의 다른 사람이라면 <b>전화번호</b>와 <b>교회</b>를 명단의 사람과 다르게 적어 주세요.<br>
+        이름만 같고 다른 정보가 없으면 같은 사람으로 봅니다. 입력한 내용은 지우지 않았습니다.</p>
+      `, '확인', null, false);
+      return;
+    }
+    ['adName', 'adPresby', 'adChurch', 'adRole', 'adPhone'].forEach(k => { $(k).value = ''; });
+    $('adName').focus();
+    toast(`명단에 넣었어요. 현재 ${pool.length}명.`);
+  });
+};
+['adName', 'adPresby', 'adChurch', 'adRole', 'adPhone'].forEach(k => {
+  $(k).addEventListener('keydown', e => { if (e.key === 'Enter') $('adAdd').click(); });
+});
+$('adRows').addEventListener('change', e => {
+  const inp = e.target.closest('.ad-in'); if (!inp) return;
+  const row = inp.closest('.ad-row'); const p = poolById.get(row.dataset.id);
+  if (!p) return;
+  const f = inp.dataset.f, v = inp.value.trim();
+  if (f === 'name' && !v) { toast('이름은 비울 수 없어요.'); inp.value = p.name; return; }
+  /* 이름·전화·교회를 고쳐 다른 사람과 같아지면 중복이 되므로 되돌린다 */
+  if ((f === 'name' || f === 'phone' || f === 'church') &&
+      pool.some(q => q.id !== p.id && sameEntry(q, f === 'name' ? v : p.name,
+                                                f === 'phone' ? v : p.phone,
+                                                f === 'church' ? v : p.church))) {
+    toast('이미 명단에 같은 사람이 있어 바꾸지 않았어요.');
+    inp.value = p[f] || '';
+    return;
+  }
+  p[f] = v;
+  afterChange();
+  renderAdminRows();
+});
+$('adRows').addEventListener('click', e => {
+  const b = e.target.closest('.ad-del'); if (!b) return;
+  const p = poolById.get(b.closest('.ad-row').dataset.id);
+  if (!p) return;
+  removeParticipant(p.id);
+  renderAdminRows();
+});
+
+/* =========================================================
+   시작
+   ========================================================= */
+(function init() {
+  const OLD_SAMPLE = ['1등 상품', '2등 상품', '3등 상품', '4등 상품', '5등 상품', '꽝 다음 기회', '스타벅스 쿠폰', '문화상품권'];
+  loadRules();
+  const had = load();
+  const sameOld = had && pool.length === OLD_SAMPLE.length && pool.every((p, i) => p.name === OLD_SAMPLE[i]);
+  if (!had || sameOld) {
+    pool = SAMPLE_NAMES.map((n, i) => ({ id: uid(), name: n, presby: '서울강동노회',
+      church: DEMO_CHURCHES[i % DEMO_CHURCHES.length], role: '', phone: '', no: 0, w: 1 }));
+    drawn = []; drawnIds = new Set(); visibleIds = new Set();
+  }
+  loadTitle();
+  reindexPool();
+  drawnIds = new Set(drawn.map(d => d.id));
+  $('soundTxt').textContent = soundOn ? '소리 켬' : '소리 끔';
+  $('btnSound').classList.toggle('off', !soundOn);
+  if (matchMedia('(pointer: coarse)').matches) {
+    $('hint').innerHTML = '버튼을 누르면 추첨 시작';
+  }
+  sizeAmb(); drawAmb();
+  fillVisible();
+  renderCounts(); renderWon(); paintList();
+  fitStage();
+  setTimeout(fitStage, 80);
+  requestAnimationFrame(loop);
+  addEventListener('resize', fitStage);
+  document.addEventListener('pointerdown', function once() {
+    actx(); document.removeEventListener('pointerdown', once);
+  }, { once: true });
+})();
+</script>
+<script>
+/* 앱 설치(PWA) — 서비스 워커 등록과 설치 버튼 */
+(function () {
+  /* 인터넷 주소(http/https)로 열었을 때만 등록한다.
+     내려받은 단일 HTML 파일을 file:// 로 열면 등록하지 않으므로 오류 없이 그대로 돈다. */
+  var NO_SW = location.protocol === 'file:' || window.__NO_SW__ === true;
+  if (!NO_SW && 'serviceWorker' in navigator) {
+    addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) {
+        console.warn('서비스 워커를 등록하지 못했습니다. 인터넷 주소로 열면 오프라인 저장이 켜집니다.', e);
+      });
+    });
+  }
+  var btn = document.getElementById('btnInstall');
+  if (!btn) return;
+  var installed = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+    (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) ||
+    navigator.standalone === true;
+  if (installed) return;
+  var deferred = null;
+  addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    btn.classList.add('show');
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    var ev = deferred;
+    deferred = null;
+    btn.classList.remove('show');
+    ev.prompt();
+    ev.userChoice.then(function (r) {
+      if (r && r.outcome === 'accepted') {
+        if (window.toast) toast('앱을 설치했습니다. 바탕화면에서 여세요.');
+      } else if (window.toast) {
+        toast('주소창 오른쪽의 설치 아이콘으로도 설치할 수 있습니다.');
+      }
+    }).catch(function () {});
+  });
+  addEventListener('appinstalled', function () { btn.classList.remove('show'); });
+})();
+</script>
+</div><!-- /#app169 -->
+<script>
+/* 오프라인 실행 — 상태 배지와 단일 HTML 파일 저장 (외부 통신 없음) */
+(function () {
+  var isFile = location.protocol === 'file:';
+  var badge = document.getElementById('netBadge'), badgeTxt = document.getElementById('netBadgeTxt');
+  var swSaysOffline = false;
+  function paintNet() {
+    if (!badge || !badgeTxt) return;
+    var off = isFile || navigator.onLine === false || swSaysOffline;
+    badge.hidden = !off;
+    if (off) badgeTxt.textContent = isFile ? '단일 파일 실행 중' : '오프라인 실행 중';
+  }
+  /* 서비스 워커가 화면을 저장본에서 돌려줬으면 확실히 오프라인이다
+     (navigator.onLine 은 브라우저에 따라 끊김을 늦게 알아챈다) */
+  function showOffline(txt) {
+    if (!badge || !badgeTxt) return;
+    swSaysOffline = true;
+    badge.hidden = false;
+    badgeTxt.textContent = txt || '오프라인 실행 중';
+  }
+  if (!isFile && navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (d.type === 'cache-status' && d.fromCache) showOffline('오프라인 실행 중 · 저장본');
+    });
+    navigator.serviceWorker.ready.then(function (reg) {
+      var c = navigator.serviceWorker.controller || (reg && reg.active);
+      if (c) c.postMessage({ type: 'net-status' });
+      addEventListener('load', function () { if (c) c.postMessage({ type: 'net-status' }); });
+    }).catch(function () {});
+  }
+
+  paintNet();
+  addEventListener('online', paintNet);
+  addEventListener('offline', paintNet);
+  addEventListener('load', paintNet);
+  document.addEventListener('visibilitychange', paintNet);
+  setTimeout(paintNet, 600);
+  setTimeout(paintNet, 2500);
+
+  /* 단일 파일로 열었을 때는 설치 버튼이 뜻이 없다 */
+  if (isFile) {
+    var ib = document.getElementById('btnInstall');
+    if (ib) ib.remove();
+  }
+
+  var btn = document.getElementById('btnOffline');
+  if (!btn) return;
+
+  var FILE_NAME = '비너스-경품추첨기-오프라인.html';
+  var K_POOL = 'prizeWheel2', K_TITLE = 'prizeWheelTitleV1', K_RULES = 'prizeWheelWeightV2';
+
+  function snapshot() {
+    var s = { pool: null, title: null, rules: null };
+    try {
+      s.pool = localStorage.getItem(K_POOL);
+      s.title = localStorage.getItem(K_TITLE);
+      s.rules = localStorage.getItem(K_RULES);
+    } catch (e) {}
+    return s;
+  }
+  /* 상태 스크립트 고유 id — 다시 저장할 때 이전 것을 먼저 지우는 표식 */
+  var STATE_ID = 'prize-state-init';
+  /* 상태 주입 자리 표식. 이 표식을 코드 안에 한 덩어리 문자열로 적으면
+     자기 자신의 이 코드가 indexOf 에 먼저 걸려 스크립트 속에 스크립트가 박힌다.
+     그래서 반드시 두 조각으로 나눠 쓴다(주석에도 통짜로 적지 않는다). */
+  var MARK = '<!--' + 'PRIZE_STATE-->';
+
+  function stateScript() {
+    var s = snapshot();
+    if (!s.pool && !s.title && !s.rules) return '';
+    var BS = String.fromCharCode(92);   /* 역슬래시 — 스크립트 태그로 끊기지 않게 */
+    var j = JSON.stringify(s).replace(/</g, BS + 'u003c');
+    return '<script id="' + STATE_ID + '">(function(){try{var s=' + j + ';' +
+      'if(s.pool&&!localStorage.getItem("' + K_POOL + '"))localStorage.setItem("' + K_POOL + '",s.pool);' +
+      'if(s.title&&!localStorage.getItem("' + K_TITLE + '"))localStorage.setItem("' + K_TITLE + '",s.title);' +
+      'if(s.rules&&!localStorage.getItem("' + K_RULES + '"))localStorage.setItem("' + K_RULES + '",s.rules);' +
+      '}catch(e){}})();<' + '/script>';
+  }
+  function injectState(h) {
+    var st = stateScript();
+    if (!st) return h;
+    /* 표식은 지우지 않고 그 뒤에 넣는다 — 이 파일을 다시 저장해도 자리를 다시 찾는다 */
+    var i = h.indexOf(MARK);
+    if (i >= 0) {
+      var at = i + MARK.length;
+      return h.slice(0, at) + st + h.slice(at);
+    }
+    /* 표식이 없는 문서(옛 판)는 head 끝에 넣는다. replace() 대신 slice 로 자른다
+       (대체 문자열의 $& · $' 같은 조합에 값이 망가지지 않게) */
+    var head = h.search(/<[/]head>/i);
+    if (head >= 0) return h.slice(0, head) + st + h.slice(head);
+    var body = /<body[^>]*>/i.exec(h);
+    if (body) {
+      var b = body.index + body[0].length;
+      return h.slice(0, b) + st + h.slice(b);
+    }
+    return h;
+  }
+  function selfHtml() {
+    var d = document.documentElement.cloneNode(true);
+    /* 이전에 심어 둔 상태 스크립트는 걷어낸다 — 다시 저장할 때 겹쳐 쌓이지 않게 */
+    var oldState = d.querySelector('#' + STATE_ID);
+    if (oldState) oldState.remove();
+    var drop = d.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"]');
+    for (var i = 0; i < drop.length; i++) drop[i].remove();
+    var ib2 = d.querySelector('#btnInstall');
+    if (ib2) ib2.remove();
+    return '<!DOCTYPE html>\n' + d.outerHTML;
+  }
+  function download(h) {
+    var blob = new Blob([h], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = FILE_NAME;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 5000);
+  }
+  btn.addEventListener('click', async function () {
+    var h = null;
+    if (!isFile) {
+      try {
+        var r = await fetch('./offline.html', { cache: 'no-store' });
+        if (r.ok) h = await r.text();
+      } catch (e) {}
+    }
+    h = injectState(h || selfHtml());
+    download(h);
+    if (window.toast) {
+      toast(isFile ? '이 파일을 그대로 두면 어디서든 더블클릭으로 열립니다.'
+                   : '오프라인 파일을 받았습니다. 인터넷 없는 컴퓨터에서 더블클릭하면 열립니다.');
+    }
+  });
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>박재용 · 글로벌비전교회 담임목사</title>
+<meta name="description" content="박재용 Th.D · 글로벌비전교회 담임목사 전자명함 (시안 3 · 딥그린)">
+<meta name="theme-color" content="#0B1F1A">
+<meta name="card-url" content="https://aichurchsystem.github.io/Church/card/v3/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="박재용 · 글로벌비전교회 담임목사">
+<meta property="og:description" content="글로벌비전교회 담임목사 박재용입니다. 연락처를 저장하거나 QR로 전달하실 수 있습니다.">
+<meta property="og:url" content="https://aichurchsystem.github.io/Church/card/v3/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F1A'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='26' fill='%23E9DFC4' text-anchor='middle'%3EGV%3C/text%3E%3C/svg%3E">
+<style>
+  @font-face{font-family:"PD";src:url("fonts/pretendard-300.woff2") format("woff2");font-weight:300;font-display:swap}
+  @font-face{font-family:"PD";src:url("fonts/pretendard-400.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"PD";src:url("fonts/pretendard-500.woff2") format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"PD";src:url("fonts/pretendard-600.woff2") format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"SerifKR";src:url("fonts/myeongjo-400.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Garamond";src:url("fonts/garamond-400.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Garamond";src:url("fonts/garamond-400i.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+
+  :root{
+    --deep:#0B1F1A;
+    --deep2:#07130F;
+    --paper:#F3F1E8;
+    --gold:#C9AE79;
+    --sans:"PD","Apple SD Gothic Neo",system-ui,sans-serif;
+    --lat:"Garamond",Georgia,serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100svh;display:flex;align-items:center;justify-content:center;
+    padding:0;
+    background:var(--deep2);
+    color:#EDF2EC;font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+
+  /* ── 배경: 빛·질감 ── */
+  .scene{position:fixed;inset:0;z-index:0;overflow:hidden}
+  .scene::before{
+    content:"";position:absolute;inset:-10%;
+    background:
+      radial-gradient(46% 34% at 22% 8%, rgba(126,196,168,.34) 0%, rgba(126,196,168,0) 62%),
+      radial-gradient(50% 40% at 88% 52%, rgba(64,126,110,.28) 0%, rgba(64,126,110,0) 68%),
+      radial-gradient(46% 26% at 46% 40%, rgba(150,214,188,.16) 0%, rgba(150,214,188,0) 70%),
+      radial-gradient(70% 50% at 50% 112%, rgba(28,72,58,.85) 0%, rgba(7,19,15,0) 70%),
+      linear-gradient(168deg,#14413A 0%,#0D2A24 34%,#0A1F1A 62%,#06120E 100%);
+  }
+  /* 은은한 빛줄기 */
+  .scene::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(112deg, transparent 8%, rgba(226,240,228,.055) 30%, rgba(226,240,228,.10) 38%, rgba(226,240,228,.02) 46%, transparent 60%);
+    mix-blend-mode:screen;
+  }
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
+  }
+  /* 지구본 느낌의 가는 호 */
+  .arcs{position:absolute;left:-16%;bottom:-30%;width:100%;height:70%;opacity:.16;pointer-events:none}
+  .arcs span{
+    position:absolute;left:0;top:50%;width:100%;aspect-ratio:2.1;transform:translateY(-50%);
+    border:1px solid rgba(210,232,220,.45);border-radius:50%;
+  }
+  .arcs span:nth-child(2){width:76%;left:12%;aspect-ratio:1.9}
+  .arcs span:nth-child(3){width:48%;left:26%;aspect-ratio:1.7}
+  .arcs span:nth-child(4){width:96%;left:2%;aspect-ratio:3.4;opacity:.55}
+
+  .card{
+    position:relative;z-index:1;width:100%;max-width:430px;min-height:100svh;
+    display:flex;flex-direction:column;
+    padding:clamp(20px,3.2vh,34px) 24px calc(clamp(16px,2.6vh,26px) + env(safe-area-inset-bottom));
+    animation:fadein .8s ease both;
+  }
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+
+  /* 머리 */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .logo{height:26px;width:auto;display:block;opacity:.94}
+  .top .tag{
+    font-family:var(--lat);font-size:9.5px;letter-spacing:.3em;color:rgba(226,238,228,.42);
+    text-transform:uppercase;padding-top:6px;text-align:right;line-height:1.7;
+  }
+
+  /* 이름 */
+  .nameblock{margin-top:auto}
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;
+    font-family:var(--lat);font-size:10px;letter-spacing:.32em;color:rgba(226,238,228,.5);
+    text-transform:uppercase;
+  }
+  .eyebrow i{display:block;width:20px;height:1px;background:rgba(201,174,121,.75)}
+  h1{
+    margin:12px 0 0;font-weight:300;font-size:clamp(40px,5.6vh,50px);line-height:1.02;letter-spacing:.01em;
+    color:#F6F5EC;text-shadow:0 1px 24px rgba(126,196,168,.22);
+  }
+  h1 b{font-weight:300}
+  .deg{
+    font-family:var(--lat);font-size:14px;font-style:italic;color:var(--gold);
+    letter-spacing:.04em;margin-left:6px;
+  }
+  .name-en{
+    margin:10px 0 0;font-family:var(--lat);font-size:11px;letter-spacing:.4em;
+    color:rgba(226,238,228,.55);text-transform:uppercase;
+  }
+  .role{
+    margin:16px 0 0;display:flex;align-items:center;gap:10px;
+    font-size:14.5px;font-weight:400;letter-spacing:.02em;color:rgba(238,244,236,.9);
+  }
+  .role .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+  .role span.en{font-family:var(--lat);font-size:10px;letter-spacing:.22em;color:rgba(226,238,228,.42);text-transform:uppercase}
+
+  .thread{
+    flex:1 1 auto;position:relative;min-height:clamp(26px,5vh,48px);
+  }
+  .thread i{
+    position:absolute;left:50%;top:0;bottom:8px;width:1px;
+    background:linear-gradient(180deg, rgba(201,174,121,.05) 0%, rgba(201,174,121,.38) 45%, rgba(201,174,121,.72) 100%);
+  }
+  .thread b{
+    position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;
+    transform:rotate(45deg);border:1px solid rgba(201,174,121,.85);background:#0B1F1A;
+  }
+
+  /* 연락처 */
+  .contacts{margin-top:0;padding-top:clamp(12px,2.2vh,22px)}
+  .list{display:flex;flex-direction:column;gap:clamp(5px,1vh,8px)}
+  .row{
+    display:flex;align-items:center;gap:11px;
+    padding:clamp(9px,1.7vh,16px) 13px;border:1px solid rgba(214,236,224,.11);
+    background:linear-gradient(150deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
+    border-radius:12px;text-decoration:none;color:inherit;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+    transition:background .18s ease,border-color .18s ease;
+    font-family:inherit;text-align:left;width:100%;cursor:pointer;
+  }
+  .row:active{background:rgba(255,255,255,.13);border-color:rgba(214,236,224,.24)}
+  .ic{flex:0 0 18px;display:grid;place-items:center;color:rgba(201,174,121,.85)}
+  .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+  .k{flex:0 0 auto;font-size:10.5px;letter-spacing:.1em;color:rgba(226,238,228,.5);white-space:nowrap;width:52px}
+  .v{
+    flex:1 1 auto;min-width:0;text-align:right;font-size:clamp(14px,1.8vh,16px);font-weight:500;letter-spacing:.01em;
+    color:#F3F4EC;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  }
+  .v.mail{font-size:13px;font-weight:400}
+  .v.addr{font-size:12.8px;font-weight:400;line-height:1.4;color:rgba(240,245,238,.88);word-break:keep-all;text-align:left}
+  .row.addr-row{flex-wrap:wrap;row-gap:2px}
+  .row.addr-row .k{width:auto}
+  .row.addr-row .v{flex:1 0 100%;margin-left:0}
+  .act{flex:0 0 auto;font-size:9.5px;letter-spacing:.1em;color:rgba(226,238,228,.55);border:1px solid rgba(226,238,228,.2);padding:2px 5px;border-radius:3px}
+
+  /* 버튼 */
+  .actions{display:flex;gap:8px;margin-top:clamp(12px,2.2vh,22px)}
+  .btn{
+    appearance:none;cursor:pointer;font-family:var(--sans);
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    height:clamp(44px,5.8vh,52px);border-radius:12px;font-size:clamp(13.5px,1.6vh,14.5px);font-weight:600;letter-spacing:.01em;
+    transition:transform .12s ease,opacity .2s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .save{
+    flex:1 1 auto;border:0;color:#0A211A;
+    background:linear-gradient(180deg,#F6F4E9,#E4E1D2);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 12px 26px -14px rgba(0,0,0,.9);
+  }
+  .save svg{width:15px;height:15px;fill:none;stroke:#0A211A;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .qrbtn{flex:0 0 52px;padding:0;border:1px solid rgba(226,238,228,.22);background:#F4F2E8}
+  .qrbtn img{width:36px;height:36px;display:block}
+
+  .foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:clamp(12px,2vh,20px);padding-top:clamp(9px,1.4vh,14px);border-top:1px solid rgba(226,238,228,.10);
+    font-family:var(--lat);font-size:9px;letter-spacing:.26em;color:rgba(226,238,228,.34);
+    text-transform:uppercase;
+  }
+
+  /* QR 모달 */
+  .modal{
+    position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;
+    background:rgba(4,12,9,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .modal[data-open="true"]{display:flex;animation:fade .2s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:310px;padding:24px 22px 18px;text-align:center;border-radius:16px;
+    background:linear-gradient(165deg,#173B33,#0B211B);
+    border:1px solid rgba(214,236,224,.18);
+    box-shadow:0 30px 60px rgba(0,0,0,.6);
+  }
+  .sheet h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.08em;color:#F2F3E9}
+  .sheet p{margin:8px 0 14px;font-size:11.5px;line-height:1.6;color:rgba(226,238,228,.55)}
+  .sheet img{width:100%;max-width:216px;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .sheet .url{margin:12px 0 0;font-size:10.5px;color:rgba(226,238,228,.75);background:rgba(255,255,255,.07);border-radius:8px;padding:8px;word-break:break-all}
+  .sheet button{
+    margin-top:10px;width:100%;height:42px;border:0;border-radius:10px;cursor:pointer;
+    font-family:var(--sans);font-size:13px;font-weight:600;color:#0A211A;background:#F2F0E5;
+  }
+  .sheet button.sub{background:rgba(255,255,255,.08);color:#EAF1E8;border:1px solid rgba(214,236,224,.2)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
+    background:#F2F0E5;color:#0A211A;font-size:12.5px;font-weight:500;letter-spacing:.01em;
+    padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;z-index:30;white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .toast[data-show="true"]{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-height:700px){
+    .card{padding:20px 20px calc(16px + env(safe-area-inset-bottom))}
+    .logo{height:22px}
+    .nameblock{margin-top:22px}
+    h1{font-size:40px}
+    .name-en{margin-top:8px}
+    .role{margin-top:12px;font-size:13.5px}
+    .contacts{padding-top:14px}
+    .list{gap:5px}
+    .row{padding:7.5px 12px}
+    .v{font-size:14px}
+    .v.addr{font-size:12px}
+    .actions{margin-top:11px}
+    .btn{height:44px}
+    .foot{margin-top:11px;padding-top:9px}
+  }
+  @media (max-width:370px){
+    .card{padding:22px 20px calc(18px + env(safe-area-inset-bottom))}
+    h1{font-size:42px}
+    .k{width:48px;font-size:10px}
+    .v{font-size:13.8px}
+    .v.mail{font-size:12px}
+    .v.addr{font-size:11.8px}
+    .top .tag{font-size:9px;letter-spacing:.24em}
+  }
+  @media (prefers-reduced-motion:reduce){.card{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="arcs"><span></span><span></span><span></span><span></span></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="card" data-fit>
+  <header class="top">
+    <img class="logo" src="logo.png" alt="글로벌비전교회">
+    <span class="tag">Senior<br>Pastor</span>
+  </header>
+
+  <div class="nameblock">
+    <p class="eyebrow"><i aria-hidden="true"></i>Global Vision Church</p>
+    <h1>박재용<span class="deg">Th.D</span></h1>
+    <p class="name-en">Park Jaeyong</p>
+    <p class="role"><span class="dot" aria-hidden="true"></span>글로벌비전교회 담임목사 <span class="en">· Seoul</span></p>
+  </div>
+
+  <div class="thread" aria-hidden="true"><i></i><b></b></div>
+
+  <section class="contacts" aria-label="연락처">
+    <div class="list">
+      <a class="row" href="tel:+821053283683">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.2l1.5 3.7-1.9 1.2a11 11 0 0 0 5.2 5.2l1.2-1.9 3.7 1.5v2.2a1.6 1.6 0 0 1-1.8 1.6A15.4 15.4 0 0 1 5 5.3a1.6 1.6 0 0 1 1.6-1.8Z"/></svg></span>
+        <span class="k">휴대전화</span><span class="v">010-5328-3683</span>
+      </a>
+      <a class="row" href="tel:+8224291318">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 20.5v-2.2a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v2.2"/><path d="M12 3.5 13.4 7l3.7.3-2.8 2.4.9 3.6-3.2-2-3.2 2 .9-3.6L6.9 7.3 10.6 7Z"/></svg></span>
+        <span class="k">교회 전화</span><span class="v">02-429-1318</span>
+      </a>
+      <button class="row" type="button" data-fax>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="5"/><rect x="3.5" y="8.5" width="17" height="8" rx="1.8"/><path d="M6.5 14.5h11v6h-11z"/></svg></span>
+        <span class="k">팩스</span><span class="v">02-429-1319</span><span class="act">복사</span>
+      </button>
+      <a class="row" href="mailto:pjy53283683@gmail.com">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.2" y="5.5" width="17.6" height="13" rx="2"/><path d="m4 7 8 5.6L20 7"/></svg></span>
+        <span class="k">이메일</span><span class="v mail">pjy53283683@gmail.com</span>
+      </a>
+      <a class="row addr-row" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%9D%98%EA%B0%95%EB%B3%80%EB%A1%9C3%EA%B0%80%EA%B8%B8%2033" target="_blank" rel="noopener">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6.4-5.6 6.4-10.3A6.4 6.4 0 0 0 5.6 10.7C5.6 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span>
+        <span class="k">주소</span><span class="v addr">서울 광진구 구의강변로3가길 33 상가 2층</span>
+      </a>
+    </div>
+
+    <div class="actions">
+      <button class="btn save" type="button" data-save>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v10"/><path d="m8 10.5 4 4 4-4"/><path d="M4.5 19.5h15"/></svg>
+        연락처에 저장
+      </button>
+      <button class="btn qrbtn" type="button" data-qr aria-label="QR 코드 크게 보기">
+        <img src="qr.png" alt="">
+      </button>
+    </div>
+
+    <p class="foot"><span>Global Vision Presbyterian Church</span><span>Scan</span></p>
+  </section>
+</main>
+
+<div class="modal" data-qr-modal role="dialog" aria-modal="true" aria-label="QR 코드">
+  <div class="sheet">
+    <h2>명함 주소 QR</h2>
+    <p>카메라로 비추면 이 명함이 열립니다.</p>
+    <img src="qr.png" alt="전자명함 QR 코드">
+    <div class="url">aichurchsystem.github.io/Church/card/v3/</div>
+    <button type="button" data-copy-url>주소 복사</button>
+    <button type="button" class="sub" data-close-qr>닫기</button>
+  </div>
+</div>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

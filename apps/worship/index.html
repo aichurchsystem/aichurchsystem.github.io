@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>글로벌비전교회 웹주보</title>
+<meta name="description" content="글로벌비전교회 주일 주보 — 예배순서·알립니다·교회안내·말씀과 선교">
+<meta name="theme-color" content="#5B7FB4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="weekbar">
+  <button class="wk-btn" id="prevWeek" aria-label="이전 주 주보">◀</button>
+  <button class="wk-now" id="archBtn" aria-label="지난 주보 목록 열기">
+    <span class="wk-date" id="wkDate">주보를 불러오는 중…</span>
+    <span class="wk-sub" id="wkSub">글로벌비전교회</span>
+  </button>
+  <button class="wk-btn" id="nextWeek" aria-label="다음 주 주보">▶</button>
+</header>
+
+<main class="track" id="track"></main>
+
+<div class="bottombar">
+  <div class="tools">
+    <button id="fsDown" aria-label="글자 작게"><span class="a">가</span>−</button>
+    <button id="fsUp" aria-label="글자 크게"><span class="a">가</span>+</button>
+    <button id="themeBtn" aria-pressed="false"><span class="a">◐</span>다크</button>
+    <button id="shareBtn"><span class="a">↗</span>공유</button>
+    <button id="cardBtn"><span class="a">⤓</span>주보카드</button>
+  </div>
+  <nav class="faces" id="facesNav" aria-label="주보 면 이동">
+    <button data-face="1"><span class="n">01</span>예배순서</button>
+    <button data-face="2"><span class="n">02</span>알립니다</button>
+    <button data-face="3"><span class="n">03</span>교회안내</button>
+    <button data-face="4"><span class="n">04</span>말씀·선교</button>
+  </nav>
+</div>
+
+<div class="backdrop" id="archSheet">
+  <div class="sheetx" role="dialog" aria-label="지난 주보">
+    <div class="hd"><h3>지난 주보</h3><button class="close" data-close="archSheet">닫기 ✕</button></div>
+    <div id="archList"></div>
+    <p class="hint">주보는 주차별 파일(data/날짜.json)로 보관됩니다. 관리자 화면에서 새 주보를 만들어 내려받은 뒤 data 폴더에 넣으면 이 목록에 나타납니다.</p>
+  </div>
+</div>
+
+<div class="backdrop" id="shareSheet">
+  <div class="sheetx" role="dialog" aria-label="공유">
+    <div class="hd"><h3>이 주보 나누기</h3><button class="close" data-close="shareSheet">닫기 ✕</button></div>
+    <button class="share-opt" id="shareLink"><span class="ic">🔗</span><span>링크 복사<small>이 주보의 주소를 복사합니다</small></span></button>
+    <button class="share-opt" id="shareKakao"><span class="ic">💬</span><span>카카오톡으로 보내기<small>휴대폰 공유 창을 엽니다 (카카오톡 선택)</small></span></button>
+    <button class="share-opt" id="shareCard"><span class="ic">🖼</span><span>주보 카드 이미지 저장<small>이번 주 예배 요약을 카드 한 장으로</small></span></button>
+    <p class="hint">문자·밴드 등 다른 앱으로 보낼 때도 같은 공유 창에서 고르시면 됩니다.</p>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
