@@ -872,3 +872,11 @@ a.admin-entry:active{background:var(--paper-2)}
   .foot-link{background:rgba(255,252,245,.6);border-color:var(--line);color:var(--muted)}
   .foot-link a{color:var(--gold-dp);border-color:var(--line);background:var(--paper-2)}
 }
+
+/* 온보딩 카드 아래 — 관리자로 가는 작은 길 */
+.ob-admin{
+  display:block;width:max-content;margin:10px auto 0;padding:4px 10px;border-radius:999px;
+  font-size:10px;font-weight:750;color:#9A8A66;text-decoration:none;
+  border:1px solid rgba(198,160,82,.35);background:rgba(251,241,217,.6);letter-spacing:.02em;
+}
+.ob-admin:active{background:#FBF1D9;color:#7C5D1F}

@@ -1402,7 +1402,8 @@
         '<div class="ob-tags">' + tags + '</div></div>' +
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
-        '<div class="ob-note">회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.</div></div>';
+        '<div class="ob-note">회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.</div>' +
+        '<a class="ob-admin" href="admin.html">관리자 화면</a></div>';
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
         var dept = ($('#obDept').value || '').trim();

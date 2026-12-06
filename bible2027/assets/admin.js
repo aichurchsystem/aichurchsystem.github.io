@@ -285,7 +285,7 @@
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
     $$('.anav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-route') === A.route); });
-    var cnt = $('#navCount'); if (cnt) cnt.textContent = st.total || '';
+    var cnt = $('#navCount'); if (cnt) cnt.textContent = st.total ? String(st.total) : '';
     var who = $('#whoName'); if (who) who.textContent = '박재용 목사';
   }
 
