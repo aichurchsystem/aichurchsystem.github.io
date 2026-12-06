@@ -454,3 +454,11 @@ html[data-th="b"] .notice svg{color:var(--warm)}
   .bulletin__title{font-size:16px}
   .bulletin__body .btn{margin-top:12px}
 }
+
+/* 좁은 화면 견본 띠 — 배지와 문장을 한 줄에 흘려 길이를 줄인다 */
+@media(max-width:699px){
+  .demo__in{display:block;padding:9px var(--pad)}
+  .demo__badge{margin-right:7px;vertical-align:1px}
+  .topbar__dot{display:none}
+  .topbar__in{height:34px}
+}
