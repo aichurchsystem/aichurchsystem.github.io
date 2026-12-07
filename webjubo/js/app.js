@@ -1,21 +1,24 @@
 /* 글로벌비전교회 웹주보 — 화면 조립 (남색 판)
    주보 내용은 모두 data/날짜.json 하나에서 읽습니다.
-   주차 파일을 갈아 끼우면 예배순서·교우소식·교회안내·UUPG·성경공부·교회비전·오시는 길이 함께 갱신됩니다. */
+   주보의 칸(예배순서·알립니다·교회안내·UUPG·성경공부·교회비전·오시는 길)은
+   지난 주보(archive.html)와 함께 쓰는 js/sections.js 하나가 그립니다.
+   주차 파일을 갈아 끼우면 두 화면이 같은 구성·같은 디자인으로 함께 갱신됩니다. */
 (function () {
   'use strict';
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  var SEC = window.JuboSections;
   var state = { week: null, data: null, index: { weeks: [], latest: null } };
+  var d_place = null;
 
   /* ── 도우미 ── */
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return String(s == null ? '' : s).replace(/[&<>\"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function weekLabel(w) { return w ? w.replace(/-/g, '. ') : ''; }
   function toast(msg, ms) {
     var t = $('#toast');
@@ -37,372 +40,15 @@
     return null;
   }
 
-  /* ── 01 주일예배 · 예배순서 ── */
-  function secOrder(d) {
-    var w = d.worship;
-    function tbl(gs) {
-      var rows = gs.map(function (g) {
-      return '<tr class="grp"><td colspan="2">' + esc(g.title) + '</td></tr>' +
-        g.items.map(function (it) {
-          if (it.raw) {
-            return '<tr class="raw"><td class="ti">※ ' + esc(it.title) +
-              (it.en ? ' <span class="en">' + esc(it.en) + '</span>' : '') + '</td>' +
-              '<td class="by">' + esc(it.by) + '</td></tr>';
-          }
-          return '<tr' + (it.hi ? ' class="hi"' : '') + '>' +
-            '<td class="ti">' + esc(it.title) +
-            (it.en ? '<span class="en">' + esc(it.en) + '</span>' : '') +
-            (it.sub ? '<span class="sub">' + esc(it.sub) + '</span>' : '') +
-            (it.note ? '<span class="sub">' + esc(it.note) + '</span>' : '') +
-            '</td><td class="by">' + esc(it.by) + '</td></tr>';
-        }).join('');
-      }).join('');
-      return '<table class="ord"><tbody>' + rows + '</tbody></table>';
-    }
-
-    var ordHtml = tbl(d.order.groups || []);
-
-    var times = d.order.times.map(function (t) {
-      return '<div class="row"><span class="k">' + esc(t.k) + '</span><span class="v">' + esc(t.v) + '</span></div>';
-    }).join('');
-
-    var weekday = d.order.weekday.map(function (t) {
-      return '<div class="wk"><b>' + esc(t.k) + ' <span>' + esc(t.v) + '</span></b>' +
-        (t.d ? '<p>' + esc(t.d) + '</p>' : '') + '</div>';
-    }).join('');
-
-    return '' +
-      '<section class="sec" id="order">' +
-        '<div class="sec-head">' +
-          '<h2>주일 예배</h2><span class="en">' + esc(w.en || 'Order of Worship') + '</span>' +
-          '<span class="at">' + esc(d.dateLong || '') + '</span>' +
-        '</div>' +
-        '<div class="worship-grid">' +
-          '<div>' +
-            '<div class="today">' +
-              '<span class="lb">오늘의 말씀</span>' +
-              '<span class="s">' + esc(w.sermon) + '</span>' +
-              '<span class="by">' + esc(w.scripture) + ' · ' + esc(w.preacher) + '</span>' +
-            '</div>' +
-            ordHtml +
-            (d.order.note ? '<p class="ord-note">' + esc(d.order.note) + '</p>' : '') +
-          '</div>' +
-          '<aside class="wcard">' +
-            '<h3>' + esc(w.title || '주일예배') + '<span>' + esc(w.time) + ' · ' + esc(w.place) + '</span></h3>' +
-            '<div class="wcard-cols">' +
-              '<div><h4>예배 시간</h4>' + times + '</div>' +
-              '<div><h4>평일 예배 · 집회</h4>' + weekday + '</div>' +
-            '</div>' +
-          '</aside>' +
-        '</div>' +
-      '</section>';
-  }
-
-  /* ── 02 알립니다 · 교우소식 ── */
-  function secNotice(d) {
-    var marks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
-    var blocks = d.notices.map(function (b) {
-      var out = '<div class="nblock"><h3>' + esc(b.title) + '</h3>';
-      if (b.items && b.items.length) {
-        out += '<ul class="nlist">' + b.items.map(function (t, i) {
-          return '<li><span class="n">' + (marks[i] || (i + 1) + '.') + '</span><span>' + rich(t) + '</span></li>';
-        }).join('') + '</ul>';
-      }
-      if (b.mottoBlock) {
-        var m = b.mottoBlock;
-        out += '<div class="motto-box">' +
-          '<div class="q">' + esc(m.text) + '</div>' +
-          '<div class="v">' + esc(m.verse) + '</div>' +
-          '<div class="r">(' + esc(m.ref) + ')</div>' +
-          '<div class="lab">' + esc(m.label) + '</div>' +
-          '<ol>' + m.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-          '</div>';
-      }
-      return out + '</div>';
-    }).join('');
-
-    var gift = '<div class="gift">' +
-      '<div class="band-h">' + esc(d.offering.band) + '<span class="d">' + esc(d.offering.date) + ' 주일</span></div>' +
-      '<div class="gift-body">' + d.offering.groups.map(function (g) {
-        return '<div class="gift-row"><b>' + esc(g.k) + '</b><span>' + g.names.map(esc).join(', ') + '</span></div>';
-      }).join('') + '</div></div>';
-
-    return '' +
-      '<section class="sec" id="notice">' +
-        '<div class="sec-head"><h2>알립니다</h2><span class="en">News &amp; Notices</span><span class="at">교우소식</span></div>' +
-        '<div class="welcome">' +
-          '<span class="wb">' + esc(d.welcome.band) + '</span>' +
-          d.welcome.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') +
-        '</div>' +
-        '<div class="nblocks">' + blocks + '</div>' +
-        gift +
-      '</section>';
-  }
-
-  /* ── 03 교회안내 · 섬김 ── */
-  function kvRows(rows, fmt) {
-    return rows.map(function (r) {
-      var v = fmt ? fmt(r) : esc(r.v);
-      return '<div class="kv"><span class="k">' + esc(r.k) + '</span><span class="v">' + v + '</span></div>';
-    }).join('');
-  }
-  function secGuide(d) {
-    var g = d.guide, p = g.pastor;
-
-    var schedule = kvRows(g.schedule);
-    var mealBy = {};
-    (g.meal || []).forEach(function (r) { mealBy[r.k] = r; });
-    var dutyRows = (g.prayer || []).map(function (r) {
-      var m = mealBy[r.k] || {};
-      return '<tr><td class="dt">' + esc(r.k) + '</td>' +
-        '<td class="pg">' + esc(r.v || '') + '</td>' +
-        '<td>' + esc(r.w || '') + '</td>' +
-        '<td>' + esc(m.v || '') + '</td>' +
-        '<td>' + esc(m.w || '') + '</td></tr>';
-    }).join('');
-    var dutyTbl = '<div class="duty-wrap"><table class="duty">' +
-      '<thead><tr><th>날짜</th><th>대표기도</th><th>헌금</th><th>중식</th><th>섬김이</th></tr></thead>' +
-      '<tbody>' + dutyRows + '</tbody></table></div>';
-    var servants = kvRows(g.servants);
-    var duty = kvRows(g.duty);
-
-    var yt = (g.youtube || []).map(function (y) {
-      var href = y.url || '#';
-      return '<a class="yt-card" href="' + esc(href) + '" target="_blank" rel="noopener">' +
-        '<img src="img/yt-logo.svg" alt="YouTube" width="38" height="27">' +
-        '<span class="t"><b>' + esc(y.k) + '</b><span>' + esc(y.d || '') + '</span></span>' +
-        '<span class="go">열기 ↗</span></a>';
-    }).join('');
-
-    var edu = (p.edu || []).map(function (t) {
-      return '<li>' + esc(t).replace(/\((Th\.[MD]\.?[^)]*)\)/, '<span class="deg">($1)</span>') + '</li>';
-    }).join('');
-    var belong = (p.belong || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-
-    return '' +
-      '<section class="sec" id="guide">' +
-        '<div class="sec-head"><h2>교회안내</h2><span class="en">Church &amp; Ministry</span><span class="at">섬김</span></div>' +
-        '<div class="intro">' +
-          (p.photo ? '<figure><img src="' + esc(p.photo) + '" alt="담임목사 ' + esc(p.name) + '"><figcaption>' + esc(p.name) + ' ' + esc(p.title) + ' · 말씀 선포</figcaption></figure>' : '') +
-          '<div class="itext"><p>' + rich(g.intro) + '</p>' +
-            '<div class="chips">' +
-              '<span><b>주일예배</b>' + esc(d.worship.time) + '</span>' +
-              '<span><b>예배 장소</b>' + esc(d.guide.place.address) + '</span>' +
-              '<span><b>문의</b>' + esc(d.guide.place.tel) + '</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="blocks">' +
-          '<div class="blk">' +
-            '<div class="band-h">' + esc(p.name) + ' ' + esc(p.title) + '</div>' +
-            '<div class="body">' +
-              '<div class="kv"><span class="k">학력</span></div>' +
-              '<ul class="pastor-edu">' + edu + '</ul>' +
-              '<div class="kv"><span class="k">소속</span></div>' +
-              '<ul class="pastor-edu">' + belong + '</ul>' +
-            '</div>' +
-          '</div>' +
-          '<div class="blk">' +
-            '<div class="band-h">섬기는 사람들</div>' +
-            '<div class="body servants">' + servants + duty + '</div>' +
-          '</div>' +
-          '<div class="blk">' +
-            '<div class="band-h">대표기도 · 헌금 · 중식 · 섬김이</div>' +
-            '<div class="body duty-body">' + dutyTbl + '</div>' +
-          '</div>' +
-          '<div class="blk">' +
-            '<div class="band-h">담임목사 스케줄</div>' +
-            '<div class="body schedule">' + schedule + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="gift" style="margin-top:26px">' +
-          '<div class="band-h">유튜브 채널<span class="d">누르면 새 창에서 열립니다</span></div>' +
-          '<div class="body" style="border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;padding:12px 14px">' +
-            '<div class="yt-list">' + yt + '</div>' +
-          '</div>' +
-        '</div>' +
-        (d.youth ? '<div class="youth"><figure><img src="' + esc(d.youth.img) + '" alt="' + esc(d.youth.caption || d.youth.title) + '"></figure>' +
-          '<div class="cap"><b>' + esc(d.youth.title) + '</b><span>' + esc(d.youth.caption || '') + '</span></div></div>' : '') +
-      '</section>';
-  }
-
-  /* ── 04 UUPG ── */
-  function secUupg(d) {
-    var u = d.uupg;
-    var no = (String(u.title).match(/제\s*(\d+)\s*번째/) || [])[1] || '';
-    var name = String(u.title).replace(/^UUPG\s*제?\s*\d+\s*번째\s*:?\s*/, '');
-    return '' +
-      '<section class="sec" id="uupg">' +
-        '<div class="sec-head"><h2>' + esc(u.band) + '</h2><span class="en">Unreached People Group</span></div>' +
-        '<p class="sec-note">' + esc(u.bandNote) + '</p>' +
-        '<div class="uupg-title"><h3>' + (no ? '제' + esc(no) + '번째 · ' : '') + esc(name) + '</h3>' +
-          '<span class="en">' + esc(u.en) + '</span></div>' +
-        '<p class="lead">' + esc(u.lead) + '</p>' +
-        (u.img ? '<figure class="uupg-fig"><img src="' + esc(u.img) + '" alt="' + esc(u.imgAlt || name) + '">' +
-          (u.imgCredit ? '<figcaption>' + esc(u.imgCredit) + '</figcaption>' : '') + '</figure>' : '') +
-        '<div class="uupg-body">' + u.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-        '<p class="uupg-src">(' + esc(u.source) + ')</p>' +
-        (u.declare || []).map(function (b) {
-          return '<div class="declare"><h4>' + esc(b.h) + '</h4><p>' + esc(b.b) + '</p></div>';
-        }).join('') +
-      '</section>';
-  }
-
-  /* ── 05 성경공부 ── */
-  function secStudy(d) {
-    var k = d.catechism;
-    return '' +
-      '<section class="sec" id="study">' +
-        '<div class="sec-head"><h2>성경공부</h2><span class="en">Catechism</span></div>' +
-        '<div class="study">' +
-          '<div class="study-hd">' +
-            '<p class="en">' + esc(k.bandNote) + '</p>' +
-            '<h3>' + esc(k.title) + '</h3>' +
-            '<p class="wk">' + esc(k.week) + '</p>' +
-          '</div>' +
-          '<div class="study-body">' +
-            '<p class="q">' + esc(k.q) + '</p>' +
-            '<p class="a">' + esc(k.a) + '</p>' +
-            '<div class="refs">' + k.refs.map(esc).join('<br>') + '</div>' +
-          '</div>' +
-        '</div>' +
-      '</section>';
-  }
-
-  /* ── 06 교회비전 ── */
-  function secVision(d) {
-    var v = d.vision;
-    return '' +
-      '<section class="sec" id="vision">' +
-        '<div class="sec-head"><h2>' + esc(v.band) + '</h2><span class="en">Vision</span></div>' +
-        '<div class="vgrid">' + v.items.map(function (it) {
-          return '<article class="vcard">' +
-            (it.img ? '<figure><img src="' + esc(it.img) + '" alt="' + esc(it.imgAlt || it.s) + '"></figure>' : '') +
-            '<div class="b"><p class="en">' + esc(it.en) + '</p>' +
-            '<h3>' + esc(it.s) + '</h3>' +
-            '<p>' + esc(it.p) + '</p></div></article>';
-        }).join('') + '</div>' +
-        (v.credit ? '<p class="vnote">' + esc(v.credit) + '</p>' : '') +
-      '</section>';
-  }
-
-  /* ── 07 오시는 길 ── */
-  function secLocation() {
-    var p = d_place;
-    return '' +
-      '<section class="sec" id="location">' +
-        '<div class="sec-head"><h2>오시는 길</h2><span class="en">Location</span></div>' +
-        '<div class="loc-grid">' +
-          '<div class="map-wrap">' +
-            '<div class="map" id="juboMap" role="application" aria-label="글로벌비전교회 위치 지도"></div>' +
-            '<p class="map-hint">지도를 손가락으로 끌어 옮기고, 두 손가락으로 확대·축소할 수 있습니다. 오른쪽 위에서 일반·위성·지형 지도를 바꿔 볼 수 있습니다.</p>' +
-          '</div>' +
-          '<div class="info">' +
-            '<p class="addr">' + esc(p.address) + '</p>' +
-            (p.near ? '<p class="near">' + esc(p.near) + '</p>' : '') +
-            '<p class="tel">Tel. ' + esc(p.tel) + ' · Fax. ' + esc(p.fax) + '</p>' +
-            '<p class="near">' + esc(p.home) + '</p>' +
-            '<div class="links">' +
-              '<a href="https://www.google.com/maps/search/?api=1&amp;query=37.5369018,127.0913471" target="_blank" rel="noopener">구글 지도로 보기</a>' +
-              '<a href="https://map.naver.com/p/search/' + encodeURIComponent('글로벌비전교회') + '" target="_blank" rel="noopener">네이버지도로 보기</a>' +
-              '<a href="https://map.kakao.com/link/to/' + encodeURIComponent('글로벌비전교회') + ',37.5369018,127.0913471" target="_blank" rel="noopener">카카오맵으로 보기</a>' +
-              '<a class="pri" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.5369018,127.0913471" target="_blank" rel="noopener">길찾기</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</section>';
-  }
-
-  /* ── 지도 (Leaflet · OpenStreetMap / Esri) ── */
-  var juboMap = null;
-  var d_place = null;
-  var MAP_LAT = 37.5369018, MAP_LNG = 127.0913471;
-  function initMap() {
-    var el = document.getElementById('juboMap');
-    if (!el) return;
-    if (juboMap) { try { juboMap.remove(); } catch (e) {} juboMap = null; }
-    if (!window.L) {
-      el.innerHTML = '<div class="map-fail">지도를 불러오지 못했습니다. 아래 <b>구글·네이버·카카오 지도</b>로 확인해 주세요.</div>';
-      return;
-    }
-    try {
-      var map = L.map(el, {
-        center: [MAP_LAT, MAP_LNG], zoom: 17, minZoom: 11, maxZoom: 19,
-        scrollWheelZoom: false, dragging: true, touchZoom: true, tap: false,
-        zoomControl: true, attributionControl: true
-      });
-      juboMap = map;
-
-      var layers = {
-        map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-        }),
-        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-        }),
-        topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19, maxNativeZoom: 17,
-          attribution: '지도 &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, SRTM &middot; 스타일 &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'
-        })
-      };
-      var startLayer = 'map';
-      try {
-        var ql = new URLSearchParams(location.search).get('layer');
-        if (ql === 'sat' || ql === 'topo') startLayer = ql;
-      } catch (e) {}
-      layers[startLayer].addTo(map);
-
-      var failed = {};
-      Object.keys(layers).forEach(function (k) {
-        layers[k].on('tileerror', function () {
-          if (failed[k] || el.querySelector('.map-fail')) return;
-          failed[k] = true;
-          el.insertAdjacentHTML('beforeend', '<div class="map-fail">지도 그림을 불러오지 못했습니다. 아래 지도 링크를 눌러 주세요.</div>');
-        });
-      });
-
-      var marker = L.marker([MAP_LAT, MAP_LNG]).addTo(map)
-        .bindPopup('<b>글로벌비전교회</b><br>' + (d_place ? d_place.address : '서울 광진구 구의강변로3가길 33 (2층)'));
-      if (el.clientWidth >= 640) marker.openPopup();
-
-      /* 지도 종류 바꾸기 (일반·위성·지형) */
-      var switchCtl = L.control({ position: 'topright' });
-      switchCtl.onAdd = function () {
-        var box = L.DomUtil.create('div', 'map-layers');
-        box.setAttribute('role', 'group');
-        box.setAttribute('aria-label', '지도 종류');
-        box.innerHTML =
-          '<button type="button" data-l="map"' + (startLayer === 'map' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>일반</button>' +
-          '<button type="button" data-l="sat"' + (startLayer === 'sat' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>위성</button>' +
-          '<button type="button" data-l="topo"' + (startLayer === 'topo' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>지형</button>';
-        L.DomEvent.disableClickPropagation(box);
-        L.DomEvent.disableScrollPropagation(box);
-        box.addEventListener('click', function (ev) {
-          var b = ev.target.closest('button[data-l]');
-          if (!b) return;
-          var pick = b.getAttribute('data-l');
-          Object.keys(layers).forEach(function (k) {
-            if (k === pick) { if (!map.hasLayer(layers[k])) layers[k].addTo(map); }
-            else if (map.hasLayer(layers[k])) map.removeLayer(layers[k]);
-          });
-          Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) {
-            var on = x === b;
-            x.classList.toggle('on', on);
-            x.setAttribute('aria-pressed', on ? 'true' : 'false');
-          });
-          if (marker && !map.hasLayer(marker)) marker.addTo(map);
-        });
-        return box;
-      };
-      map.addControl(switchCtl);
-
-      setTimeout(function () { if (juboMap) juboMap.invalidateSize(); }, 250);
-    } catch (e) {
-      el.innerHTML = '<div class="map-fail">지도를 띄우지 못했습니다. 아래 지도 링크를 눌러 주세요.</div>';
-    }
-  }
+  /* ── 주보 칸 — 지난 주보와 함께 쓰는 공통 코드(js/sections.js) ── */
+  function secOrder(d) { return SEC.order(d); }
+  function secNotice(d) { return SEC.notice(d); }
+  function secGuide(d) { return SEC.guide(d); }
+  function secUupg(d) { return SEC.uupg(d); }
+  function secStudy(d) { return SEC.study(d); }
+  function secVision(d) { return SEC.vision(d); }
+  function secLocation() { return SEC.location(SEC.mapOpts(d_place, 'juboMap')); }
+  function initMap() { SEC.initMap(SEC.mapOpts(d_place, 'juboMap')); }
 
   /* ── 화면 전체 ── */
   function render(d) {
@@ -596,6 +242,11 @@
 
   /* ── 시작 ── */
   async function boot() {
+    if (!SEC || !SEC.order) {
+      $('#sheet').innerHTML = '<div class="empty"><b>화면을 불러오지 못했습니다</b>' +
+        '<p>js/sections.js 파일이 함께 올라갔는지 확인해 주세요.</p></div>';
+      return;
+    }
     bindSheets();
     bindInstall();
     bindInstallTip();
