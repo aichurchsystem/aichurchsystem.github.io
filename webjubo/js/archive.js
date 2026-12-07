@@ -113,7 +113,7 @@
       '<span class="bd">' +
         (multi ? '<span class="tag yr">' + y + '</span>' : '') +
         (r.season ? '<span class="tag season">' + esc(r.season) + '</span>' : '') +
-        '<span class="tt">' + esc(r.sermon || '설교 제목 없음') + '</span>' +
+        '<span class="tt' + (r.sermon ? '' : ' mute') + '">' + esc(r.sermon || '본문 준비 중') + '</span>' +
         '<span class="sc">' + esc(r.scripture || '') + '</span>' +
         (r.uupg ? '<span class="uu">UUPG ' + esc(r.uupg) + '</span>' : '') +
       '</span>' +
@@ -153,7 +153,7 @@
         }).length;
         var title = (multi || S.year === 'all' || q) ? y + '년 ' + Number(r.week.split('-')[1]) + '월'
                                                     : Number(r.week.split('-')[1]) + '월';
-        html += '<section class="ar-month"><h2>' + title + '<span>' + n + '주 주보</span></h2><div class="ar-grid">';
+        html += '<section class="ar-month"><h2>' + title + '<span>주보 ' + n + '건</span></h2><div class="ar-grid">';
       }
       html += card(r, multi);
     });

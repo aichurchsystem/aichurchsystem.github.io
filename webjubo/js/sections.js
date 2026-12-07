@@ -170,16 +170,19 @@
     var schedule = kvRows(g.schedule || []);
     var mealBy = {};
     (g.meal || []).forEach(function (r) { mealBy[r.k] = r; });
+    var hasGift = (g.prayer || []).some(function (r) { return String(r.w || '').trim(); });
+    var spare = hasGift ? '' : ' colspan="2"';
     var dutyRows = (g.prayer || []).map(function (r) {
       var m = mealBy[r.k] || {};
       return '<tr><td class="dt">' + esc(r.k) + '</td>' +
         '<td class="pg">' + esc(r.v || '') + '</td>' +
-        '<td>' + esc(r.w || '') + '</td>' +
+        (hasGift ? '<td>' + esc(r.w || '') + '</td>' : '') +
         '<td>' + esc(m.v || '') + '</td>' +
         '<td>' + esc(m.w || '') + '</td></tr>';
     }).join('');
     var dutyTbl = '<div class="duty-wrap"><table class="duty">' +
-      '<thead><tr><th>날짜</th><th>대표기도</th><th>헌금</th><th>중식</th><th>섬김이</th></tr></thead>' +
+      '<thead><tr><th>날짜</th><th>대표기도</th>' + (hasGift ? '<th>헌금</th>' : '') +
+      '<th>중식</th><th>섬김이</th></tr></thead>' +
       '<tbody>' + dutyRows + '</tbody></table></div>';
 
     var yt = (g.youtube || []).map(function (y) {
@@ -228,9 +231,9 @@
     }
     var uupgTbl = (g.uupgPrayer || []).length
       ? '<div class="duty-wrap sub"><table class="duty">' +
-          '<thead><tr><th>날짜</th><th colspan="4">UUPG 중보</th></tr></thead><tbody>' +
+          '<thead><tr><th>날짜</th><th colspan="' + (hasGift ? 4 : 3) + '">UUPG 중보</th></tr></thead><tbody>' +
           g.uupgPrayer.map(function (r) {
-            return '<tr><td class="dt">' + esc(r.k) + '</td><td colspan="4">' + esc(r.v) + '</td></tr>';
+            return '<tr><td class="dt">' + esc(r.k) + '</td><td colspan="' + (hasGift ? 4 : 3) + '">' + esc(r.v) + '</td></tr>';
           }).join('') + '</tbody></table></div>'
       : '';
     var extraRows = kvRows(g.extra || []);
@@ -280,7 +283,7 @@
     var u = d.uupg;
     if (!u || (!u.title && !(u.body || []).length)) return '';
     var no = (String(u.title).match(/제\s*(\d+)\s*번째/) || [])[1] || '';
-    var name = String(u.title).replace(/^UUPG\s*제?\s*\d+\s*번째\s*:?\s*/, '');
+    var name = String(u.title).replace(/^(UUPG)?\s*제?\s*\d+\s*번째\s*[:–—\-]?\s*/, '');
     return '' +
       '<section class="sec" id="uupg">' +
         '<div class="sec-head"><h2>' + esc(u.band) + '</h2><span class="en">Unreached People Group</span></div>' +

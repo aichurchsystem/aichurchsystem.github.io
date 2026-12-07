@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "“섭리를 깨달은 사람의 기도”",
+  "sermon": "섭리를 깨달은 사람의 기도",
   "scripture": "사무엘하 7:18–29",
   "preacher": "박재용 목사"
  },
@@ -97,17 +97,17 @@
       "title": "설교 [섭리를 깨달은 사람의 기도]",
       "by": "박재용 목사",
       "hi": true
-     },
-     {
-      "title": "성찬",
-      "en": "Sacrament",
-      "note": "* 주일예배만"
      }
     ]
    },
    {
     "title": "응답과 파송",
     "items": [
+     {
+      "title": "성찬",
+      "en": "Sacrament",
+      "note": "* 주일예배만"
+     },
      {
       "title": "봉헌",
       "en": "Offering"

@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "“한걸은씩 하나님게 묵고 나아가자”",
+  "sermon": "한걸은씩 하나님게 묵고 나아가자",
   "scripture": "사무엘하 2:1~7",
   "preacher": "박재용 목사"
  },
@@ -474,7 +474,7 @@
  "uupg": {
   "band": "UUPG를 위한 기도",
   "bandNote": "UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.",
-  "title": "제521번째 미국의 동부 이디시어 사용 유대 종족"
+  "title": "{'band': 'UUPG를 위한 기도', 'bandNote': \"UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.\", 'title': '제521번째 미국의 동부 이디시어 사용 유대 종족'}"
  },
  "vision": {
   "band": "교회비전",

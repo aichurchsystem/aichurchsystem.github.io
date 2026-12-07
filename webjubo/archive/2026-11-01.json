@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "「버림받은 자의 하나님」",
+  "sermon": "버림받은 자의 하나님",
   "scripture": "사무엘하 13:15–22",
   "preacher": "박재용 목사"
  },
@@ -497,7 +497,7 @@
  "uupg": {
   "band": "UUPG를 위한 기도",
   "bandNote": "UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.",
-  "title": "제554번째 인도네시아의 모리 종족 (Mori in Indonesia)"
+  "title": "{'band': 'UUPG를 위한 기도', 'bandNote': \"UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.\", 'title': '제554번째 인도네시아의 모리 종족 (Mori in Indonesia)'}"
  },
  "vision": {
   "band": "교회비전",

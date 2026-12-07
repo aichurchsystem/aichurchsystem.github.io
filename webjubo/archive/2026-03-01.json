@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "“하나님의 시간 앞에서 정직하자”",
+  "sermon": "하나님의 시간 앞에서 정직하자",
   "scripture": "사무엘하 1:1~10",
   "preacher": "박재용 목사"
  },
@@ -475,7 +475,7 @@
  "uupg": {
   "band": "UUPG를 위한 기도",
   "bandNote": "UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.",
-  "title": "제519번째 브라질의 조이 종족"
+  "title": "{'band': 'UUPG를 위한 기도', 'bandNote': \"UUPG(Unreached Unengaged People Group)는 '미전도 미개척 혹은 미접촉 종족'을 뜻합니다.\", 'title': '제519번째 브라질의 조이 종족'}"
  },
  "vision": {
   "band": "교회비전",

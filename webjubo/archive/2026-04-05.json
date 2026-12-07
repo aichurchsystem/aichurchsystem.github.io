@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "“부활의 주를 만나 두려움을 이기자”",
+  "sermon": "부활의 주를 만나 두려움을 이기자",
   "scripture": "마태복음 28:1–10",
   "preacher": "박재용 목사"
  },
@@ -104,17 +104,17 @@
       "title": "설교 [부활의 주를 만나 두려움을 이기자]",
       "by": "박재용 목사",
       "hi": true
-     },
-     {
-      "title": "성찬",
-      "en": "Sacrament",
-      "note": "* 주일예배만"
      }
     ]
    },
    {
     "title": "응답과 파송",
     "items": [
+     {
+      "title": "성찬",
+      "en": "Sacrament",
+      "note": "* 주일예배만"
+     },
      {
       "title": "봉헌",
       "en": "Offering"

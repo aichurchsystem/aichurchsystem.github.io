@@ -29,7 +29,7 @@
   "en": "Order of Worship",
   "time": "주일 오전 10:45",
   "place": "본당",
-  "sermon": "“네 감정보다 하나님의 뜻이 앞서게 하라”",
+  "sermon": "네 감정보다 하나님의 뜻이 앞서게 하라",
   "scripture": "사무엘하 3:22–30",
   "preacher": "박재용 목사"
  },
@@ -104,17 +104,17 @@
       "title": "설교 [네 감정보다 하나님의 뜻이 앞서게 하라]",
       "by": "박재용 목사",
       "hi": true
-     },
-     {
-      "title": "성찬",
-      "en": "Sacrament",
-      "note": "* 주일예배만"
      }
     ]
    },
    {
     "title": "응답과 파송",
     "items": [
+     {
+      "title": "성찬",
+      "en": "Sacrament",
+      "note": "* 주일예배만"
+     },
      {
       "title": "봉헌",
       "en": "Offering"
