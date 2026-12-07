@@ -25,8 +25,9 @@ webjubo-kit/
 ├─ setup.html                    설정 도우미 (config.js·아이콘 만들기)
 ├─ js/config.js                  ★ 교회 정보 — 여기만 고치면 됩니다
 ├─ js/app.js · js/archive.js     화면 조립
+├─ js/sections.js                주보 칸(섹션) 그리기 — 이번 주·지난 주보가 함께 씁니다
 ├─ css/style.css                 스타일
-├─ data/ · archive/              주보 내용(예시 3주)
+├─ data/ · archive/              주보 내용(예시 3주) — 지난 주보는 data를 먼저 읽고 archive로 대체
 ├─ img/                          예시 사진 — 그 교회 사진으로 교체
 ├─ icons/                        앱 아이콘 (기본 십자가)
 ├─ vendor/leaflet/               지도

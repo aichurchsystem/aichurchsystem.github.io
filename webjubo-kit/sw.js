@@ -3,10 +3,10 @@
    · 사진은 '캐시 먼저'
    · 관리자 화면(manage-*.html, admin.*)은 캐시하지 않습니다.
    새 주보를 올린 뒤에는 아래 CACHE 번호를 하나 올려 주세요. */
-const CACHE = 'church-jubo-kit-v1';
+const CACHE = 'church-jubo-kit-v2';
 const ASSETS = [
   './', './index.html', './archive.html',
-  './css/style.css?v=27', './js/config.js?v=1', './js/app.js?v=19', './js/archive.js?v=2',
+  './css/style.css?v=28', './js/config.js?v=1', './js/sections.js?v=1', './js/app.js?v=20', './js/archive.js?v=3',
   './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
   './data/index.json', './data/2026-12-06.json', './data/2026-11-29.json', './data/2026-11-22.json',
   './archive/archive.json', './archive/2026-12-06.json', './archive/2026-11-29.json', './archive/2026-11-22.json',

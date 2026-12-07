@@ -106,7 +106,7 @@
         [{ p: 'season', t: 'text', label: '절기', ex: '대림절 1' },
          { p: 'founded', t: 'text', label: '설립일', ex: '2010. 05. 15' }],
         [{ p: 'cover.name', t: 'text', label: '교회 이름', ex: '은혜교회' },
-         { p: 'cover.en', t: 'text', label: '영문 이름', ex: 'Global Vision Presbyterian Church' }],
+         { p: 'cover.en', t: 'text', label: '영문 이름', ex: 'EUNHYE CHURCH' }],
         [{ p: 'cover.denomination', t: 'text', label: '교단', ex: '대한예수교 장로회' },
          { p: 'cover.banner', t: 'text', label: '표어(띠)', ex: '말씀으로 무장하고 무릎으로 승부하라' }],
         [{ p: 'motto.text', t: 'text', label: '표어', ex: '한 영혼을 향해 전력하는 교회' },
@@ -189,14 +189,14 @@
     },
     {
       n: '08', title: '오시는 길 · 교회 연락처', rows: [
-        [{ p: 'guide.place.address', t: 'text', label: '주소', ex: '서울 광진구 구의강변로3가길 33 (2층)' },
+        [{ p: 'guide.place.address', t: 'text', label: '주소', ex: '서울특별시 ○○구 ○○로 00, ○○빌딩 2층' },
          { p: 'guide.place.tel', t: 'text', label: '전화', ex: '02-000-0000' }],
         [{ p: 'guide.place.fax', t: 'text', label: '팩스', ex: '02-000-0001' },
          { p: 'guide.place.home', t: 'text', label: '홈페이지', ex: 'www.example.or.kr' }],
-        [{ p: 'guide.place.near', t: 'area', label: '가까운 곳 안내', ex: '구의역 3번 출구 · 강변역 4번 출구 …' }],
+        [{ p: 'guide.place.near', t: 'area', label: '가까운 곳 안내', ex: '○○역 3번 출구 · ○○초등학교 앞' }],
         [{ p: 'footer.pastor', t: 'text', label: '담임목사', ex: '한사랑' },
          { p: 'footer.elder', t: 'text', label: '장로', ex: '○○○' }],
-        [{ p: 'footer.address', t: 'text', label: '바닥 주소', ex: '서울 광진구 구의강변로3가길 33, 2층' }]
+        [{ p: 'footer.address', t: 'text', label: '바닥 주소', ex: '서울특별시 ○○구 ○○로 00, ○○빌딩 2층' }]
       ]
     }
   ];

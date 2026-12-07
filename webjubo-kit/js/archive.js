@@ -1,12 +1,16 @@
 /* 지난 주보 보기 — 주보 아카이브
    · archive/archive.json : 주차 목록
-   · archive/YYYY-MM-DD.json : 그 주 주보(예배순서·알립니다·섬김기·스케줄)
-   · 목록에서 고르면 같은 화면에서 주보 한 장을 펼쳐 보여 줍니다. */
+   · 상세는 그 주 주보(data/<주>.json)를 먼저 읽고, 없으면 archive/<주>.json 을 읽습니다.
+   · 주보 한 장은 이번 주 주보와 같은 공통 코드(js/sections.js)로 그립니다.
+     그래서 주일예배·알립니다·헌금·교회안내·청소년·UUPG·성경공부·교회비전·오시는 길이
+     이번 주 주보와 같은 순서·같은 디자인으로 나오고, 그 주 내용만 달라집니다.
+   · 옛 형식(예배순서·알립니다·섬김기만 있던 archive 파일)도 그대로 열립니다. */
 (function () {
   'use strict';
 
   var CFG = window.CHURCH_CONFIG || {};
   var CHURCH = CFG.name || '우리 교회';
+  var SEC = window.JuboSections || {};
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -104,26 +108,73 @@
   }
 
   /* ── 주보 한 장 ── */
-  function dateLong(week, data) {
+  function dateLong(week) {
     var d = week.split('-');
     return d[0] + '년 ' + Number(d[1]) + '월 ' + Number(d[2]) + '일 주일';
   }
 
-  function viewHead(r, d) {
+  /* 전체 스키마(이번 주 주보와 같은 구성)를 갖춘 주보인지 */
+  function hasFull(d) {
+    return !!(d && d.worship && d.order && d.order.groups && d.guide && d.guide.pastor &&
+      d.notices && d.uupg && d.catechism && d.vision);
+  }
+
+  /* 그 주 주보: data/<주>.json → (없으면) archive/<주>.json */
+  function loadWeek(week) {
+    return getJSON('data/' + week + '.json').then(function (d) {
+      if (hasFull(d)) return d;
+      return getJSON('archive/' + week + '.json').then(function (a) {
+        if (hasFull(a)) return a;
+        return a || d || null;
+      });
+    });
+  }
+
+  function viewHead(r, d, withSermon) {
+    var w = (d && d.worship) || {};
+    var issue = (d && d.issue) || r.issue;
+    var season = (d && d.season) || r.season;
+    var pre = w.preacher || r.preacher || (CFG.pastor ? CFG.pastor + ' 목사' : '');
+    var sermon = w.sermon || r.sermon || '';
+    var scripture = w.scripture || r.scripture || '';
     return '<div class="v-head">' +
       '<p class="kicker"><b>주보</b><span>Web Bulletin</span></p>' +
-      '<div class="v-date"><h2 id="vTitle">' + esc(dateLong(r.week, d)) + '</h2>' +
-        '<span class="v-issue">' + esc(r.issue) + '</span>' +
-        (r.season ? '<span class="v-season">' + esc(r.season) + '</span>' : '') +
+      '<div class="v-date"><h2 id="vTitle">' + esc((d && d.dateLong) || dateLong(r.week)) + '</h2>' +
+        '<span class="v-issue">' + esc(issue) + '</span>' +
+        (season ? '<span class="v-season">' + esc(season) + '</span>' : '') +
       '</div>' +
-      '<div class="v-sermon"><span class="lb">오늘의 말씀</span>' +
-        '<span class="s">' + esc(r.sermon || '') + '</span>' +
-        '<span class="by">' + esc(r.scripture || '') + ' · ' + esc(d.preacher || (CFG.pastor ? CFG.pastor + ' 목사' : '')) + '</span>' +
-      '</div>' +
+      (withSermon ? '<div class="v-sermon"><span class="lb">오늘의 말씀</span>' +
+        '<span class="s">' + esc(sermon) + '</span>' +
+        '<span class="by">' + esc(scripture) + ' · ' + esc(pre) + '</span>' +
+      '</div>' : '') +
     '</div>';
   }
 
-  function viewOrder(d) {
+  function viewFoot(r) {
+    return '<div class="v-src">' +
+      (r.post ? '<a class="pri" href="' + esc(r.post) + '" target="_blank" rel="noopener">원문 게시글 열기 ↗</a>' : '') +
+      '<a href="./">이번 주 주보 보기</a>' +
+      '<span>출처 · ' + esc(CHURCH) + ' 주보</span>' +
+    '</div>';
+  }
+
+  /* ── ① 이번 주 주보와 같은 구성으로 그리기 ── */
+  function renderFull(r, d) {
+    if (SEC.applyConfig) SEC.applyConfig(d);
+    if (!SEC.order) { renderLegacy(r, d); return; }
+    var mo = SEC.mapOpts(d.guide.place, 'juboMap');
+    $('#vBody').innerHTML =
+      '<div class="v-top">' + viewHead(r, d, false) + '</div>' +
+      '<div class="v-in">' +
+        SEC.order(d) + SEC.notice(d) + SEC.guide(d) + SEC.uupg(d) + SEC.study(d) + SEC.vision(d) +
+        SEC.location(mo) +
+        viewFoot(r) +
+      '</div>';
+    SEC.initMap(mo);
+  }
+
+  /* ── ② 옛 형식(축소 스키마) 파일 — 그대로 열리게 남겨 둡니다 ── */
+  function viewOrderOld(d) {
     if (!d.order || !d.order.length) return '';
     var rows = d.order.map(function (o) {
       var hi = /말씀|성경봉독/.test(o.t) ? ' class="hi"' : '';
@@ -133,7 +184,7 @@
       '<table class="v-ord"><tbody>' + rows + '</tbody></table></div>';
   }
 
-  function viewNotices(d) {
+  function viewNoticesOld(d) {
     if (!d.notices || !d.notices.length) return '';
     var marks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
     var blocks = d.notices.map(function (b) {
@@ -145,7 +196,7 @@
     return '<div class="v-sec"><h3>알립니다<span>News &amp; Notices</span></h3><div class="v-notices">' + blocks + '</div></div>';
   }
 
-  function viewDuty(d) {
+  function viewDutyOld(d) {
     if (!d.duty) return '';
     var t = d.duty;
     var head = '<tr><th>날짜</th><th>대표기도</th><th>UUPG</th><th>중식</th><th>섬김이</th></tr>';
@@ -162,13 +213,13 @@
       (rest ? '<div class="v-rest">' + rest + '</div>' : '') + '</div>';
   }
 
-  function viewSchedule(d) {
+  function viewScheduleOld(d) {
     if (!d.schedule || !d.schedule.length) return '';
     return '<div class="v-sec"><h3>담임목사 사역 스케줄</h3><ul class="v-sched">' +
       d.schedule.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
   }
 
-  function viewServices(d) {
+  function viewServicesOld(d) {
     var cards = '';
     [['꿈이있는예배', d.dream], ['수요예배', d.wed]].forEach(function (pair) {
       var s = pair[1];
@@ -183,20 +234,12 @@
     return '<div class="v-sec"><h3>주중 예배<span>Midweek</span></h3><div class="v-two">' + cards + '</div></div>';
   }
 
-  function viewFoot(r) {
-    return '<div class="v-src">' +
-      (r.post ? '<a class="pri" href="' + esc(r.post) + '" target="_blank" rel="noopener">원문 게시글 열기 ↗</a>' : '') +
-      '<a href="./">이번 주 주보 보기</a>' +
-      '<span>출처 · ' + esc(CHURCH) + ' 주보</span>' +
-    '</div>';
-  }
-
-  function renderView(r, d) {
+  function renderLegacy(r, d) {
     var extra = (d.extra && d.extra.length) ? '<p class="v-extra">' + esc(d.extra.join(' · ')) + '</p>' : '';
-    var body = '<div style="padding:0 0 6px">' + viewHead(r, d) + '</div>' +
-      '<div class="v-in">' + extra + viewOrder(d) + viewNotices(d) + viewDuty(d) + viewSchedule(d) +
-      viewServices(d) + viewFoot(d === d ? r : r) + '</div>';
-    $('#vBody').innerHTML = body;
+    $('#vBody').innerHTML =
+      '<div class="v-top">' + viewHead(r, d, true) + '</div>' +
+      '<div class="v-in">' + extra + viewOrderOld(d) + viewNoticesOld(d) + viewDutyOld(d) +
+        viewScheduleOld(d) + viewServicesOld(d) + viewFoot(r) + '</div>';
   }
 
   function indexOf(week) {
@@ -224,11 +267,11 @@
     if (push !== false) {
       try { history.replaceState(null, '', '#' + week); } catch (e) {}
     }
-    getJSON('archive/' + week + '.json').then(function (d) {
+    loadWeek(week).then(function (d) {
       if (!d) { $('#vBody').innerHTML = '<div class="v-load">이 주 주보를 불러오지 못했습니다. 전화가 끊겼거나 처음 여는 주보이면 연결이 필요합니다.</div>'; return; }
       if (S.cur !== week) return;
       S.data = d;
-      renderView(r, d);
+      if (hasFull(d)) renderFull(r, d); else renderLegacy(r, d);
       document.title = r.label + ' 주보 · ' + CHURCH;
     });
   }
@@ -264,6 +307,8 @@
     var body = $('#vBody');
     body.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
+      /* 지도를 끌어 옮기는 손짓은 주 이동으로 잡지 않습니다 */
+      if (e.target && e.target.closest && e.target.closest('.map-wrap')) { x0 = null; return; }
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     }, { passive: true });
     body.addEventListener('touchend', function (e) {
@@ -328,6 +373,12 @@
     renderList();
     var wk = (location.hash || '').replace('#', '');
     if (wk && /^\d{4}-\d{2}-\d{2}$/.test(wk)) open(wk, false);
+    /* 주소의 #날짜 가 바뀌면(링크·주소 직접 입력) 그 주 주보를 엽니다 */
+    window.addEventListener('hashchange', function () {
+      var w = (location.hash || '').replace('#', '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(w)) { if (S.cur !== w) open(w, false); }
+      else if (S.cur) close();
+    });
   }
 
   boot();
