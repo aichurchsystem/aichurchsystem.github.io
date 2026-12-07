@@ -194,7 +194,7 @@
     var parts = [];
     if (S.year !== 'all') parts.push('y=' + S.year);
     var qs = parts.length ? '?' + parts.join('&') : '';
-    var hash = week || (S.cur ? '#' + S.cur : '');
+    var hash = week ? '#' + week : (S.cur ? '#' + S.cur : '');
     try { history.replaceState(null, '', location.pathname + qs + hash); } catch (e) {}
   }
 
