@@ -226,10 +226,24 @@
         '<div class="body servants">' + kvRows(g.servants || []) + kvRows(g.duty || []) + '</div>' +
       '</div>';
     }
+    var uupgTbl = (g.uupgPrayer || []).length
+      ? '<div class="duty-wrap sub"><table class="duty">' +
+          '<thead><tr><th>날짜</th><th colspan="4">UUPG 중보</th></tr></thead><tbody>' +
+          g.uupgPrayer.map(function (r) {
+            return '<tr><td class="dt">' + esc(r.k) + '</td><td colspan="4">' + esc(r.v) + '</td></tr>';
+          }).join('') + '</tbody></table></div>'
+      : '';
+    var extraRows = kvRows(g.extra || []);
+
     if ((g.prayer || []).length) {
       blocks += '<div class="blk">' +
-        '<div class="band-h">대표기도 · 헌금 · 중식 · 섬김이</div>' +
-        '<div class="body duty-body">' + dutyTbl + '</div>' +
+        '<div class="band-h">' + esc(g.dutyTitle || '대표기도 · 헌금 · 중식 · 섬김이') + '</div>' +
+        '<div class="body duty-body">' + dutyTbl + uupgTbl + extraRows + '</div>' +
+      '</div>';
+    } else if (extraRows) {
+      blocks += '<div class="blk">' +
+        '<div class="band-h">' + esc(g.dutyTitle || '교회청소 · 헌금위원') + '</div>' +
+        '<div class="body duty-body">' + extraRows + '</div>' +
       '</div>';
     }
     if ((g.schedule || []).length) {

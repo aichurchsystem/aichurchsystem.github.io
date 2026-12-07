@@ -74,3 +74,24 @@ jubo/
 - 주차 번호는 2026-01-04을 제1주로 계산합니다(게시글 제목의 주차 표기와 다를 수 있음).
 - 새 주를 더할 때: `work/jubo-archive-data/`의 `posts.txt`에 게시글 번호·주소·주일 날짜를 적고 `build.py`를 돌려 `archive/*.json`을 다시 만든 뒤 복사합니다.
 - 이름 표기는 진영옥·신창목으로 통일합니다.
+
+## 지난 주보 전체 보기 (2016 ~ )
+
+`archive.html` 은 교회 홈페이지 주보 자료실(`gvch.kr/seclab_bulletin_board`)의 주보를 **2016년부터 연도별로 골라 보고, 전체 연도에서 검색**하는 화면입니다.
+
+- 목록 파일: `archive/archive.json` — 주차마다 `week`(주일 날짜)·`year`·`issue`(주차)·`season`(절기)·`sermon`·`scripture`·`uupg`·`post`(원문 주소)·`full`(본문을 옮겼는지)을 담습니다.
+- 본문 파일: `archive/<주>.json` — 이번 주 주보와 같은 21칸 스키마. 있으면 `js/sections.js` 가 이번 주 주보와 **같은 구성·디자인**으로 그리고, 없으면(`full:false`) 목록에 있는 말씀·원문 링크만 같은 머리 디자인으로 보여 줍니다. **없는 내용은 만들지 않습니다.**
+- 주소로 바로 열기: `archive.html#2026-11-22` (그 주), `archive.html?y=2019` (그 해), `#2019` 도 됩니다.
+- 연도 탭은 그 해 건수를 함께 보여 주고, 찾기(`#q`)는 연도를 넘겨 전체에서 찾습니다(날짜·주차·절기·설교 제목·본문·UUPG).
+
+### 자료가 늘면 이렇게 다시 만듭니다
+
+```bash
+python3 work/webjubo/tools/convert_archive.py      # 원문(주보.md) → archive/<주>.json (21칸)
+python3 work/webjubo/tools/build_archive_index.py  # 555건 목록 → archive/archive.json
+```
+
+- `convert_archive.py` 는 `Church/jubo-archive/<연도>/<날짜…>/주보.md` 원문이 있는 주만 새로 채웁니다. 이미 옮긴 파일은 건드리지 않고(멱등), 원본은 처음 한 번 `tools/_legacy_backup/` 에 남깁니다. `--force` 를 주면 원문으로 다시 채웁니다.
+- `build_archive_index.py` 는 `Church/jubo-archive/_raw/listing.csv`(555건)를 읽어 목록을 다시 만듭니다. 수집 작업이 끝난 뒤 이 두 줄만 다시 돌리고 배포하면 됩니다.
+- 제목의 날짜가 주일이 아니거나 달력에 없는 글(예: 2026년 2월 29일)은 같은 주수의 주보 날짜로 맞춥니다. 같은 날짜에 글이 둘 이상이면 그 주 주보가 가리키는 글을 씁니다.
+- 원문에 없는 값은 비워 둡니다. 지금 비어 있는 칸: **성경공부(교리문답)** — 주보 원문에는 없고 관리자 화면에서 넣는 값이라, 옮긴 주에서는 이 칸이 나오지 않습니다. **헌금 명단(향기로운 예물)** — 주일 헌금 내역 게시판 자료라 주보 원문에 없습니다.

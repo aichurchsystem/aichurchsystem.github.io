@@ -1,11 +1,10 @@
-/* 지난 주보 보기 — 2026년 주보 아카이브
-   · archive/archive.json : 주차 목록
+/* 지난 주보 보기 — 글로벌비전교회 주보 자료실 전체(2016~ )
+   · archive/archive.json : 주차 목록 (연도·주차·설교·본문·UUPG·원문 주소)
    · 상세는 그 주 주보(data/<주>.json)를 먼저 읽고, 없으면 archive/<주>.json 을 읽습니다.
    · 주보 한 장은 이번 주 주보와 같은 공통 코드(js/sections.js)로 그립니다.
-     그래서 주일예배·알립니다·교회안내·UUPG·성경공부·교회비전·오시는 길이
-     이번 주 주보와 같은 순서·같은 디자인으로 나오고, 그 주 내용만 달라집니다.
-   · 옛 형식(예배순서·알립니다·섬김기만 있던 archive 파일)도 파일에 든 값만으로
-     같은 디자인으로 열립니다. 없는 칸은 만들지 않고 감춥니다. */
+   · 원문 본문을 아직 옮기지 않은 주(full=false)는 목록에 있는 말씀·원문 링크만으로
+     같은 머리 디자인으로 보여 주고, 없는 내용은 만들지 않습니다.
+   · 연도 탭은 그 해 주보만, 찾기(#q)는 해를 넘겨 전체에서 찾습니다. */
 (function () {
   'use strict';
 
@@ -14,7 +13,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var S = { list: [], sort: 'desc', q: '', cur: null, data: null, dataWeeks: [] };
+  var S = { list: [], sort: 'desc', q: '', cur: null, data: null, dataWeeks: [], year: 'all' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>\"]/g, function (c) {
@@ -33,30 +32,86 @@
     toast._t = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
   }
 
+  /* ── 연도 ── */
+  function yearOf(r) { return Number(r.year || String(r.week).slice(0, 4)); }
+
+  function yearCounts() {
+    var c = {};
+    S.list.forEach(function (r) { var y = yearOf(r); c[y] = (c[y] || 0) + 1; });
+    return c;
+  }
+
+  function renderYears() {
+    var box = $('#arYears');
+    if (!box) return;
+    var c = yearCounts();
+    var years = Object.keys(c).map(Number).sort(function (a, b) { return b - a; });
+    var html = '<button type="button" data-year="all" role="tab" aria-selected="' + (S.year === 'all') + '"' +
+      (S.year === 'all' ? ' class="on"' : '') + '>전체<span class="n">' + S.list.length + '</span></button>';
+    html += years.map(function (y) {
+      var on = String(S.year) === String(y);
+      return '<button type="button" data-year="' + y + '" role="tab" aria-selected="' + on + '"' +
+        (on ? ' class="on"' : '') + '>' + y + '<span class="n">' + c[y] + '</span></button>';
+    }).join('');
+    box.innerHTML = html;
+  }
+
+  function setYear(y, push) {
+    S.year = y;
+    renderYears();
+    renderList();
+    if (push !== false) writeUrl();
+  }
+
   /* ── 목록 ── */
   function renderHero() {
     if (!S.list.length) return;
     var first = S.list[S.list.length - 1], last = S.list[0];
-    $('#arSub').innerHTML = String(first.label).replace(/^2026\. /, '') + ' ~ ' + String(last.label).replace(/^2026\. /, '') +
-      ' · <b>' + S.list.length + '주</b> 주보';
+    var y1 = yearOf(first), y2 = yearOf(last);
+    var box = $('#arSub');
+    if (box) box.innerHTML = (y1 === y2 ? y1 + '년 ' : y1 + '~' + y2 + ' · ') +
+      '<b>' + S.list.length + '주</b> 주보 · ' +
+      String(first.label).replace(/\s/g, '') + ' ~ ' + String(last.label).replace(/\s/g, '');
+    var kick = $('.ar-hero .kicker span');
+    if (kick) kick.textContent = (y1 === y2 ? y1 : y1 + '–' + y2) + ' Archive';
+    var h1 = $('.ar-hero h1');
+    if (h1) h1.textContent = '주보 전체 보기';
+    document.title = '지난 주보 · ' + (y1 === y2 ? y1 : y1 + '–' + y2) + ' · 글로벌비전교회';
+  }
+
+  function searchText(r) {
+    return [r.label, r.day, r.year, r.issue, r.season, r.sermon, r.scripture, r.uupg]
+      .join(' ').toLowerCase();
   }
 
   function filtered() {
-    var q = S.q.trim();
-    var rows = S.list.filter(function (r) {
-      if (!q) return true;
-      var hay = [r.label, r.day, r.issue, r.season, r.sermon, r.scripture].join(' ').toLowerCase();
-      return hay.indexOf(q.toLowerCase()) >= 0;
+    var q = S.q.trim().toLowerCase();
+    var rows = S.list;
+    if (q) {
+      rows = rows.filter(function (r) { return searchText(r).indexOf(q) >= 0; });
+    } else if (S.year !== 'all') {
+      rows = rows.filter(function (r) { return yearOf(r) === Number(S.year); });
+    }
+    rows = rows.slice().sort(function (a, b) {
+      return S.sort === 'asc' ? a.week.localeCompare(b.week) : b.week.localeCompare(a.week);
     });
-    rows.sort(function (a, b) { return S.sort === 'asc' ? a.week.localeCompare(b.week) : b.week.localeCompare(a.week); });
     return rows;
   }
 
-  function card(r) {
+  /* 지금 목록이 여러 해에 걸쳐 있는가 (카드에 연도 표시) */
+  function spansYears(rows) {
+    var ys = {};
+    rows.forEach(function (r) { ys[yearOf(r)] = 1; });
+    return Object.keys(ys).length > 1;
+  }
+
+  function card(r, multi) {
     var d = r.week.split('-');
+    var y = yearOf(r);
     return '<button type="button" class="ar-card" data-week="' + esc(r.week) + '">' +
-      '<span class="dd"><b>' + d[1] + '.' + d[2] + '</b><span>' + esc(r.issue) + '</span></span>' +
+      '<span class="dd"><b>' + d[1] + '.' + d[2] + '</b><span>' + esc(r.issue || '') + '</span></span>' +
       '<span class="bd">' +
+        (multi ? '<span class="tag yr">' + y + '</span>' : '') +
         (r.season ? '<span class="tag season">' + esc(r.season) + '</span>' : '') +
         '<span class="tt">' + esc(r.sermon || '설교 제목 없음') + '</span>' +
         '<span class="sc">' + esc(r.scripture || '') + '</span>' +
@@ -69,21 +124,38 @@
   function renderList() {
     var rows = filtered();
     var box = $('#arList');
+    var cnt = $('#arCount');
+    var q = S.q.trim();
+
+    if (cnt) {
+      if (q) cnt.innerHTML = '‘<b>' + esc(q) + '</b>’ 검색 <b>' + rows.length + '</b>주 · 전체 연도';
+      else if (S.year === 'all') cnt.innerHTML = '전체 <b>' + rows.length + '</b>주';
+      else cnt.innerHTML = '<b>' + S.year + '년</b> <b>' + rows.length + '</b>주';
+    }
+
     if (!rows.length) {
       box.innerHTML = '<div class="ar-empty"><b>찾는 주보가 없습니다</b>' +
-        (S.q ? '검색어를 지우거나 다른 날짜·주차로 찾아보세요.' : '아직 등록된 지난 주보가 없습니다.') + '</div>';
+        (q ? '다른 날짜·주차·설교 제목·본문으로 찾아보시거나, 검색어를 지우고 연도를 골라 보세요.'
+           : '아직 등록된 지난 주보가 없습니다.') + '</div>';
       return;
     }
-    var html = '', curMonth = '';
+
+    var multi = spansYears(rows);
+    var html = '', curKey = '';
     rows.forEach(function (r) {
-      var m = Number(r.week.split('-')[1]);
-      if (m !== curMonth) {
-        if (curMonth !== '') html += '</div>';
-        curMonth = m;
-        var n = rows.filter(function (x) { return Number(x.week.split('-')[1]) === m; }).length;
-        html += '<section class="ar-month"><h2>' + m + '월<span>' + n + '주 주보</span></h2><div class="ar-grid">';
+      var y = yearOf(r);
+      var key = y + '-' + Number(r.week.split('-')[1]);
+      if (key !== curKey) {
+        if (curKey !== '') html += '</div>';
+        curKey = key;
+        var n = rows.filter(function (x) {
+          return yearOf(x) === y && Number(x.week.split('-')[1]) === Number(r.week.split('-')[1]);
+        }).length;
+        var title = (multi || S.year === 'all' || q) ? y + '년 ' + Number(r.week.split('-')[1]) + '월'
+                                                    : Number(r.week.split('-')[1]) + '월';
+        html += '<section class="ar-month"><h2>' + title + '<span>' + n + '주 주보</span></h2><div class="ar-grid">';
       }
-      html += card(r);
+      html += card(r, multi);
     });
     html += '</div>';
     box.innerHTML = html;
@@ -94,7 +166,18 @@
       var b = e.target.closest('.ar-card');
       if (b) open(b.getAttribute('data-week'));
     });
-    $('#q').addEventListener('input', function (e) {
+    $('#arYears').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-year]');
+      if (!b) return;
+      var v = b.getAttribute('data-year');
+      setYear(v === 'all' ? 'all' : Number(v));
+    });
+    var q = $('#q');
+    q.addEventListener('input', function (e) {
+      S.q = e.target.value;
+      renderList();
+    });
+    q.addEventListener('search', function (e) {
       S.q = e.target.value; renderList();
     });
     $$('.ar-sort button').forEach(function (b) {
@@ -104,6 +187,15 @@
         renderList();
       });
     });
+  }
+
+  /* ── 주소(#날짜 · ?y=연도) ── */
+  function writeUrl(week) {
+    var parts = [];
+    if (S.year !== 'all') parts.push('y=' + S.year);
+    var qs = parts.length ? '?' + parts.join('&') : '';
+    var hash = week || (S.cur ? '#' + S.cur : '');
+    try { history.replaceState(null, '', location.pathname + qs + hash); } catch (e) {}
   }
 
   /* ── 주보 한 장 ── */
@@ -169,11 +261,21 @@
     SEC.initMap(mo);
   }
 
-  /* ② 옛 형식(축소 스키마) — 같은 디자인 부품으로, 파일에 든 값만 */
-  function renderLegacy(r, d) {
+  /* ② 원문 본문을 아직 옮기지 않은 주 — 목록에 있는 값만, 같은 머리 디자인으로 */
+  function renderInfo(r) {
+    var worship = { en: 'Order of Worship', sermon: r.sermon || '', scripture: r.scripture || '', preacher: r.sermon ? '박재용 목사' : '' };
+    var uupg = r.uupg ? { band: 'UUPG를 위한 기도', title: r.uupg } : null;
     $('#vBody').innerHTML =
-      '<div class="v-top">' + viewHead(r, d) + '</div>' +
-      '<div class="v-in">' + SEC.legacy(d) + viewFoot(r) + '</div>';
+      '<div class="v-top">' + viewHead(r) + '</div>' +
+      '<div class="v-in">' +
+        (r.sermon || r.scripture ? SEC.order({ dateLong: dateLong(r.week), worship: worship, order: {} }) : '') +
+        (uupg ? SEC.uupg({ uupg: uupg }) : '') +
+        '<section class="sec"><div class="v-info">' +
+          '<b>이 주 주보의 본문은 아직 웹으로 옮기지 않았습니다</b>' +
+          '<p>예배순서·알립니다·섬김기 청지기는 교회 주보 자료실의 원문 게시글에서 보실 수 있습니다. 원문을 옮겨 오는 대로 이 화면에도 이번 주 주보와 같은 구성으로 나타납니다.</p>' +
+        '</div></section>' +
+        viewFoot(r) +
+      '</div>';
   }
 
   function indexOf(week) {
@@ -192,20 +294,21 @@
     for (var i = 0; i < S.list.length; i++) if (S.list[i].week === week) r = S.list[i];
     if (!r) { toast('그 주 주보를 찾지 못했습니다'); return; }
     S.cur = week;
+    var y = yearOf(r);
+    if (S.year !== 'all' && Number(S.year) !== y) { S.year = y; renderYears(); }
     var v = $('#view');
     v.hidden = false;
     document.body.style.overflow = 'hidden';
     $('#vBody').innerHTML = '<div class="v-load">주보를 펼치는 중…</div>';
     v.scrollTop = 0;
     updateStep();
-    if (push !== false) {
-      try { history.replaceState(null, '', '#' + week); } catch (e) {}
-    }
+    if (push !== false) writeUrl(week);
+    if (r.full === false) { renderInfo(r); document.title = r.label + ' 주보 · 글로벌비전교회'; return; }
     loadWeek(week).then(function (d) {
-      if (!d) { $('#vBody').innerHTML = '<div class="v-load">이 주 주보를 불러오지 못했습니다. 전화가 끊겼거나 처음 여는 주보이면 연결이 필요합니다.</div>'; return; }
+      if (!d) { renderInfo(r); document.title = r.label + ' 주보 · 글로벌비전교회'; return; }
       if (S.cur !== week) return;
       S.data = d;
-      if (hasFull(d)) renderFull(r, d); else renderLegacy(r, d);
+      if (hasFull(d)) renderFull(r, d); else renderInfo(r);
       document.title = r.label + ' 주보 · 글로벌비전교회';
     });
   }
@@ -214,8 +317,8 @@
     $('#view').hidden = true;
     document.body.style.overflow = '';
     S.cur = null;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    document.title = '지난 주보 · 2026 · 글로벌비전교회';
+    writeUrl('');
+    document.title = '지난 주보 · 글로벌비전교회';
   }
 
   function step(dir) {
@@ -299,16 +402,27 @@
     }
     var idx = await getJSON('data/index.json');
     S.dataWeeks = (idx && idx.weeks) || [];
+
     var list = await getJSON('archive/archive.json');
-    if (!list) {
+    if (!list || !list.length) {
       $('#arList').innerHTML = '<div class="ar-empty"><b>주보 목록을 불러오지 못했습니다</b>연결을 확인한 뒤 다시 열어 주세요.</div>';
       return;
     }
     S.list = list;
+
+    /* 연도: ?y=연도 → 없으면 가장 최근 연도 */
+    var qy = null;
+    try { qy = new URLSearchParams(location.search).get('y'); } catch (e) {}
+    S.year = (qy && /^\d{4}$/.test(qy)) ? Number(qy) : yearOf(list[0]);
+
     renderHero();
+    renderYears();
     renderList();
+
     var wk = (location.hash || '').replace('#', '');
-    if (wk && /^\d{4}-\d{2}-\d{2}$/.test(wk)) open(wk, false);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(wk)) open(wk, false);
+    else if (/^\d{4}$/.test(wk)) setYear(Number(wk), false);
+
     /* 주소의 #날짜 가 바뀌면(링크·주소 직접 입력) 그 주 주보를 엽니다 */
     window.addEventListener('hashchange', function () {
       var w = (location.hash || '').replace('#', '');
