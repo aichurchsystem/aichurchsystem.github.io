@@ -115,7 +115,7 @@
         (r.season ? '<span class="tag season">' + esc(r.season) + '</span>' : '') +
         '<span class="tt' + (r.sermon ? '' : ' mute') + '">' + esc(r.sermon || '본문 준비 중') + '</span>' +
         '<span class="sc">' + esc(r.scripture || '') + '</span>' +
-        (r.uupg ? '<span class="uu">UUPG ' + esc(r.uupg) + '</span>' : '') +
+        (r.uupg ? '<span class="uu">UUPG ' + esc(String(r.uupg).replace(/^UUPG\s*/, '')) + '</span>' : '') +
       '</span>' +
       '<span class="go">열기 →</span>' +
       '</button>';
