@@ -6,9 +6,17 @@
   const $ = s => document.querySelector(s);
   const A = { tab: 'exam', page: 0, filter: '', sub: 'all', year: 'all', sel: new Set() };
 
-  /* 로그인 — 목사님 개인용 Church/Church0515, 나눔용 Church/1004 */
+  /* 로그인 — 목사님이 정해 두신 관리자 계정. 비밀번호는 해시로만 비교한다(평문 미보관) */
   const ID = 'Church';
-  const PWS = ['1004', 'Church0515'];
+  const HASHES = [
+    '75992a5ac67ff644d3063976c2effd10bdd93fcc109798e3d5c1acf2e530d01a',
+    '11e57441a9a243f82420a4f78f1755de676de60246758ff89234dfa2253fc63c'
+  ];
+  async function sha256(text) {
+    if (!(w.crypto && w.crypto.subtle)) throw new Error('이 브라우저에서는 보안 연결(https)에서만 관리자 로그인이 됩니다.');
+    const buf = await w.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
   function isOn() { try { return sessionStorage.getItem('gangdosa.admin') === '1'; } catch (e) { return false; } }
   function setOn(v) { try { if (v) sessionStorage.setItem('gangdosa.admin', '1'); else sessionStorage.removeItem('gangdosa.admin'); } catch (e) {} }
@@ -27,10 +35,13 @@
       <div class="sh-f"><button class="btn sec" data-act="close-modal">취소</button><button class="btn" id="admGo">들어가기</button></div>
     </div>`, {
       after: m => {
-        const go = () => {
+        const go = async () => {
           const id = m.querySelector('#admId').value.trim();
           const pw = m.querySelector('#admPw').value;
-          if (id === ID && PWS.includes(pw)) {
+          let h = '';
+          try { h = await sha256(pw); }
+          catch (err) { m.querySelector('#admErr').textContent = err.message; return; }
+          if (id === ID && HASHES.includes(h)) {
             setOn(true);
             UI.closeModal();
             UI.toast('관리자 모드로 들어왔습니다');
