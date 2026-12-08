@@ -303,6 +303,7 @@
             ty: o.length >= 2 ? 'mc' : 'short', a: []
           };
           if (!patch.q) { UI.toast('문제를 입력해 주세요'); return; }
+          if (!GD.SUB[patch.s]) patch.s = 'gen';
           patch.a = (ans.match(/[①②③④]/g) || []).map(x => GD.CIRCLED.indexOf(x)).filter(i => i < patch.o.length);
           if (isNew) GD.addQuestions([patch]);
           else GD.updateQuestion(it.id, patch);

@@ -47,6 +47,8 @@
   };
 
   const isMobile = () => w.matchMedia('(max-width:1023px)').matches;
+  const FALLBACK_SUB = { name: '기타', short: '?', color: '#5C6A80', bg: '#F1EEE7', bar: '#8D97A8', cls: 'c-gen', badge: 'b-muted' };
+  const SUB = k => GD.SUB[k] || FALLBACK_SUB;
 
   /* ---------------- 공용 UI ---------------- */
   let toastTimer = null;
@@ -152,10 +154,10 @@
       <div class="subj">
         ${all.map(s => `
           <button class="sj ${subj === s.key && active === 'home' ? 'on' : ''}" data-subject="${s.key}">
-            <div class="ch" style="background:${GD.SUB[s.key].bg};color:${GD.SUB[s.key].color}">${GD.SUB[s.key].short}</div>
+            <div class="ch" style="background:${SUB(s.key).bg};color:${SUB(s.key).color}">${SUB(s.key).short}</div>
             <div class="bd">
-              <div class="r1"><span class="nm">${GD.SUB[s.key].name}</span><span class="ct">${s.total.toLocaleString()}</span></div>
-              <div class="pb"><i style="width:${s.pct}%;background:${GD.SUB[s.key].bar}"></i></div>
+              <div class="r1"><span class="nm">${SUB(s.key).name}</span><span class="ct">${s.total.toLocaleString()}</span></div>
+              <div class="pb"><i style="width:${s.pct}%;background:${SUB(s.key).bar}"></i></div>
             </div>
           </button>`).join('')}
       </div>
@@ -198,7 +200,7 @@
     const s = S.session;
     const total = s ? s.ids.length : 0;
     const idx = s ? Math.min(s.i + 1, total) : 0;
-    const subject = s && s.subject ? GD.SUB[s.subject] : null;
+    const subject = s && s.subject ? SUB(s.subject) : null;
     top.innerHTML = `
       <div class="crumb">
         <span class="tv" data-act="admin-open" title="시험 연도">${GD.settings.examYear || ''}</span>
@@ -264,17 +266,17 @@
       <div class="subjects">
         ${all.map(s => `
           <button class="sub" data-subject="${s.key}">
-            <div class="chipface ${GD.SUB[s.key].cls}">${GD.SUB[s.key].short}</div>
+            <div class="chipface ${SUB(s.key).cls}">${SUB(s.key).short}</div>
             <div class="body">
-              <div class="l1"><span class="nm">${GD.SUB[s.key].name}</span><span class="cnt">${s.total.toLocaleString()}문제</span><span class="pc" style="color:${GD.SUB[s.key].color}">${s.pct}%</span></div>
-              <div class="l2"><div class="sbar"><i style="width:${s.pct}%;background:${GD.SUB[s.key].bar}"></i></div><span class="due">복습 ${s.due}</span></div>
+              <div class="l1"><span class="nm">${SUB(s.key).name}</span><span class="cnt">${s.total.toLocaleString()}문제</span><span class="pc" style="color:${SUB(s.key).color}">${s.pct}%</span></div>
+              <div class="l2"><div class="sbar"><i style="width:${s.pct}%;background:${SUB(s.key).bar}"></i></div><span class="due">복습 ${s.due}</span></div>
             </div>
           </button>`).join('')}
       </div>
 
       ${next ? `
       <button class="nextcard" data-act="continue">
-        <div class="nc-top"><span class="nc-tag">${next.ty === 'mc' ? '4지선다' : '단답형'}</span><span class="nc-ref">${esc(next.ref || GD.SUB[next.s].name)}</span><span class="nc-go">이어서 풀기 ›</span></div>
+        <div class="nc-top"><span class="nc-tag">${next.ty === 'mc' ? '4지선다' : '단답형'}</span><span class="nc-ref">${esc(next.ref || SUB(next.s).name)}</span><span class="nc-go">이어서 풀기 ›</span></div>
         <div class="nc-q">${esc(next.q.length > 62 ? next.q.slice(0, 62) + '…' : next.q)}</div>
       </button>` : ''}
 
@@ -370,7 +372,7 @@
     if (variant === 'rail') {
       return `<aside class="rail">
         ${inner}
-        <div class="cardid">카드 ${esc(q.id)} · ${GD.SUB[q.s].name}${q.t ? ' / ' + esc(q.t) : ''}${q.y ? ' · ' + q.y : ''}</div>
+        <div class="cardid">카드 ${esc(q.id)} · ${SUB(q.s).name}${q.t ? ' / ' + esc(q.t) : ''}${q.y ? ' · ' + q.y : ''}</div>
       </aside>`;
     }
     return `<div class="explain">
@@ -385,7 +387,7 @@
   }
 
   function studyCard(q) {
-    const sub = GD.SUB[q.s];
+    const sub = SUB(q.s);
     const tags = `
       <div class="tags">
         <span class="tv">${esc(q.ref || (q.t || sub.name))}</span>
@@ -418,7 +420,7 @@
   }
 
   function studyMobile(q) {
-    const sub = GD.SUB[q.s];
+    const sub = SUB(q.s);
     const s = S.session;
     const total = s.ids.length, idx = Math.min(s.i + 1, total);
     const tags = `<div class="tags">
@@ -507,14 +509,14 @@
       <div class="filters">
         <select data-wrong-filter>
           <option value="all"${subject === 'all' ? ' selected' : ''}>전체 과목</option>
-          ${GD.SUB_ORDER.map(k => `<option value="${k}"${subject === k ? ' selected' : ''}>${GD.SUB[k].name}</option>`).join('')}
+          ${GD.SUB_ORDER.map(k => `<option value="${k}"${subject === k ? ' selected' : ''}>${SUB(k).name}</option>`).join('')}
         </select>
         <span style="font-size:11px;color:var(--ink-40)">${shown.length}장</span>
       </div>
       ${shown.length ? `<div class="rows">
         ${shown.map(q => `<div class="row" data-single="${q.id}">
           <div class="b">
-            <div class="k"><span class="badge ${GD.SUB[q.s].badge}">${GD.SUB[q.s].name}</span>${q.ref ? `<span>${esc(q.ref)}</span>` : ''}${q.y ? `<span>${q.y}</span>` : ''}</div>
+            <div class="k"><span class="badge ${SUB(q.s).badge}">${SUB(q.s).name}</span>${q.ref ? `<span>${esc(q.ref)}</span>` : ''}${q.y ? `<span>${q.y}</span>` : ''}</div>
             <div class="q">${esc(q.q)}</div>
             <div class="a">정답 — ${esc((q.ans || '').replace(/\\n/g, ' '))}</div>
           </div>
@@ -552,8 +554,8 @@
       <div class="panel" style="margin-top:12px">
         <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">과목별 현황</div>
         ${all.map(s => `<div class="subline">
-          <span class="nm" style="color:${GD.SUB[s.key].color}">${GD.SUB[s.key].name}</span>
-          <div class="full"><div class="sbar" style="height:5px"><i style="width:${s.pct}%;background:${GD.SUB[s.key].bar}"></i></div></div>
+          <span class="nm" style="color:${SUB(s.key).color}">${SUB(s.key).name}</span>
+          <div class="full"><div class="sbar" style="height:5px"><i style="width:${s.pct}%;background:${SUB(s.key).bar}"></i></div></div>
           <span class="pg">${s.pct}%</span>
           <span class="dt">복습 ${s.due}</span>
         </div>`).join('')}
@@ -647,7 +649,7 @@
           out.innerHTML = res.length
             ? `<div style="font-size:11px;color:var(--ink-40);margin-bottom:8px">${res.length}건${res.length >= 100 ? ' (상위 100건)' : ''}</div>
                <div class="rows">${res.slice(0, 100).map(q => `<div class="row" data-single="${q.id}">
-                <div class="b"><div class="k"><span class="badge ${GD.SUB[q.s].badge}">${GD.SUB[q.s].name}</span>${q.ref ? `<span>${esc(q.ref)}</span>` : ''}</div>
+                <div class="b"><div class="k"><span class="badge ${SUB(q.s).badge}">${SUB(q.s).name}</span>${q.ref ? `<span>${esc(q.ref)}</span>` : ''}</div>
                 <div class="q">${hilite(q.q, kw)}</div>
                 <div class="a">${hilite(q.ans || '', kw)}</div></div>
                 <span class="go"><svg width="7" height="12" viewBox="0 0 7 12" fill="none">${ICON.chev}</svg></span></div>`).join('')}</div>`
