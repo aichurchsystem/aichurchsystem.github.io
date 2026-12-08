@@ -534,7 +534,7 @@ h1{font-family:"SerifKR",serif;font-weight:400;font-size:26px;letter-spacing:-.0
   .qcard{margin-bottom:2px}
 }
 
-/* 모바일 알림: 평가 버튼을 가리지 않도록 위쪽에 띄운다 */
+/* 모바일 알림: 평가 버튼과 하단 탭을 가리지 않도록 그 위에 띄운다 */
 @media (max-width:1023px){
-  .toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;}
+  .toast{bottom:calc(var(--tabbar-h) + 100px + env(safe-area-inset-bottom));top:auto;}
 }
