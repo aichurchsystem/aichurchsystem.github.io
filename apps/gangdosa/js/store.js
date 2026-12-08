@@ -64,6 +64,7 @@
   /* ---------------- state ---------------- */
   const GD = w.GD = {
     SUB: SUBC, SUB_ORDER, MIN, HOUR, DAY, KEY, CIRCLED,
+    ready: false,
     base: [], custom: [], edits: {}, deleted: [], qs: [], byId: new Map(),
     settings: Object.assign({
       examYear: new Date().getFullYear() + 1,
@@ -90,6 +91,7 @@
         saveJSON(KEY.deck, this.deck);
       }
       this.rebuild();
+      this.ready = true;
       return this;
     },
 

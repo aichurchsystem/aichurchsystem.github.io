@@ -17,6 +17,7 @@
   }
 
   function renderAll() {
+    if (!GD.ready) return;
     UI.render(route());
   }
 
@@ -224,6 +225,7 @@
 
   /* ---------------- 라우팅 ---------------- */
   function onRoute() {
+    if (!GD.ready) return;
     const r = route();
     if (r.name === 'study' || r.name === 'home') {
       const sameSubject = r.arg && UI.S.session && UI.S.session.mode === 'subject' && UI.S.session.subject === r.arg;

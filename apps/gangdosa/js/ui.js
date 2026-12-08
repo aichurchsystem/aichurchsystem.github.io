@@ -133,6 +133,8 @@
   /* ---------------- 사이드바 ---------------- */
   function renderSide(active) {
     const side = $('#side');
+    if (!GD.ready) return;
+    const deck = GD.deck || { name: '강도사고시_전체.apkg', date: GD.meta ? GD.meta.updated : '' };
     const st = GD.todayStats();
     const all = GD.allSubjectStats();
     const overall = GD.overall();
@@ -163,8 +165,8 @@
       </div>
       <div class="recent">
         <div class="rl2">최근 올린 문제집</div>
-        <div class="fn"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="flex:0 0 11px"><path d="M8 2.6v6.6M8 2.6 5.4 5.2M8 2.6l2.6 2.6" stroke="#8B8371" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 10.2v1.6c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-1.6" stroke="#8B8371" stroke-width="1.4" stroke-linecap="round"/></svg><span>${esc(GD.deck.name)}</span></div>
-        <div class="fm">${GD.total().toLocaleString()}문제 · ${esc(GD.deck.date || GD.meta.updated || '')} 불러옴</div>
+        <div class="fn"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="flex:0 0 11px"><path d="M8 2.6v6.6M8 2.6 5.4 5.2M8 2.6l2.6 2.6" stroke="#8B8371" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 10.2v1.6c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-1.6" stroke="#8B8371" stroke-width="1.4" stroke-linecap="round"/></svg><span>${esc(deck.name)}</span></div>
+        <div class="fm">${GD.total().toLocaleString()}문제 · ${esc(deck.date || '')} 불러옴</div>
       </div>
       <div class="side-foot">
         <div class="who"><div class="av">${adm ? '관' : '박'}</div><b>${adm ? '관리자' : '박재용 목사'}</b><span class="${adm ? 'adm-on' : ''}" ${adm ? 'data-act="admin-open"' : ''}>${adm ? '관리자 모드' : '개인 학습'}</span></div>
@@ -687,6 +689,7 @@
 
   /* ---------------- 렌더 진입 ---------------- */
   function render(route) {
+    if (!GD.ready) return;
     const active = route.name === 'study' ? (S.session && S.session.mode === 'wrong' ? 'wrong' : (isMobile() ? 'study' : 'home')) : route.name;
     renderSide(active);
     renderTabs(active === 'study' && !isMobile() ? 'home' : active);
