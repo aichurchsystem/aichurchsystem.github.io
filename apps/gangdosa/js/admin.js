@@ -334,9 +334,22 @@
       }
     }, true);
 
+    document.addEventListener('input', e => {
+      const t = e.target;
+      if (t.id === 'admQ') {
+        A.filter = t.value; A.page = 0;
+        clearTimeout(A._t);
+        A._t = setTimeout(() => {
+          UI.renderAll();
+          const i = document.querySelector('#admQ');
+          if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (err) {} }
+        }, 320);
+      }
+    });
+
     document.addEventListener('change', e => {
       const t = e.target;
-      if (t.id === 'admQ') { A.filter = t.value; A.page = 0; clearTimeout(A._t); A._t = setTimeout(() => UI.renderAll(), 250); }
+      if (t.id === 'admQ') { A.filter = t.value; A.page = 0; }
       if (t.id === 'admSub') { A.sub = t.value; A.page = 0; UI.renderAll(); }
       if (t.id === 'admYear') { A.year = t.value; A.page = 0; UI.renderAll(); }
       if (t.dataset && t.dataset.year) {
