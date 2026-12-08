@@ -271,6 +271,7 @@
       let n = 0;
       for (const q of list) {
         if (!q || !q.q) continue;
+        if (!SUBC[q.s]) q.s = 'gen';
         q.id = q.id || this.freshId(q.s);
         q.custom = true;
         this.custom.push(q);
@@ -332,8 +333,10 @@
     },
     storageSize() {
       let n = 0;
-      for (const k in KEY) { const v = localStorage.getItem(KEY[k]); if (v) n += v.length; }
-      return Math.round(n / 1024);
+      for (const k in KEY) { const v = localStorage.getItem(KEY[k]); if (v) n += v.length * 2; }
+      if (n < 1024) return n + 'B';
+      const kb = n / 1024;
+      return (kb < 10 ? kb.toFixed(1) : Math.round(kb)) + 'KB';
     }
   };
 })(window);

@@ -335,7 +335,7 @@
 
   /* ---------- 공통 마무리 ---------- */
   function finishItem(item) {
-    if (!GD.SUB[item.s]) item.s = 'gen';
+    if (item.s && !GD.SUB[item.s]) item.s = '';
     item.o = (item.o || []).map(x => String(x).trim()).filter(Boolean);
     item.ans = String(item.ans || '').trim();
     item.ex = String(item.ex || '').trim();

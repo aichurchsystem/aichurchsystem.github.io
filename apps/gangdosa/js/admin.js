@@ -60,7 +60,7 @@
     const tabs = [['exam', '시험 설정'], ['questions', '문항 관리'], ['pdf', 'PDF 가져오기'], ['out', 'PDF 내보내기'], ['data', '내보내기 · 배포']];
     return `<div class="page">
       <div class="ph">
-        <div><h2>관리자</h2><div class="psub">${esc(GD.examTitle())} · ${GD.total().toLocaleString()}문제 · 저장 공간 ${GD.storageSize() >= 1024 ? (GD.storageSize() / 1024).toFixed(1) + 'MB' : GD.storageSize() + 'KB'}</div></div>
+        <div><h2>관리자</h2><div class="psub">${esc(GD.examTitle())} · ${GD.total().toLocaleString()}문제 · 저장 공간 ${GD.storageSize()}</div></div>
         <div class="act"><button class="btn sm sec" data-act="admin-logout">나가기</button></div>
       </div>
       <div class="adm-tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" data-adm-tab="${k}">${n}</button>`).join('')}</div>
@@ -152,8 +152,8 @@
               <td class="qt" title="${esc(q.q)}">${esc(q.q)} <span style="color:var(--ink-25);font-size:10px">${esc(q.id)}</span></td>
               <td><span class="badge ${GD.SUB[q.s].badge}">${GD.SUB[q.s].name}</span></td>
               <td><input type="number" data-year="${q.id}" value="${q.y || ''}" placeholder="—"></td>
-              <td style="white-space:nowrap"><button class="btn sm sec" data-edit-q="${q.id}">수정</button>
-                <button class="btn sm sec" data-del-q="${q.id}" style="color:#A2412C">삭제</button></td>
+              <td style="white-space:nowrap;width:124px"><span style="display:flex;gap:4px;align-items:center;height:32px"><button class="btn sm sec" data-edit-q="${q.id}">수정</button>
+                <button class="btn sm sec" data-del-q="${q.id}" style="color:#A2412C">삭제</button></span></td>
             </tr>`).join('')}
           </tbody>
         </table>
