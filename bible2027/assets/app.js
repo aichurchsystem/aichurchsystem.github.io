@@ -9,6 +9,22 @@
 (function () {
   'use strict';
 
+  /* quiz.js를 받지 못해도(서비스워커·캐시 문제) 읽기·체크 화면은 그대로 열린다.
+     그때 퀴즈만 '문제를 불러오지 못했습니다'로 안내하고 점수는 0으로 둔다. */
+  var BQ = window.BQ || {
+    P: { PER_DAY_QUIZ: 200 / 365 },
+    load: function () { return Promise.resolve({ err: 'load' }); },
+    count: function () { return 0; },
+    randomPick: function () { return []; },
+    setCustom: function () {},
+    pick: function () { return []; },
+    quizScore: function () { return 0; },
+    dayScore: function () { return { mult: 1, read: 0, med: 0, quiz: 0, total: 0 }; },
+    fmt: function (n, d) { return Number(n || 0).toFixed(d == null ? 1 : d); },
+    fmtNum: function (n, d) { return Number(n || 0).toFixed(d == null ? 1 : d); },
+    pct: function () { return 0; }
+  };
+
   var START = '2027-01-01';
   var DEFAULT_ROOM = 'gvch';
   var TOTAL_DAYS = 365;
@@ -572,12 +588,49 @@
   function quizStart(day) {
     var list = quizListFor(day);
     if (!list.length) { toast('문제를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'); return; }
-    S.quizRun = { day: day, list: list, idx: 0, ans: [], done: false };
+    S.quizRun = { day: day, mode: 'daily', list: list, idx: 0, ans: [], done: false };
     openSheet('<div id="qzRoot"></div>', { name: 'quiz' });
     quizSheetRender();
   }
+  /* 문제은행 연습·시험 — 점수와 상관없이 들어 있는 문항을 그대로, 들어올 때마다 무작위 순서로 푼다. */
+  function isFreeRun(r) { return !!(r && r.mode && r.mode !== 'daily'); }
+  function freeQuizReady(then) {
+    if (BQ.count && BQ.count()) { then(); return; }
+    BQ.load().then(function () {
+      if (BQ.setCustom) BQ.setCustom(S.quizBank || []);
+      then();
+    });
+  }
+  function freeQuizStart(mode, n) {
+    var cnt = (n == null) ? 10 : +n;
+    if (!(cnt >= 0)) cnt = 10;
+    freeQuizReady(function () {
+      var list = BQ.randomPick(cnt);
+      if (!list.length) { toast('문제를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'); return; }
+      S.quizRun = { day: curDay(), mode: mode === 'exam' ? 'exam' : 'practice', list: list, idx: 0, ans: [], done: false };
+      openSheet('<div id="qzRoot"></div>', { name: 'quiz' });
+      quizSheetRender();
+    });
+  }
+  function quizModeSheet() {
+    var total = BQ.count ? (BQ.count() || 318) : 318;
+    var opts = [
+      { m: 'practice', n: 10, t: '연습 10문제', s: '보기를 고르면 바로 정답·해설' },
+      { m: 'practice', n: 30, t: '연습 30문제', s: '한 번에 더 많이 익히기' },
+      { m: 'exam', n: 20, t: '시험 20문제', s: '다 풀고 나서 채점' },
+      { m: 'exam', n: 50, t: '시험 50문제', s: '길게 보고 다 풀고 채점' },
+      { m: 'practice', n: 0, t: '연습 전체 ' + total + '문항', s: '문제은행을 처음부터 끝까지' }
+    ];
+    openSheet('<div class="sh-top"><div><h2>성경 문제</h2><p>문제은행 ' + total + '문항 · 들어올 때마다 무작위 순서</p></div>' +
+      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
+      '<div class="sh-body"><div class="qz-modes">' + opts.map(function (o) {
+        return '<button class="btn btn-line qz-mode" data-act="qfree" data-mode="' + o.m + '" data-n="' + o.n + '">' +
+          '<b>' + o.t + '</b><span>' + o.s + '</span></button>';
+      }).join('') + '</div></div>', { name: 'qmode' });
+  }
   function quizPick(i) {
     var r = S.quizRun; if (!r || r.done) return;
+    if (isFreeRun(r) && r.mode === 'exam') { r.ans[r.idx] = i; quizSheetRender(); return; }
     if (r.ans[r.idx] != null) return;
     r.ans[r.idx] = i;
     quizSheetRender();
@@ -593,6 +646,13 @@
     var r = S.quizRun; if (!r) return;
     var c = 0, t = r.list.length;
     r.list.forEach(function (q, i) { if (r.ans[i] === q.a) c++; });
+    if (isFreeRun(r)) {
+      r.done = true;
+      r.result = { c: c, t: t, free: true };
+      quizSheetRender();
+      toast((r.mode === 'exam' ? '시험 ' : '연습 ') + t + '문제 중 ' + c + '문제 정답', true);
+      return;
+    }
     var prev = S.dayQuiz[r.day];
     var best = !prev || (c / t) >= (prev.c / (prev.t || 1));
     if (best) S.dayQuiz[r.day] = { c: c, t: t, at: new Date().toISOString() };
@@ -610,9 +670,35 @@
   }
   function quizBodyHTML() {
     var r = S.quizRun; if (!r) return '';
-    var p = planOf(r.day), t = r.list.length;
-    var head = '<div class="sh-top"><div><h2>오늘의 성경 퀴즈</h2><p>' + r.day + '일차 · ' + esc(p.label) + '</p></div>' +
-      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
+    var free = isFreeRun(r), t = r.list.length;
+    var head;
+    if (free) {
+      head = '<div class="sh-top"><div><h2>' + (r.mode === 'exam' ? '성경 문제 · 시험' : '성경 문제 · 연습') + '</h2>' +
+        '<p>무작위 ' + t + '문제 · ' + (r.mode === 'exam' ? '다 풀고 채점' : '정답 바로 보기') + '</p></div>' +
+        '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
+    } else {
+      var p = planOf(r.day);
+      head = '<div class="sh-top"><div><h2>오늘의 성경 퀴즈</h2><p>' + r.day + '일차 · ' + esc(p.label) + '</p></div>' +
+        '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
+    }
+    if (r.done && free) {
+      var rf = r.result || { c: 0, t: t };
+      var doneN = r.ans.filter(function (x) { return x != null; }).length;
+      return head + '<div class="sh-body"><div class="qz-result">' +
+        '<div class="qz-rtop"><span class="qz-rlabel">정답</span><b>' + rf.c + '</b><small>/ ' + t + '</small></div>' +
+        '<div class="qz-rpts">' + (t ? Math.round(rf.c / t * 100) : 0) + '<small>%</small></div>' +
+        '<div class="qz-rnote">' + (r.mode === 'exam' ? '시험 채점 결과입니다. ' : '') +
+        (doneN < t ? (t - doneN) + '문제는 풀지 않았습니다. ' : '') + '틀린 문제는 해설과 본문을 보고 다시 익히세요.</div></div>' +
+        '<div class="qz-list">' + r.list.map(function (q, i) {
+          var ok = r.ans[i] === q.a, no = r.ans[i] == null;
+          return '<div class="qz-row ' + (ok ? 'ok' : 'no') + '"><span class="n">' + (i + 1) + '</span><div>' +
+            '<b>' + esc(q.q) + '</b><span>' + (no ? '풀지 않음 · 정답 ' : ok ? '정답 · ' : '오답 · 정답 ') + QZ_NUM[q.a] + ' ' + esc(q.o[q.a] || '') + (q.r ? ' · ' + esc(q.r) : '') + '</span>' +
+            (q.e ? '<span>' + esc(q.e) + '</span>' : '') + '</div></div>';
+        }).join('') + '</div></div>' +
+        '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">닫기</button>' +
+        '<button class="btn btn-line" data-act="qmode">문제 고르기</button>' +
+        '<button class="btn btn-gold" data-act="qfree" data-mode="' + r.mode + '" data-n="' + (t >= (BQ.count ? BQ.count() : 0) ? 0 : t) + '">다시 풀기</button></div>';
+    }
     if (r.done) {
       var res = r.result || { c: 0, t: t, points: 0 };
       var prev = S.dayQuiz[r.day];
@@ -633,33 +719,61 @@
     if (!q) return head + '<div class="sh-body"><div class="p">문제가 없습니다.</div></div>';
     var pick = r.ans[r.idx];
     var answered = pick != null;
+    var exam = free && r.mode === 'exam';
     var correct = answered && pick === q.a;
     var inN = quizInCount(r.list);
     var opts = q.o.map(function (o, i) {
       var cls = '';
-      if (answered) {
+      if (exam) {
+        if (i === pick) cls = ' sel';
+      } else if (answered) {
         if (i === q.a) cls = ' right';
         else if (i === pick) cls = ' wrong';
         else cls = ' dim';
       }
-      return '<button class="qz-opt' + cls + '" data-act="quiz-ans" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+      return '<button class="qz-opt' + cls + '" data-act="quiz-ans" data-i="' + i + '"' + (answered && !exam ? ' disabled' : '') + '>' +
         '<b>' + QZ_NUM[i] + '</b><span>' + esc(o) + '</span></button>';
     }).join('');
     var fb = '';
-    if (answered) {
+    if (answered && !exam) {
       fb = '<div class="qz-fb ' + (correct ? 'ok' : 'no') + '"><b>' + (correct ? '정답입니다' : '아닙니다 · 정답은 ' + QZ_NUM[q.a] + ' ' + esc(q.o[q.a] || '')) + '</b>' +
-        (q.e ? '<span>' + esc(q.e) + '</span>' : '') + '<em>' + esc(q.r) + '</em></div>';
+        (q.e ? '<span>' + esc(q.e) + '</span>' : '') + (q.r ? '<em>' + esc(q.r) + '</em>' : '') + '</div>';
+    }
+    var meta, now, refHTML;
+    if (free) {
+      var ansN = r.ans.filter(function (x) { return x != null; }).length, okN = 0;
+      r.list.forEach(function (x, i) { if (r.ans[i] === x.a) okN++; });
+      meta = exam ? '답한 ' + ansN + ' / ' + t : '정답 ' + okN + ' / ' + ansN;
+      now = '';
+      refHTML = '<span class="qtag in">' + esc(q.r || q.b) + '</span>';
+    } else {
+      meta = (inN ? '본문 ' + inN + ' · ' : '') + '복습 ' + (t - inN);
+      now = scoreText(QZ_earned(r.day)) + '점';
+      refHTML = quizTagOf(q) + '<span>' + esc(q.b) + '</span>';
     }
     return head + '<div class="sh-body qz">' +
-      '<div class="qz-hd"><span class="qz-step">문제 <b>' + (r.idx + 1) + '</b> / ' + r.list.length + '</span>' +
-      '<span class="qz-meta">' + (inN ? '본문 ' + inN + ' · ' : '') + '복습 ' + (r.list.length - inN) + '</span>' +
-      '<span class="qz-now">' + scoreText(QZ_earned(r.day)) + '점</span></div>' +
-      '<div class="qz-prog"><i style="width:' + Math.round((r.idx + (answered ? 1 : 0)) / r.list.length * 100) + '%"></i></div>' +
-      '<div class="qz-q"><div class="qz-ref">' + quizTagOf(q) + '<span>' + esc(q.b) + '</span></div><p>' + esc(q.q) + '</p></div>' +
+      '<div class="qz-hd"><span class="qz-step">문제 <b>' + (r.idx + 1) + '</b> / ' + t + '</span>' +
+      '<span class="qz-meta">' + meta + '</span>' +
+      '<span class="qz-now">' + now + '</span></div>' +
+      '<div class="qz-prog"><i style="width:' + Math.round((r.idx + (answered && !exam ? 1 : 0)) / t * 100) + '%"></i></div>' +
+      '<div class="qz-q"><div class="qz-ref">' + refHTML + (free ? '' : '<span>' + esc(q.b) + '</span>') + '</div><p>' + esc(q.q) + '</p></div>' +
       '<div class="qz-opts">' + opts + '</div>' + fb + '</div>' +
       '<div class="sh-foot">' + (r.idx > 0 ? '<button class="btn btn-line" data-act="quiz-prev">이전</button>' : '<button class="btn btn-line" data-act="sheet-close">그만두기</button>') +
       '<button class="btn btn-gold" data-act="quiz-next"' + (answered ? '' : ' disabled') + '>' +
-      (r.idx >= r.list.length - 1 ? '결과 보기' : '다음 문제') + '</button></div>';
+      (r.idx >= t - 1 ? (exam ? '채점하기' : '결과 보기') : '다음 문제') + '</button></div>';
+  }
+  /* 문제은행 전체(318문항) 연습·시험 — 점수와 상관없이 무작위로 낸다 */
+  function freeQuizCardHTML() {
+    var n = (BQ.count && BQ.count()) || 0;
+    if (!n) n = 318;
+    return '<section class="card quiz"><div class="card-hd"><h3>성경 문제 풀기</h3>' +
+      '<div class="right"><span class="chip gold">' + n + '문항</span></div></div>' +
+      '<div class="qz-bar"><div class="qz-ico">' + ico('book', 17) + '</div>' +
+      '<div class="qz-tx"><b>문제은행에서 무작위로</b><span>들어올 때마다 새 순서 · 정답·해설·본문 표시</span></div></div>' +
+      '<div style="display:flex;gap:7px;margin-top:9px">' +
+      '<button class="btn btn-gold" style="flex:1;height:34px" data-act="qfree" data-mode="practice" data-n="10">연습 10문제</button>' +
+      '<button class="btn btn-line" style="flex:1;height:34px" data-act="qfree" data-mode="exam" data-n="20">시험 20문제</button></div>' +
+      '<button class="btn btn-ghost" style="width:100%;height:30px;margin-top:7px" data-act="qmode">문제 수 고르기 · 전체 ' + n + '문항</button></section>';
   }
   function quizSheetRender() {
     var el = $('#qzRoot'); if (!el) { if (S.quizRun) openSheet('<div id="qzRoot"></div>', { name: 'quiz' }); el = $('#qzRoot'); }
@@ -881,6 +995,9 @@
       return '<' + tag + ' class="wd ' + cls + '"><div class="wd-n">' + x.wd + '</div>' +
         '<div class="wd-d">' + x.md + chk + '</div><div class="wd-l">' + label + '</div></' + close + '>';
     }).join('') + '</div>';
+
+    /* 성경 문제 — 문제은행 전체를 무작위로(연습·시험) */
+    html += freeQuizCardHTML();
 
     html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>오늘의 한 절</div>' +
       '<div class="ref">' + esc(d.ref) + '</div></div><p>' + esc(d.verse) + '</p>' +
@@ -1422,6 +1539,9 @@
   function openSheet(html, opts) {
     var w = $('#sheetWrap'), s = $('#sheet');
     s.innerHTML = html;
+    /* 이름 넣기 화면(온보딩) 위에서도 시트가 보이도록 한 층 올린다 */
+    var ob = $('#onboard');
+    w.classList.toggle('ob-sheet', !!(ob && !ob.hidden));
     w.hidden = false;
     document.body.style.overflow = 'hidden';
     S.sheet = (opts && opts.name) || 'sheet';
@@ -1647,6 +1767,7 @@
         '<input type="hidden" id="obDept"></div>' +
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
+        '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
         '<div class="ob-note">회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.</div>' +
         '<section class="ob-board"><div class="ob-hd"><h3>진도·점수 순위 <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · 1,000점 만점</span></div>' +
         '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기</span><span><i class="lg-med"></i>묵상 나눔</span><span><i class="lg-quiz"></i>성경 퀴즈</span></div>' +
@@ -1852,13 +1973,19 @@
     if (act === 'toggle-done') { setDone(day, !S.done[day]); return; }
     if (act === 'set-round') { setRound(day, +t.getAttribute('data-n')); return; }
     if (act === 'quiz-open') { quizStart(day); return; }
+    if (act === 'qmode') { quizModeSheet(); return; }
+    if (act === 'qfree') {
+      var qn = t.getAttribute('data-n');
+      freeQuizStart(t.getAttribute('data-mode'), qn == null ? 10 : +qn);
+      return;
+    }
     if (act === 'quiz-ans') { quizPick(+t.getAttribute('data-i')); return; }
     if (act === 'quiz-next') { quizNext(); return; }
     if (act === 'quiz-prev') {
       if (S.quizRun && S.quizRun.idx > 0) { S.quizRun.idx--; quizSheetRender(); }
       return;
     }
-    if (act === 'quiz-retry') { quizStart(day); return; }
+    if (act === 'quiz-retry') { if (isFreeRun(S.quizRun)) { freeQuizStart(S.quizRun.mode, S.quizRun.list.length); } else { quizStart(day); } return; }
     if (act === 'toggle-done-sheet') { setDone(day, !S.done[day]); closeSheet(); return; }
     if (act === 'later') { toggleLater(day); return; }
     if (act === 'day-open') { sheetDay(day); return; }
@@ -2035,6 +2162,15 @@
       if (nm) { S.roomName = nm; roomNameGiven = true; }
       var tab = q.get('tab');
       if (tab && ['today', 'plan', 'feed', 'together', 'me'].indexOf(tab) >= 0) S.tab = tab;
+      /* ?quiz=1|practice|exam|all — 이름 넣기없이 문제부터 바로 연다(폰 링크용) */
+      var qz = q.get('quiz');
+      if (qz != null && qz !== '' && qz !== '0') {
+        var qmode = qz === 'exam' ? 'exam' : 'practice';
+        var qn = parseInt(q.get('n'), 10);
+        if (qz === 'all') { qmode = 'practice'; qn = 0; }
+        else if (!(qn >= 0)) qn = qmode === 'exam' ? 20 : 10;
+        S.autoQuiz = { mode: qmode, n: qn };
+      }
     } catch (e) {}
   }
 
@@ -2053,9 +2189,10 @@
       BQ.load().then(function () {
         BQ.setCustom(S.quizBank);
         scheduleRender();
+        if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261206q').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261213q').catch(function () {});
       }
       initFirebase();
     }).catch(function (err) {
@@ -2069,7 +2206,8 @@
   window.__bible = {
     S: S, render: render,
     setDone: setDone, setRound: setRound, myScores: myScores, quizListFor: quizListFor, quizStart: quizStart,
-    dayScoreOf: dayScoreOf, roundsOf: roundsOf, BQ: window.BQ,
+    freeQuizStart: freeQuizStart, quizModeSheet: quizModeSheet,
+    dayScoreOf: dayScoreOf, roundsOf: roundsOf, BQ: BQ,
     stopSync: function () {
       (FB.unsub || []).forEach(function (f) { try { f(); } catch (e) {} });
       FB.unsub = []; FB.ready = false;

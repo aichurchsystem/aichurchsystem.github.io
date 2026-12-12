@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.4.0-quiz';
+var VERSION = 'bible2027-v1.4.1-quiz';
 var SHELL = [
   './',
   'index.html',

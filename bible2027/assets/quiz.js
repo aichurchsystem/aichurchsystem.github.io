@@ -136,7 +136,16 @@
   function load(url) {
     url = url || 'assets/quiz/bank.json';
     if (!window.fetch) { B.err = 'fetch'; return Promise.resolve(B); }
-    return fetch(url).then(function (r) { return r.json(); }).then(function (arr) {
+    /* 서비스워커·캐시가 옛 파일을 물고 있어도 문제는 열리도록 한 번 더 새로 받는다. */
+    function get(u) {
+      return fetch(u, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      });
+    }
+    return get(url).catch(function () {
+      return get(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now());
+    }).then(function (arr) {
       var list = Array.isArray(arr) ? arr : (arr.questions || []);
       B.bank = list.map(function (r) { return normQ(r, r && r.s ? r.s : 'gen'); }).filter(Boolean);
       B.ver = (arr && arr.version) || '';
@@ -219,6 +228,20 @@
     return out;
   }
   /* 문항 수와 상관없이 그날 퀴즈 만점은 200/365 — 맞힌 비율로 나눈다. */
+  /* 연습·시험 — 문제은행 전체(B.all)를 문항 그대로 두고 들어올 때마다 새로 섞어 낸다.
+     n이 0 이면 전체. 문항·보기·정답·해설은 손대지 않고 순서만 바꾼다. */
+  function randomPick(n) {
+    var all = (B.all || []).slice();
+    for (var i = all.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = all[i]; all[i] = all[j]; all[j] = t;
+    }
+    if (n > 0 && n < all.length) all = all.slice(0, n);
+    return all.map(function (q) {
+      return { i: q.i, b: q.b, c: q.c, r: q.r, q: q.q, o: q.o, a: q.a, e: q.e, s: q.s, t: 'bank' };
+    });
+  }
+  function count() { return (B.all || []).length; }
   function quizScore(correct, total) {
     if (!total) return 0;
     return P.PER_DAY_QUIZ * Math.max(0, Math.min(1, correct / total));
@@ -246,7 +269,7 @@
   window.BQ = {
     P: P, CH: CH, OT: OT,
     bank: B, normBook: normBook, normQ: normQ, load: load, setCustom: setCustom,
-    ranges: ranges, pick: pick, quizScore: quizScore, dayScore: dayScore,
+    ranges: ranges, pick: pick, randomPick: randomPick, count: count, quizScore: quizScore, dayScore: dayScore,
     fmt: fmt, fmtNum: fmtNum, pct: pct, hash: hash, chapOf: chapOf
   };
 })();

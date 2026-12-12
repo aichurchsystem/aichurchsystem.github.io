@@ -1402,6 +1402,14 @@ body.ob-open .app{visibility:hidden}
 .p-round{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-style:normal;
   font-size:8.5px;font-weight:800;color:#0B1728;background:#8FD0C4;vertical-align:1px}
 
+/* 문제은행 연습·시험 — 시험에서 고른 보기 표시와 모드 고르기 */
+.qz-opt.sel{background:rgba(216,179,106,.16);border-color:rgba(216,179,106,.55);color:#FFFCF3}
+.qz-opt.sel b{background:rgba(216,179,106,.4)}
+.qz-modes{display:flex;flex-direction:column;gap:8px}
+.qz-mode{width:100%;height:auto;min-height:52px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 13px}
+.qz-mode b{font-size:13px;font-weight:750;color:#F3EAD6}
+.qz-mode span{font-size:10.8px;font-weight:650;color:#8FA0B4}
+
 /* 날짜 시트 · 이 날 점수 */
 .day-score{display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 11px;border-radius:11px;
   background:rgba(255,255,255,.05);border:1px solid rgba(216,179,106,.22)}
