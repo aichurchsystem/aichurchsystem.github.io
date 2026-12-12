@@ -674,7 +674,7 @@
     var head;
     if (free) {
       head = '<div class="sh-top"><div><h2>' + (r.mode === 'exam' ? '성경 문제 · 시험' : '성경 문제 · 연습') + '</h2>' +
-        '<p>무작위 ' + t + '문제 · ' + (r.mode === 'exam' ? '다 풀고 채점' : '정답 바로 보기') + '</p></div>' +
+        '<p>' + ((BQ.count && t >= BQ.count()) ? '전체 ' + t  + '문항' : '무작위 ' + t + '문제') + ' · ' + (r.mode === 'exam' ? '다 풀고 채점' : '정답 바로 보기') + '</p></div>' +
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
     } else {
       var p = planOf(r.day);
@@ -2192,7 +2192,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261213q').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261213q2').catch(function () {});
       }
       initFirebase();
     }).catch(function (err) {
