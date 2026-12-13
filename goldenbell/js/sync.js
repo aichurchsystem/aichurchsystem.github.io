@@ -2,7 +2,9 @@
    성경 골든벨 — 방 동기화
    · Firebase Firestore(gd27-checkin 프로젝트)의 goldenbell 전용 경로만 씁니다.
      gd27/·bible2027/ 자료는 읽지도 쓰지도 않습니다.
-   · 로그인 없이 방 코드로 붙습니다(익명 로그인 한도 회피).
+   · 앱을 열면 익명 로그인으로 한 번 붙고, 그 인증으로 방을 읽고 씁니다.
+     (2026-12-14 보안 정리: 규칙이 '로그인한 사용자만 쓰기'로 좁혀져,
+      로그인 없이는 방·문제은행을 쓸 수 없습니다.)
    · Firestore를 못 쓰는 환경(오프라인·차단)이면 같은 기기 안의
      localStorage 모드로 자동 전환합니다(?local=1 로 강제 가능).
    ============================================================ */
@@ -61,7 +63,41 @@ window.GB = window.GB || {};
       lastError = e.message;
       G.setLive('error', '한 기기 모드');
     }
+    if (mode === 'cloud') ensureAuth();   // 화면을 그리는 동안 미리 로그인해 둔다
     return mode;
+  }
+
+  /* ---------- 로그인 (익명) ----------
+     규칙이 '로그인한 사용자(request.auth != null)'만 방·문제은행 쓰기를 허용합니다.
+     앱을 열 때 한 번 signInAnonymously()하고, 그 뒤 이 창의 모든 Firestore 요청에
+     그 인증이 실립니다. 이미 로그인해 둔 브라우저면 firebase가 그 사용자를 이어 씁니다.
+     로그인이 안 되면(차단·익명 로그인 꺼짐) 상태표시에 알리고, 8초 뒤 다시 시도합니다. */
+  let authReady = null;
+  function ensureAuth() {
+    if (mode !== 'cloud') return Promise.resolve(null);
+    if (authReady) return authReady;
+    authReady = new Promise(resolve => {
+      let settled = false;
+      const done = u => { if (settled) return; settled = true; resolve(u || null); };
+      const retry = () => { setTimeout(() => { authReady = null; }, 8000); };
+      try {
+        if (!window.firebase || !firebase.auth) throw new Error('firebase-auth 없음');
+        const auth = firebase.auth();
+        auth.onAuthStateChanged(u => { if (u) done(u); });
+        auth.signInAnonymously().then(res => done(res && res.user)).catch(e => {
+          lastError = (e && (e.code || e.message)) || 'auth-failed';
+          console.warn('[goldenbell] 로그인 실패', e);
+          G.setLive('error', '로그인 실패');
+          done(null); retry();
+        });
+      } catch (e) {
+        lastError = (e && (e.message || e)) + '';
+        console.warn('[goldenbell] 로그인 준비 실패', e);
+        G.setLive('error', '로그인 실패');
+        done(null); retry();
+      }
+    });
+    return authReady;
   }
 
   const col = () => db.collection(ROOT);
@@ -83,6 +119,7 @@ window.GB = window.GB || {};
       L.write(code, 'players', {});
       return room;
     }
+    await ensureAuth();
     /* 같은 방 코드가 이미 쓰이고 있으면 만들지 않는다(다른 모임과 섞이지 않게) */
     await db.runTransaction(async tx => {
       const d = await tx.get(roomDoc(code));
@@ -94,6 +131,7 @@ window.GB = window.GB || {};
 
   async function getRoom(code) {
     if (mode === 'local') return L.read(code, 'room', null);
+    await ensureAuth();
     const s = await roomDoc(code).get();
     return s.exists ? s.data() : null;
   }
@@ -104,12 +142,18 @@ window.GB = window.GB || {};
       const off1 = L.on(code, emit); emit();
       return off1;
     }
-    return roomDoc(code).onSnapshot(s => {
-      const room = s.exists ? s.data() : null;
-      if (G.Credit) G.Credit.fromRoom(room);   // 진행자가 켜고 끈 제작자 표기 상태를 함께 따른다
-      if (G.Brand) G.Brand.fromRoom(room);     // 방을 만든 교회의 이름·로고를 따른다(방 단위 고정)
-      cb(room);
-    }, e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
+    /* 로그인이 끝난 뒤에 구독을 건다(그 전에 걸면 '권한 없음'으로 끊긴다) */
+    let off = null, stopped = false;
+    ensureAuth().then(() => {
+      if (stopped) return;
+      off = roomDoc(code).onSnapshot(s => {
+        const room = s.exists ? s.data() : null;
+        if (G.Credit) G.Credit.fromRoom(room);   // 진행자가 켜고 끈 제작자 표기 상태를 함께 따른다
+        if (G.Brand) G.Brand.fromRoom(room);     // 방을 만든 교회의 이름·로고를 따른다(방 단위 고정)
+        cb(room);
+      }, e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
+    }).catch(e => { cloudFail(e, 'watchRoom'); if (onErr) onErr(e); });
+    return () => { stopped = true; if (off) off(); };
   }
 
   async function updateRoom(code, patch) {
@@ -119,12 +163,14 @@ window.GB = window.GB || {};
       L.write(code, 'room', next);
       return next;
     }
+    await ensureAuth();
     await roomDoc(code).set(patch, { merge: true });
     return patch;
   }
 
   async function deleteRoom(code) {
     if (mode === 'local') { L.write(code, 'room', null); L.write(code, 'players', {}); return; }
+    await ensureAuth();
     const ps = await playerCol(code).get();
     const b = db.batch();
     ps.forEach(d => b.delete(d.ref));
@@ -144,6 +190,7 @@ window.GB = window.GB || {};
       const m = L.read(code, 'players', {}) || {};
       return Object.keys(m).map(id => Object.assign({ id }, m[id]));
     }
+    await ensureAuth();
     return toArr(await playerCol(code).get());
   }
 
@@ -153,7 +200,12 @@ window.GB = window.GB || {};
       const off = L.on(code, emit); emit();
       return off;
     }
-    return playerCol(code).onSnapshot(s => cb(toArr(s)), e => cloudFail(e, 'watchPlayers'));
+    let off = null, stopped = false;
+    ensureAuth().then(() => {
+      if (stopped) return;
+      off = playerCol(code).onSnapshot(s => cb(toArr(s)), e => cloudFail(e, 'watchPlayers'));
+    }).catch(e => cloudFail(e, 'watchPlayers'));
+    return () => { stopped = true; if (off) off(); };
   }
 
   function watchPlayer(code, pid, cb) {
@@ -162,7 +214,12 @@ window.GB = window.GB || {};
       const off = L.on(code, emit); emit();
       return off;
     }
-    return playerCol(code).doc(pid).onSnapshot(s => cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null), e => cloudFail(e, 'watchPlayer'));
+    let off = null, stopped = false;
+    ensureAuth().then(() => {
+      if (stopped) return;
+      off = playerCol(code).doc(pid).onSnapshot(s => cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null), e => cloudFail(e, 'watchPlayer'));
+    }).catch(e => cloudFail(e, 'watchPlayer'));
+    return () => { stopped = true; if (off) off(); };
   }
   function getLocalPlayersSync(code) {
     const m = L.read(code, 'players', {}) || {};
@@ -190,6 +247,7 @@ window.GB = window.GB || {};
       return Object.assign({ id: pid }, data);
     }
     /* 동시에 여러 명이 같은 이름으로 들어와도 겹치지 않게 트랜잭션으로 이름을 정한다 */
+    await ensureAuth();
     const data = { joinedAt: Date.now(), score: 0, correct: 0, hint: 0, answers: {}, lastSeen: Date.now() };
     try {
       return await db.runTransaction(async tx => {
@@ -216,6 +274,7 @@ window.GB = window.GB || {};
       m[pid] = Object.assign({}, m[pid], patch);
       L.write(code, 'players', m);
     } else {
+      await ensureAuth();
       await playerCol(code).doc(pid).set(patch, { merge: true });
     }
   }
@@ -236,6 +295,7 @@ window.GB = window.GB || {};
     const next = Object.assign({}, prevAnswers || {});
     next[qIndex] = entry;
     try {
+      await ensureAuth();
       await ref.set({ answers: next, lastSeen: Date.now() }, { merge: true });
       return true;
     } catch (e) {
@@ -252,6 +312,7 @@ window.GB = window.GB || {};
       L.write(code, 'players', m);
       return;
     }
+    await ensureAuth();
     const b = db.batch();
     list.forEach(x => b.set(playerCol(code).doc(x.id), x.data, { merge: true }));
     await b.commit();
@@ -263,12 +324,14 @@ window.GB = window.GB || {};
       delete m[pid]; L.write(code, 'players', m);
       return;
     }
+    await ensureAuth();
     await playerCol(code).doc(pid).delete();
   }
 
   /* ---------- 관리자 문제(클라우드 공용) ---------- */
   async function loadCustom() {
     if (mode === 'local') return L.read('_bank', 'custom', []) || [];
+    await ensureAuth();
     try {
       const s = await col().doc('_bank').get();
       return s.exists && Array.isArray(s.data().items) ? s.data().items : [];
@@ -277,27 +340,30 @@ window.GB = window.GB || {};
 
   async function saveCustom(items) {
     if (mode === 'local') { L.write('_bank', 'custom', items); return; }
+    await ensureAuth();
     await col().doc('_bank').set({ items: items, updatedAt: Date.now() }, { merge: true });
   }
 
   /* ---------- 연결 상태 ---------- */
   function watchConnection() {
     if (mode !== 'cloud' || !db) { G.setLive('local', '한 기기 모드'); return; }
-    G.setLive('live', '실시간 연결됨');
-    if (typeof db.enableNetwork === 'function') { /* no-op */ }
-    db.collection(ROOT).doc('_ping').onSnapshot(
-      () => G.setLive('live', '실시간 연결됨'),
-      e => {
-        if (/permission/i.test(e.code || '')) G.setLive('error', '권한 없음');
-        else G.setLive('offline', '연결 끊김');
-      }
-    );
-    window.addEventListener('online', () => G.setLive('live', '실시간 연결됨'));
-    window.addEventListener('offline', () => G.setLive('offline', '인터넷 끊김'));
+    ensureAuth().then(() => {
+      G.setLive('live', '실시간 연결됨');
+      if (typeof db.enableNetwork === 'function') { /* no-op */ }
+      db.collection(ROOT).doc('_ping').onSnapshot(
+        () => G.setLive('live', '실시간 연결됨'),
+        e => {
+          if (/permission/i.test(e.code || '')) G.setLive('error', '권한 없음');
+          else G.setLive('offline', '연결 끊김');
+        }
+      );
+      window.addEventListener('online', () => G.setLive('live', '실시간 연결됨'));
+      window.addEventListener('offline', () => G.setLive('offline', '인터넷 끊김'));
+    });
   }
 
   G.Sync = {
-    init, watchConnection,
+    init, ensureAuth, watchConnection,
     get mode() { return mode; },
     get error() { return lastError; },
     createRoom, getRoom, watchRoom, updateRoom, deleteRoom,
