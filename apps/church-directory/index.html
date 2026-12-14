@@ -35,6 +35,13 @@
 .gate-foot{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:rgba(246,241,228,.4)}
 .gate.shake .gate-card{animation:gateShake .34s}
 @keyframes gateShake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}44%{transform:translateX(6px)}66%{transform:translateX(-4px)}88%{transform:translateX(3px)}}
+
+.hero-photo-spec{
+  margin:6px 0 0;padding:7px 10px;border-radius:10px;
+  background:var(--gold-pale);border:1px solid var(--gold-3);
+  font-size:11.5px;line-height:1.55;color:var(--gold-ink);
+}
+.hero-photo-spec b{font-weight:700;color:#6F5322}
 </style>
 </head>
 <body data-page="cover">
@@ -355,7 +362,8 @@
           <div class="hero-photo-thumb" id="admin-hero-thumb"></div>
           <div class="hero-photo-body">
             <p class="hero-photo-name" id="admin-hero-name">등록된 단체사진 없음</p>
-            <p class="panel-note dim" style="margin:2px 0 8px">가로 사진이면 위쪽을 넓게 덮고, 세로 사진은 높이를 제한해 얼굴이 잘리지 않게 맞춥니다.</p>
+            <p class="hero-photo-spec">권장 <b>긴 쪽 1,400px</b> · 가로 <b>1,400×933px</b> / 세로 <b>933×1,400px</b> · 최소 1,000px · 5MB 이하</p>
+            <p class="panel-note dim" style="margin:2px 0 8px">가로 사진이면 위쪽을 넓게 덮고, 세로 사진은 높이를 제한해 얼굴이 잘리지 않게 맞춥니다. 올리면 긴 쪽 1,400px로 줄여 저장합니다.</p>
             <label class="btn-ghost sm hero-photo-btn">
               <input type="file" id="hero-photo-input" accept="image/*" hidden>
               <span>단체사진 바꾸기</span>
