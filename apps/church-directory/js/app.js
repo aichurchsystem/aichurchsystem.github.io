@@ -801,37 +801,26 @@ function bindAdminGate() {
     toast('초기화되었습니다 · 0000 / 0000');
   };
 
-  /* 관리자 버튼 — 한 번 누르면 관리자, 1.5초 안에 세 번 누르면 초기화 */
-  let adminTaps = 0;
-  let adminTimer = 0;
-  $('#open-admin').addEventListener('click', () => {
-    adminTaps += 1;
-    clearTimeout(adminTimer);
-    if (adminTaps >= 3) {
-      adminTaps = 0;
-      hardReset();
-      return;
-    }
-    adminTimer = setTimeout(() => {
-      if (adminTaps >= 2) { adminTaps = 0; return; }
-      adminTaps = 0;
-      openAdmin('member');
-    }, 520);
-  });
+  $('#open-admin').addEventListener('click', () => openAdmin('member'));
 
-  /* 표지 화면 아무 데나 세 번 터치해도 초기화 */
+  /* 「교회 인명부」 제목을 2초 안에 세 번 터치하면 초기화 */
   let coverTaps = 0;
   let coverTimer = 0;
-  document.addEventListener('click', (e) => {
-    if (document.body.dataset.page !== 'cover') return;
-    if (e.target.closest('#page-cover') === null) return;
-    coverTaps += 1;
-    clearTimeout(coverTimer);
-    coverTimer = setTimeout(() => { coverTaps = 0; }, 2000);
-    if (coverTaps < 3) return;
-    coverTaps = 0;
-    hardReset();
-  });
+  const titleEl = $('#cover-title');
+  if (titleEl) {
+    titleEl.style.cursor = 'default';
+    titleEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      coverTaps += 1;
+      clearTimeout(coverTimer);
+      if (coverTaps >= 3) {
+        coverTaps = 0;
+        hardReset();
+        return;
+      }
+      coverTimer = setTimeout(() => { coverTaps = 0; }, 2000);
+    });
+  }
 
   const resetBtn = $('#login-reset');
   if (resetBtn) resetBtn.addEventListener('click', hardReset);
