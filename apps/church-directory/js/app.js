@@ -8,7 +8,10 @@
 import {
   state, unitLabel, unitName, activeRanks, memberById, rankIndex, todayISO, reset
 } from './store.js';
-import { initAdmin, renderAdmin, openAdminLogin, isLoggedIn, resetAuth } from './admin.js';
+import {
+  initAdmin, renderAdmin, openAdminLogin, isLoggedIn, resetAuth,
+  checkEntryCode, isEntryOpen, markEntryOpen, clearEntrySession, changeEntryCode, resetEntryCode
+} from './admin.js';
 
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -787,6 +790,7 @@ function bindAdminGate() {
   /* 전체 초기화 — 이 기기에 저장된 인명부와 관리자 계정을 처음 상태로 */
   const hardReset = () => {
     resetAuth();
+    resetEntryCode();
     reset();
     try {
       Object.keys(localStorage).forEach((k) => {
@@ -798,7 +802,7 @@ function bindAdminGate() {
     document.body.classList.remove('sheet-open');
     renderCover();
     showView('cover');
-    toast('초기화되었습니다 · 0000 / 0000');
+    toast('초기화되었습니다 · 입장 번호 천사, 관리자 0000 / 0000');
   };
 
   $('#open-admin').addEventListener('click', () => openAdmin('member'));
@@ -925,7 +929,53 @@ function bindGlobalKeys() {
   });
 }
 
+/* ══════════ 교인 입장 번호 문 ══════════ */
+
+function bindEntryGate() {
+  const gate = $('#gate');
+  if (!gate) return;
+
+  const openGate = () => {
+    gate.hidden = false;
+    document.body.classList.add('sheet-open');
+    setTimeout(() => { try { $('#gate-code').focus(); } catch (e) { /* 무시 */ } }, 120);
+  };
+  const closeGate = () => {
+    gate.hidden = true;
+    document.body.classList.remove('sheet-open');
+  };
+
+  if (isEntryOpen()) closeGate();
+  else openGate();
+
+  const fail = () => {
+    $('#gate-err').hidden = false;
+    gate.classList.remove('shake');
+    void gate.offsetWidth;
+    gate.classList.add('shake');
+    $('#gate-code').value = '';
+    $('#gate-code').focus();
+  };
+
+  $('#gate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('#gate-code').value;
+    $('#gate-err').hidden = true;
+    if (await checkEntryCode(code)) {
+      markEntryOpen();
+      closeGate();
+      renderCover();
+      fitCells();
+    } else {
+      fail();
+    }
+  });
+
+  $('#gate-code').addEventListener('input', () => { $('#gate-err').hidden = true; });
+}
+
 function boot() {
+  bindEntryGate();
   renderCover();
   renderResults();
   bindCover();

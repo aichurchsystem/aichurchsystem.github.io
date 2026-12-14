@@ -108,6 +108,67 @@ export async function openAdminLogin(id, pw) {
   return true;
 }
 
+/* ══════════ 교인 입장 번호 ══════════ */
+/* 교인이 명부를 처음 열 때 넣는 번호. 교회마다 관리자가 바꿀 수 있고,
+   남의 손에 폰이 들어가도 개인정보가 그대로 열리지 않게 한다.
+   기본값은 '천사' (숫자로는 '1004'). 기기(브라우저)에 해시로만 저장한다. */
+
+const ENTRY_KEY = 'church-directory-dist:entry';
+const ENTRY_OPEN_KEY = 'church-directory-dist:entry-open';
+const DEFAULT_ENTRY_CODES = ['천사', '1004'];
+
+function normEntry(value) {
+  return String(value == null ? '' : value).replace(/\s+/g, '').toLowerCase();
+}
+
+async function entryHash(code) {
+  return sha256Hex(`church-directory:entry:v1:${normEntry(code)}`);
+}
+
+export function savedEntryCodeHint() {
+  // 화면 표시용 — 저장된 번호는 되돌려 주지 않고 '바꾼 상태'만 알려 준다.
+  try { return localStorage.getItem(ENTRY_KEY) ? 'custom' : 'default'; } catch (e) { return 'default'; }
+}
+
+export async function changeEntryCode(code) {
+  const clean = normEntry(code);
+  if (!clean) throw new Error('입장 번호를 넣어 주세요.');
+  if (clean.length < 2) throw new Error('두 글자 이상으로 정해 주세요.');
+  const hash = await entryHash(clean);
+  try {
+    localStorage.setItem(ENTRY_KEY, hash);
+    sessionStorage.setItem(ENTRY_OPEN_KEY, '1');
+  } catch (error) { throw new Error('이 기기에 저장하지 못했습니다.'); }
+  return true;
+}
+
+export async function checkEntryCode(code) {
+  const clean = normEntry(code);
+  if (!clean) return false;
+  let saved = '';
+  try { saved = localStorage.getItem(ENTRY_KEY) || ''; } catch (error) { saved = ''; }
+  if (!saved) return DEFAULT_ENTRY_CODES.indexOf(clean) !== -1;
+  const hash = await entryHash(clean);
+  return hash === saved;
+}
+
+export function isEntryOpen() {
+  try { return sessionStorage.getItem(ENTRY_OPEN_KEY) === '1'; } catch (error) { return false; }
+}
+
+export function markEntryOpen() {
+  try { sessionStorage.setItem(ENTRY_OPEN_KEY, '1'); } catch (error) { /* 무시 */ }
+}
+
+export function clearEntrySession() {
+  try { sessionStorage.removeItem(ENTRY_OPEN_KEY); } catch (error) { /* 무시 */ }
+}
+
+export function resetEntryCode() {
+  try { localStorage.removeItem(ENTRY_KEY); } catch (error) { /* 무시 */ }
+  clearEntrySession();
+}
+
 export function resetAuth() {
   try {
     localStorage.removeItem(AUTH_KEY);
@@ -1293,6 +1354,19 @@ function bindAdminEvents() {
 
   const authIdEl = $('#auth-id');
   if (authIdEl) authIdEl.value = savedAuthId();
+  const entrySave = $('#entry-save');
+  if (entrySave) entrySave.addEventListener('click', async () => {
+    const code = $('#entry-pw').value;
+    const code2 = $('#entry-pw2').value;
+    if (code.trim() !== code2.trim()) { ctx.toast('입장 번호 두 개가 다릅니다.'); return; }
+    try {
+      await changeEntryCode(code);
+      $('#entry-pw').value = '';
+      $('#entry-pw2').value = '';
+      ctx.toast('입장 번호를 바꿨습니다. 교인에게 새 번호를 알려 주세요.');
+    } catch (error) { ctx.toast(error.message); }
+  });
+
   const authSave = $('#auth-save');
   if (authSave) authSave.addEventListener('click', async () => {
     const pw = $('#auth-pw').value;
@@ -1303,6 +1377,19 @@ function bindAdminEvents() {
       $('#auth-pw').value = '';
       $('#auth-pw2').value = '';
       ctx.toast('아이디와 비밀번호를 바꿨습니다.');
+    } catch (error) { ctx.toast(error.message); }
+  });
+
+  const entrySave = $('#entry-save');
+  if (entrySave) entrySave.addEventListener('click', async () => {
+    const c1 = $('#entry-pw').value;
+    const c2 = $('#entry-pw2').value;
+    if (c1 !== c2) { ctx.toast('새 입장 번호 두 개가 다릅니다.'); return; }
+    try {
+      await changeEntryCode(c1);
+      $('#entry-pw').value = '';
+      $('#entry-pw2').value = '';
+      ctx.toast('입장 번호를 바꿨습니다.');
     } catch (error) { ctx.toast(error.message); }
   });
 

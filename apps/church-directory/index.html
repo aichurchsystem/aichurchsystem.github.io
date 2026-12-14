@@ -16,8 +16,49 @@
 <meta name="apple-mobile-web-app-title" content="교회 인명부">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/church.css">
+
+<style>
+/* ── 입장 번호 문 ─────────────────────────── */
+.gate{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(120% 80% at 50% 0%,#234268 0%,#16293F 45%,#0F2036 100%);}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:352px;text-align:center;padding:30px 24px 24px;border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(233,204,150,.24);box-shadow:0 24px 60px -28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);}
+.gate-lock{width:40px;height:40px;color:#E6D4AE;opacity:.92;margin-bottom:12px}
+.gate-title{margin:0;font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.02em;background:linear-gradient(180deg,#FFF9EC 0%,#F4DFB4 34%,#DCB677 62%,#B98C48 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(3,10,19,.55));}
+.gate-sub{margin:9px 0 20px;font-size:13px;line-height:1.65;color:rgba(246,241,228,.72)}
+.gate-form{display:flex;flex-direction:column;gap:9px}
+.gate-input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid rgba(233,204,150,.3);background:rgba(6,14,24,.55);color:#FBF7EE;font-size:17px;letter-spacing:.16em;text-align:center;outline:none;transition:border-color .18s,box-shadow .18s}
+.gate-input::placeholder{color:rgba(246,241,228,.34);letter-spacing:.04em}
+.gate-input:focus{border-color:#C9A96D;box-shadow:0 0 0 3px rgba(201,169,109,.18)}
+.gate-btn{width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(180deg,#E6D4AE,#C9A96D);color:#22344E;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 20px -14px rgba(0,0,0,.9)}
+.gate-btn:active{transform:translateY(1px)}
+.gate-err{margin:11px 0 0;font-size:12.5px;color:#F0A9A9}
+.gate-foot{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:rgba(246,241,228,.4)}
+.gate.shake .gate-card{animation:gateShake .34s}
+@keyframes gateShake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}44%{transform:translateX(6px)}66%{transform:translateX(-4px)}88%{transform:translateX(3px)}}
+</style>
 </head>
 <body data-page="cover">
+
+<!-- ══════════ 입장 번호 — 개인정보 보호 ══════════ -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <svg class="gate-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="4.2" y="10.2" width="15.6" height="10.4" rx="3"></rect>
+      <path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6"></path>
+      <circle cx="12" cy="15.2" r="1.35"></circle>
+      <path d="M12 16.5v1.9"></path>
+    </svg>
+    <h1 class="gate-title">교회 인명부</h1>
+    <p class="gate-sub">교인 확인용 자료입니다.<br>안내받은 입장 번호를 넣어 주세요.</p>
+    <form id="gate-form" class="gate-form" novalidate>
+      <input class="gate-input" id="gate-code" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="입장 번호" aria-label="입장 번호">
+      <button class="gate-btn" type="submit">들어가기</button>
+    </form>
+    <p class="gate-err" id="gate-err" hidden>입장 번호가 맞지 않습니다.</p>
+    <p class="gate-foot">번호를 잊으셨으면 교회 관리자에게 문의해 주세요.</p>
+  </div>
+</div>
+
 
 <div id="view-directory">
 
@@ -429,6 +470,20 @@
       <div class="card">
         <div class="sec-head">
           <div>
+            <h2 class="sec-title">입장 번호 (교인용)</h2>
+            <p class="sec-sub">교인이 명부를 처음 열 때 넣는 번호입니다. 처음 값은 <b>천사</b>(숫자로는 1004)이고, 교회마다 여기서 바꾸세요.</p>
+          </div>
+        </div>
+        <div class="form-grid form-grid-narrow">
+          <label class="fld"><span>새 입장 번호</span><input class="field" id="entry-pw" type="text" value="" autocomplete="off" placeholder="예: 천사"></label>
+          <label class="fld"><span>한 번 더</span><input class="field" id="entry-pw2" type="text" value="" autocomplete="off"></label>
+        </div>
+        <div class="row-btns"><button type="button" class="btn-primary sm" id="entry-save">입장 번호 바꾸기</button></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
             <h2 class="sec-title">앱 설치 · 처음 자료</h2>
             <p class="sec-sub">휴대폰 홈 화면에 두고 앱처럼 씁니다. 오프라인에서도 열립니다.</p>
           </div>
@@ -732,7 +787,7 @@
 <script>
   /* 판이 바뀌면 브라우저에 남은 옛 자료와 옛 서비스 워커를 지우고 새로 연다. */
   (function () {
-    var VER = '2026.12.14-14';
+    var VER = '2026.12.14-15';
     try {
       if (localStorage.getItem('church-directory-app-ver') !== VER) {
         ['church-directory-dist:v1', 'church-directory-dist:v2', 'church-directory:v1'].forEach(function (k) { localStorage.removeItem(k); });
