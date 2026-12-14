@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = 'app-directory-';
-const VERSION = CACHE_PREFIX + 'v1';
+const VERSION = CACHE_PREFIX + 'v2';
 
 const SHELL = [
   './',

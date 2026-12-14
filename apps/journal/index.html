@@ -118,12 +118,12 @@ window.addEventListener('appinstalled',function(){window.__mjInstalled=true});
 <script src="view-snote-blocks.js?v=20261130e"></script>
 <script src="view-snote-study.js?v=20261130e"></script>
 <script src="view-recorder.js?v=20261130e"></script>
-<script src="view-vehicle.js?v=20261130e"></script>
+<script src="view-vehicle.js?v=20261214a"></script>
 <script src="view-car-diary.js?v=20261130e"></script>
-<script src="view-food.js?v=20261202b"></script>
+<script src="view-food.js?v=20261214a"></script>
 <script src="view-report.js?v=20261130e"></script>
 <script src="view-workout.js?v=20261130e"></script>
-<script src="view-admin.js?v=20261130e"></script>
+<script src="view-admin.js?v=20261214a"></script>
 <script src="install.js?v=20261130e"></script><script>
 /* ── 서비스워커 ──────────────────────────────────────────────
    새 버전이 준비되면 한 번만 새로고침하고, sw.js 자체는 늘 새로 확인한다. */
@@ -134,7 +134,7 @@ window.addEventListener('appinstalled',function(){window.__mjInstalled=true});
     if(reloaded)return;reloaded=true;location.reload();
   });
   try{
-    navigator.serviceWorker.register('sw.js?v=20261203d',{updateViaCache:'none'}).then(function(r){      try{r.update()}catch(e){}
+    navigator.serviceWorker.register('sw.js?v=20261214a',{updateViaCache:'none'}).then(function(r){      try{r.update()}catch(e){}
     }).catch(function(){});
   }catch(e){}
 })();

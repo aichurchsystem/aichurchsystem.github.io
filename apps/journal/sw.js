@@ -31,12 +31,12 @@
    2026-11-27 13:2x 차량 정보 링크(?car=) 채우기 추가: V=20261127L, CACHE=mj-v26
    2026-11-26: 네비게이션·앱 셸은 HTTP 캐시를 건너뛰고 늘 새로 받는다.
    (옛 화면이 남거나 304가 섞여 빈 화면이 되던 문제를 막는다) */
-const V='20261203d';
+const V='20261214a';
 /* 저장 이름 앞에 허브 접두사를 붙인다.
    같은 주소(aichurchsystem.github.io) 안의 옛 주소 /Church/journal/ 과 캐시를 나눠 쓰지 않게 하고,
    아래 activate 에서 지울 때도 이 접두사가 붙은 것만 지운다(다른 앱 캐시는 건드리지 않는다). */
 const CACHE_PREFIX='app-journal-';
-const CACHE=CACHE_PREFIX+'v59';
+const CACHE=CACHE_PREFIX+'v60';
 /* 성경 본문(개역한글 4.4MB)은 따로 담는다 — 이 덩어리가 실패해도 앱 화면 캐시는 그대로 남는다 */
 const BIBLE_CACHE=CACHE_PREFIX+'bible-v1';
 const BIBLE_FILES=['./assets/bible/krv.json'];

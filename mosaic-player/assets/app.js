@@ -788,13 +788,13 @@ async function addFiles(fileList) {
   if (!files.length) { toast('사진 파일만 넣을 수 있습니다'); return; }
 
   state.busy = true;
-  let ok = 0, fail = 0, firstError = '';
+  let ok = 0, fail = 0, small = 0, firstError = '';
   progressShow('사진 불러오는 중', 0, files.length);
   try {
     // 한 번에 1장씩 처리하고, 장마다 브라우저에 숨 돌릴 틈을 준다(Out of Memory 방지)
     for (let i = 0; i < files.length; i++) {
       try {
-        await addPhotoBlob(files[i], files[i].name);
+        await addPhotoBlob(files[i], files[i].name).then(rec => { if (rec && Math.max(rec.w, rec.h) < 1000) small++; });
         ok++;
       } catch (e) {
         fail++;
@@ -817,7 +817,8 @@ async function addFiles(fileList) {
   } finally {
     progressHide();
   }
-  toast(ok + '장을 넣었습니다' + (fail ? ` (${fail}장 실패)` : '') + ' · 슬라이드 ' + state.slides.length + '개');
+  toast(ok + '장을 넣었습니다' + (fail ? ` (${fail}장 실패)` : '') + ' · 슬라이드 ' + state.slides.length + '개'
+    + (small ? ` · 작은 사진 ${small}장은 크게 늘리면 흐릴 수 있습니다(권장 긴 쪽 1,920px)` : ''));
   if (fail) console.warn('넣지 못한 사진:', firstError);
 }
 

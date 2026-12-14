@@ -232,7 +232,7 @@ function foodEdit(id){
           <span class="fpside">
             <button class="btn sm" id="fPick" type="button">사진 올리기</button>
             <button class="btn sm ghost" id="fClear" type="button">지우기</button>
-            <span class="muted" style="display:block;margin-top:4px">1280px·JPEG로 자동 축소</span>
+            <span class="muted" style="display:block;margin-top:4px">권장 긴 쪽 1,280px · 최소 800px · JPEG로 자동 축소</span>
           </span>
         </div>
       </label>

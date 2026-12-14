@@ -105,9 +105,11 @@ async function onFiles(fileList) {
 
   busy(true, '사진을 불러오는 중', 0);
   const added = [];
+  let small = 0;
   for (const f of files) {
     try {
       const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(f));
+      if (Math.max(bmp.width, bmp.height) < 600) small++;
       added.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name || '사진', blob: f, bitmap: bmp,
         analysis: null, settings: { ...DEFAULT_SETTINGS }, specId: S.specId });
     } catch (e) { console.warn('이미지 열기 실패', f.name, e); }
@@ -132,6 +134,7 @@ async function onFiles(fileList) {
   showEdit();
   selectPhoto(S.photos.length - added.length);   // 방금 넣은 첫 사진
   saveStore();
+  if (small) toast('사진이 작아 얼굴이 흐릴 수 있습니다 · 긴 쪽 1,600px 이상 원본을 권합니다', 3200);
 }
 
 /* ───────── 화면 전환 ───────── */

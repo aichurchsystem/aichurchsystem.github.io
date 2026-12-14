@@ -3312,3 +3312,11 @@ body.frame-b .scene-org-staff li { height: auto; }
 .re-row.rank-row > *,
 .re-row.unit-row > *,
 .re-row.staff-row > * { grid-area: auto; }
+
+/* 단체사진 권장 규격 — 올리는 칸 아래 한 줄 */
+.hero-photo-spec{
+  margin:6px 0 0;padding:7px 10px;border-radius:10px;
+  background:var(--gold-pale);border:1px solid var(--gold-3);
+  font-size:11.5px;line-height:1.55;color:var(--gold-ink);
+}
+.hero-photo-spec b{font-weight:700;color:#6F5322}

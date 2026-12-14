@@ -50,7 +50,7 @@ function renderVehicle(){
       <div class="car-top">
         <span class="car-badge">${App.ICON.check} MY VEHICLE</span>
         <span class="car-tools">
-          <button class="car-btn" type="button" data-action="car-vimg" title="사진 교체">사진 교체</button>
+          <button class="car-btn" type="button" data-action="car-vimg" title="사진 교체 — 2MB 이하 · 가로 1,200px 이상 권장">사진 교체</button>
           <button class="car-btn" type="button" data-action="car-vedit">정보 수정</button>
         </span>
       </div>
@@ -156,7 +156,7 @@ function carPhoto(){
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=()=>{
     const f=inp.files[0];if(!f)return;
-    if(f.size>2.2*1024*1024){App.toast('2MB 이하 사진을 써 주세요');return}
+    if(f.size>2.2*1024*1024){App.toast('차량 사진은 2MB 이하만 넣을 수 있습니다');return}
     const r=new FileReader();r.onload=()=>{v.image=r.result;App.save();renderVehicle();App.toast('차량 사진을 바꿨습니다')};
     r.readAsDataURL(f);
   };

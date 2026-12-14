@@ -2,7 +2,7 @@
  * sw.js — 서울강동노회 인명부(설치형). 앱 껍데기와 명단(암호문)을 기기에 담아 둔다.
  */
 const CACHE_PREFIX = 'app-presbytery-';
-const VERSION = CACHE_PREFIX + 'v2';
+const VERSION = CACHE_PREFIX + 'v3';
 
 const SHELL = [
   './',

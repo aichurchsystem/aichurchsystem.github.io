@@ -203,6 +203,12 @@
   ];
 
   /* ── 필드 만들기 ── */
+  /* 사진 칸마다 앱에 맞는 권장 크기 — 올리면 긴 쪽 1,400px JPEG로 줄여 저장한다(fileChosen) */
+  function imgSpec(p) {
+    if (/pastor/.test(p)) return '권장 세로 800×1,000px · 최소 600×800px · 올리면 1,400px로 줄여 저장';
+    return '권장 가로 1,400×900px · 최소 긴 쪽 1,000px · 올리면 1,400px로 줄여 저장';
+  }
+
   function field(f) {
     var v = get(f.p);
     var id = 'f_' + f.p.replace(/\./g, '_');
@@ -222,7 +228,8 @@
     if (f.t === 'img') {
       return '<div><label>' + esc(f.label) + '</label>' +
         '<div class="img-f"><img id="prev_' + f.p.replace(/\./g, '_') + '" src="' + esc(v || '') + '" alt="">' +
-        '<button type="button" class="btn sm" data-img="' + f.p + '">사진 고르기</button></div></div>';
+        '<button type="button" class="btn sm" data-img="' + f.p + '">사진 고르기</button></div>' +
+        '<span class="img-spec">' + imgSpec(f.p) + '</span></div>';
     }
     if (f.t === 'rows') {
       return '<div><label>' + esc(f.label) + '</label><div class="list" data-rows="' + f.p + '">' + rowsHTML(f, v || []) + '</div>' +

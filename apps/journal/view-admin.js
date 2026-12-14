@@ -103,7 +103,7 @@ function adSyncPanel(){
         +'<button class="btn sm" id="bgPick" type="button">배경 사진 고르기</button>'
         +'<button class="btn sm ghost" id="bgDefault" type="button">기본 배경으로</button>'
       +'</div>'
-      +'<p class="muted" style="margin:6px 0 10px;font-size:11.5px">사진은 폰에서 고르면 자동으로 줄여 이 기기에만 저장합니다.</p>'
+      +'<p class="muted" style="margin:6px 0 10px;font-size:11.5px">권장 세로 1,280×1,920px · 최소 긴 쪽 1,000px · 고르면 긴 쪽 1,280px로 자동 축소해 이 기기에만 저장합니다.</p>'
       +'<div class="chips" id="bgColor" style="margin-bottom:8px">'
         +PRESETS.map(function(p){return '<button class="chip '+((kind==='color'&&(cfg.color||'')===p.c)?'sel':'')+'" type="button" data-bgc="'+p.c+'"><span class="pt" style="color:'+p.c+'"></span>'+p.name+'</button>'}).join('')
         +'<label class="chip" style="cursor:pointer">직접 고르기<input type="color" id="bgColorInput" value="'+(cfg.color||'#0b1424')+'" style="width:26px;height:22px;padding:0;border:0;background:none;margin-left:6px"></label>'

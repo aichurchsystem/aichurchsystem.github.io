@@ -131,6 +131,21 @@ function shrinkImage(file, size = 800, quality = 0.85) {
   });
 }
 
+/** 올린 사진이 권장 크기보다 작은지 (긴 쪽 기준) */
+function tooSmall(file, minEdge) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const ok = Math.max(img.naturalWidth, img.naturalHeight) < minEdge;
+      URL.revokeObjectURL(url);
+      resolve(ok);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(false); };
+    img.src = url;
+  });
+}
+
 /** 단체사진 — 긴 쪽을 maxEdge 로 줄여 dataURL 로 */
 function shrinkWide(file, maxEdge = 1400, quality = 0.86) {
   return new Promise((resolve, reject) => {
@@ -1253,9 +1268,12 @@ function bindAdminEvents() {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
+      const small = await tooSmall(file, 1000);
       state.church.photo = await shrinkWide(file, 1400, 0.86);
       afterChange({ cover: true, admin: true });
-      ctx.toast('단체사진을 바꿨습니다.');
+      ctx.toast(small
+        ? '단체사진을 바꿨습니다 · 원본이 작아 조금 흐릴 수 있습니다(권장 긴 쪽 1,400px)'
+        : '단체사진을 바꿨습니다.');
     } catch (error) {
       ctx.toast(error.message);
     }
