@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = 'app-church-directory-';
-const VERSION = CACHE_PREFIX + 'v10';
+const VERSION = CACHE_PREFIX + 'v11';
 
 const SHELL = [
   './',

@@ -7,7 +7,7 @@
  *
  * 비밀번호는 앱 안에 평문으로 두지 않는다. 아래 ADMIN_HASH 는
  * SHA-256("church-directory:v1:" + 아이디 + ":" + 비밀번호) 이고,
- * 배포·판매본 기본 계정은 아이디 '천사' / 비밀번호 '0000' 이고,
+ * 배포·판매본 기본 계정은 아이디 '1004' / 비밀번호 '0000' 이고,
  * 관리자 화면에서 아이디와 비밀번호를 바꾸면 그 값이 이 기기에 저장된다.
  */
 
@@ -17,7 +17,7 @@ import {
 } from './store.js';
 import { buildXlsx, readXlsx } from './xlsx.js';
 
-const ADMIN_HASH = '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4';
+const ADMIN_HASH = '3424e2baf2a4dcfd8e5b8a49f81feba67831597a981fd9c623dc27860aa419a9';
 const AUTH_KEY = 'church-directory-dist:auth';
 const SESSION_KEY = 'church-directory-dist:session';
 const SESSION_HOURS = 8;
@@ -70,7 +70,7 @@ function currentHash() {
 
 export function savedAuthId() {
   const saved = savedAuth();
-  return saved && saved.id ? saved.id : '천사';
+  return saved && saved.id ? saved.id : '1004';
 }
 
 export async function changeAuth(id, pw) {
