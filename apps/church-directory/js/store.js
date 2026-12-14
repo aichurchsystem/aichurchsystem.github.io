@@ -6,7 +6,9 @@
  * (정적 PWA이므로 자료는 이 기기에만 있다. 기기를 바꾸면 JSON 백업으로 옮긴다.)
  */
 
-const KEY = 'church-directory-dist:v1';
+const KEY = 'church-directory-dist:v2';
+/* 이전 판이 브라우저에 남긴 자료(실제 이름이 들어 있던 것)는 지운다. */
+try { localStorage.removeItem('church-directory-dist:v1'); localStorage.removeItem('church-directory:v1'); } catch (e) {}
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 /** 처음 자료 — data.js 의 복사본 */
