@@ -18,8 +18,8 @@ import {
 import { buildXlsx, readXlsx } from './xlsx.js';
 
 const ADMIN_HASH = '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4';
-const AUTH_KEY = 'church-directory:auth';
-const SESSION_KEY = 'church-directory:session';
+const AUTH_KEY = 'church-directory-dist:auth';
+const SESSION_KEY = 'church-directory-dist:session';
 const SESSION_HOURS = 8;
 
 const $ = (sel, root) => (root || document).querySelector(sel);

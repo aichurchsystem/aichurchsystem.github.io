@@ -6,7 +6,7 @@
  * (정적 PWA이므로 자료는 이 기기에만 있다. 기기를 바꾸면 JSON 백업으로 옮긴다.)
  */
 
-const KEY = 'church-directory:v1';
+const KEY = 'church-directory-dist:v1';
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 /** 처음 자료 — data.js 의 복사본 */
