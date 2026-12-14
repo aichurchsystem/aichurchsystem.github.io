@@ -753,7 +753,6 @@ function bindResults() {
 }
 
 function bindAdminGate() {
-  $('#open-admin').addEventListener('click', () => openAdmin('member'));
   $('#login-cancel').addEventListener('click', closeLogin);
   $('#login-layer').addEventListener('click', (e) => {
     if (e.target.id === 'login-layer') closeLogin();
@@ -770,32 +769,23 @@ function bindAdminGate() {
     showView('admin');
     renderAdmin(pendingAdminTab);
   });
-  const resetEverything = () => {
-    resetAuth();
-    reset();
-    renderCover();
-    $('#login-layer').hidden = true;
-    document.body.classList.remove('sheet-open');
-    openAdmin('member');
-    $('#login-id').value = '0000';
-    $('#login-pw').value = '0000';
-    window.alert('초기화되었습니다.\n아이디 0000, 비밀번호 0000으로 들어가세요.');
+  /* 잠깐 떴다 사라지는 안내 */
+  let toastTimer = 0;
+  const toast = (msg) => {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    requestAnimationFrame(() => el.classList.add('show'));
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => { el.hidden = true; }, 260);
+    }, 1800);
   };
-  // 표지 화면 아무 데나 세 번 터치하면 처음 상태로 초기화 (숨은 손짓)
-  let coverTaps = 0;
-  let coverTimer = 0;
-  document.addEventListener('click', (e) => {
-    if (document.body.dataset.page !== 'cover') return;
-    if (e.target.closest('#page-cover') === null) return;
-    coverTaps += 1;
-    clearTimeout(coverTimer);
-    coverTimer = setTimeout(() => { coverTaps = 0; }, 2500);
-    if (coverTaps < 3) return;
-    coverTaps = 0;
-    hardReset();
-  });
+
+  /* 전체 초기화 — 이 기기에 저장된 인명부와 관리자 계정을 처음 상태로 */
   const hardReset = () => {
-    if (!window.confirm('처음 상태로 모두 초기화할까요?\n관리자 비밀번호는 0000 / 0000이 됩니다.')) return;
     resetAuth();
     reset();
     try {
@@ -804,17 +794,47 @@ function bindAdminGate() {
       });
       sessionStorage.clear();
     } catch (e) { /* 무시 */ }
-    try { sessionStorage.setItem('church-directory-dist:justReset', '1'); } catch (e) { /* 무시 */ }
-    location.reload();
+    $('#login-layer').hidden = true;
+    document.body.classList.remove('sheet-open');
+    renderCover();
+    showView('cover');
+    toast('초기화되었습니다 · 0000 / 0000');
   };
+
+  /* 관리자 버튼 — 한 번 누르면 관리자, 1.5초 안에 세 번 누르면 초기화 */
+  let adminTaps = 0;
+  let adminTimer = 0;
+  $('#open-admin').addEventListener('click', () => {
+    adminTaps += 1;
+    clearTimeout(adminTimer);
+    if (adminTaps >= 3) {
+      adminTaps = 0;
+      hardReset();
+      return;
+    }
+    adminTimer = setTimeout(() => {
+      if (adminTaps >= 2) { adminTaps = 0; return; }
+      adminTaps = 0;
+      openAdmin('member');
+    }, 520);
+  });
+
+  /* 표지 화면 아무 데나 세 번 터치해도 초기화 */
+  let coverTaps = 0;
+  let coverTimer = 0;
+  document.addEventListener('click', (e) => {
+    if (document.body.dataset.page !== 'cover') return;
+    if (e.target.closest('#page-cover') === null) return;
+    coverTaps += 1;
+    clearTimeout(coverTimer);
+    coverTimer = setTimeout(() => { coverTaps = 0; }, 2000);
+    if (coverTaps < 3) return;
+    coverTaps = 0;
+    hardReset();
+  });
+
   const resetBtn = $('#login-reset');
   if (resetBtn) resetBtn.addEventListener('click', hardReset);
-  try {
-    if (sessionStorage.getItem('church-directory-dist:justReset') === '1') {
-      sessionStorage.removeItem('church-directory-dist:justReset');
-      window.alert('초기화되었습니다.\n아이디 0000, 비밀번호 0000으로 들어가세요.');
-    }
-  } catch (e) { /* 무시 */ }
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
   $('#admin-logout').addEventListener('click', () => {
     import('./admin.js').then((mod) => mod.logout());
