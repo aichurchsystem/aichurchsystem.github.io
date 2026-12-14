@@ -1547,6 +1547,14 @@ body[data-page="cover"] .privacy-bar {
 .fld .req { color: var(--danger); font-weight: 700; }
 .fld .field { min-height: 44px; font-size: 14px; }
 
+.form-grid-narrow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 430px;
+}
+@media (max-width: 520px) {
+  .form-grid-narrow { grid-template-columns: 1fr; max-width: 100%; }
+}
+
 .form-grid + .sheet-foot { margin-top: 0; }
 
 /* 기본 설정 — 로고 고르기 */
