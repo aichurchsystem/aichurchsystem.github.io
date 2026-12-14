@@ -100,6 +100,14 @@ export async function openAdminLogin(id, pw) {
   return true;
 }
 
+export function resetAuth() {
+  try {
+    localStorage.removeItem(AUTH_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch (error) { /* 저장소를 못 써도 기본값으로 돌아간다 */ }
+  return true;
+}
+
 export function logout() {
   try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { /* 무시 */ }
 }
