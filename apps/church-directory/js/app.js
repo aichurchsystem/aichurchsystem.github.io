@@ -770,8 +770,6 @@ function bindAdminGate() {
     showView('admin');
     renderAdmin(pendingAdminTab);
   });
-  let coverTaps = 0;
-  let coverTimer = 0;
   const resetEverything = () => {
     resetAuth();
     reset();
@@ -783,18 +781,20 @@ function bindAdminGate() {
     $('#login-pw').value = '0000';
     window.alert('초기화되었습니다.\n아이디 0000, 비밀번호 0000으로 들어가세요.');
   };
-  const coverTitle = $('#cover-title');
-  if (coverTitle) {
-    coverTitle.addEventListener('click', () => {
-      coverTaps += 1;
-      clearTimeout(coverTimer);
-      coverTimer = setTimeout(() => { coverTaps = 0; }, 2500);
-      if (coverTaps < 3) return;
-      coverTaps = 0;
-      if (!window.confirm('교회 인명부를 처음 상태로 모두 초기화할까요? (관리자 0000 / 0000)')) return;
-      resetEverything();
-    });
-  }
+  // 표지 화면 아무 데나 세 번 터치하면 처음 상태로 초기화 (숨은 손짓)
+  let coverTaps = 0;
+  let coverTimer = 0;
+  document.addEventListener('click', (e) => {
+    if (document.body.dataset.page !== 'cover') return;
+    if (e.target.closest('#page-cover') === null) return;
+    coverTaps += 1;
+    clearTimeout(coverTimer);
+    coverTimer = setTimeout(() => { coverTaps = 0; }, 2500);
+    if (coverTaps < 3) return;
+    coverTaps = 0;
+    if (!window.confirm('교회 인명부를 처음 상태로 모두 초기화할까요? (0000 / 0000)')) return;
+    resetEverything();
+  });
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
   $('#admin-logout').addEventListener('click', () => {
     import('./admin.js').then((mod) => mod.logout());

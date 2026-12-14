@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교회 인명부 — 처음 상태로 초기화</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: #0e2038; color: #f6f1e4; text-align: center; padding: 24px; box-sizing: border-box;
+  }
+  h1 { font-size: 24px; margin: 0 0 12px; color: #ffce3a; }
+  p { font-size: 15px; line-height: 1.7; margin: 6px 0; opacity: .92; }
+  .box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,206,58,.35); border-radius: 16px; padding: 22px 20px; max-width: 420px; width: 100%; }
+  a.btn {
+    display: block; margin-top: 20px; padding: 16px; border-radius: 12px;
+    background: #ffce3a; color: #10233c; font-weight: 700; text-decoration: none; font-size: 16px;
+  }
+  .small { font-size: 13px; opacity: .7; margin-top: 14px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="head">초기화하고 있습니다…</h1>
+    <p id="msg">이 기기에 저장된 인명부 자료와 관리자 비밀번호를 처음 상태로 되돌립니다.</p>
+    <a class="btn" href="./index.html">교회 인명부 열기</a>
+    <p class="small">아이디 0000 · 비밀번호 0000</p>
+  </div>
+<script>
+(async function () {
+  const head = document.getElementById('head');
+  const msg = document.getElementById('msg');
+  let cleared = 0;
+  try {
+    const keys = Object.keys(localStorage);
+    keys.forEach((k) => {
+      if (k.indexOf('church-directory') === 0 || k.indexOf('gb-') === 0) {
+        localStorage.removeItem(k);
+        cleared += 1;
+      }
+    });
+  } catch (e) { /* 무시 */ }
+  try { sessionStorage.clear(); } catch (e) { /* 무시 */ }
+  try {
+    if (window.caches) {
+      const names = await caches.keys();
+      await Promise.all(names.map((n) => caches.delete(n)));
+    }
+  } catch (e) { /* 무시 */ }
+  try {
+    if (navigator.serviceWorker) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+  } catch (e) { /* 무시 */ }
+
+  head.textContent = '초기화되었습니다';
+  msg.innerHTML = '이 기기에 저장된 자료를 모두 지웠습니다.<br>아래 버튼을 누르면 처음 상태로 열립니다.<br>아이디 <b>0000</b> · 비밀번호 <b>0000</b>';
+  document.title = '초기화되었습니다 — 교회 인명부';
+  window.__resetCleared = cleared;
+})();
+</script>
+</body>
+</html>
