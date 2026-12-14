@@ -17,6 +17,7 @@ import {
 } from './store.js';
 import { buildXlsx, readXlsx } from './xlsx.js';
 
+const OLD_DEFAULT_HASH = '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4';
 const ADMIN_HASH = '3424e2baf2a4dcfd8e5b8a49f81feba67831597a981fd9c623dc27860aa419a9';
 const AUTH_KEY = 'church-directory-dist:auth';
 const SESSION_KEY = 'church-directory-dist:session';
@@ -59,7 +60,12 @@ function savedAuth() {
   try {
     const raw = localStorage.getItem(AUTH_KEY);
     const obj = raw ? JSON.parse(raw) : null;
-    return obj && obj.hash ? obj : null;
+    if (!obj || !obj.hash) return null;
+    if (obj.hash === OLD_DEFAULT_HASH) {
+      localStorage.removeItem(AUTH_KEY);
+      return null;
+    }
+    return obj;
   } catch (error) { return null; }
 }
 
@@ -91,14 +97,6 @@ export async function openAdminLogin(id, pw) {
   try {
     sessionStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));
   } catch (error) { /* 저장 못 해도 이번에는 들어간다 */ }
-  return true;
-}
-
-export function resetAuth() {
-  try {
-    localStorage.removeItem(AUTH_KEY);
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch (error) { /* 저장소를 못 써도 기본값으로 돌아간다 */ }
   return true;
 }
 

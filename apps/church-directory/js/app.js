@@ -8,7 +8,7 @@
 import {
   state, unitLabel, unitName, activeRanks, memberById, rankIndex, todayISO
 } from './store.js';
-import { initAdmin, renderAdmin, openAdminLogin, isLoggedIn, resetAuth } from './admin.js';
+import { initAdmin, renderAdmin, openAdminLogin, isLoggedIn } from './admin.js';
 
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -769,21 +769,6 @@ function bindAdminGate() {
     closeLogin();
     showView('admin');
     renderAdmin(pendingAdminTab);
-  });
-  let titleTaps = 0;
-  let titleTimer = 0;
-  $('#login-title').addEventListener('click', () => {
-    titleTaps += 1;
-    clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => { titleTaps = 0; }, 3000);
-    if (titleTaps < 5) return;
-    titleTaps = 0;
-    if (!window.confirm('기본 계정(1004 / 0000)으로 되돌릴까요?')) return;
-    resetAuth();
-    $('#login-id').value = '';
-    $('#login-pw').value = '';
-    $('#login-error').textContent = '기본 계정으로 되돌렸습니다. 아이디 1004, 비밀번호 0000으로 들어가세요.';
-    $('#login-error').hidden = false;
   });
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
   $('#admin-logout').addEventListener('click', () => {
