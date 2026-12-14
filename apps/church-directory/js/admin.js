@@ -1380,18 +1380,6 @@ function bindAdminEvents() {
     } catch (error) { ctx.toast(error.message); }
   });
 
-  const entrySave = $('#entry-save');
-  if (entrySave) entrySave.addEventListener('click', async () => {
-    const c1 = $('#entry-pw').value;
-    const c2 = $('#entry-pw2').value;
-    if (c1 !== c2) { ctx.toast('새 입장 번호 두 개가 다릅니다.'); return; }
-    try {
-      await changeEntryCode(c1);
-      $('#entry-pw').value = '';
-      $('#entry-pw2').value = '';
-      ctx.toast('입장 번호를 바꿨습니다.');
-    } catch (error) { ctx.toast(error.message); }
-  });
 
   $('#church-save').addEventListener('click', () => {
     state.church.title = $('#church-title').value;
