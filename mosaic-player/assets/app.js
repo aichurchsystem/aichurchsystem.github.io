@@ -2935,7 +2935,7 @@ function refreshLogoUI() {
   if (el.logoDim) {
     el.logoDim.textContent = (L && L.data)
       ? L.w + ' × ' + L.h + 'px · ' + Math.max(1, Math.round((L.bytes || 0) / 1024)) + 'KB · ' + (L.alpha === false ? 'JPG' : 'PNG')
-      : 'PNG 투명 배경 권장 · 최대 400px로 줄여 저장';
+      : 'PNG 투명 배경 권장 · 긴 쪽 400px 이상(최소 200px) · 400px로 줄여 저장';
   }
   if (el.btnLogoDel) el.btnLogoDel.disabled = !(L && L.data);
   if (el.logoAdv) el.logoAdv.hidden = !(L && L.data);
