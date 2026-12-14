@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   글로벌비전교회 인명부 — 디자인 시안용 덧입힘
+   교회 인명부 — 표지 덧입힘
    기존 노회 인명부 확정 디자인(css/style.css)을 그대로 쓰고,
    교회용 요소만 이 파일에서 더한다.
    ═══════════════════════════════════════════════════════════ */
@@ -10,7 +10,7 @@
     "Malgun Gothic", system-ui, sans-serif;
 }
 
-/* ── 표지 로고 — 글로벌비전교회 마크(배경만 투명하게) ── */
+/* ── 표지 로고 ── */
 
 .cover-mark {
   width: 96px;
@@ -1055,7 +1055,7 @@
 }
 #cover-chips-rank::-webkit-scrollbar { display: none; }
 
-/* 상단 인물 — '당회장 박재용 목사' 한 줄 */
+/* 상단 인물 — '당회장 ○○○ 목사' 한 줄 */
 .roll-senior { align-items: center; }
 .roll-senior .roll-text { flex-direction: row; align-items: baseline; gap: 5px; }
 .roll-senior .roll-role { font-size: 10.5px; letter-spacing: .12em; }

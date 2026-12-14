@@ -39,7 +39,7 @@ const JAMO = /[ㄱ-ㅎ]/;
 
 const compact = (value) => String(value == null ? '' : value).replace(/\s+/g, '').toLowerCase();
 
-/** 한글 음절을 초성으로, 나머지 글자는 그대로. 박재용 → ㅂㅈㅇ */
+/** 한글 음절을 초성으로, 나머지 글자는 그대로. 마태 → ㅁㅌ */
 function toChosung(text) {
   return Array.from(text).map((ch) => {
     const code = ch.charCodeAt(0);
