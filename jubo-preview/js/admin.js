@@ -376,7 +376,8 @@
         set(imgTarget, url);
         var prev = $('#prev_' + imgTarget.replace(/\./g, '_'));
         if (prev) prev.src = url;
-        toast('사진을 넣었습니다 (' + Math.round(url.length / 1024) + 'KB)');
+        toast('사진을 넣었습니다 (' + Math.round(url.length / 1024) + 'KB)'
+          + (Math.max(img.width, img.height) < 1000 ? ' · 원본이 작아 흐릴 수 있습니다(권장 1,400px)' : ''));
         imgTarget = null;
       };
       img.src = fr.result;
