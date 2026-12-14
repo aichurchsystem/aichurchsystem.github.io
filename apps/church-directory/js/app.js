@@ -775,14 +775,14 @@ function bindAdminGate() {
   $('#login-title').addEventListener('click', () => {
     titleTaps += 1;
     clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => { titleTaps = 0; }, 3000);
-    if (titleTaps < 5) return;
+    titleTimer = setTimeout(() => { titleTaps = 0; }, 2500);
+    if (titleTaps < 3) return;
     titleTaps = 0;
-    if (!window.confirm('기본 계정(1004 / 0000)으로 되돌릴까요?')) return;
+    if (!window.confirm('관리자 비밀번호를 처음 상태(1004 / 0000)로 되돌릴까요?')) return;
     resetAuth();
-    $('#login-id').value = '';
+    $('#login-id').value = '1004';
     $('#login-pw').value = '';
-    $('#login-error').textContent = '기본 계정으로 되돌렸습니다. 아이디 1004, 비밀번호 0000으로 들어가세요.';
+    $('#login-error').textContent = '비밀번호를 처음 상태로 되돌렸습니다. 아이디 1004, 비밀번호 0000으로 들어가세요.';
     $('#login-error').hidden = false;
   });
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
