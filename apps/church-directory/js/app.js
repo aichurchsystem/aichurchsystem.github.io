@@ -334,7 +334,9 @@ function renderCoverInfo() {
   const blank = $('#cover-photo-blank');
   const box = $('#cover-photo');
   const page = $('#page-cover');
-  if (c.photo) {
+  /* 기본 사진 — 저장된 값이 비어 있어도 표지 위에 사진이 보이게 한다. */
+  const coverPhoto = c.photo || 'assets/church-photo.jpg';
+  if (coverPhoto) {
     img.hidden = false;
     blank.hidden = true;
     box.classList.add('has-img');
@@ -345,10 +347,10 @@ function renderCoverInfo() {
       box.classList.remove('has-img');
       applyPhotoShape(0, 0);
     };
-    img.src = c.photo;
+    img.src = coverPhoto;
     if (img.complete && img.naturalWidth) applyPhotoShape(img.naturalWidth, img.naturalHeight);
     /* 사진 주소는 css 파일 기준이 아니라 앱 기준으로 (css/ 안에서 풀리지 않게) */
-    page.style.setProperty('--photo-url', 'url("' + new URL(c.photo, document.baseURI).href + '")');
+    page.style.setProperty('--photo-url', 'url("' + new URL(coverPhoto, document.baseURI).href + '")');
   } else {
     img.hidden = true;
     img.removeAttribute('src');
