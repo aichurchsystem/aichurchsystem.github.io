@@ -7,7 +7,7 @@
  *
  * 비밀번호는 앱 안에 평문으로 두지 않는다. 아래 ADMIN_HASH 는
  * SHA-256("church-directory:v1:" + 아이디 + ":" + 비밀번호) 이고,
- * 배포·판매본 기본 계정은 아이디 '1004' / 비밀번호 '0000' 이고,
+ * 배포·판매본 기본 계정은 아이디 '0000' / 비밀번호 '0000' 이고,
  * 관리자 화면에서 아이디와 비밀번호를 바꾸면 그 값이 이 기기에 저장된다.
  */
 
@@ -18,7 +18,13 @@ import {
 import { buildXlsx, readXlsx } from './xlsx.js';
 
 const OLD_DEFAULT_HASH = '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4';
-const ADMIN_HASH = '3424e2baf2a4dcfd8e5b8a49f81feba67831597a981fd9c623dc27860aa419a9';
+const ADMIN_HASH = 'e50a49eaa234c49a0ef8053d0a0aee7064f6a3ed747c260258e8d05de26e66eb';
+// 처음 상태에서 받아 주는 기본 계정들: 1004 / 0000, 0000 / 0000, 천사 / 0000
+const DEFAULT_HASHES = [
+  '3424e2baf2a4dcfd8e5b8a49f81feba67831597a981fd9c623dc27860aa419a9',
+  'e50a49eaa234c49a0ef8053d0a0aee7064f6a3ed747c260258e8d05de26e66eb',
+  '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4'
+];
 const AUTH_KEY = 'church-directory-dist:auth';
 const SESSION_KEY = 'church-directory-dist:session';
 const SESSION_HOURS = 8;
@@ -76,7 +82,7 @@ function currentHash() {
 
 export function savedAuthId() {
   const saved = savedAuth();
-  return saved && saved.id ? saved.id : '1004';
+  return saved && saved.id ? saved.id : '0000';
 }
 
 export async function changeAuth(id, pw) {
@@ -92,8 +98,9 @@ export async function changeAuth(id, pw) {
 
 export async function openAdminLogin(id, pw) {
   const hash = await sha256Hex(`church-directory:v1:${String(id || '').trim()}:${String(pw || '').trim()}`);
-  const expected = currentHash();
-  if (hash !== expected) return false;
+  const saved = savedAuth();
+  const ok = saved ? hash === saved.hash : DEFAULT_HASHES.indexOf(hash) !== -1;
+  if (!ok) return false;
   try {
     sessionStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));
   } catch (error) { /* 저장 못 해도 이번에는 들어간다 */ }

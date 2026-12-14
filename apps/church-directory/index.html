@@ -731,7 +731,7 @@
 <script>
   /* 판이 바뀌면 브라우저에 남은 옛 자료와 옛 서비스 워커를 지우고 새로 연다. */
   (function () {
-    var VER = '2026.12.14-6';
+    var VER = '2026.12.14-8';
     try {
       if (localStorage.getItem('church-directory-app-ver') !== VER) {
         ['church-directory-dist:v1', 'church-directory-dist:v2', 'church-directory:v1'].forEach(function (k) { localStorage.removeItem(k); });

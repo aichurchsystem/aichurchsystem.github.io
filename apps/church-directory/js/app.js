@@ -6,7 +6,7 @@
  */
 
 import {
-  state, unitLabel, unitName, activeRanks, memberById, rankIndex, todayISO
+  state, unitLabel, unitName, activeRanks, memberById, rankIndex, todayISO, reset
 } from './store.js';
 import { initAdmin, renderAdmin, openAdminLogin, isLoggedIn, resetAuth } from './admin.js';
 
@@ -770,21 +770,32 @@ function bindAdminGate() {
     showView('admin');
     renderAdmin(pendingAdminTab);
   });
-  let titleTaps = 0;
-  let titleTimer = 0;
-  $('#login-title').addEventListener('click', () => {
-    titleTaps += 1;
-    clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => { titleTaps = 0; }, 2500);
-    if (titleTaps < 3) return;
-    titleTaps = 0;
-    if (!window.confirm('관리자 비밀번호를 처음 상태(1004 / 0000)로 되돌릴까요?')) return;
+  let coverTaps = 0;
+  let coverTimer = 0;
+  const resetEverything = () => {
     resetAuth();
-    $('#login-id').value = '1004';
-    $('#login-pw').value = '';
-    $('#login-error').textContent = '비밀번호를 처음 상태로 되돌렸습니다. 아이디 1004, 비밀번호 0000으로 들어가세요.';
+    reset();
+    renderCover();
+    $('#login-layer').hidden = true;
+    document.body.classList.remove('sheet-open');
+    openAdmin('member');
+    $('#login-id').value = '0000';
+    $('#login-pw').value = '0000';
+    $('#login-error').textContent = '처음 상태로 초기화했습니다. 아이디 0000, 비밀번호 0000으로 들어가세요.';
     $('#login-error').hidden = false;
-  });
+  };
+  const coverTitle = $('#cover-title');
+  if (coverTitle) {
+    coverTitle.addEventListener('click', () => {
+      coverTaps += 1;
+      clearTimeout(coverTimer);
+      coverTimer = setTimeout(() => { coverTaps = 0; }, 2500);
+      if (coverTaps < 3) return;
+      coverTaps = 0;
+      if (!window.confirm('교회 인명부를 처음 상태로 모두 초기화할까요? (관리자 0000 / 0000)')) return;
+      resetEverything();
+    });
+  }
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
   $('#admin-logout').addEventListener('click', () => {
     import('./admin.js').then((mod) => mod.logout());
