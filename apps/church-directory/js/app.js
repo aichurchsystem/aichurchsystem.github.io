@@ -781,8 +781,7 @@ function bindAdminGate() {
     openAdmin('member');
     $('#login-id').value = '0000';
     $('#login-pw').value = '0000';
-    $('#login-error').textContent = '처음 상태로 초기화했습니다. 아이디 0000, 비밀번호 0000으로 들어가세요.';
-    $('#login-error').hidden = false;
+    window.alert('초기화되었습니다.\n아이디 0000, 비밀번호 0000으로 들어가세요.');
   };
   const coverTitle = $('#cover-title');
   if (coverTitle) {
