@@ -61,6 +61,8 @@
   msg.innerHTML = '이 기기에 저장된 자료를 모두 지웠습니다.<br>아래 버튼을 누르면 처음 상태로 열립니다.<br>아이디 <b>0000</b> · 비밀번호 <b>0000</b>';
   document.title = '초기화되었습니다 — 교회 인명부';
   window.__resetCleared = cleared;
+  // 안내는 한 번만 보이고, 잠시 뒤 앱으로 넘어간다.
+  setTimeout(() => { try { location.replace('./index.html'); } catch (e) {} }, 1400);
 })();
 </script>
 </body>

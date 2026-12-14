@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = 'app-church-directory-';
-const VERSION = CACHE_PREFIX + 'v20';
+const VERSION = CACHE_PREFIX + 'v21';
 
 const SHELL = [
   './',
@@ -45,10 +45,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
 
-  /* 문서는 네트워크 먼저, 없으면 담아 둔 것 */
-  if (request.mode === 'navigate') {
+  /* 문서·스크립트·스타일은 언제나 네트워크 먼저 — 늘 최신 파일이 뜨게 한다.
+     인터넷이 없을 때만 담아 둔 것을 준다. */
+  const freshFirst = request.mode === 'navigate'
+    || /\/(js|css)\//.test(url.pathname)
+    || /\.(?:js|css|webmanifest)$/.test(url.pathname);
+
+  if (freshFirst) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
@@ -59,7 +64,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* 나머지는 담아 둔 것 먼저 */
   event.respondWith(
     caches.match(request).then((hit) => hit || fetch(request).then((res) => {
       const copy = res.clone();

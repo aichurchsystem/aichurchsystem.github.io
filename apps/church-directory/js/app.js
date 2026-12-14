@@ -792,9 +792,29 @@ function bindAdminGate() {
     coverTimer = setTimeout(() => { coverTaps = 0; }, 2500);
     if (coverTaps < 3) return;
     coverTaps = 0;
-    if (!window.confirm('교회 인명부를 처음 상태로 모두 초기화할까요? (0000 / 0000)')) return;
-    resetEverything();
+    hardReset();
   });
+  const hardReset = () => {
+    if (!window.confirm('처음 상태로 모두 초기화할까요?\n관리자 비밀번호는 0000 / 0000이 됩니다.')) return;
+    resetAuth();
+    reset();
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.indexOf('church-directory') === 0) localStorage.removeItem(k);
+      });
+      sessionStorage.clear();
+    } catch (e) { /* 무시 */ }
+    try { sessionStorage.setItem('church-directory-dist:justReset', '1'); } catch (e) { /* 무시 */ }
+    location.reload();
+  };
+  const resetBtn = $('#login-reset');
+  if (resetBtn) resetBtn.addEventListener('click', hardReset);
+  try {
+    if (sessionStorage.getItem('church-directory-dist:justReset') === '1') {
+      sessionStorage.removeItem('church-directory-dist:justReset');
+      window.alert('초기화되었습니다.\n아이디 0000, 비밀번호 0000으로 들어가세요.');
+    }
+  } catch (e) { /* 무시 */ }
   $('#admin-to-cover').addEventListener('click', () => { renderCover(); showView('cover'); });
   $('#admin-logout').addEventListener('click', () => {
     import('./admin.js').then((mod) => mod.logout());

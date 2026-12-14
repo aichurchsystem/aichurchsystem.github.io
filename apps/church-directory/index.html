@@ -539,6 +539,7 @@
       <button type="submit" class="btn-primary" id="login-submit">들어가기</button>
     </form>
     <button type="button" class="link-btn login-cancel" id="login-cancel">닫기</button>
+    <button type="button" class="link-btn" id="login-reset" style="color:#b23b2e;margin-top:6px">처음 상태로 초기화 (0000 / 0000)</button>
   </div>
 </div>
 
@@ -731,7 +732,7 @@
 <script>
   /* 판이 바뀌면 브라우저에 남은 옛 자료와 옛 서비스 워커를 지우고 새로 연다. */
   (function () {
-    var VER = '2026.12.14-11';
+    var VER = '2026.12.14-12';
     try {
       if (localStorage.getItem('church-directory-app-ver') !== VER) {
         ['church-directory-dist:v1', 'church-directory-dist:v2', 'church-directory:v1'].forEach(function (k) { localStorage.removeItem(k); });

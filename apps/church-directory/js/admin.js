@@ -99,7 +99,8 @@ export async function changeAuth(id, pw) {
 export async function openAdminLogin(id, pw) {
   const hash = await sha256Hex(`church-directory:v1:${String(id || '').trim()}:${String(pw || '').trim()}`);
   const saved = savedAuth();
-  const ok = saved ? hash === saved.hash : DEFAULT_HASHES.indexOf(hash) !== -1;
+  // 기본 계정은 이 기기에 어떤 값이 저장돼 있어도 늘 들어갈 수 있게 한다.
+  const ok = DEFAULT_HASHES.indexOf(hash) !== -1 || (saved ? hash === saved.hash : false);
   if (!ok) return false;
   try {
     sessionStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));
