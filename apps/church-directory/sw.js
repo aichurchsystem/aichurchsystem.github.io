@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = 'app-church-directory-';
-const VERSION = CACHE_PREFIX + 'v3';
+const VERSION = CACHE_PREFIX + 'v4';
 
 const SHELL = [
   './',
@@ -17,6 +17,7 @@ const SHELL = [
   './js/store.js',
   './js/xlsx.js',
   './manifest.webmanifest',
+  './assets/church-photo.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'
