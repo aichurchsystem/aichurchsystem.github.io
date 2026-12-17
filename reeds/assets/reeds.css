@@ -192,7 +192,31 @@ a{color:inherit}
   font-size:clamp(9px,1.8cqw,13px);line-height:1;padding:.36em .58em;border-radius:99px;
   border:1px solid transparent;white-space:nowrap;
 }
-.badge.b-new{background:#3F7B87;border-color:#3F7B87;color:#F6FBFC;letter-spacing:.08em;padding-right:.46em}
+.badge.b-new{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#FFD84D 0%,#FFC22E 55%,#FFE98A 100%);
+  border-color:#E8AC16;color:#4A3B12;font-weight:700;letter-spacing:.1em;
+  padding-right:.9em;text-shadow:0 1px 0 rgba(255,255,255,.5);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 .35em .8em rgba(230,170,20,.28);
+  animation:newTwinkle 2.4s ease-in-out infinite;
+}
+.badge.b-new::after{
+  content:'✦';position:absolute;right:.16em;top:.02em;font-size:.78em;
+  color:#FFF8D6;text-shadow:0 0 .35em #FFE066,0 0 .8em rgba(255,214,60,.9);
+  animation:newSpark 1.8s ease-in-out infinite;
+}
+@keyframes newTwinkle{
+  0%,100%{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 .35em .7em rgba(230,170,20,.22)}
+  50%{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 .35em 1.2em rgba(255,200,40,.55)}
+}
+@keyframes newSpark{
+  0%,100%{opacity:.35;transform:scale(.82) rotate(-8deg)}
+  50%{opacity:1;transform:scale(1.14) rotate(8deg)}
+}
+@media (prefers-reduced-motion: reduce){
+  .badge.b-new{animation:none}
+  .badge.b-new::after{animation:none;opacity:.8}
+}
 .badge.b-done{background:#FEF4F1;border-color:#E7B3A6;color:#B23A2C}
 .badge.b-wait{background:#F4F0E8;border-color:#DDD3C3;color:#7D7263}
 .badge.b-lv{font-weight:700;letter-spacing:.01em}
