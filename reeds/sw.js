@@ -3,7 +3,7 @@
    - 새 판이 늦게 보이지 않게 **화면·스타일·스크립트는 인터넷 것을 먼저** 받습니다.
    - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-17 v10
 */
-const VERSION = 'reeds-v10-20261217';
+const VERSION = 'reeds-v11-20261217';
 const CORE = [
   './',
   './index.html',

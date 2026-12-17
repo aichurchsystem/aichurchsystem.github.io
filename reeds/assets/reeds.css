@@ -73,6 +73,49 @@ a{color:inherit}
   box-shadow:0 .3cqw 0 rgba(74,59,42,.09);white-space:nowrap;
 }
 
+/* ── 매단 세로 간판 「마음 충전소」 — 대나무 널 · 도현체 (2026-12-17 확정) ── */
+@font-face{font-family:'DoHyeon';src:url('fonts/DoHyeon-sub.woff2') format('woff2');font-display:swap}
+.sign-bam{position:absolute;right:7.7cqw;top:0;width:13.3cqw;z-index:3;transform-origin:50% -10px;
+  animation:swing 7s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.sign-bam .rope{display:block;position:absolute;width:.5cqw;height:3.1cqw;background:#A8A279;top:0}
+.sign-bam .rope.l{left:3.3cqw;transform:rotate(8deg);transform-origin:top}
+.sign-bam .rope.r{right:3.3cqw;transform:rotate(-8deg);transform-origin:top}
+.sign-bam .rope.m{left:50%;margin-left:-.25cqw}
+.sign-bam .bundle{position:relative;margin-top:2.6cqw;height:27.2cqw;border-radius:1.3cqw;overflow:hidden;
+  display:flex;flex-direction:row;border:.38cqw solid #6E6539;
+  box-shadow:0 1.5cqw 0 rgba(66,72,44,.26),0 3cqw 4.6cqw rgba(66,72,44,.26)}
+.sign-bam .slat{position:relative;flex:1;height:100%;
+  background:
+    linear-gradient(90deg,rgba(78,74,40,.40) 0 .46cqw,rgba(255,255,255,0) 1cqw 60%,rgba(120,108,62,.14) 90%,rgba(86,78,42,.26) 100%),
+    linear-gradient(90deg,rgba(255,255,255,0) 0 16%,rgba(255,250,232,.30) 32%,rgba(255,255,255,0) 62%),
+    linear-gradient(180deg,#D8C693,#CFBB84 45%,#C5AF76)}
+.sign-bam .slat::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,
+    rgba(255,255,255,0) 0 6.3cqw,
+    rgba(96,104,58,.30) 6.3cqw 6.66cqw,
+    rgba(255,250,232,.50) 6.66cqw 6.97cqw,
+    rgba(96,104,58,.09) 6.97cqw 7.74cqw,
+    rgba(255,255,255,0) 7.74cqw 8.84cqw)}
+.sign-bam .s2::after{background-position:0 -2.8cqw}
+.sign-bam .s3::after{background-position:0 -1cqw}
+.sign-bam .s4::after{background-position:0 -4.4cqw}
+.sign-bam .s1{background-color:#DAD5AC}.sign-bam .s3{background-color:#D4CFA5}
+.sign-bam .s2{background-color:#D6D1A8}.sign-bam .s4{background-color:#D2CDA2}
+.sign-bam .cord{position:absolute;left:-.4cqw;right:-.4cqw;height:1.28cqw;z-index:2;
+  background:repeating-linear-gradient(58deg,#B2946A 0 .5cqw,#9F7F52 .5cqw 1cqw);
+  box-shadow:0 .26cqw .5cqw rgba(70,58,36,.4),inset 0 .26cqw 0 rgba(255,255,255,.25)}
+.sign-bam .bundle::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 0 2.6cqw rgba(84,72,40,.28)}
+.sign-bam .cord.top{top:1.5cqw}
+.sign-bam .cord.bot{bottom:1.5cqw}
+.sign-bam .burn{position:absolute;inset:0;z-index:2;padding:2.5cqw 0 2.6cqw;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sign-bam .burn .ch{font-family:'DoHyeon',sans-serif;font-size:4.15cqw;line-height:1.06;color:#211B14;
+  text-shadow:0 0 .8cqw rgba(255,248,226,.85),0 0 .3cqw rgba(33,27,20,.75)}
+.sign-bam .burn .gap{display:block;width:100%;height:.6cqw}
+@media (prefers-reduced-motion: reduce){.sign-bam{animation:none;transform:rotate(-.6deg)}}
+
 /* ── 제목 락업: 찢긴 종이 두 조각 + 테이프 + 한 줄 ────────── */
 .title-block{position:relative;z-index:2;text-align:center;margin-top:-2.6cqw;padding:0 1.5cqw}
 .title{
