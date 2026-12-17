@@ -428,6 +428,15 @@ a{color:inherit}
   color:#83725E;padding:1.4cqw 0 2.2cqw;white-space:nowrap;
 }
 .credit .dot{color:#C97F60;margin:0 1cqw}
+.credit .admin-dot{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:0 clamp(7px,1.6cqw,11px);height:clamp(19px,4cqw,28px);white-space:nowrap;
+  margin-left:.8cqw;border-radius:999px;border:1px solid #D6C8AE;
+  background:#FBF6EC;color:#A7967C;text-decoration:none;
+  font-size:clamp(9.5px,1.85cqw,13px);letter-spacing:0;line-height:1;
+  vertical-align:middle;
+}
+.credit .admin-dot:hover{background:#F3E9D6;color:#8B7A5E}
 
 /* ── 앱으로 설치 (PWA) — 크레딧 아래 작은 버튼 하나 ───────── */
 .app-line{display:flex;flex-direction:column;align-items:center;gap:.8cqw;padding-bottom:1.6cqw}
