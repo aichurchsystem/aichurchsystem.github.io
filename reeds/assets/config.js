@@ -1,5 +1,5 @@
 /* =========================================================================
-   「당나귀 귀 · THE REEDS」 설정 — 여기 한 곳만 고치면 됩니다.
+   「대나무 숲」 설정 — 여기 한 곳만 고치면 됩니다.
 
    1) appsScriptUrl
       · 비워 두면(지금 기본값): 이 브라우저(localStorage)에만 임시 저장 — 테스트·검수용.
@@ -29,7 +29,7 @@ window.REEDS_CONFIG = {
 window.REEDS_SAMPLES = [
   { id: 's01', title: '친구랑 싸웠는데 먼저 말 못 걸겠어요', nickname: '연필심',      gender: '여', school: '중', createdAt: '2026-12-16T20:00:00+09:00' },
   { id: 's02', title: '오늘은 이유 없이 좀 싱숭생숭해요',     nickname: '새벽3시',    gender: '여', school: '고', createdAt: '2026-12-16T18:00:00+09:00' },
-  { id: 's03', title: '엄마한테 숨긴 비밀이 하나 있어요',     nickname: '갈대잎',      gender: '여', school: '중', createdAt: '2026-12-16T16:00:00+09:00' },
+  { id: 's03', title: '엄마한테 숨긴 비밀이 하나 있어요',     nickname: '대나무잎',      gender: '여', school: '중', createdAt: '2026-12-16T16:00:00+09:00' },
   { id: 's04', title: '하고 싶은 게 없어요',                  nickname: '무명',        gender: '남', school: '고', createdAt: '2026-12-16T14:00:00+09:00' },
   { id: 's05', title: '야구부에서 벤치만 앉아 있어요',        nickname: '99번',        gender: '남', school: '중', createdAt: '2026-12-16T12:00:00+09:00' },
   { id: 's06', title: '좋아하는 애가 생겼어요',               nickname: '꿈꾸는감자',  gender: '여', school: '고', createdAt: '2026-12-16T10:00:00+09:00' },

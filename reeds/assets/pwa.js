@@ -1,4 +1,4 @@
-/* 「당나귀 귀 · THE REEDS」 — 홈 화면에 앱으로 설치
+/* 「대나무 숲」 — 홈 화면에 앱으로 설치
    - 안드로이드 크롬: beforeinstallprompt 를 잡아 두었다가 「앱으로 설치」 버튼으로 띄웁니다.
    - 아이폰 사파리·이미 설치된 경우: 버튼 대신 짧은 안내 한 줄.
    - 주소 끝에 ?app=1 을 붙이면 안내를 바로 보여 줍니다(설치 권유용 링크).
@@ -59,7 +59,7 @@
   window.addEventListener('appinstalled', function () {
     deferred = null;
     hide(btn);
-    showHint('설치했어요. 홈 화면의 <b>당나귀 귀</b>를 눌러 주세요.');
+    showHint('설치했어요. 홈 화면의 <b>대나무 숲</b>을 눌러 주세요.');
   });
 
   if (btn) {

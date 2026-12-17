@@ -1,5 +1,5 @@
 /* =========================================================================
-   「당나귀 귀 · THE REEDS」 — 이야기 목록·사연 폼 동작
+   「대나무 숲」 — 이야기 목록·사연 폼 동작
    · 목록에 보이는 것은 제목·닉네임·성별·학교급뿐. 본문(body)은 목록에 절대 올리지 않는다.
    · 저장처는 config.js 의 appsScriptUrl 하나로 갈린다.
        - 비어 있음  : localStorage (임시·검수용)
@@ -264,7 +264,7 @@
   /* ── 남기기 ─────────────────────────────────────────── */
   function setSending(on) {
     el.submit.disabled = !!on;
-    el.submit.textContent = on ? '보내는 중…' : '갈대밭에 털어놓기';
+    el.submit.textContent = on ? '보내는 중…' : '대나무 숲에 털어놓기';
   }
   function showDone() {
     el.form.hidden = true;
