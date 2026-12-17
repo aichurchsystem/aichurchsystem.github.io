@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대나무 숲">
-<link rel="stylesheet" href="assets/reeds.css?v=20261217c">
+<link rel="stylesheet" href="assets/reeds.css?v=20261217e">
 </head>
 <body>
 
@@ -45,9 +45,10 @@
   <!-- ── 상단 배너: 확정 C안 캐릭터 삽화 (대나무 숲 · 아기 당나귀) ── -->
   <header class="hero">
     <div class="hero-art">
-      <img src="assets/hero-bamboo.svg" width="1080" height="570"
-           alt="대나무 숲 사이에 서 있는 아기 당나귀 캐릭터">
+      <img id="heroArt" src="assets/hero-soonsun.svg" width="1080" height="570"
+           alt="대나무 숲 사이를 오가는 아기 당나귀 캐릭터 죽순이">
       <p class="kicker"><i aria-hidden="true"></i>마음 충전소</p>
+      <p class="soonsun-tag">죽순이</p>
     </div>
   </header>
 
@@ -81,13 +82,19 @@
         <p class="lh-right">2026년부터 지금까지</p>
       </div>
 
-      <ol class="stories" id="stories" aria-live="polite"></ol>
+      <div class="stories" id="stories" aria-live="polite"></div>
       <p class="stories-empty" id="storiesEmpty" hidden>아직 남겨진 이야기가 없어요. 첫 이야기를 남겨 보세요.</p>
       <noscript><p class="stories-empty">이야기 목록을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 
       <div class="list-foot">
         <span class="lock"><svg viewBox="0 0 20 22" fill="none" stroke="#8FA480" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="14" height="11" rx="3"/><path d="M6.5 9 V6.5 a3.5 3.5 0 0 1 7 0 V9"/></svg>사연 내용은 비밀, 제목만 보여요</span>
-        <button type="button" class="more-btn" id="moreBtn" hidden>이야기 더 보기</button>
+        <div class="foot-btns">
+          <button type="button" class="more-btn" id="moreBtn" hidden>이야기 더 보기</button>
+          <button type="button" class="view-all-btn" id="viewAllBtn">
+            <svg viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="14" height="11" rx="3"/><path d="M6.5 9 V6.5 a3.5 3.5 0 0 1 7 0 V9"/><circle cx="10" cy="14.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+            전체 사연 보기
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -127,7 +134,25 @@
           <div class="choices" role="radiogroup" aria-labelledby="schoolLabel">
             <label class="pill"><input type="radio" name="school" value="중"><span>중</span></label>
             <label class="pill"><input type="radio" name="school" value="고"><span>고</span></label>
-            <label class="pill"><input type="radio" name="school" value="청년"><span>청년·기타</span></label>
+            <label class="pill"><input type="radio" name="school" value="청년"><span>청년</span></label>
+            <label class="pill"><input type="radio" name="school" value="엄마"><span>엄마</span></label>
+            <label class="pill"><input type="radio" name="school" value="아빠"><span>아빠</span></label>
+            <label class="pill"><input type="radio" name="school" value="기타"><span>기타</span></label>
+          </div>
+        </div>
+
+        <div class="field" data-field="level">
+          <span class="label" id="levelLabel">상담 등급</span>
+          <div class="choices" role="radiogroup" aria-labelledby="levelLabel">
+            <label class="pill"><input type="radio" name="level" value="normal" checked><span>일반 상담</span></label>
+            <label class="pill"><input type="radio" name="level" value="urgent"><span>긴급 상담</span></label>
+            <label class="pill"><input type="radio" name="level" value="phone"><span>전화 상담</span></label>
+          </div>
+          <div class="phone-row" id="phoneRow" hidden>
+            <label class="phone-label" for="fPhone">전화번호</label>
+            <input id="fPhone" name="phone" type="tel" inputmode="tel" maxlength="20"
+                   placeholder="010-0000-0000" autocomplete="off" aria-describedby="phoneHint">
+            <p class="hint phone-hint" id="phoneHint">전화번호를 넣으시면 상담자만 볼 수 있습니다. 바로 연락드리겠습니다.</p>
           </div>
         </div>
 
@@ -139,10 +164,10 @@
         </div>
 
         <div class="field" data-field="body">
-          <label for="fBody">이야기 <em class="chip-private">비공개 · 관리자만 봐요</em></label>
-          <textarea id="fBody" name="body" rows="6" maxlength="2000" placeholder="여기에 털어놔 주세요. 아무도 못 봐요."
+          <label for="fBody">이야기 <em class="chip-private">비공개 상담 · 상담 선생님만 봅니다</em></label>
+          <textarea id="fBody" name="body" rows="6" maxlength="2000" placeholder="여기에 털어놔 주세요. 상담 선생님만 봐요."
                     aria-describedby="bodyHint"></textarea>
-          <p class="hint" id="bodyHint"><span>여기 쓴 내용은 아무도 못 봐요. 관리자만 확인해요.</span><span class="count" id="bodyCount">0 / 2000</span></p>
+          <p class="hint" id="bodyHint"><span>여기 쓴 내용은 다른 친구들에게는 보이지 않아요. 상담 선생님만 확인해요.</span><span class="count" id="bodyCount">0 / 2000</span></p>
         </div>
 
         <div class="hp" aria-hidden="true"><label>이 칸은 비워 두세요<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -165,7 +190,7 @@
           </svg>
         </span>
         <p class="done-title">잘 들었어요.<br>대나무 숲이 대신 기억할게요.</p>
-        <p class="done-sub">방금 남긴 이야기가 목록 맨 위에 올라갔어요.<br>제목만 보이고, 내용은 아무도 못 봐요.</p>
+        <p class="done-sub">방금 남긴 이야기가 목록 맨 위에 올라갔어요.<br>제목만 보이고, 내용은 상담 선생님만 봐요.</p>
         <button type="button" class="again-btn" id="againBtn">또 남기기</button>
       </div>
     </div>
@@ -231,8 +256,47 @@
   </footer>
 </div>
 
-<script src="assets/config.js?v=20261217c"></script>
-<script src="assets/reeds.js?v=20261217c"></script>
-<script src="assets/pwa.js?v=20261217c"></script>
+<!-- ══ 전체 사연 열람 ① 비밀번호 창 — 상담 선생님만. 본문은 여기서 비밀번호를 통과한 뒤에만 만든다 ══ -->
+<div class="sheet-layer" id="keyLayer" hidden>
+  <div class="sheet-scrim" id="keyScrim"></div>
+  <div class="key-sheet" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+    <p class="sheet-eyebrow">상담 선생님만</p>
+    <h2 class="key-title" id="keyTitle">전체 사연 보기</h2>
+    <p class="key-sub">비밀번호를 넣으면 모든 사연의 제목과 내용을 볼 수 있어요.</p>
+
+    <form class="key-form" id="keyForm" novalidate autocomplete="off">
+      <label class="key-label" for="keyInput">비밀번호</label>
+      <input class="key-input" id="keyInput" name="key" type="password"
+             inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"
+             maxlength="12" placeholder="••••" aria-describedby="keyErr">
+      <p class="key-err" id="keyErr" role="alert" hidden>비밀번호가 맞지 않아요.</p>
+      <button type="submit" class="key-open-btn" id="keyOpenBtn">열기</button>
+      <button type="button" class="key-cancel-btn" id="keyCancelBtn">닫기</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══ 전체 사연 열람 ② 열람 화면 — 「목록으로」를 누르면 공개 목록(제목만)으로 돌아간다 ══ -->
+<div class="sheet-layer sheet-layer--full" id="viewerLayer" hidden>
+  <div class="viewer-sheet" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="viewer-head">
+      <div class="viewer-head-left">
+        <p class="sheet-eyebrow" id="viewerTitle">전체 사연</p>
+        <p class="viewer-count" id="viewerCount"></p>
+      </div>
+      <button type="button" class="viewer-close" id="viewerClose">목록으로</button>
+    </div>
+    <p class="viewer-note">비밀번호로 연 화면이에요. 이 화면은 상담 선생님만 봐요.</p>
+    <ol class="full-list" id="fullList"></ol>
+    <p class="full-empty" id="fullEmpty" hidden>아직 열 사연이 없어요.</p>
+    <div class="viewer-foot">
+      <button type="button" class="viewer-close viewer-close--wide" id="viewerClose2">목록으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/config.js?v=20261217e"></script>
+<script src="assets/reeds.js?v=20261217e"></script>
+<script src="assets/pwa.js?v=20261217e"></script>
 </body>
 </html>

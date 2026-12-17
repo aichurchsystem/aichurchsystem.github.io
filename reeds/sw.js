@@ -1,18 +1,19 @@
 /* 「대나무 숲」 서비스 워커
    - 앱(홈 화면)으로 설치해도 첫 화면이 뜨도록 껍데기 파일을 미리 저장합니다.
-   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-17 v2
+   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-17 v4
 */
-const VERSION = 'reeds-v2-20261217';
+const VERSION = 'reeds-v4-20261217';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/reeds.css?v=20261217c',
-  './assets/config.js?v=20261217c',
-  './assets/reeds.js?v=20261217c',
-  './assets/pwa.js?v=20261217c',
+  './assets/reeds.css?v=20261217e',
+  './assets/config.js?v=20261217e',
+  './assets/reeds.js?v=20261217e',
+  './assets/pwa.js?v=20261217e',
   './assets/favicon.svg',
   './assets/hero-bamboo.svg',
+  './assets/hero-soonsun.svg',
   './assets/footer-bamboo.svg',
   './assets/paper-grain.png',
   './assets/icon-192.png',
