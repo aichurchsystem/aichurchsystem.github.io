@@ -91,7 +91,20 @@
   // 서비스 워커 등록(설치 요건 + 오프라인 첫 화면)
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        /* 새 판이 올라오면 한 번만 저절로 새로 고침 */
+        try { reg.update(); } catch (e) {}
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') { try { reg.update(); } catch (e) {} }
+        });
+      }).catch(function () {});
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloaded) return;
+        try { if (sessionStorage.getItem('reeds-sw-reloaded') === '1') return; sessionStorage.setItem('reeds-sw-reloaded', '1'); } catch (e) {}
+        reloaded = true;
+        location.reload();
+      });
     });
   }
 })();
