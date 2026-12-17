@@ -155,12 +155,11 @@ a{color:inherit}
   all:unset;box-sizing:border-box;cursor:pointer;
   flex:none;width:calc(34cqw - 4px);min-width:116px;max-width:152px;
   display:flex;flex-direction:column;gap:.4cqw;
-  margin-right:2.4cqw;padding:1.4cqw 1.8cqw 1.5cqw;
-  background:#FFFDF8;border:1.4px solid #E7DCCB;border-radius:2 .6cqw;
-  border-radius:2.6cqw;box-shadow:0 .4cqw 0 rgba(74,59,42,.07);
-  text-align:left;transition:box-shadow .15s,transform .15s;
+  margin-right:2.6cqw;padding:.9cqw .4cqw 1cqw;
+  background:none;border:0;border-radius:0;box-shadow:none;
+  text-align:left;transition:opacity .15s;
 }
-.mq-card:hover{box-shadow:0 .7cqw 0 rgba(74,59,42,.09)}
+.mq-card:hover{opacity:.82}
 .mq-card:focus-visible{outline:3px solid rgba(142,163,127,.65);outline-offset:3px}
 .mq-card .c-top{display:flex;align-items:center;gap:.45cqw;min-width:0}
 .mq-card .no{
@@ -183,7 +182,7 @@ a{color:inherit}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;
 }
 .mq-card .c-foot{display:flex;margin-top:auto;padding-top:.15cqw}
-.mq-card.is-new{box-shadow:0 0 0 2px rgba(248,235,201,.95)}
+.mq-card.is-new .c-t{background:linear-gradient(transparent 62%,rgba(255,231,150,.65) 62%)}
 
 /* 답변·NEW 배지 */
 .badge{
