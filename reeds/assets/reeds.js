@@ -171,8 +171,8 @@
   }
 
   /* 줄 하나에 들어가는 카드 수·한 번에 보이는 줄 수 */
-  var ROW_N = 5;
-  var PAGE_ROWS = 2;
+  var ROW_N = 10;
+  var PAGE_ROWS = 1;
   var PAGE_N = ROW_N * PAGE_ROWS;
   /* 줄마다 속도·시작점을 다르게(교차) — 한 줄 한 바퀴 35~50초, 눈에 보이되 담담한 정도 */
   var ROW_STYLE = [

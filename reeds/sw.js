@@ -3,15 +3,15 @@
    - 새 판이 늦게 보이지 않게 **화면·스타일·스크립트는 인터넷 것을 먼저** 받습니다.
    - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-17 v6
 */
-const VERSION = 'reeds-v6-20261217';
+const VERSION = 'reeds-v7-20261217';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/reeds.css?v=20261217g',
-  './assets/config.js?v=20261217g',
-  './assets/reeds.js?v=20261217g',
-  './assets/pwa.js?v=20261217g',
+  './assets/reeds.css?v=20261217h',
+  './assets/config.js?v=20261217h',
+  './assets/reeds.js?v=20261217h',
+  './assets/pwa.js?v=20261217h',
   './assets/favicon.svg',
   './assets/hero-bamboo.svg',
   './assets/hero-soonsun.svg',
