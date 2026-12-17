@@ -40,10 +40,10 @@ window.REEDS_CONFIG = {
 window.REEDS_SAMPLES = [
   /* 12월 (5) */
   { id: 's01', title: '친구랑 싸웠는데 먼저 말 못 걸겠어요', nickname: '연필심',      gender: '여', school: '중', createdAt: '2026-12-16T20:00:00+09:00', answered: true, answer: '먼저 말을 거는 건 지는 게 아니에요. 용기가 필요한 쪽이 먼저 하는 거예요. 하루만 마음 편히 두고 인사 한마디부터 해 보세요.' },
-  { id: 's02', title: '오늘은 이유 없이 좀 싱숭생숭해요',     nickname: '새벽3시',    gender: '여', school: '고', createdAt: '2026-12-14T18:20:00+09:00', answered: true, answer: '이유 없이 마음이 흔들리는 날도 있어요. 그런 날은 그냥 그런 날이에요. 따뜻한 것 한 잔 하고 일찍 자 보세요.' },
+  { id: 's02', title: '오늘은 이유 없이 좀 싱숭생숭해요',     nickname: '새벽3시',    gender: '여', school: '고', createdAt: '2026-12-14T18:20:00+09:00', level: 'phone', answered: true, answer: '이유 없이 마음이 흔들리는 날도 있어요. 그런 날은 그냥 그런 날이에요. 따뜻한 것 한 잔 하고 일찍 자 보세요.' },
   { id: 's03', title: '엄마한테 숨긴 비밀이 하나 있어요',     nickname: '대나무잎',   gender: '여', school: '중', createdAt: '2026-12-11T21:10:00+09:00', level: 'urgent', answered: true, answer: '말하기 어려운 비밀 하나쯤은 누구나 있어요. 지금은 숨겨 두어도 괜찮아요. 언젠가 말할 수 있는 날이 올 거예요.' },
   { id: 's04', title: '하고 싶은 게 없어요',                  nickname: '무명',       gender: '남', school: '고', createdAt: '2026-12-07T19:40:00+09:00', level: 'urgent', answered: true, answer: '아무것도 하고 싶지 않은 마음도 충분히 그럴 수 있어요. 억지로 좋아하는 걸 찾지 않아도 돼요. 조금 쉬어 가세요.' },
-  { id: 's05', title: '야구부에서 벤치만 앉아 있어요',        nickname: '99번',       gender: '남', school: '중', createdAt: '2026-12-02T17:30:00+09:00', answered: true, answer: '벤치에 앉아 있는 시간도 훈련이에요. 실력이 느는 건 눈에 안 보이는 곳에서 먼저 와요. 오늘 연습 하나만 챙겨 보세요.' },
+  { id: 's05', title: '야구부에서 벤치만 앉아 있어요',        nickname: '99번',       gender: '남', school: '중', createdAt: '2026-12-02T17:30:00+09:00', level: 'phone', answered: true, answer: '벤치에 앉아 있는 시간도 훈련이에요. 실력이 느는 건 눈에 안 보이는 곳에서 먼저 와요. 오늘 연습 하나만 챙겨 보세요.' },
 
   /* 11월 (5) */
   { id: 's06', title: '좋아하는 애가 생겼어요',               nickname: '꿈꾸는감자', gender: '여', school: '고', createdAt: '2026-11-25T22:05:00+09:00', answered: true, answer: '좋아하는 마음이 생긴 건 자연스러운 일이에요. 그 마음을 어떻게 할지 서두르지 않아도 돼요. 스스로를 아끼면서 지켜보세요.' },

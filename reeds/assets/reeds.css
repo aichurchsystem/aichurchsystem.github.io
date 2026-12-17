@@ -146,8 +146,8 @@ a{color:inherit}
 .marquee:focus-within .mq-track,
 .marquee.is-held .mq-track{animation-play-state:paused}
 @keyframes mqMove{
-  from{transform:translate3d(-50%,0,0)}
-  to{transform:translate3d(0,0,0)}
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
 }
 
 /* 사연 카드 한 장 — 번호·NEW 왼쪽, 날짜 오른쪽 */
