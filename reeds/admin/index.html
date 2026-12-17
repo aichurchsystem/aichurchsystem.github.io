@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대나무 숲 · 관리자</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#B86B4B">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/reeds.css?v=20261217j">
+<link rel="stylesheet" href="admin.css?v=20261217j">
+</head>
+<body>
+
+<!-- 공용 필터·찢긴 종이 모양 정의 (본 화면과 같은 톤) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="tsh1" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4A3B2A" flood-opacity=".2"/>
+    </filter>
+    <filter id="csh" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#4A3B2A" flood-opacity=".17"/>
+    </filter>
+    <path id="tornCardPath" d="M52,6.5 L69.4,2.9 L92.3,12.2 L114.6,6.1 L143.7,8.6 L169.9,7.8 L183.8,9.8 L202.7,14.4 L227.4,6.2 L254.6,2.4 L276.4,13.6 L293.4,15.1 L318.6,12.4 L339.9,6.4 L358.9,0.1 L380,15.8 L407.5,7.4 L435.5,9.7 L458.9,5.7 L468.9,14.7 L490.2,12.7 L519.3,15.7 L547.1,10.6 L554.8,0.4 L583.9,13.1 L599.8,6.8 L622.1,5 L643,5.3 L673.5,3.2 L699.9,0.9 L712.8,4.1 L738.1,12.2 L759.5,11.1 L790.8,2.1 L812,9.6 L832.3,9.7 L849.1,1.5 L867,2.8 L889.8,2.3 L912.4,9 L943.6,12.8 L967,1.9 L988.8,3 L999,4.6 L1028,9.4 L1022.2,30.4 L1024.4,52.8 L1026.7,75.2 L1032.1,97.6 L1026.7,120 L1026.9,142.4 L1026.3,164.8 L1022.8,187.2 L1032.9,209.6 L1033.4,232 L1030.8,254.4 L1026.7,276.8 L1027.3,299.2 L1025.6,321.6 L1030,344 L1030,366.4 L1025.6,388.8 L1032.8,411.2 L1030.8,433.6 L1024.4,456 L1028,460.9 L1008.6,452 L980.4,460 L954.7,455 L946.7,452.1 L917.1,462.5 L900.9,460.6 L873.3,462.9 L846.7,462.1 L826.9,458.5 L808,452.5 L786.9,457.7 L769.6,458.7 L738.7,454.1 L723.7,453.5 L697.9,459.1 L680.5,451.1 L653.5,450.7 L631,458.5 L610.4,461.9 L580.1,461.8 L559.7,454.4 L533.8,456.5 L509.8,453 L498.4,460 L468.1,460.6 L450.4,451.3 L433.1,459.8 L406.4,456.5 L386.6,458.1 L366.8,460.3 L335.6,448.3 L311.9,452.9 L297.3,463.4 L272.5,453.9 L252.6,463.2 L230.9,452.7 L211.4,463.9 L189.8,454.4 L157.7,455.4 L134.8,450.1 L117.7,461.6 L99.6,454.7 L81.5,450.9 L52,452 L49.1,433.6 L52.9,411.2 L57,388.8 L50.5,366.4 L56.2,344 L57.6,321.6 L51.7,299.2 L57,276.8 L57,254.4 L51.7,232 L47.8,209.6 L46.6,187.2 L48.7,164.8 L51.5,142.4 L45.8,120 L49.8,97.6 L51.9,75.2 L49.9,52.8 L55,30.4 L52.9,8 Z"/>
+  </defs>
+</svg>
+
+<div class="page admin-page">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="admin-hero">
+    <p class="admin-eyebrow">대나무 숲 · 관리자</p>
+    <h1 class="admin-title">사연 관리</h1>
+    <p class="admin-sub">사연마다 다시 열 비밀번호를 정해 줄 수 있어요.</p>
+  </header>
+
+  <!-- ① 들어가기 -->
+  <section class="paper-card admin-card" id="gateCard" aria-labelledby="gateHead">
+    <svg class="card-bg" viewBox="0 0 1080 470" preserveAspectRatio="none" aria-hidden="true">
+      <g transform="rotate(-0.7 540 235)"><use href="#tornCardPath" filter="url(#csh)" fill="#FFFDF8"/></g>
+    </svg>
+    <svg class="tape-corner tape-corner--l" viewBox="0 0 140 40" aria-hidden="true"><path d="M2 8 L138 4 L136 34 L0 38 Z" fill="#D3E0CE"/><path d="M10 16 L132 12 M8 28 L130 24" stroke="#ADC3A9" stroke-width="2" fill="none"/></svg>
+    <svg class="tape-corner tape-corner--r" viewBox="0 0 140 40" aria-hidden="true"><path d="M2 8 L138 4 L136 34 L0 38 Z" fill="#F2D6BF"/><path d="M10 16 L132 12 M8 28 L130 24" stroke="#DCA98C" stroke-width="2" fill="none"/></svg>
+
+    <div class="card-inner">
+      <p class="eyebrow">관리자만</p>
+      <h2 class="form-title" id="gateHead">비밀번호를 넣어 주세요</h2>
+      <p class="form-sub">들어가면 남겨진 사연 전체를 보고, 사연마다 비밀번호를 다시 정해 줄 수 있어요.</p>
+
+      <form id="gateForm" class="admin-form" novalidate autocomplete="off">
+        <div class="field field--pw" data-field="adm">
+          <label for="admPw">관리자 비밀번호</label>
+          <div class="pw-wrap">
+            <input id="admPw" name="adm" type="password" maxlength="64" autocomplete="new-password"
+                   spellcheck="false" aria-describedby="gateErr">
+            <button type="button" class="pw-eye" id="admPwEye" aria-pressed="false" aria-label="비밀번호 보기" title="비밀번호 보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+            </button>
+          </div>
+          <p class="hint">이 화면의 주소를 아는 사람만 들어올 수 있어요.</p>
+        </div>
+
+        <p class="form-err" id="gateErr" role="alert" hidden></p>
+        <button type="submit" class="submit-btn" id="gateBtn">들어가기</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ② 들어온 뒤 — 사연 목록 -->
+  <section id="adminMain" hidden>
+    <div class="admin-bar">
+      <p class="admin-count" id="adminCount"></p>
+      <div class="admin-bar-btns">
+        <button type="button" class="admin-btn" id="pwChangeBtn">비밀번호 바꾸기</button>
+        <button type="button" class="admin-btn" id="logoutBtn">나가기</button>
+      </div>
+    </div>
+
+    <section class="paper-card admin-card" aria-labelledby="listHead">
+      <svg class="card-bg" viewBox="0 0 1080 470" preserveAspectRatio="none" aria-hidden="true">
+        <g transform="rotate(0.5 540 235)"><use href="#tornCardPath" filter="url(#csh)" fill="#FFFDF8"/></g>
+      </svg>
+      <svg class="tape-corner tape-corner--l" viewBox="0 0 140 40" aria-hidden="true"><path d="M2 8 L138 4 L136 34 L0 38 Z" fill="#F8EBC9"/><path d="M10 16 L132 12 M8 28 L130 24" stroke="#D9B978" stroke-width="2" fill="none"/></svg>
+      <svg class="tape-corner tape-corner--r" viewBox="0 0 140 40" aria-hidden="true"><path d="M2 8 L138 4 L136 34 L0 38 Z" fill="#D3E0CE"/><path d="M10 16 L132 12 M8 28 L130 24" stroke="#ADC3A9" stroke-width="2" fill="none"/></svg>
+
+      <div class="card-inner">
+        <p class="lh-eyebrow" id="listHead">남겨진 사연</p>
+        <p class="admin-note">사연 내용은 상담자만 봐요. 본 화면 목록에는 제목만 보입니다.</p>
+        <p class="admin-remote" id="adminRemoteNote" hidden>지금은 구글 시트로 연결된 상태라 이 화면에서 사연을 고칠 수 없어요. 시트 쪽 관리자 함수를 넣은 뒤에 열립니다.</p>
+        <ol class="admin-list" id="adminList"></ol>
+        <p class="admin-empty" id="adminEmpty" hidden>아직 남겨진 사연이 없어요.</p>
+        <p class="admin-status" id="adminStatus" role="status" hidden></p>
+      </div>
+    </section>
+
+    <p class="admin-foot">비밀번호를 바꿨으면 사연을 쓴 사람에게 새 비밀번호를 따로 알려 주세요.</p>
+  </section>
+
+  <!-- ③ 관리자 비밀번호 바꾸기 -->
+  <div class="sheet-layer" id="pwLayer" hidden>
+    <div class="sheet-scrim" id="pwScrim"></div>
+    <div class="key-sheet adm-key-sheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+      <p class="sheet-eyebrow">관리자</p>
+      <h2 class="key-title" id="pwTitle">비밀번호 바꾸기</h2>
+      <p class="key-sub">영문·숫자·특수문자를 모두 섞어 8자 이상으로 정해 주세요.</p>
+
+      <form class="key-form" id="pwForm" novalidate autocomplete="off">
+        <label class="key-label" for="newPw">새 비밀번호</label>
+        <div class="pw-wrap key-wrap">
+          <input class="key-input adm-pw-input" id="newPw" type="password" maxlength="64"
+                 autocomplete="new-password" spellcheck="false" placeholder="새 비밀번호">
+          <button type="button" class="pw-eye" id="newPwEye" aria-pressed="false" aria-label="비밀번호 보기" title="비밀번호 보기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+          </button>
+        </div>
+        <label class="key-label" for="newPw2">한 번 더</label>
+        <div class="pw-wrap key-wrap">
+          <input class="key-input adm-pw-input" id="newPw2" type="password" maxlength="64"
+                 autocomplete="new-password" spellcheck="false" placeholder="한 번 더">
+          <button type="button" class="pw-eye" id="newPw2Eye" aria-pressed="false" aria-label="비밀번호 보기" title="비밀번호 보기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+          </button>
+        </div>
+        <p class="key-err" id="pwErr" role="alert" hidden></p>
+        <p class="key-ok" id="pwOk" role="status" hidden></p>
+        <button type="submit" class="key-open-btn" id="pwSaveBtn">저장</button>
+        <button type="button" class="key-cancel-btn" id="pwCancelBtn">닫기</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/config.js?v=20261217j"></script>
+<script src="../assets/sha256.js?v=20261217j"></script>
+<script src="admin-key.js?v=20261217j"></script>
+<script src="admin.js?v=20261217j"></script>
+</body>
+</html>

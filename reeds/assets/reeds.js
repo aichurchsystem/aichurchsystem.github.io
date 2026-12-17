@@ -5,9 +5,11 @@
        - 비어 있음  : localStorage (임시·검수용)
        - 주소 있음  : Google Apps Script → Google 시트
          GET  (JSONP)  action=list  → 공개 항목만(본문 없음)
-         GET  (JSONP)  action=full&key=<해시> → 비밀번호 통과 뒤 본문까지
+         GET  (JSONP)  action=mine&key=<해시> → 그 해시로 쓴 사연만 본문까지
          POST (no-cors, text/plain) action=add → 사연 저장
-   · 「전체 사연 보기」 — config.js 의 viewerKeys 해시와 맞을 때만 연다.
+   · 2026-12-17 — 사연마다 쓰는 사람이 정한 비밀번호를 둔다(해시만 저장).
+     「내 사연 보기」에 그 비밀번호를 넣으면 그 비밀번호로 쓴 사연만 열린다.
+     전체 사연 열람·사연별 비밀번호 재설정은 관리자 페이지(reeds/admin/)에서만 한다.
      본문은 비밀번호를 통과하기 전에는 응답에도 DOM에도 들어오지 않는다.
    ========================================================================= */
 (function () {
@@ -36,13 +38,13 @@
     open: false,
     sending: false,
     highlight: null,
-    viewing: false      // 전체 사연 열람 화면이 열려 있는가
+    viewing: false,     // 사연 열람 화면이 열려 있는가
+    viewHash: ''        // 연람 화면을 연 비밀번호의 해시 — 이 해시로 쓴 사연만 보인다
   };
 
   /* 열람용 — 비밀번호를 통과한 뒤에만 채워진다(id → 본문). 닫으면 비운다. */
   var bodies = {};
   var phones = {};
-  var KEYS = [];
   var sampleIds = {};
 
   function $(id) { return document.getElementById(id); }
@@ -50,8 +52,10 @@
     count: $('storyCount'), list: $('stories'), empty: $('storiesEmpty'), more: $('moreBtn'),
     form: $('storyForm'), done: $('done'), err: $('formErr'), submit: $('submitBtn'), again: $('againBtn'),
     bodyCount: $('bodyCount'), fNick: $('fNick'), fTitle: $('fTitle'), fBody: $('fBody'),
+    fPw: $('fPw'), fPwEye: $('fPwEye'),
     viewAll: $('viewAllBtn'),
     keyLayer: $('keyLayer'), keyScrim: $('keyScrim'), keyForm: $('keyForm'), keyInput: $('keyInput'),
+    keyEye: $('keyEye'),
     keyErr: $('keyErr'), keyOpen: $('keyOpenBtn'), keyCancel: $('keyCancelBtn'),
     viewerLayer: $('viewerLayer'), viewerList: $('fullList'), viewerEmpty: $('fullEmpty'),
     viewerCount: $('viewerCount'), viewerClose: $('viewerClose'), viewerClose2: $('viewerClose2')
@@ -75,7 +79,8 @@
       answered: raw.answered === true || raw.answered === 'true' || !!(raw.answer && String(raw.answer).trim()),
       answer: clean(raw.answer || raw.reply || '', 400),   // 저장만 한다. 목록·화면에는 내보내지 않는다.
       level: clean(raw.level, 12),
-      phone: clean(raw.phone, 24)   // 잠금을 연 화면에서만 쓴다
+      phone: clean(raw.phone, 24),  // 잠금을 연 화면에서만 쓴다
+      pwHash: normHash(raw.pwHash)  // 사연 비밀번호의 SHA-256 — 평문은 저장하지 않는다
     };
     if (!s.title) return null;
     return s;
@@ -322,9 +327,13 @@
       phone: phoneEl ? phoneEl.value.replace(/[^0-9+\-]/g, '').trim().slice(0, 20) : '',
       title: el.fTitle.value.replace(/\s+/g, ' ').trim(),
       body: el.fBody.value.replace(/\r\n/g, '\n').trim(),
+      pw: el.fPw ? el.fPw.value : '',
       hp: hpEl ? hpEl.value : ''
     };
   }
+
+  /* 비밀번호는 앞뒤·중간 공백을 빼고 견준다 — 넣을 때와 열 때 같은 규칙 */
+  function pwText(v) { return String(v == null ? '' : v).replace(/\s+/g, ''); }
   function validate(d) {
     var errs = [];
     if (!d.nickname) errs.push({ field: 'nickname', msg: '닉네임을 적어 주세요.', focus: el.fNick });
@@ -334,6 +343,8 @@
     if (!d.title) errs.push({ field: 'title', msg: '사연 제목을 적어 주세요.', focus: el.fTitle });
     else if (d.title.length < 2) errs.push({ field: 'title', msg: '제목은 두 글자 이상이면 좋아요.', focus: el.fTitle });
     if (!d.body) errs.push({ field: 'body', msg: '이야기를 적어 주세요.', focus: el.fBody });
+    if (!pwText(d.pw)) errs.push({ field: 'pw', msg: '내 사연 비밀번호를 정해 주세요.', focus: el.fPw });
+    else if (pwText(d.pw).length < 4) errs.push({ field: 'pw', msg: '비밀번호는 네 글자 이상으로 정해 주세요.', focus: el.fPw });
     return errs;
   }
   function clearFormErr() {
@@ -383,6 +394,7 @@
       phone: d.phone,
       title: d.title,
       body: d.body,
+      pwHash: d.pwHash || '',   // 사연 비밀번호의 해시만 올린다(평문 없음)
       hp: d.hp,
       clientTime: new Date().toISOString()
     });
@@ -468,41 +480,44 @@
     state.sending = true;
     setSending(true);
 
-    var job;
-    if (isRemote()) {
-      job = sendRemote(d).then(function () {
-        var s = {
-          id: 'pending-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          nickname: d.nickname, gender: d.gender, school: d.school, title: d.title,
-          level: d.level, createdAt: new Date().toISOString()
-        };
-        state.pending.unshift(s);
-        state.highlight = s.id;
-        state.open = false;
-        render();
-        scheduleRefresh();
-      });
-    } else {
-      job = Promise.resolve().then(function () {
-        var s = {
-          id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          nickname: d.nickname, gender: d.gender, school: d.school, title: d.title,
-          level: d.level, createdAt: new Date().toISOString()
-        };
-        state.local.unshift(s);
-        saveLocal();
-        saveLocalBody(s.id, d.body);
-        if (d.level === 'phone') saveLocalPhone(s.id, d.phone);
-        state.highlight = s.id;
-        state.open = false;
-        render();
-      });
-    }
+    /* 비밀번호는 해시로만 만든다 — 저장·전송 모두 pwHash 하나 */
+    var job = sha256Hex(pwText(d.pw)).then(function (hash) {
+      d.pwHash = hash;
+      if (isRemote()) {
+        return sendRemote(d).then(function () {
+          var s = {
+            id: 'pending-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            nickname: d.nickname, gender: d.gender, school: d.school, title: d.title,
+            level: d.level, createdAt: new Date().toISOString(), pwHash: hash
+          };
+          state.pending.unshift(s);
+          state.highlight = s.id;
+          state.open = false;
+          render();
+          scheduleRefresh();
+        });
+      }
+      var s = {
+        id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        nickname: d.nickname, gender: d.gender, school: d.school, title: d.title,
+        level: d.level, createdAt: new Date().toISOString(), pwHash: hash
+      };
+      state.local.unshift(s);
+      saveLocal();
+      saveLocalBody(s.id, d.body);
+      if (d.level === 'phone') saveLocalPhone(s.id, d.phone);
+      state.highlight = s.id;
+      state.open = false;
+      render();
+      return null;
+    });
 
     job.then(function () {
       state.sending = false;
       setSending(false);
       el.form.reset();
+      if (el.fPw) el.fPw.type = 'password';
+      resetEye(el.fPwEye, el.fPw);
       updateBodyCount();
       syncPhoneRow();
       showDone();
@@ -532,98 +547,15 @@
   });
 
   /* ── 시작 ───────────────────────────────────────────── */
-  /* ── 전체 사연 열람 — 비밀번호(해시 목록)로만 ──────────────── */
+  /* ── 사연 열람 — 사연마다 정한 비밀번호로, 내가 쓴 사연만 ────── */
   function normHash(h) {
     return String(h || '').trim().toLowerCase().replace(/[^0-9a-f]/g, '');
   }
-  function loadKeys() {
-    var a = Array.isArray(CFG.viewerKeys) ? CFG.viewerKeys : [];
-    KEYS = a.map(function (k) {
-      if (typeof k === 'string') return { name: '', hash: normHash(k) };
-      return { name: clean(k && k.name, 30), hash: normHash(k && k.hash) };
-    }).filter(function (k) { return k.hash.length === 64; });
-  }
 
-  function toHex(bytes) {
-    var s = '';
-    for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
-    return s;
-  }
-
-  /* SHA-256 — crypto.subtle 이 있으면 그것으로, 없으면(HTTPS 아님) 아래 작은 구현으로. */
-  var SHA_K = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-  ];
-  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
-  function sha256Bytes(bytes) {
-    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    var l = bytes.length;
-    var buf = new Uint8Array(Math.ceil((l + 9) / 64) * 64);
-    buf.set(bytes);
-    buf[l] = 0x80;
-    var bitsHi = Math.floor(l / 536870912), bitsLo = (l * 8) >>> 0;
-    var e = buf.length;
-    buf[e - 8] = (bitsHi >>> 24) & 255; buf[e - 7] = (bitsHi >>> 16) & 255;
-    buf[e - 6] = (bitsHi >>> 8) & 255; buf[e - 5] = bitsHi & 255;
-    buf[e - 4] = (bitsLo >>> 24) & 255; buf[e - 3] = (bitsLo >>> 16) & 255;
-    buf[e - 2] = (bitsLo >>> 8) & 255; buf[e - 1] = bitsLo & 255;
-    var w = new Uint32Array(64);
-    for (var i = 0; i < buf.length; i += 64) {
-      for (var t = 0; t < 16; t++) {
-        w[t] = (buf[i + t * 4] << 24) | (buf[i + t * 4 + 1] << 16) | (buf[i + t * 4 + 2] << 8) | buf[i + t * 4 + 3];
-      }
-      for (t = 16; t < 64; t++) {
-        var x = w[t - 15], y = w[t - 2];
-        var s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
-        var s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
-        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-      }
-      var a = H[0], b = H[1], c = H[2], d = H[3], f = H[4], g = H[5], h = H[6], k = H[7];
-      for (t = 0; t < 64; t++) {
-        var S1 = rotr(f, 6) ^ rotr(f, 11) ^ rotr(f, 25);
-        var ch = (f & g) ^ (~f & h);
-        var t1 = (k + S1 + ch + SHA_K[t] + w[t]) | 0;
-        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        var maj = (a & b) ^ (a & c) ^ (b & c);
-        var t2 = (S0 + maj) | 0;
-        k = h; h = g; g = f; f = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + f) | 0; H[5] = (H[5] + g) | 0; H[6] = (H[6] + h) | 0; H[7] = (H[7] + k) | 0;
-    }
-    var out = new Uint8Array(32);
-    for (var j = 0; j < 8; j++) {
-      out[j * 4] = (H[j] >>> 24) & 255; out[j * 4 + 1] = (H[j] >>> 16) & 255;
-      out[j * 4 + 2] = (H[j] >>> 8) & 255; out[j * 4 + 3] = H[j] & 255;
-    }
-    return out;
-  }
+  /* SHA-256은 assets/sha256.js 한 곳에서 — 관리자 페이지와 같은 구현을 쓴다 */
   function sha256Hex(text) {
-    var s = String(text);
-    var subtle = window.crypto && window.crypto.subtle;
-    if (subtle && typeof TextEncoder !== 'undefined') {
-      return subtle.digest('SHA-256', new TextEncoder().encode(s))
-        .then(function (buf) { return toHex(new Uint8Array(buf)); })
-        .catch(function () { return toHex(sha256Bytes(utf8Bytes(s))); });
-    }
-    return Promise.resolve(toHex(sha256Bytes(utf8Bytes(s))));
-  }
-  function utf8Bytes(s) {
-    var out = [];
-    for (var i = 0; i < s.length; i++) {
-      var cp = s.charCodeAt(i);
-      if (cp < 0x80) out.push(cp);
-      else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 63));
-      else out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
-    }
-    return out;
+    if (window.REEDS_SHA && typeof window.REEDS_SHA.hex === 'function') return window.REEDS_SHA.hex(text);
+    return Promise.reject(new Error('sha256-missing'));
   }
 
   function storyKey(s) { return s.id || (s.nickname + '|' + s.title); }
@@ -634,11 +566,12 @@
     return null;
   }
 
-  /* 시트에서 본문 받기 — 비밀번호 해시를 함께 보낸다. 서버가 모르는 해시면 본문을 주지 않는다. */
+  /* 시트에서 내 사연만 받기 — 이 비밀번호 해시로 쓴 사연만 돌려달라고 한다.
+     서버는 모르는 해시면 본문을 주지 않는다(README 「시트로 옮길 때」). */
   function fetchBodies(hash) {
     var base = String(CFG.appsScriptUrl);
     var url = base + (base.indexOf('?') >= 0 ? '&' : '?') +
-      'action=full&key=' + encodeURIComponent(hash) + '&_=' + Date.now();
+      'action=mine&key=' + encodeURIComponent(hash) + '&_=' + Date.now();
     return jsonp(url, 12000).then(function (res) {
       if (!res) throw new Error('empty');
       if (res.ok === false) { var e = new Error('key'); e.code = res.error || 'key'; throw e; }
@@ -698,10 +631,35 @@
     if (el.keyInput) el.keyInput.disabled = !!on;
   }
 
+  /* 비밀번호 칸의 「보기」 — 기본은 점으로 가리고, 눌렀을 때만 글자를 보여 준다 */
+  function bindEye(btn, input) {
+    if (!btn || !input) return;
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? '비밀번호 가리기' : '비밀번호 보기');
+      btn.classList.toggle('is-on', show);
+      try { input.focus(); } catch (e) {}
+    });
+  }
+  function resetEye(btn, input) {
+    if (input) input.type = 'password';
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', '비밀번호 보기');
+      btn.classList.remove('is-on');
+    }
+  }
+
   function openKey() {
     if (!el.keyLayer || state.viewing) return;
     lastFocus = document.activeElement;
-    if (el.keyInput) el.keyInput.value = '';
+    if (el.keyInput) {
+      el.keyInput.value = '';
+      el.keyInput.disabled = false;
+    }
+    resetEye(el.keyEye, el.keyInput);
     showKeyErr('');
     setKeyBusy(false);
     el.keyLayer.hidden = false;
@@ -728,7 +686,8 @@
   function closeViewer() {
     if (!state.viewing) return;
     state.viewing = false;
-    bodies = {};                 // 닫으면 다시 비밀번호를 받아야 한다
+    state.viewHash = '';         // 닫으면 다시 비밀번호를 받아야 한다
+    bodies = {};
     phones = {};
     if (el.viewerList) el.viewerList.textContent = '';   // 본문을 화면 어디에도 남기지 않는다
     if (el.viewerCount) el.viewerCount.textContent = '';
@@ -737,9 +696,18 @@
     if (el.viewAll) { try { el.viewAll.focus(); } catch (e) {} }
   }
 
+  /* 연람 화면에 올릴 사연 — 연 비밀번호의 해시로 쓴 사연만(예시 사연은 빼고) */
+  function myStories() {
+    var hash = state.viewHash;
+    if (!hash) return [];
+    return buildList().filter(function (s) {
+      return !sampleIds[s.id] && s.pwHash === hash;
+    });
+  }
+
   function renderViewer() {
     if (!el.viewerList) return;
-    var list = buildList();
+    var list = myStories();
     el.viewerList.textContent = '';
     list.forEach(function (s, i) {
       var li = document.createElement('li');
@@ -795,7 +763,7 @@
       var text = bodyOf(s);
       if (text === null) {
         b.classList.add('is-empty');
-        b.textContent = sampleIds[s.id] ? '예시 사연이라 본문이 없어요' : '본문이 저장되어 있지 않아요';
+        b.textContent = '본문이 저장되어 있지 않아요';
       } else if (!String(text).trim()) {
         b.classList.add('is-empty');
         b.textContent = '본문이 비어 있어요';
@@ -809,7 +777,7 @@
     if (el.viewerEmpty) el.viewerEmpty.hidden = list.length > 0;
     if (el.viewerCount) {
       el.viewerCount.textContent = list.length
-        ? list.length.toLocaleString('ko-KR') + '편 · 목록과 같은 순서'
+        ? list.length.toLocaleString('ko-KR') + '편 · 내가 쓴 사연'
         : '';
     }
   }
@@ -817,33 +785,49 @@
   function submitKey(ev) {
     if (ev) ev.preventDefault();
     if (!el.keyInput) return;
-    var v = String(el.keyInput.value || '').replace(/\s+/g, '');
+    var v = pwText(el.keyInput.value);
     if (v.length < 4) { showKeyErr('비밀번호를 넣어 주세요.'); el.keyInput.focus(); return; }
-    if (!KEYS.length) { showKeyErr('아직 등록된 비밀번호가 없어요.'); return; }
 
     setKeyBusy(true);
     showKeyErr('');
     sha256Hex(v).then(function (hash) {
-      var hit = null;
-      for (var i = 0; i < KEYS.length; i++) {
-        if (KEYS[i].hash === hash) { hit = KEYS[i]; break; }
-      }
-      if (!hit) {
+      var mine = buildList().filter(function (s) {
+        return !sampleIds[s.id] && s.pwHash === hash;
+      });
+      if (!mine.length) {
         setKeyBusy(false);
         showKeyErr('비밀번호가 맞지 않아요.');
         try { el.keyInput.select(); } catch (e) {}
         return null;
       }
+      state.viewHash = hash;
+
       if (!isRemote()) {
-        bodies = loadLocalBodies();
-        phones = loadLocalPhones();
+        /* 이 비밀번호로 쓴 사연의 본문·번호만 읽는다 — 남의 것은 메모리에 올리지 않는다 */
+        var allBodies = loadLocalBodies();
+        var allPhones = loadLocalPhones();
+        bodies = {};
+        phones = {};
+        mine.forEach(function (s) {
+          if (allBodies[s.id] != null) bodies[s.id] = allBodies[s.id];
+          if (allPhones[s.id]) phones[s.id] = allPhones[s.id];
+        });
         setKeyBusy(false);
         openViewer();
         return null;
       }
       return fetchBodies(hash).then(function (got) {
-        bodies = (got && got.bodies) || {};
-        phones = (got && got.phones) || {};
+        var gotBodies = (got && got.bodies) || {};
+        var gotPhones = (got && got.phones) || {};
+        bodies = {};
+        phones = {};
+        mine.forEach(function (s) {
+          var k = s.nickname + '|' + s.title;
+          if (gotBodies[s.id] != null) bodies[s.id] = gotBodies[s.id];
+          else if (gotBodies[k] != null) bodies[s.id] = gotBodies[k];
+          if (gotPhones[s.id]) phones[s.id] = gotPhones[s.id];
+          else if (gotPhones[k]) phones[s.id] = gotPhones[k];
+        });
         setKeyBusy(false);
         openViewer();
       }).catch(function (err) {
@@ -886,7 +870,9 @@
     if (L.youtube && $('linkYouTube')) $('linkYouTube').href = L.youtube;
     if (L.webtoon && $('linkWebtoon')) $('linkWebtoon').href = L.webtoon;
 
-    loadKeys();
+    bindEye(el.fPwEye, el.fPw);
+    bindEye(el.keyEye, el.keyInput);
+
     SAMPLES.forEach(function (s) { if (s && s.id) sampleIds[s.id] = 1; });
 
     /* 움직임을 줄이도록 설정한 기기에서는 죽순이가 걷지 않고 서 있는 그림으로 */
@@ -928,10 +914,9 @@
       buildList: buildList,
       refresh: refreshRemote,
       isRemote: isRemote,
-      keys: function () { return KEYS.map(function (k) { return k.name; }); },
       sha256: sha256Hex,
       openKey: openKey,
-      openViewer: function () { bodies = isRemote() ? bodies : loadLocalBodies(); openViewer(); },
+      mine: myStories,
       closeViewer: closeViewer
     };
   }

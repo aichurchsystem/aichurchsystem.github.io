@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대나무 숲">
-<link rel="stylesheet" href="assets/reeds.css?v=20261217i">
+<link rel="stylesheet" href="assets/reeds.css?v=20261217j">
 </head>
 <body>
 
@@ -92,7 +92,7 @@
           <button type="button" class="more-btn" id="moreBtn" hidden>이야기 더 보기</button>
           <button type="button" class="view-all-btn" id="viewAllBtn">
             <svg viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="14" height="11" rx="3"/><path d="M6.5 9 V6.5 a3.5 3.5 0 0 1 7 0 V9"/><circle cx="10" cy="14.5" r="1.6" fill="currentColor" stroke="none"/></svg>
-            전체 사연 보기
+            내 사연 보기
           </button>
         </div>
       </div>
@@ -170,6 +170,19 @@
           <p class="hint" id="bodyHint"><span>여기 쓴 내용은 다른 친구들에게는 보이지 않아요. 상담 선생님만 확인해요.</span><span class="count" id="bodyCount">0 / 2000</span></p>
         </div>
 
+        <div class="field field--pw" data-field="pw">
+          <label for="fPw">내 사연 비밀번호 <em class="chip-private">나만 다시 볼 수 있어요</em></label>
+          <div class="pw-wrap">
+            <input id="fPw" name="pw" type="password" maxlength="20" inputmode="numeric"
+                   autocomplete="new-password" spellcheck="false" placeholder="숫자 4자리 (예: 1234)"
+                   aria-describedby="pwHint">
+            <button type="button" class="pw-eye" id="fPwEye" aria-pressed="false" aria-label="비밀번호 보기" title="비밀번호 보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+            </button>
+          </div>
+          <p class="hint" id="pwHint">이 사연은 이 비밀번호를 넣어야 다시 볼 수 있어요. 잊지 마세요.</p>
+        </div>
+
         <div class="hp" aria-hidden="true"><label>이 칸은 비워 두세요<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
         <p class="form-err" id="formErr" role="alert" hidden></p>
@@ -190,7 +203,7 @@
           </svg>
         </span>
         <p class="done-title">잘 들었어요.<br>대나무 숲이 대신 기억할게요.</p>
-        <p class="done-sub">방금 남긴 이야기가 목록 맨 위에 올라갔어요.<br>제목만 보이고, 내용은 상담 선생님만 봐요.</p>
+        <p class="done-sub">방금 남긴 이야기가 목록 맨 위에 올라갔어요.<br>제목만 보이고, 내용은 상담 선생님만 봐요.<br>정한 비밀번호를 잊으면 다시 볼 수 없어요.</p>
         <button type="button" class="again-btn" id="againBtn">또 남기기</button>
       </div>
     </div>
@@ -256,19 +269,24 @@
   </footer>
 </div>
 
-<!-- ══ 전체 사연 열람 ① 비밀번호 창 — 상담 선생님만. 본문은 여기서 비밀번호를 통과한 뒤에만 만든다 ══ -->
+<!-- ══ 사연 열람 ① 비밀번호 창 — 사연 쓸 때 정한 비밀번호를 넣으면 내 사연만 열린다 ══ -->
 <div class="sheet-layer" id="keyLayer" hidden>
   <div class="sheet-scrim" id="keyScrim"></div>
   <div class="key-sheet" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
-    <p class="sheet-eyebrow">상담 선생님만</p>
-    <h2 class="key-title" id="keyTitle">전체 사연 보기</h2>
-    <p class="key-sub">비밀번호를 넣으면 모든 사연의 제목과 내용을 볼 수 있어요.</p>
+    <p class="sheet-eyebrow">사연 다시 보기</p>
+    <h2 class="key-title" id="keyTitle">내 사연 보기</h2>
+    <p class="key-sub">사연을 쓸 때 정한 비밀번호를 넣으면<br>내가 쓴 사연만 열립니다.</p>
 
     <form class="key-form" id="keyForm" novalidate autocomplete="off">
       <label class="key-label" for="keyInput">비밀번호</label>
-      <input class="key-input" id="keyInput" name="key" type="password"
-             inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"
-             maxlength="12" placeholder="••••" aria-describedby="keyErr">
+      <div class="pw-wrap key-wrap">
+        <input class="key-input" id="keyInput" name="key" type="password"
+               inputmode="numeric" autocomplete="new-password" autocapitalize="off" spellcheck="false"
+               maxlength="20" placeholder="••••" aria-describedby="keyErr">
+        <button type="button" class="pw-eye" id="keyEye" aria-pressed="false" aria-label="비밀번호 보기" title="비밀번호 보기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+        </button>
+      </div>
       <p class="key-err" id="keyErr" role="alert" hidden>비밀번호가 맞지 않아요.</p>
       <button type="submit" class="key-open-btn" id="keyOpenBtn">열기</button>
       <button type="button" class="key-cancel-btn" id="keyCancelBtn">닫기</button>
@@ -276,27 +294,28 @@
   </div>
 </div>
 
-<!-- ══ 전체 사연 열람 ② 열람 화면 — 「목록으로」를 누르면 공개 목록(제목만)으로 돌아간다 ══ -->
+<!-- ══ 사연 열람 ② 열람 화면 — 「목록으로」를 누르면 공개 목록(제목만)으로 돌아간다 ══ -->
 <div class="sheet-layer sheet-layer--full" id="viewerLayer" hidden>
   <div class="viewer-sheet" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
     <div class="viewer-head">
       <div class="viewer-head-left">
-        <p class="sheet-eyebrow" id="viewerTitle">전체 사연</p>
+        <p class="sheet-eyebrow" id="viewerTitle">내 사연</p>
         <p class="viewer-count" id="viewerCount"></p>
       </div>
       <button type="button" class="viewer-close" id="viewerClose">목록으로</button>
     </div>
-    <p class="viewer-note">비밀번호로 연 화면이에요. 이 화면은 상담 선생님만 봐요.</p>
+    <p class="viewer-note">내가 정한 비밀번호로 연 화면이에요. 내가 쓴 사연만 보여요.</p>
     <ol class="full-list" id="fullList"></ol>
-    <p class="full-empty" id="fullEmpty" hidden>아직 열 사연이 없어요.</p>
+    <p class="full-empty" id="fullEmpty" hidden>이 비밀번호로 남긴 사연이 없어요.</p>
     <div class="viewer-foot">
       <button type="button" class="viewer-close viewer-close--wide" id="viewerClose2">목록으로 돌아가기</button>
     </div>
   </div>
 </div>
 
-<script src="assets/config.js?v=20261217i"></script>
-<script src="assets/reeds.js?v=20261217i"></script>
-<script src="assets/pwa.js?v=20261217i"></script>
+<script src="assets/config.js?v=20261217j"></script>
+<script src="assets/sha256.js?v=20261217j"></script>
+<script src="assets/reeds.js?v=20261217j"></script>
+<script src="assets/pwa.js?v=20261217j"></script>
 </body>
 </html>

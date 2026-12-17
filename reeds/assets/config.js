@@ -8,8 +8,10 @@
    2) showSamples
       · true  : 실제 상담 제목을 받기 전까지 예시 사연을 목록 아래에 보여 줍니다.
       · false : 예시를 감춥니다. 실제 목록(2026년 상담 제목)을 넣거나 시트와 연결되면 false 로.
-   3) links — 하단 연결 버튼 3개 주소
-   4) viewerKeys — 「전체 사연 보기」 열람 비밀번호(해시 한 줄). 입력값의 SHA-256 해시가 같으면 열립니다.
+   4) links — 하단 연결 버튼 3개 주소
+
+   ※ 전체 사연 열람·사연별 비밀번호 재설정은 관리자 페이지(admin/)에서만 합니다.
+      관리자 비밀번호 해시는 admin/admin-key.js 한 곳에만 두었습니다 — 이 파일에는 두지 않습니다.
    ========================================================================= */
 window.REEDS_CONFIG = {
   appsScriptUrl: '',          // 예: 'https://script.google.com/macros/s/AKfy.../exec'
@@ -21,13 +23,7 @@ window.REEDS_CONFIG = {
     youtube: 'https://www.youtube.com/@%EB%B0%95%EC%9E%AC%EC%9A%A9%EB%AA%A9%EC%82%AC%EC%B2%AD%EC%86%8C%EB%85%84%EC%82%AC%EC%97%AD/search?query=%EC%B2%AD%EC%86%8C%EB%85%84%20%EA%B3%A0%EB%AF%BC',
     // 웹툰 『빛을 삼킨 소년』 1화
     webtoon: 'https://aichurchsystem.github.io/Church/webtoon/app/'
-  },
-
-  /* 전체 사연 열람 비밀번호 — 「전체 사연 보기」를 열 때 쓰는 한 가지 비밀번호의 SHA-256 해시입니다.
-     평문은 이 파일에도 문서에도 적지 않습니다. 바꿀 때는  printf %s '새비번' | shasum -a 256  */
-  viewerKeys: [
-    { name: '상담 선생님', hash: '75992a5ac67ff644d3063976c2effd10bdd93fcc109798e3d5c1acf2e530d01a' }
-  ]
+  }
 };
 
 /* 예시 사연 58건 — 2026년 1월부터 12월까지 달마다 5건. 그중 12건은 어른의 사연(엄마 6·아빠 3·기타 3: 조부모 등).
