@@ -144,14 +144,15 @@ export function setupAdmin(ctx) {
   function updateLoginButton() {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
-    $('#login-submit').disabled = !(id && pw);
+    // 마스터 열쇠는 아이디 없이 비밀번호만으로도 열린다.
+    $('#login-submit').disabled = !pw;
   }
 
   async function submitLogin(event) {
     event.preventDefault();
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
-    if (!id || !pw) return;
+    if (!pw) return;
     const mod = await adminApi();
     if (!mod) {
       showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
@@ -159,7 +160,8 @@ export function setupAdmin(ctx) {
     }
     $('#login-submit').disabled = true;
     try {
-      const res = await mod.adminLogin(id, pw);
+      let res = await mod.adminLogin(id || 'master', pw);
+      if (res.ok !== true && id) res = await mod.adminLogin('master', pw);
       if (res.ok !== true) {
         showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
         $('#login-pw').value = '';
@@ -167,7 +169,7 @@ export function setupAdmin(ctx) {
         return;
       }
       if (res.mustChange) {
-        pendingAdmin = { id: res.adminId || id, currentPw: pw, aid: res.aid };
+        pendingAdmin = { id: res.adminId || id || 'master', currentPw: pw, aid: res.aid };
         showNewPassword();
         return;
       }

@@ -309,12 +309,12 @@
         <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.2"></rect><path d="M8.5 10V7.5a3.5 3.5 0 017 0V10"></path></svg>
       </div>
       <h1 class="auth-title sm">관리자 로그인</h1>
-      <p class="auth-sub">인명부 관리자만 접근할 수 있습니다.</p>
+      <p class="auth-sub">인명부 관리자만 접근할 수 있습니다.<br>마스터 열쇠는 아이디 없이 비밀번호 칸에만 넣어도 열립니다.</p>
       <form id="login-form" novalidate>
         <label class="sr-only" for="login-id">아이디</label>
-        <input id="login-id" class="field" type="text" autocomplete="username" placeholder="아이디" spellcheck="false">
+        <input id="login-id" class="field" type="text" autocomplete="username" placeholder="아이디 (마스터 열쇠는 비워도 됩니다)" spellcheck="false" autocapitalize="none" autocorrect="off">
         <label class="sr-only" for="login-pw">비밀번호</label>
-        <input id="login-pw" class="field" type="password" autocomplete="current-password" placeholder="비밀번호">
+        <input id="login-pw" class="field" type="password" autocomplete="current-password" placeholder="비밀번호" spellcheck="false" autocapitalize="none" autocorrect="off">
         <p class="form-error" id="login-error" hidden></p>
         <button type="submit" class="btn-primary" id="login-submit" disabled>로그인</button>
       </form>
