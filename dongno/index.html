@@ -82,8 +82,8 @@
     <p class="auth-sub" id="lock-sub">회원용 비밀번호를 넣어 주세요.<br>한 번 넣은 기기에서는 다시 묻지 않습니다.</p>
     <form id="lock-form" novalidate>
       <label class="sr-only" for="lock-pw">비밀번호</label>
-      <input id="lock-pw" class="field lock-field" type="password" inputmode="numeric"
-             autocomplete="current-password" maxlength="32" placeholder="비밀번호">
+      <input id="lock-pw" class="field lock-field" type="password" inputmode="text"
+             autocapitalize="off" spellcheck="false" autocomplete="current-password" maxlength="64" placeholder="비밀번호">
       <p class="form-error" id="lock-error" hidden></p>
       <button type="submit" class="btn-primary lock-submit" id="lock-submit" disabled>명단 열기</button>
     </form>
@@ -790,7 +790,7 @@
             </div>
             <p class="form-error" id="cred-error" hidden></p>
             <div class="row-btns"><button type="submit" class="btn-primary sm">비밀번호 바꾸기</button></div>
-            <p class="panel-note dim">바꾼 비밀번호는 서버에 기억됩니다. 이 기기에서는 로그인이 유지됩니다. 관리자 비밀번호를 잊으면 서버 속성에서 처음 상태로 되돌릴 수 있습니다(관리 설명서 참고).</p>
+            <p class="panel-note dim">바꾼 비밀번호는 서버에 기억됩니다. 이 기기에서는 로그인이 유지됩니다. 관리자 비밀번호를 잊으면 서버 속성에서 처음 상태로 되돌릴 수 있습니다(관리 설명서 참고).<br>마스터 열쇠(아이디 <b>master</b>)는 관리자 비밀번호와 따로 있어, 여기서 비밀번호를 바꾸거나 초기화해도 그대로입니다.</p>
           </form>
         </div>
 

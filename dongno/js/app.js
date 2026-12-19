@@ -1357,6 +1357,11 @@ async function boot() {
   try {
     await storage().ready();
     await resolveTenant();
+    // 첫 화면에서 마스터 열쇠로 열었으면 곧바로 관리자 화면을 연다.
+    if (window.__MASTER_UNLOCK__ && state.adminSession && state.adminSession.master) {
+      showView('admin');
+      await state.admin.open();
+    }
   } catch (err) {
     console.error(err);
     showEnter('인명부 자료를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.');

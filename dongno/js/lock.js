@@ -165,6 +165,27 @@
     } catch (err) { /* 무시 */ }
   }
 
+  /** 마스터 열쇠로 열었을 때 — 관리자 세션을 이 기기 앱 저장소(시드 저장소)에 넣는다.
+   *  서버(admin-login)로 들어온 마스터 세션과 같은 모양이라 admin.js 가 그대로 연다. */
+  function writeMasterAdmin(payload) {
+    const now = new Date();
+    const session = {
+      id: 'master',
+      issuedAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + 8 * 3600 * 1000).toISOString(),
+      mode: 'server',
+      aid: payload.aid || '',
+      master: true,
+      adminAccount: payload.adminAccount || 'Church'
+    };
+    try { localStorage.setItem('gd_offline_gd7f3k_session', JSON.stringify(session)); } catch (err) { /* 무시 */ }
+    try {
+      sessionStorage.setItem('gd_admin_aid', payload.aid || '');
+      sessionStorage.setItem('gd_admin_id', 'master');
+    } catch (err) { /* 무시 */ }
+    window.__MASTER_UNLOCK__ = true;
+  }
+
   async function accept(payload, password) {
     currentSession = {
       sid: payload.sid || '',
@@ -173,6 +194,7 @@
       orgId: 'gd7f3k'
     };
     writeSession(currentSession);
+    if (payload.master && payload.aid) writeMasterAdmin(payload);
     try {
       const mod = await server();
       mod.saveCache(payload.data);

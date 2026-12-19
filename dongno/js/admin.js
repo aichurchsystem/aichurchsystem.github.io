@@ -124,17 +124,21 @@ export function setupAdmin(ctx) {
     ctx.showDirectory();
   }
 
-  async function finishAdminLogin(id, pw, aid) {
+  async function finishAdminLogin(id, pw, aid, extra = null) {
     const session = ctx.newSession(id);
     session.mode = 'server';
     session.aid = aid;
+    if (extra && extra.master) {
+      session.master = true;
+      session.adminAccount = extra.adminAccount || DEFAULT_ADMIN_ID;
+    }
     await appStorage().setSession(tenant(), session);
     state.adminSession = session;
     const mod = await adminApi();
     if (mod) mod.rememberAdmin(aid, id);
     $('#login-pw').value = '';
     await showPanel();
-    toast('관리자로 로그인했습니다.');
+    toast(extra && extra.master ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
   }
 
   function updateLoginButton() {
@@ -168,7 +172,8 @@ export function setupAdmin(ctx) {
         return;
       }
       pendingAdmin = null;
-      await finishAdminLogin(res.adminId || id, pw, res.aid);
+      const extra = res.master ? { master: true, adminAccount: res.adminAccount } : null;
+      await finishAdminLogin(res.adminId || id, pw, res.aid, extra);
     } catch (err) {
       showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
     } finally {
@@ -249,7 +254,7 @@ export function setupAdmin(ctx) {
     state.metaInfo = await appStorage().getMeta(tenant());
     $('#admin-sample-note').hidden = !(state.org && state.org.sample);
     const credId = $('#cred-id');
-    if (credId) credId.value = (state.adminSession && state.adminSession.id) || DEFAULT_ADMIN_ID;
+    if (credId) credId.value = adminAccountId();
     const warn = $('#admin-default-pw');
     if (warn) warn.hidden = true;
     const storeNote = $('#admin-store-note');
@@ -269,9 +274,18 @@ export function setupAdmin(ctx) {
     updateMetaNote();
   }
 
+  /** 로그인한 관리자 표시 이름 — 마스터로 들어왔으면 'master'. */
+  function adminAccountId() {
+    const s = state.adminSession;
+    if (!s) return DEFAULT_ADMIN_ID;
+    if (s.master) return s.adminAccount || DEFAULT_ADMIN_ID;   // 비밀번호를 바꿀 때는 실제 관리자 계정
+    return s.id || DEFAULT_ADMIN_ID;
+  }
+
   function updateAdminMeta() {
+    const who = state.adminSession ? (state.adminSession.master ? 'master(마스터)' : state.adminSession.id) : '-';
     $('#admin-meta').textContent =
-      `회원 ${state.members.length}명 · 교회 ${state.churches.length}곳 · 관리자 ${state.adminSession ? state.adminSession.id : '-'}`;
+      `회원 ${state.members.length}명 · 교회 ${state.churches.length}곳 · 관리자 ${who}`;
   }
 
   function updateMetaNote() {
@@ -1561,7 +1575,7 @@ export function setupAdmin(ctx) {
 
     $('#tenant-code').textContent = state.code || '';
     const credId = $('#cred-id');
-    if (credId && !credId.value) credId.value = state.adminSession ? state.adminSession.id : '';
+    if (credId && !credId.value) credId.value = adminAccountId();
 
     const rows = [
       ['노회', `${value.presbytery || ''} (${value.denomination || ''})`],
@@ -1669,12 +1683,17 @@ export function setupAdmin(ctx) {
       if (res.ok !== true) {
         return showErr(res.error === 'wrong-password' ? '현재 비밀번호가 올바르지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
       }
-      const session = ctx.newSession(nextId);
+      const wasMaster = !!(state.adminSession && state.adminSession.master);
+      const session = ctx.newSession(wasMaster ? (state.adminSession.id || 'master') : nextId);
       session.mode = 'server';
       session.aid = res.aid;
+      if (wasMaster) {
+        session.master = true;
+        session.adminAccount = nextId;
+      }
       await appStorage().setSession(tenant(), session);
       state.adminSession = session;
-      mod.rememberAdmin(res.aid, nextId);
+      mod.rememberAdmin(res.aid, wasMaster ? session.id : nextId);
       ['#cred-current', '#cred-new', '#cred-new2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
       toast('관리자 비밀번호를 바꿨습니다.');
     } catch (e) {
