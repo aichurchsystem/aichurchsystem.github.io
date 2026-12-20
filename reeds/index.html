@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대나무 숲">
-<link rel="stylesheet" href="assets/reeds.css?v=20261217l">
+<link rel="stylesheet" href="assets/reeds.css?v=20261219a">
 </head>
 <body>
 
@@ -47,6 +47,8 @@
     <div class="hero-art">
       <img id="heroArt" src="assets/hero-soonsun.svg" width="1080" height="570"
            alt="대나무 숲 사이를 오가는 아기 당나귀 캐릭터 죽순이">
+      <!-- 3D 죽순이(14차) — soonsun-3d.js 가 불러와 heroArt 위에 띄운다. 못 띄우면 정지 그림으로 남는다 -->
+      <canvas id="hero3d" class="hero-3d" aria-hidden="true" hidden></canvas>
       <div class="sign-bam" aria-label="마음 충전소">
         <i class="rope l"></i><i class="rope m"></i><i class="rope r"></i>
         <div class="bundle">
@@ -322,9 +324,11 @@
   </div>
 </div>
 
-<script src="assets/config.js?v=20261217k"></script>
-<script src="assets/sha256.js?v=20261217k"></script>
-<script src="assets/reeds.js?v=20261217k"></script>
-<script src="assets/pwa.js?v=20261217k"></script>
+<script src="assets/config.js?v=20261219a"></script>
+<script src="assets/sha256.js?v=20261219a"></script>
+<script src="assets/reeds.js?v=20261219a"></script>
+<script src="assets/pwa.js?v=20261219a"></script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.min.js"}}</script>
+<script type="module" src="assets/soonsun-3d.js?v=20261219a"></script>
 </body>
 </html>

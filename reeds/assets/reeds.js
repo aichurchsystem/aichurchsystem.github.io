@@ -875,17 +875,7 @@
 
     SAMPLES.forEach(function (s) { if (s && s.id) sampleIds[s.id] = 1; });
 
-    /* 움직임을 줄이도록 설정한 기기에서는 죽순이가 걷지 않고 서 있는 그림으로 */
-    try {
-      var hero = $('heroArt');
-      var MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-      var heroStill = function () {
-        if (!hero) return;
-        hero.src = 'assets/' + (MQ && MQ.matches ? 'hero-bamboo.svg' : 'hero-soonsun.svg') + '?v=20261217e';
-      };
-      heroStill();
-      if (MQ && MQ.addEventListener) MQ.addEventListener('change', heroStill);
-    } catch (e) {}
+    /* 히어로 그림(2D 죽순이 → 3D)은 assets/soonsun-3d.js 가 맡는다(2026-12-19) */
 
     try {
       var qs = new URLSearchParams(location.search);
