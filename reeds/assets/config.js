@@ -34,6 +34,7 @@ window.REEDS_CONFIG = {
    · body 는 넣지 않습니다(열람 화면에서는 '예시 사연이라 본문이 없어요'로 표시).
    · 배열은 최신이 앞 — 목록도 이 순서대로 보입니다(연번은 오래된 것이 1번). */
 window.REEDS_SAMPLES = [
+  { id: 'auto-20261220', title: '연말인데 나만 아무것도 안 한 것 같아요', nickname: '겨울귤', gender: '여', school: '고', createdAt: '2026-12-20T18:59:10+09:00', answered: false },
   /* 12월 (5) */
   { id: 's01', title: '친구랑 싸웠는데 먼저 말 못 걸겠어요', nickname: '연필심',      gender: '여', school: '중', createdAt: '2026-12-16T20:00:00+09:00', answered: true, answer: '먼저 말을 거는 건 지는 게 아니에요. 용기가 필요한 쪽이 먼저 하는 거예요. 하루만 마음 편히 두고 인사 한마디부터 해 보세요.' },
   { id: 's02', title: '오늘은 이유 없이 좀 싱숭생숭해요',     nickname: '새벽3시',    gender: '여', school: '고', createdAt: '2026-12-14T18:20:00+09:00', level: 'phone', answered: true, answer: '이유 없이 마음이 흔들리는 날도 있어요. 그런 날은 그냥 그런 날이에요. 따뜻한 것 한 잔 하고 일찍 자 보세요.' },
