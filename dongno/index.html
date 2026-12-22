@@ -319,8 +319,34 @@
         <p class="form-error" id="login-error" hidden></p>
         <button type="submit" class="btn-primary" id="login-submit" disabled>로그인</button>
       </form>
-      <button type="button" class="link-btn" id="login-forgot">비밀번호를 잊으셨습니까?</button>
+      <button type="button" class="link-btn" id="login-forgot">아이디·비밀번호를 바꾸시려면 여기서</button>
       <button type="button" class="link-btn" id="login-back">인명부로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- 관리자 아이디·비밀번호 바꾸기 (로그인 전) -->
+  <div class="auth-screen admin-auth" id="admin-cred-gate" hidden>
+    <div class="auth-card">
+      <div class="lock-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.2"></rect><path d="M8.5 10V7.5a3.5 3.5 0 017 0V10"></path></svg>
+      </div>
+      <h1 class="auth-title sm">관리자 아이디·비밀번호 바꾸기</h1>
+      <p class="auth-sub">지금 쓰시는 관리자 아이디와 비밀번호를 넣고,<br>바꿀 아이디와 비밀번호를 정해 주세요.</p>
+      <form id="cred-gate-form" novalidate>
+        <label class="sr-only" for="cred-gate-curid">지금 관리자 아이디</label>
+        <input id="cred-gate-curid" class="field" type="text" autocomplete="username" placeholder="지금 관리자 아이디" spellcheck="false" autocapitalize="none" autocorrect="off">
+        <label class="sr-only" for="cred-gate-curpw">지금 비밀번호</label>
+        <input id="cred-gate-curpw" class="field" type="password" autocomplete="current-password" placeholder="지금 비밀번호" spellcheck="false">
+        <label class="sr-only" for="cred-gate-newid">새 아이디</label>
+        <input id="cred-gate-newid" class="field" type="text" autocomplete="off" placeholder="새 아이디 (영문·숫자 2~30자 · 바꾸지 않으시면 비워 두세요)" spellcheck="false" autocapitalize="none" autocorrect="off">
+        <label class="sr-only" for="cred-gate-newpw">새 비밀번호</label>
+        <input id="cred-gate-newpw" class="field" type="password" autocomplete="new-password" placeholder="새 비밀번호 (8자 이상)">
+        <label class="sr-only" for="cred-gate-newpw2">새 비밀번호 확인</label>
+        <input id="cred-gate-newpw2" class="field" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인">
+        <p class="form-error" id="cred-gate-error" hidden></p>
+        <button type="submit" class="btn-primary" id="cred-gate-submit">아이디·비밀번호 바꾸기</button>
+      </form>
+      <button type="button" class="link-btn" id="cred-gate-back">관리자 로그인으로 돌아가기</button>
     </div>
   </div>
 
@@ -333,6 +359,8 @@
       <h1 class="auth-title sm">새 관리자 비밀번호 정하기</h1>
       <p class="auth-sub">처음 받은 관리자 비밀번호를 그대로 쓰지 마세요.<br>지금 바꾸시면 됩니다.</p>
       <form id="newpw-form" novalidate>
+        <label class="sr-only" for="newpw-id">새 아이디</label>
+        <input id="newpw-id" class="field" type="text" autocomplete="off" placeholder="새 아이디 (영문·숫자 2~30자)" spellcheck="false" autocapitalize="none" autocorrect="off">
         <label class="sr-only" for="newpw-new">새 비밀번호</label>
         <input id="newpw-new" class="field" type="password" autocomplete="new-password" placeholder="새 비밀번호 (8자 이상)">
         <label class="sr-only" for="newpw-new2">새 비밀번호 확인</label>
@@ -781,18 +809,25 @@
         </form>
 
         <div class="card">
-          <h2 class="card-title">관리자 비밀번호</h2>
+          <h2 class="card-title">관리자 아이디·비밀번호</h2>
           <form id="cred-form" novalidate>
             <div class="form-grid">
-              <label class="fld"><span>아이디</span><input id="cred-id" class="field" type="text" autocomplete="off" spellcheck="false" readonly></label>
+              <label class="fld"><span>아이디</span><input id="cred-id" class="field" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" placeholder="관리자 아이디 (영문·숫자 2~30자)"></label>
               <label class="fld"><span>현재 비밀번호</span><input id="cred-current" class="field" type="password" autocomplete="current-password"></label>
               <label class="fld"><span>새 비밀번호 (8자 이상)</span><input id="cred-new" class="field" type="password" autocomplete="new-password"></label>
               <label class="fld"><span>새 비밀번호 확인</span><input id="cred-new2" class="field" type="password" autocomplete="new-password"></label>
             </div>
             <p class="form-error" id="cred-error" hidden></p>
-            <div class="row-btns"><button type="submit" class="btn-primary sm">비밀번호 바꾸기</button></div>
-            <p class="panel-note dim">바꾼 비밀번호는 서버에 기억됩니다. 이 기기에서는 로그인이 유지됩니다. 관리자 비밀번호를 잊으면 서버 속성에서 처음 상태로 되돌릴 수 있습니다(관리 설명서 참고).<br>마스터 열쇠(아이디 <b>master</b>)는 관리자 비밀번호와 따로 있어, 여기서 비밀번호를 바꾸거나 초기화해도 그대로입니다.</p>
+            <div class="row-btns"><button type="submit" class="btn-primary sm">아이디·비밀번호 바꾸기</button></div>
+            <p class="panel-note dim">아이디는 영문·숫자 2~30자로 바꿀 수 있습니다(공백·기호 불가 · master 는 쓸 수 없음). 바꾼 아이디는 다음 로그인부터 쓰셔야 합니다.<br>바꾼 아이디·비밀번호는 서버(시트 「설정」 탭)에 기억됩니다. 이 기기에서는 로그인이 유지됩니다.<br>마스터 열쇠(아이디 <b>master</b>)는 관리자 계정과 따로 있어, 여기서 아이디·비밀번호를 바꾸거나 초기화해도 그대로 통과합니다.</p>
           </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">관리자 비밀번호 초기화</h2>
+          <p class="panel-note">관리자 비밀번호를 잊으셨을 때, <b>아이디는 그대로 두고 비밀번호만</b> 처음 값(<b>0000</b>)으로 되돌립니다. 마스터 열쇠로 로그인한 상태에서도 되돌릴 수 있습니다.</p>
+          <div class="row-btns"><button type="button" class="btn-ghost sm" id="reset-admin-pw">관리자 비밀번호를 0000으로 초기화</button></div>
+          <p class="panel-note dim" id="reset-admin-note" hidden></p>
         </div>
 
         <div class="card">

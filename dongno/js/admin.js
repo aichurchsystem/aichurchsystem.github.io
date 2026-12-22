@@ -31,6 +31,15 @@ function isLocalDefaultLogin(id, pw) {
   return (clean === '' || clean === DEFAULT_ADMIN_ID.toLowerCase())
     && String(pw || '').trim() === DEFAULT_ADMIN_PW;
 }
+/* 관리자 아이디 규칙(2026-12-22) — 서버 adminIdProblem_ 과 같은 규칙. 빈 값이면 '바꾸지 않음'. */
+function adminIdProblem(id) {
+  const next = String(id || '').trim();
+  if (!next) return '';
+  if (next.length < 2 || next.length > 30) return '아이디는 영문·숫자 2~30자로 정해 주세요.';
+  if (!/^[A-Za-z0-9]+$/.test(next)) return '아이디는 영문과 숫자만 쓸 수 있습니다(공백·기호 불가).';
+  if (next.toLowerCase() === 'master') return 'master 는 마스터 열쇠 전용 아이디라 쓸 수 없습니다.';
+  return '';
+}
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
@@ -82,7 +91,7 @@ export function setupAdmin(ctx) {
   /* ── 화면 전환 ──────────────────────────────────── */
 
   function hideAuthScreens() {
-    ['#admin-login', '#admin-setup', '#admin-reset', '#admin-newpw'].forEach((sel) => { const n = $(sel); if (n) n.hidden = true; });
+    ['#admin-login', '#admin-setup', '#admin-reset', '#admin-newpw', '#admin-cred-gate'].forEach((sel) => { const n = $(sel); if (n) n.hidden = true; });
   }
 
   function showLogin(message = '') {
@@ -234,6 +243,8 @@ export function setupAdmin(ctx) {
     $('#admin-panel').hidden = true;
     $('#admin-newpw').hidden = false;
     ['#newpw-new', '#newpw-new2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
+    const idEl = $('#newpw-id');
+    if (idEl) idEl.value = pendingAdmin ? (pendingAdmin.id || '') : '';
     const err = $('#newpw-error');
     if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
     $('#newpw-new').focus();
@@ -247,6 +258,9 @@ export function setupAdmin(ctx) {
     if (!pendingAdmin) { showLogin(''); return; }
     const next = $('#newpw-new').value.trim();
     const again = $('#newpw-new2').value.trim();
+    const nextId = (($('#newpw-id') && $('#newpw-id').value) || '').trim() || pendingAdmin.id;
+    const idProblem = adminIdProblem(nextId);
+    if (idProblem) return showErr(idProblem);
     if (next.length < 8) return showErr('새 비밀번호는 8자 이상으로 정해 주세요.');
     if (next !== again) return showErr('두 번 넣은 값이 같지 않습니다.');
     if (next === '1004' || next === '0000') return showErr('처음 받은 값은 쓸 수 없습니다.');
@@ -254,14 +268,14 @@ export function setupAdmin(ctx) {
     if (!mod) return showErr('서버에 연결하지 못했습니다.');
     $('#newpw-submit').disabled = true;
     try {
-      const res = await mod.adminChange(pendingAdmin.aid, pendingAdmin.currentPw, next);
+      const res = await mod.adminChange(pendingAdmin.aid, pendingAdmin.currentPw, next, nextId);
       if (res.ok !== true) {
         throw new Error(res.error === 'wrong-password' ? '지금 쓰는 비밀번호가 맞지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
       }
-      const id = pendingAdmin.id;
+      const id = res.adminId || pendingAdmin.id;
       pendingAdmin = null;
       await finishAdminLogin(id, next, res.aid);
-      toast('관리자 비밀번호를 정했습니다.');
+      toast('관리자 아이디·비밀번호를 정했습니다.');
     } catch (e) {
       showErr(e && e.message ? e.message : '바꾸지 못했습니다.');
     } finally {
@@ -1713,11 +1727,14 @@ export function setupAdmin(ctx) {
     const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
     err.hidden = true;
 
-    const nextId = ($('#cred-id').value || '').trim() || DEFAULT_ADMIN_ID;
+    const nextId = ($('#cred-id').value || '').trim();
     const current = $('#cred-current').value;
     const next = $('#cred-new').value;
     const next2 = $('#cred-new2').value;
 
+    if (!nextId) return showErr('아이디를 넣어 주세요.');
+    const idProblem = adminIdProblem(nextId);
+    if (idProblem) return showErr(idProblem);
     if (!current) return showErr('현재 비밀번호를 넣어 주세요.');
     if (next.length < 8) return showErr('새 비밀번호는 8자 이상이어야 합니다.');
     if (next !== next2) return showErr('새 비밀번호 확인이 일치하지 않습니다.');
@@ -1727,25 +1744,126 @@ export function setupAdmin(ctx) {
     if (!mod) return showErr('서버에 연결하지 못했습니다.');
     const aid = state.adminSession && state.adminSession.aid;
     try {
-      const res = await mod.adminChange(aid, current, next);
+      const res = await mod.adminChange(aid, current, next, nextId);
       if (res.ok !== true) {
         return showErr(res.error === 'wrong-password' ? '현재 비밀번호가 올바르지 않습니다.' : (res.error || '바꾸지 못했습니다.'));
       }
+      const finalId = res.adminId || nextId;
       const wasMaster = !!(state.adminSession && state.adminSession.master);
-      const session = ctx.newSession(wasMaster ? (state.adminSession.id || 'master') : nextId);
+      const session = ctx.newSession(wasMaster ? (state.adminSession.id || 'master') : finalId);
       session.mode = 'server';
       session.aid = res.aid;
       if (wasMaster) {
         session.master = true;
-        session.adminAccount = nextId;
+        session.adminAccount = finalId;
       }
       await appStorage().setSession(tenant(), session);
       state.adminSession = session;
-      mod.rememberAdmin(res.aid, wasMaster ? session.id : nextId);
+      mod.rememberAdmin(res.aid, wasMaster ? session.id : finalId);
       ['#cred-current', '#cred-new', '#cred-new2'].forEach((sel) => { const n = $(sel); if (n) n.value = ''; });
-      toast('관리자 비밀번호를 바꿨습니다.');
+      const credId = $('#cred-id');
+      if (credId) credId.value = finalId;
+      updateAdminMeta();
+      toast('관리자 아이디·비밀번호를 바꿨습니다.');
     } catch (e) {
       showErr('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    }
+  }
+
+  /* 로그인 전 화면의 「아이디·비밀번호 바꾸기」 — 지금 아이디·비밀번호로 확인한 뒤 함께 바꾼다. */
+  function openCredGate() {
+    hideAuthScreens();
+    $('#admin-panel').hidden = true;
+    $('#admin-cred-gate').hidden = false;
+    const curId = $('#cred-gate-curid');
+    if (curId && !curId.value) curId.value = $('#login-id').value || adminAccountId() || DEFAULT_ADMIN_ID;
+    const err = $('#cred-gate-error');
+    if (err) err.hidden = true;
+    ($('#cred-gate-curid') && $('#cred-gate-curid').value ? $('#cred-gate-curpw') : $('#cred-gate-curid')).focus();
+  }
+
+  async function submitCredGate(event) {
+    event.preventDefault();
+    const err = $('#cred-gate-error');
+    const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
+    err.hidden = true;
+    const curId = ($('#cred-gate-curid').value || '').trim();
+    const current = $('#cred-gate-curpw').value;
+    const nextId = ($('#cred-gate-newid').value || '').trim();
+    const next = $('#cred-gate-newpw').value;
+    const next2 = $('#cred-gate-newpw2').value.trim();
+    if (!curId) return showErr('지금 쓰시는 관리자 아이디를 넣어 주세요.');
+    if (!current) return showErr('지금 비밀번호를 넣어 주세요.');
+    const idProblem = adminIdProblem(nextId);
+    if (idProblem) return showErr(idProblem);
+    if (next.length < 8) return showErr('새 비밀번호는 8자 이상으로 정해 주세요.');
+    if (next !== next2) return showErr('두 번 넣은 값이 같지 않습니다.');
+    if (next === '0000' || next === '1004') return showErr('처음 받은 값은 쓸 수 없습니다. 다른 비밀번호로 정해 주세요.');
+    const mod = await adminApi();
+    if (!mod) return showErr('서버에 연결하지 못했습니다.');
+    const submit = $('#cred-gate-submit');
+    submit.disabled = true;
+    try {
+      const res = await mod.adminChange('', current, next, nextId || '', curId);
+      if (res.ok !== true) {
+        return showErr(res.error === 'wrong-password' ? '지금 쓰시는 관리자 아이디·비밀번호가 올바르지 않습니다.'
+          : res.error === 'admin-unauthorized' ? '관리자임을 확인하지 못했습니다.'
+          : (res.error || '바꾸지 못했습니다.'));
+      }
+      const newId = res.adminId || nextId || curId;
+      showLogin();
+      $('#login-id').value = newId;
+      updateLoginButton();
+      toast('관리자 아이디·비밀번호를 바꿨습니다. 새 아이디와 비밀번호로 로그인해 주세요.');
+    } catch (e) {
+      showErr('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  /* 관리자 비밀번호만 0000으로 초기화(아이디 유지) — 한 번 더 확인을 받는다. */
+  async function resetAdminPassword() {
+    const first = await confirmDialog({
+      title: '관리자 비밀번호 초기화',
+      message: '관리자 아이디는 그대로 두고, 비밀번호만 처음 값(0000)으로 되돌립니다.',
+      okLabel: '다음'
+    });
+    if (!first) return;
+    const second = await confirmDialog({
+      title: '한 번 더 확인',
+      message: '정말 초기화할까요? 지금 쓰시는 관리자 비밀번호는 더 이상 쓸 수 없고, 다음 로그인은 비밀번호 0000으로 하셔야 합니다.',
+      okLabel: '초기화'
+    });
+    if (!second) return;
+    const mod = await adminApi();
+    if (!mod) { toast('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000); return; }
+    const aid = state.adminSession && state.adminSession.aid;
+    try {
+      const res = await mod.adminResetPassword(aid);
+      if (res.ok !== true) {
+        toast(res.error === 'admin-unauthorized' ? '관리자 세션이 끊겼습니다. 다시 로그인해 주세요.' : (res.error || '초기화하지 못했습니다.'), 5000);
+        return;
+      }
+      const finalId = res.adminId || adminAccountId();
+      const wasMaster = !!(state.adminSession && state.adminSession.master);
+      const session = ctx.newSession(wasMaster ? (state.adminSession.id || 'master') : finalId);
+      session.mode = 'server';
+      session.aid = res.aid;
+      if (wasMaster) { session.master = true; session.adminAccount = finalId; }
+      await appStorage().setSession(tenant(), session);
+      state.adminSession = session;
+      mod.rememberAdmin(res.aid, wasMaster ? session.id : finalId);
+      const credId = $('#cred-id');
+      if (credId) credId.value = finalId;
+      const note = $('#reset-admin-note');
+      if (note) {
+        note.textContent = '관리자 아이디는 그대로 두고 비밀번호를 0000으로 초기화했습니다. 다음 로그인은 비밀번호 0000으로 해 주세요.';
+        note.hidden = false;
+      }
+      toast('관리자 비밀번호를 0000으로 초기화했습니다.');
+    } catch (e) {
+      toast('초기화하지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000);
     }
   }
 
@@ -2191,6 +2309,10 @@ export function setupAdmin(ctx) {
     $('#login-id').addEventListener('input', updateLoginButton);
     $('#login-pw').addEventListener('input', updateLoginButton);
     $('#login-back').addEventListener('click', closeToDirectory);
+    $('#login-forgot')?.addEventListener('click', openCredGate);
+    $('#cred-gate-back')?.addEventListener('click', () => showLogin());
+    $('#cred-gate-form')?.addEventListener('submit', submitCredGate);
+    $('#reset-admin-pw')?.addEventListener('click', resetAdminPassword);
     $('#texts-form')?.addEventListener('submit', submitTexts);
     $('#sachal-form')?.addEventListener('submit', submitSachal);
     $('#sachal-add')?.addEventListener('click', () => {

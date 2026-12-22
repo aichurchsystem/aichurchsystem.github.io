@@ -90,8 +90,16 @@ export async function adminLogin(id, password) {
   return call({ action: 'admin-login', id: String(id || ''), pw: String(password || '') });
 }
 
-export async function adminChange(aid, current, next) {
-  return call({ action: 'admin-change', aid: aid || '', current: String(current || ''), next: String(next || '') });
+export async function adminChange(aid, current, next, newId, currentId) {
+  const body = { action: 'admin-change', aid: aid || '', current: String(current || ''), next: String(next || '') };
+  if (newId != null && String(newId).trim() !== '') body.newId = String(newId).trim();
+  if (currentId != null && String(currentId).trim() !== '') body.currentId = String(currentId).trim();
+  return call(body);
+}
+
+/** 관리자 비밀번호만 초기값(0000)으로 되돌린다(아이디 유지 · 관리자/마스터 세션 필요). */
+export async function adminResetPassword(aid) {
+  return call({ action: 'admin-reset-password', aid: aid || '' });
 }
 
 export function adminProof() {
