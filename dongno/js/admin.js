@@ -19,7 +19,7 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = '1004';
+const DEFAULT_ADMIN_PW = '0000';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;

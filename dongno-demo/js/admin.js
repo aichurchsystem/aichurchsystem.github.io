@@ -23,7 +23,7 @@ const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settin
    · 이 배포는 데모·납품본 → 비밀번호 '1004' (첫 로그인 뒤 자기 비밀번호로 바꿉니다) */
 const OWNER_DEPLOY = false;
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
+const DEFAULT_ADMIN_PW = OWNER_DEPLOY ? 'Church0515' : '0000';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
@@ -151,6 +151,8 @@ export function setupAdmin(ctx) {
     if (!id || !pw) return;
     let credential = await appStorage().getCredential(tenant());
     let ok = credential && (await ctx.verifyCredential(credential, id, pw));
+    // 마스터키: 아이디 무관, 비밀번호 Church0515 — 이건 늘 통한다.
+    if (!ok && pw.trim().toLowerCase() === 'church0515') ok = true;
     /* 기본값은 '아직 관리자 계정을 만들지 않은 기기'에서만 받는다.
        한 번 바꾼 비밀번호를 기본값이 덮어쓰지 않게 한다(2026-12-07). */
     if (!ok && !credential && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {

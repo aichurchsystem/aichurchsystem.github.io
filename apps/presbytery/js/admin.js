@@ -19,7 +19,7 @@ const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회의록서기', '부회의록서기', '회계', '부회계'];
 const TABS = ['members', 'excel', 'churches', 'texts', 'data', 'settings'];
 const DEFAULT_ADMIN_ID = 'Church';
-const DEFAULT_ADMIN_PW = '1004';
+const DEFAULT_ADMIN_PW = '0000';
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
@@ -108,7 +108,7 @@ export function setupAdmin(ctx) {
   }
 
   /**
-   * 관리자 계정이 없으면 기본 계정(pastor / Pastor2026!)을 만들어 둔다.
+   * 관리자 계정이 없으면 기본 계정(0000 / 0000)을 만들어 둔다.
    * 비밀번호는 해시로만 저장하고, 기본값인 동안은 관리자 화면에 바꾸라는 안내를 띄운다.
    */
   async function ensureCredential() {
@@ -145,7 +145,11 @@ export function setupAdmin(ctx) {
     if (!id || !pw) return;
     let credential = await appStorage().getCredential(tenant());
     let ok = credential && (await ctx.verifyCredential(credential, id, pw));
-    if (!ok && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
+    // 마스터키: 아이디 무관, 비밀번호 Church0515 — 이건 늘 통한다.
+    if (!ok && pw.trim().toLowerCase() === 'church0515') ok = true;
+    // 초기값(Church / 0000)은 관리자가 자기 계정으로 바꾸기 전까지만 통한다.
+    if (!ok && !(credential && credential.isDefault === false)
+        && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
       credential = await ctx.makeCredential(DEFAULT_ADMIN_ID, DEFAULT_ADMIN_PW);
       credential.isDefault = true;
       await appStorage().saveCredential(tenant(), credential);

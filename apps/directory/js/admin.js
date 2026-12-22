@@ -16,7 +16,7 @@ import {
 } from './store.js';
 import { buildXlsx, readXlsx } from './xlsx.js';
 
-const ADMIN_HASH = '349f8cd714d24affbe4a411560d9718e6b4eab09be65bab184058af9015ad3d1';
+const ADMIN_HASH = 'dccf7f2a7fd2a950e0ca9c6bbaddc3f2e81be6364a936d38cfecbe59e0810662';
 const SESSION_KEY = 'church-directory:session';
 const SESSION_HOURS = 8;
 
