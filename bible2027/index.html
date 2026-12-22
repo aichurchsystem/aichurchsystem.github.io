@@ -43,5 +43,115 @@
 <script src="assets/config.js"></script>
 <script src="assets/quiz.js?v=20261213q2"></script>
 <script src="assets/app.js?v=20261213q2"></script>
+
+<!-- 2026-12-22 — 스토어에서 결제·무료 코드로 넘어오면(?install=1) 앱이 열리자마자 설치 창을 띄운다.
+     · 이미 홈 화면 앱으로 열었거나 전에 설치한 기기는 아무것도 하지 않는다.
+     · 브라우저 규칙상 설치 창(prompt)은 사용자가 한 번 눌러야 열린다 — 자동으로 한 번 시도하고,
+       막히면 아래 설치 줄에서 한 번 누르면 설치 창이 뜬다.
+       안내: 안드로이드 크롬 화면 위 ⋮ 메뉴 「앱 설치」 · 아이폰 사파리 공유 → 「홈 화면에 추가」 · PC 크롬 주소창 오른쪽 설치 아이콘 -->
+<script>
+(function () {
+  var want = false;
+  try { want = new URLSearchParams(location.search).get('install') === '1'; } catch (e) {}
+  if (!want) { try { want = sessionStorage.getItem('__storeInstallWant') === '1'; } catch (e) {} }
+  if (!want) return;
+  try { sessionStorage.setItem('__storeInstallWant', '1'); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  var standalone = false;
+  try { standalone = (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true); } catch (e) {}
+  if (standalone) { try { localStorage.setItem('__storeInstalled', '1'); } catch (e) {} }
+  var was = false;
+  try { was = localStorage.getItem('__storeInstalled') === '1'; } catch (e) {}
+  if (standalone || was) return;      /* 이미 설치한 기기 — 창 없이 앱 화면만 연다 */
+
+  var NAME = String(document.title || '앱').split(/[—·|]/)[0].replace(/\s+$/, '') || '앱';
+  var deferred = null, panel = null, autoTried = false, closed = false;
+
+  function guideText() {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    var pc = !/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    if (ios) return '아이폰 사파리는 아래 <b>공유</b> → <b>홈 화면에 추가</b>를 누르면 설치됩니다.';
+    if (pc) return 'PC 크롬은 주소창 오른쪽의 <b>설치</b> 아이콘을 누르면 설치됩니다.';
+    return '안드로이드 크롬은 화면 위 <b>⋮ 메뉴 → 앱 설치</b>를 누르면 설치됩니다.';
+  }
+
+  function clearWant() { try { sessionStorage.removeItem('__storeInstallWant'); } catch (e) {} }
+
+  function done() {
+    closed = true;
+    clearWant();
+    try { localStorage.setItem('__storeInstalled', '1'); } catch (e) {}
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+  }
+
+  function showPanel(canPrompt) {
+    if (closed) return;
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = document.createElement('div');
+    panel.id = 'storeInstall';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', '홈 화면에 설치');
+    panel.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#14110C;color:#F3EEE2;border-top:1px solid rgba(201,169,109,.6);box-shadow:0 -18px 40px -20px #000;font-family:system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;text-align:left';
+    panel.innerHTML =
+      '<div style="max-width:520px;margin:0 auto">' +
+        '<p style="margin:0;font-size:14px;font-weight:800;color:#FBF4E2">「' + NAME + '」를 홈 화면에 설치합니다</p>' +
+        '<p id="storeInstallGuide" style="margin:6px 0 0;font-size:12.5px;line-height:1.6;color:rgba(243,238,226,.82)">' + guideText() + '</p>' +
+        '<div style="display:flex;gap:8px;margin-top:10px">' +
+          (canPrompt ? '<button type="button" id="storeInstallBtn" style="flex:1;min-height:44px;border:0;border-radius:10px;background:linear-gradient(172deg,#F1DDB0,#CDA96C);color:#1A1408;font-size:14px;font-weight:800;cursor:pointer">앱 설치</button>' : '') +
+          '<button type="button" id="storeInstallNo" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(243,238,226,.3);background:transparent;color:rgba(243,238,226,.8);font-size:13px;cursor:pointer">나중에</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(panel);
+    var yes = document.getElementById('storeInstallBtn');
+    if (yes) yes.addEventListener('click', tryPrompt);
+    var no = document.getElementById('storeInstallNo');
+    if (no) no.addEventListener('click', function () {
+      closed = true;
+      clearWant();
+      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+      panel = null;
+    });
+  }
+
+  function afterChoice(r) {
+    deferred = null;
+    if (r && r.outcome === 'accepted') done();
+    else showPanel(false);      /* 설치 창을 닫았으면 손으로 설치하는 길만 남긴다 */
+  }
+
+  function tryPrompt() {
+    if (!deferred) { showPanel(false); return; }
+    var ev = deferred;
+    var p = null;
+    try { p = ev.prompt(); } catch (e) { showPanel(false); return; }
+    var pr = (p && p.then) ? p : (ev.userChoice && ev.userChoice.then ? ev.userChoice : null);
+    if (pr) pr.then(afterChoice, function () { showPanel(false); });
+    else showPanel(false);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (!autoTried) {
+      autoTried = true;
+      try {
+        var p = e.prompt();                        /* 사용자 손짓 없이 한 번 시도한다 */
+        var pr = (p && p.then) ? p : (e.userChoice && e.userChoice.then ? e.userChoice : null);
+        if (pr) pr.then(afterChoice, function () { showPanel(true); });
+        else showPanel(true);
+      } catch (err) { showPanel(true); }         /* 막히면(제스처 필요) 설치 줄을 띄운다 */
+      return;
+    }
+    showPanel(true);
+  });
+  window.addEventListener('appinstalled', done);
+
+  /* beforeinstallprompt가 오지 않는 브라우저(아이폰 사파리 등) — 안내 줄만 띄운다 */
+  setTimeout(function () { if (!deferred && !closed && !panel) showPanel(false); }, 2200);
+})();
+</script>
+
 </body>
 </html>
