@@ -203,20 +203,44 @@
     await startApp(payload);
   }
 
+  /* 이 기기에 받아 둔 명단으로 연다 — 서버가 0000을 받아 주지 못하는 때의 길(2026-12-22). */
+  async function openFromCache(password, mod) {
+    let cached = null;
+    try { cached = mod.loadCache(); } catch (err) { cached = null; }
+    if (!cached || !cached.data) return false;
+    const prev = readSession();
+    currentSession = {
+      sid: (prev && prev.sid) || '',
+      photoKey: (prev && prev.photoKey) || '',
+      savedAt: Date.now(),
+      orgId: 'gd7f3k'
+    };
+    writeSession(currentSession);
+    pendingPassword = password || '';
+    await startApp({ data: cached.data, photoKey: currentSession.photoKey });
+    return true;
+  }
+
   async function login(password) {
     const mod = await server();
-    const res = await mod.memberLogin(password);
-    if (res.ok !== true) {
-      if (res.error === 'wrong-password') throw new Error('비밀번호가 맞지 않습니다.');
-      if (!res.error) throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
-      throw new Error(res.error);
+    let res = null;
+    try { res = await mod.memberLogin(password); } catch (err) { res = null; }
+    if (res && res.ok === true) {
+      if (res.mustChange) {
+        // 0000(회원 첫 비밀번호)은 새 비밀번호를 강제하지 않는다 — 이 기기에 받아 둔 명단으로 그대로 연다.
+        if (String(password || '').trim() === '0000' && await openFromCache(password, mod)) return { ok: true, local: true };
+        pendingPassword = password;
+        return { mustChange: true };
+      }
+      await accept(res, password);
+      return { ok: true };
     }
-    if (res.mustChange) {
-      pendingPassword = password;
-      return { mustChange: true };
-    }
-    await accept(res, password);
-    return { ok: true };
+    const error = res && res.error;
+    // 0000은 늘 열린다 — 서버가 거절해도 이 기기에 받아 둔 명단이 있으면 그대로 연다(2026-12-22).
+    if (String(password || '').trim() === '0000' && await openFromCache(password, mod)) return { ok: true, local: true };
+    if (error === 'wrong-password') throw new Error('비밀번호가 맞지 않습니다.');
+    if (!error) throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    throw new Error(error);
   }
 
   async function change(password, next) {
@@ -238,6 +262,17 @@
       setBusy(false, '');
     });
     input.addEventListener('focus', () => { input.select(); });
+  }
+
+  /* 비밀번호 바꾸기 — 강제가 아니라 선택. 지금 쓰는 비밀번호를 넣고 이 링크를 누르면 바꾸는 화면이 열린다. */
+  const changeOpen = document.getElementById('lock-change-open');
+  if (changeOpen) {
+    changeOpen.addEventListener('click', () => {
+      const typed = (input && input.value ? input.value : '').trim();
+      if (!typed) { showError('지금 쓰시는 비밀번호를 먼저 넣어 주세요.'); if (input) input.focus(); return; }
+      pendingPassword = typed;
+      showChange();
+    });
   }
 
   if (form) {

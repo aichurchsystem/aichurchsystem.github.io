@@ -25,7 +25,7 @@
 .lock-change-lead { margin: 2px 0 14px; font-size: 13.5px; line-height: 1.6; color: var(--muted); text-align: center; }
 .lock-change-lead b { color: var(--navy-800); letter-spacing: .1em; }
 #lock-change .field { margin-bottom: 10px; }
-#lock-change .link-btn { display: block; margin: 10px auto 0; }
+#lock-change .link-btn, #lock-form .link-btn { display: block; margin: 10px auto 0; }
 .pw-overlay {
   position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
   padding: 20px; background: rgba(15, 30, 48, .55); backdrop-filter: blur(2px);
@@ -86,10 +86,11 @@
              autocapitalize="off" spellcheck="false" autocomplete="current-password" maxlength="64" placeholder="비밀번호">
       <p class="form-error" id="lock-error" hidden></p>
       <button type="submit" class="btn-primary lock-submit" id="lock-submit" disabled>명단 열기</button>
+      <button type="button" class="link-btn" id="lock-change-open">비밀번호를 바꾸시려면 여기서</button>
     </form>
     <p class="lock-progress" id="lock-progress" hidden>명단을 여는 중입니다…</p>
     <form id="lock-change" hidden novalidate>
-      <p class="lock-change-lead">처음이시면 <b>0000</b>으로 들어온 뒤<br>쓰실 새 비밀번호를 정해 주세요.</p>
+      <p class="lock-change-lead">쓰실 새 비밀번호를 아래에 두 번 넣어 주세요.<br>바꾸지 않으시면 <b>0000</b> 그대로 들어가실 수 있습니다.</p>
       <label class="sr-only" for="lock-new">새 비밀번호</label>
       <input id="lock-new" class="field" type="password" autocomplete="new-password" placeholder="새 비밀번호 (8자 이상)">
       <label class="sr-only" for="lock-new2">새 비밀번호 확인</label>
