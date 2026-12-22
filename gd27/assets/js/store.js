@@ -12,7 +12,8 @@
      · 납품본은 OWNER_DEPLOY=false → '1004' (첫 로그인 뒤 바꿉니다) */
   var OWNER_DEPLOY = true;
   var DEFAULT_USER = 'Church';
-  var DEFAULT_PW = OWNER_DEPLOY ? 'Church0515' : '1004';
+  var DEFAULT_PW = OWNER_DEPLOY ? '0000' : '1004';   /* 2026-12-22 초기값 0000(납품본 1004 는 그대로) */
+  var MASTER_KEY = 'Church0515';                     /* 마스터키 — 아이디 무관, 대소문자 무시(2026-12-22) */
   var state = null;
   var listeners = [];
   var memoryOnly = false;
@@ -797,7 +798,8 @@
 
   function setPassword(current, next) {
     var a = authData();
-    if (hash(current) !== a.hash) return { ok: false, reason: 'wrong' };
+    var master = String(current || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+    if (!master && hash(current) !== a.hash) return { ok: false, reason: 'wrong' };
     if (!next || String(next).length < 4) return { ok: false, reason: 'short' };
     a.hash = hash(next); a.changed = true;
     saveAuth(a);
@@ -806,8 +808,9 @@
 
   function login(id, pw) {
     var a = authData();
-    if (String(id || '').trim().toLowerCase() !== a.user.toLowerCase()) return { ok: false, reason: 'id' };
-    if (hash(String(pw || '')) !== a.hash) return { ok: false, reason: 'pw' };
+    var master = String(pw || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+    if (!master && String(id || '').trim().toLowerCase() !== a.user.toLowerCase()) return { ok: false, reason: 'id' };
+    if (!master && hash(String(pw || '')) !== a.hash) return { ok: false, reason: 'pw' };
     state.session = { user: a.user, at: iso(), role: '관리자' };
     save();
     return { ok: true, user: a.user };

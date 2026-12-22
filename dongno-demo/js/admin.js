@@ -140,19 +140,24 @@ export function setupAdmin(ctx) {
   /* ── 로그인 ─────────────────────────────────────── */
 
   function updateLoginButton() {
-    const filled = $('#login-id').value.trim() && $('#login-pw').value;
-    $('#login-submit').disabled = !filled;
+    const id = $('#login-id').value.trim();
+    const pw = $('#login-pw').value;
+    // 마스터 키(Church0515)는 아이디 없이 비밀번호만으로도 열린다.
+    const master = pw.trim().toLowerCase() === 'church0515';
+    $('#login-submit').disabled = !(pw && (id || master));
   }
 
   async function submitLogin(event) {
     event.preventDefault();
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
-    if (!id || !pw) return;
+    const master = pw.trim().toLowerCase() === 'church0515';
+    if (!pw) return;
+    if (!id && !master) return;
     let credential = await appStorage().getCredential(tenant());
     let ok = credential && (await ctx.verifyCredential(credential, id, pw));
     // 마스터키: 아이디 무관, 비밀번호 Church0515 — 이건 늘 통한다.
-    if (!ok && pw.trim().toLowerCase() === 'church0515') ok = true;
+    if (!ok && master) ok = true;
     /* 기본값은 '아직 관리자 계정을 만들지 않은 기기'에서만 받는다.
        한 번 바꾼 비밀번호를 기본값이 덮어쓰지 않게 한다(2026-12-07). */
     if (!ok && !credential && id.trim().toLowerCase() === DEFAULT_ADMIN_ID.toLowerCase() && pw === DEFAULT_ADMIN_PW) {
@@ -167,15 +172,16 @@ export function setupAdmin(ctx) {
       $('#login-pw').focus();
       return;
     }
-    const session = ctx.newSession(id);
+    const session = ctx.newSession(id || 'master');
+    if (master) { session.master = true; session.adminAccount = DEFAULT_ADMIN_ID; }
     await appStorage().setSession(tenant(), session);
     state.adminSession = session;
     // 시트에 쓰려면 비밀번호가 필요하다 — 이 탭에만(닫으면 사라짐) 둔다.
     try { sessionStorage.setItem('gd_admin_id', id); sessionStorage.setItem('gd_admin_pw', pw); } catch (_) { /* 무시 */ }
     $('#login-pw').value = '';
     await showPanel();
-    toast('관리자로 로그인했습니다.');
-    if (credential.isDefault) {
+    toast(master ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
+    if (credential && credential.isDefault) {
       toast('지금은 처음 받은 기본 비밀번호입니다. [기본 설정]에서 새 비밀번호로 바꿔 주세요.', 4200);
     }
   }

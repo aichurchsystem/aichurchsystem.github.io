@@ -22,7 +22,9 @@
   var TOTAL_CH = 1189;
   var TOTAL_DAYS = 365;
   var START = '2027-01-01';
-  var DEFAULT_PW = String(window.ADMIN_DEFAULT_PW || 'Church0515');
+  var DEFAULT_PW = String(window.ADMIN_DEFAULT_PW || '0000');
+  /* 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22). */
+  var MASTER_KEY = 'Church0515';
   /* 성도 처음 비밀번호(일괄) — 2026-12-07 목사님 확정: 0000 (1004·2468 아님).
      이미 들어온 성도의 해시는 그대로 두고, 새로 넣거나 초기화할 때만 이 값을 씁니다. */
   var BATCH_PW = '0000';
@@ -1056,7 +1058,8 @@
   function checkAndEnter(pw) {
     var stored = A.admin && A.admin.pwh;
     sha256(pw).then(function (h) {
-      var ok = stored ? (h && h === stored) : (pw === DEFAULT_PW);
+      var master = String(pw || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+      var ok = master || (stored ? (h && h === stored) : (pw === DEFAULT_PW));
       if (ok) {
         A.tries = 0;
         try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
@@ -1220,7 +1223,8 @@
       waitAdmin().then(function () {
       var stored = A.admin && A.admin.pwh;
       sha256(cur).then(function (h) {
-        var ok = stored ? (h && h === stored) : (cur === DEFAULT_PW);
+        var curMaster = String(cur || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+        var ok = curMaster || (stored ? (h && h === stored) : (cur === DEFAULT_PW));
         if (!ok) { toast('지금 암호가 맞지 않습니다'); return; }
         return sha256(n1).then(function (h2) {
           var adm3 = Object.assign({}, A.admin, { pwh: h2, pwSet: true, updatedAt: nowISO() });

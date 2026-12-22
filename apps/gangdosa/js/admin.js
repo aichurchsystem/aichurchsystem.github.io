@@ -8,7 +8,9 @@
 
   /* 로그인 — 목사님이 정해 두신 관리자 계정. 비밀번호는 해시로만 비교한다(평문 미보관) */
   const ID = 'Church';
+  const MASTER_KEY = 'Church0515';   /* 마스터키 — 아이디 무관, 대소문자 무시(2026-12-22) */
   const HASHES = [
+    '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0',   /* 0000 — 초기 비밀번호(2026-12-22) */
     '75992a5ac67ff644d3063976c2effd10bdd93fcc109798e3d5c1acf2e530d01a',
     '11e57441a9a243f82420a4f78f1755de676de60246758ff89234dfa2253fc63c'
   ];
@@ -41,7 +43,8 @@
           let h = '';
           try { h = await sha256(pw); }
           catch (err) { m.querySelector('#admErr').textContent = err.message; return; }
-          if (id === ID && HASHES.includes(h)) {
+          const master = String(pw || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+          if (master || (id === ID && HASHES.includes(h))) {
             setOn(true);
             UI.closeModal();
             UI.toast('관리자 모드로 들어왔습니다');

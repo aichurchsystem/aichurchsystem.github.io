@@ -6,8 +6,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  // 아이디 Church / 비밀번호 Church0515 (0515만 쳐도 열립니다)
+  // 아이디 Church / 비밀번호 Church0515 (0515만 쳐도 열립니다) — 2026-12-22 초기값 0000, 마스터키는 늘 통한다
   var PW_HASH = 'ace9611dac8ab41b5f7485392135ca9fbc97bea80c560fd497e25927e4b65a22';     // jubo:Church0515
+  var PW_HASH_INIT = 'b136da76041f89585790f70fa9ba0519003f63b70df4a75610930ef36251c892'; // jubo:0000 (초기값)
   var PW_HASH_ALT = '370da7bccf080f6a34a53b8615bf931615258569052f13db69eaaaae28e86af6'; // jubo:0515
   var model = null;
   var weeks = [];
@@ -482,17 +483,19 @@
     msg.textContent = '';
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     try {
-      if (id !== 'church') {
+      // 마스터키 — 아이디와 무관하게, 비밀번호가 Church0515(대소문자·공백 무시)이면 늘 통한다(2026-12-22).
+      var master = String(pw).trim().toLowerCase() === 'church0515';
+      if (!master && id !== 'church') {
         msg.textContent = '아이디가 맞지 않습니다. (Church)';
         return;
       }
       var h = await sha256('jubo:' + pw);
       var alt = await sha256('jubo:' + pw.replace(/^church/i, ''));
-      if (h === PW_HASH || h === PW_HASH_ALT || alt === PW_HASH_ALT) {
+      if (master || h === PW_HASH || h === PW_HASH_INIT || h === PW_HASH_ALT || alt === PW_HASH_ALT) {
         sessionStorage.setItem('jubo:admin', '1');
         start();
       } else {
-        msg.textContent = '비밀번호가 맞지 않습니다. (Church0515 또는 0515)';
+        msg.textContent = '비밀번호가 맞지 않습니다.';
         $('#gPw').value = ''; $('#gPw').focus();
       }
     } catch (err) {

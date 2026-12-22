@@ -802,7 +802,7 @@ function bindAdminGate() {
     document.body.classList.remove('sheet-open');
     renderCover();
     showView('cover');
-    toast('초기화되었습니다 · 입장 번호 천사, 관리자 0000 / 0000');
+    toast('초기화되었습니다 · 입장 번호 천사, 관리자 Church / 0000');
   };
 
   $('#open-admin').addEventListener('click', () => openAdmin('member'));

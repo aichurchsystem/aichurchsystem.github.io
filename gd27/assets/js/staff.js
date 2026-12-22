@@ -24,7 +24,9 @@
     e.preventDefault();
     var id = document.getElementById('uid').value.trim();
     var pw = document.getElementById('upw').value;
-    if (!id || !pw) {
+    // 마스터키(Church0515)는 아이디 없이 비밀번호만으로도 들어간다(2026-12-22).
+    var master = String(pw || '').trim().toLowerCase() === 'church0515';
+    if (!pw || (!id && !master)) {
       err.className = 'err on';
       err.textContent = '아이디와 비밀번호를 모두 입력해 주세요.';
       return;

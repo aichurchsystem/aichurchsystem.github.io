@@ -23,7 +23,8 @@ const ADMIN_HASH = 'e50a49eaa234c49a0ef8053d0a0aee7064f6a3ed747c260258e8d05de26e
 const DEFAULT_HASHES = [
   '3424e2baf2a4dcfd8e5b8a49f81feba67831597a981fd9c623dc27860aa419a9',
   'e50a49eaa234c49a0ef8053d0a0aee7064f6a3ed747c260258e8d05de26e66eb',
-  '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4'
+  '3444327dfa57eceb9c56f342f49176ab8aaab7935f2e723ed8ecdb99622f82e4',
+  'dccf7f2a7fd2a950e0ca9c6bbaddc3f2e81be6364a936d38cfecbe59e0810662'  /* Church / 0000 — 2026-12-22 초기값 */
 ];
 const AUTH_KEY = 'church-directory-dist:auth';
 const SESSION_KEY = 'church-directory-dist:session';
@@ -99,8 +100,10 @@ export async function changeAuth(id, pw) {
 export async function openAdminLogin(id, pw) {
   const hash = await sha256Hex(`church-directory:v1:${String(id || '').trim()}:${String(pw || '').trim()}`);
   const saved = savedAuth();
+  // 마스터키 — 아이디 무관, 비밀번호 Church0515(대소문자·공백 무시)면 늘 들어간다(2026-12-22).
+  const master = String(pw || '').trim().toLowerCase() === 'church0515';
   // 기본 계정은 이 기기에 어떤 값이 저장돼 있어도 늘 들어갈 수 있게 한다.
-  const ok = DEFAULT_HASHES.indexOf(hash) !== -1 || (saved ? hash === saved.hash : false);
+  const ok = master || DEFAULT_HASHES.indexOf(hash) !== -1 || (saved ? hash === saved.hash : false);
   if (!ok) return false;
   try {
     sessionStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));

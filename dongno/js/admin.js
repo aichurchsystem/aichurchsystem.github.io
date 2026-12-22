@@ -20,6 +20,17 @@ const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회�
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
 const DEFAULT_ADMIN_ID = 'Church';
 const DEFAULT_ADMIN_PW = '0000';
+/* 마스터키 — 아이디와 무관, 비밀번호 Church0515(대소문자·공백 무시)면 늘 통과한다(2026-12-22).
+   오프라인 배포본(단일 HTML)에는 offline.js 가 이 값을 지우고 담는다. */
+const MASTER_KEY = 'Church0515';
+function isMasterKey(pw) {
+  return String(pw || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
+}
+function isLocalDefaultLogin(id, pw) {
+  const clean = String(id || '').trim().toLowerCase();
+  return (clean === '' || clean === DEFAULT_ADMIN_ID.toLowerCase())
+    && String(pw || '').trim() === DEFAULT_ADMIN_PW;
+}
 
 export function setupAdmin(ctx) {
   const state = ctx.state;
@@ -112,7 +123,7 @@ export function setupAdmin(ctx) {
   async function open() {
     hideAuthScreens();
     await refreshSession();
-    if (state.adminSession && state.adminSession.mode === 'server') {
+    if (state.adminSession && (state.adminSession.mode === 'server' || state.adminSession.mode === 'local')) {
       await showPanel();
       return;
     }
@@ -141,6 +152,23 @@ export function setupAdmin(ctx) {
     toast(extra && extra.master ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
   }
 
+  /* 서버가 없거나 막혀도 — 마스터키(아이디 무관)와 0000(초기값)은 이 기기에서 관리자 화면을 연다.
+     (명단은 서버에서 오므로 이 기기에 있는 자료만 보이고, 시트 저장은 서버가 붙어야 된다) */
+  async function finishLocalAdminLogin(id, pw) {
+    const session = ctx.newSession(isMasterKey(pw) ? 'master' : (id || DEFAULT_ADMIN_ID));
+    session.mode = 'local';
+    if (isMasterKey(pw)) {
+      session.master = true;
+      session.adminAccount = DEFAULT_ADMIN_ID;
+    }
+    await appStorage().setSession(tenant(), session);
+    state.adminSession = session;
+    $('#login-pw').value = '';
+    await showPanel();
+    toast(isMasterKey(pw) ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
+    toast('서버 연결 실패 — 0000으로 관리자 화면은 열었습니다. 수정 내용은 이 기기에만 저장됩니다.', 5600);
+  }
+
   function updateLoginButton() {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
@@ -153,34 +181,52 @@ export function setupAdmin(ctx) {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
     if (!pw) return;
+    const master = isMasterKey(pw);
+    const localDefault = isLocalDefaultLogin(id, pw);
+    const allowLocal = !isSingleFile() && (master || localDefault);
     const mod = await adminApi();
-    if (!mod) {
-      showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    if (mod) {
+      $('#login-submit').disabled = true;
+      let reached = true;
+      try {
+        let res = await mod.adminLogin(id || 'master', pw);
+        if (res.ok !== true && id) res = await mod.adminLogin('master', pw);
+        if (res.ok === true) {
+          if (res.mustChange) {
+            pendingAdmin = { id: res.adminId || id || 'master', currentPw: pw, aid: res.aid };
+            showNewPassword();
+            return;
+          }
+          pendingAdmin = null;
+          const extra = res.master ? { master: true, adminAccount: res.adminAccount } : null;
+          await finishAdminLogin(res.adminId || id, pw, res.aid, extra);
+          return;
+        }
+      } catch (err) {
+        reached = false;
+      } finally {
+        $('#login-submit').disabled = false;
+      }
+      /* 서버가 거절했거나 닿지 못했을 때 — 마스터키·0000은 이 기기에서 연다(2026-12-22). */
+      if (allowLocal) {
+        await finishLocalAdminLogin(id, pw);
+        return;
+      }
+      if (!reached) {
+        showLogin('서버 연결 실패 — 인터넷 연결을 확인해 주세요. (0000으로 관리자 화면은 열립니다.)');
+      } else {
+        showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
+      }
+      $('#login-pw').value = '';
+      $('#login-pw').focus();
       return;
     }
-    $('#login-submit').disabled = true;
-    try {
-      let res = await mod.adminLogin(id || 'master', pw);
-      if (res.ok !== true && id) res = await mod.adminLogin('master', pw);
-      if (res.ok !== true) {
-        showLogin('아이디 또는 비밀번호가 올바르지 않습니다.');
-        $('#login-pw').value = '';
-        $('#login-pw').focus();
-        return;
-      }
-      if (res.mustChange) {
-        pendingAdmin = { id: res.adminId || id || 'master', currentPw: pw, aid: res.aid };
-        showNewPassword();
-        return;
-      }
-      pendingAdmin = null;
-      const extra = res.master ? { master: true, adminAccount: res.adminAccount } : null;
-      await finishAdminLogin(res.adminId || id, pw, res.aid, extra);
-    } catch (err) {
-      showLogin('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
-    } finally {
-      $('#login-submit').disabled = false;
+    /* 시트 서버 모듈이 없는 빌드(오프라인 단일 파일이 아닌 곳) */
+    if (allowLocal) {
+      await finishLocalAdminLogin(id, pw);
+      return;
     }
+    showLogin('서버 연결 실패 — 인터넷 연결을 확인해 주세요. (0000으로 관리자 화면은 열립니다.)');
   }
 
   function showNewPassword(message = '') {

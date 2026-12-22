@@ -16,6 +16,7 @@
   var ADMIN_HASH = String(window.REEDS_ADMIN_HASH || '').trim().toLowerCase();
 
   var LS_ADMIN = 'reeds_admin_hash_v1';   // 「비밀번호 바꾸기」로 저장한 해시(상수를 덮어씀)
+  var MASTER_KEY = 'Church0515';           // 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22)
   var LS_STORY = 'reeds_local_stories_v1';
   var LS_BODY = 'reeds_local_bodies_v1';
   var LS_PHONE = 'reeds_local_phones_v1';
@@ -161,6 +162,23 @@
     if (busy) return;
     var v = trimText(el.admPw.value);
     if (!v) { setLine(el.gateErr, '비밀번호를 넣어 주세요.'); el.admPw.focus(); return; }
+
+    // 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22).
+    if (String(v).trim().toLowerCase() === MASTER_KEY.toLowerCase()) {
+      el.admPw.value = '';
+      resetEye(el.admPwEye, el.admPw);
+      unlock();
+      return;
+    }
+    var savedHash = '';
+    try { savedHash = normHash(localStorage.getItem(LS_ADMIN)); } catch (e) { savedHash = ''; }
+    // 초기값 0000 — 아직 비밀번호를 바꾸지 않은 기기에서만 통한다(2026-12-22).
+    if (savedHash.length !== 64 && String(v).trim() === '0000') {
+      el.admPw.value = '';
+      resetEye(el.admPwEye, el.admPw);
+      unlock();
+      return;
+    }
 
     busy = true;
     el.gateBtn.disabled = true;

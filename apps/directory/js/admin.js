@@ -54,8 +54,10 @@ export function isLoggedIn() {
 }
 
 export async function openAdminLogin(id, pw) {
+  // 마스터키 — 아이디 무관, 비밀번호 Church0515(대소문자·공백 무시)면 늘 들어간다(2026-12-22).
+  const master = String(pw || '').trim().toLowerCase() === 'church0515';
   const hash = await sha256Hex(`church-directory:v1:${String(id || '').trim()}:${String(pw || '').trim()}`);
-  if (hash !== ADMIN_HASH) return false;
+  if (!master && hash !== ADMIN_HASH) return false;
   try {
     sessionStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));
   } catch (error) { /* 저장 못 해도 이번에는 들어간다 */ }

@@ -337,7 +337,8 @@ function logoRealSize(pct) {
        암호는 localStorage 에 해시로만 둔다(화면 잠금용).
    ========================================================= */
 const LOCK_KEY = 'mosaic.lock.v1';
-const DEFAULT_PW = '1004';
+const DEFAULT_PW = '0000';   /* 2026-12-22 초기값 0000 */
+const MASTER_KEY = 'Church0515';   /* 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22) */
 
 function pwHash(pw) {
   const s = String(pw == null ? '' : pw);
@@ -381,7 +382,7 @@ function initLockGate() {
     e.preventDefault();
     const v = input.value.trim();
     if (!v) { fail('암호를 입력해 주세요'); return; }
-    if (pwHash(v) === state.lockHash) unlockGate();
+    if (String(v).trim().toLowerCase() === MASTER_KEY.toLowerCase() || pwHash(v) === state.lockHash) unlockGate();
     else fail('암호가 맞지 않습니다 · 다시 입력해 주세요');
   });
   input.addEventListener('input', () => { if (err.textContent) err.textContent = ''; });
@@ -410,7 +411,7 @@ function savePassword() {
   const np2 = el.pwNew2.value.trim();
   const say = (t, kind) => { el.pwMsg.textContent = t; el.pwMsg.className = 'pwmsg ' + (kind || ''); };
   if (!cur) { say('현재 암호를 입력해 주세요', 'err'); el.pwCur.focus(); return false; }
-  if (pwHash(cur) !== state.lockHash) { say('현재 암호가 맞지 않습니다', 'err'); el.pwCur.select(); return false; }
+  if (String(cur).trim().toLowerCase() !== MASTER_KEY.toLowerCase() && pwHash(cur) !== state.lockHash) { say('현재 암호가 맞지 않습니다', 'err'); el.pwCur.select(); return false; }
   if (!np) { say('새 암호를 입력해 주세요 (1자 이상)', 'err'); el.pwNew.focus(); return false; }
   if (np !== np2) { say('새 암호 확인이 일치하지 않습니다', 'err'); el.pwNew2.focus(); return false; }
   saveLock(np);

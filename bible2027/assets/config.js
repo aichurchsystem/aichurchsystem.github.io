@@ -17,4 +17,4 @@ window.FIREBASE_CONFIG = {
    2026-12-07 박재용 목사님 확정 — 암호는 이 한 줄에서만 바꿉니다.
    · 목사님 본인용 배포(글로벌비전교회 · aichurchsystem.github.io/bible2027): 'Church0515'
    · 판매·납품본: '1004'  (구매 교회가 첫 로그인 뒤 자기 암호로 바꿉니다) */
-window.ADMIN_DEFAULT_PW = 'Church0515';
+window.ADMIN_DEFAULT_PW = '0000';   /* 2026-12-22 목사님 지시: 초기 비밀번호는 0000. 마스터키 Church0515 는 늘 통한다 */
