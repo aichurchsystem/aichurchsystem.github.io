@@ -1,17 +1,17 @@
 /* 「대나무 숲」 서비스 워커
    - 앱(홈 화면)으로 설치해도 첫 화면이 뜨도록 껍데기 파일을 미리 저장합니다.
    - 새 판이 늦게 보이지 않게 **화면·스타일·스크립트는 인터넷 것을 먼저** 받습니다.
-   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-19 v12 (죽순이 3D 14차)
+   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-23 v13 (사연 저장 서버 연결)
 */
-const VERSION = 'reeds-v12-20261219';
+const VERSION = 'reeds-v13-20261223';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/reeds.css?v=20261219a',
-  './assets/config.js?v=20261219a',
+  './assets/config.js?v=20261223a',
   './assets/sha256.js?v=20261219a',
-  './assets/reeds.js?v=20261219a',
+  './assets/reeds.js?v=20261223a',
   './assets/pwa.js?v=20261219a',
   './assets/soonsun-3d.js?v=20261219a',
   './assets/favicon.svg',

@@ -2,19 +2,22 @@
    「대나무 숲」 설정 — 여기 한 곳만 고치면 됩니다.
 
    1) appsScriptUrl
-      · 비워 두면(지금 기본값): 이 브라우저(localStorage)에만 임시 저장 — 테스트·검수용.
-      · 구글 시트로 받으려면 apps-script/Code.gs 를 배포하고 나온 웹 앱 주소(.../exec)를 넣으세요.
-        (배포 방법은 apps-script/README.md)
+      · 지금 값(2026-12-23): 「대나무 숲」 사연 저장 서버 — Netlify Function + Blobs
+          https://reeds-api.netlify.app/api
+        (서버 소스·배포: work/reeds-api-20261223/ · 에스더 관리)
+      · 비워 두면: 이 브라우저(localStorage)에만 임시 저장 — 테스트·검수용.
    2) showSamples
-      · true  : 실제 상담 제목을 받기 전까지 예시 사연을 목록 아래에 보여 줍니다.
-      · false : 예시를 감춥니다. 실제 목록(2026년 상담 제목)을 넣거나 시트와 연결되면 false 로.
+      · true  : 예시 사연(58건)을 실제 사연 아래에 보여 줍니다.
+      · false : 예시를 감춥니다. 실제 사연이 쌓이면 false 로 바꿔 주세요.
+                (지금은 2026-12-23 서버 연결 직후 실제 사연이 0건이라 true 로 둡니다.)
    4) links — 하단 연결 버튼 3개 주소
 
    ※ 전체 사연 열람·사연별 비밀번호 재설정은 관리자 페이지(admin/)에서만 합니다.
       관리자 비밀번호 해시는 admin/admin-key.js 한 곳에만 두었습니다 — 이 파일에는 두지 않습니다.
+      서버의 전체 조회 열쇠는 관리자 페이지에서 넣은 비밀번호로 그 자리에서 만들어 씁니다(파일에 두지 않음).
    ========================================================================= */
 window.REEDS_CONFIG = {
-  appsScriptUrl: '',          // 예: 'https://script.google.com/macros/s/AKfy.../exec'
+  appsScriptUrl: 'https://reeds-api.netlify.app/api',
   showSamples: true,
   links: {
     // 릴스 — GV청소년선교회 인스타그램(@gv_youthmission) 릴스 탭

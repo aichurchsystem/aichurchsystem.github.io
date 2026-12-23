@@ -3,7 +3,7 @@
    · 목록에 보이는 것은 제목·닉네임·성별·학교급뿐. 본문(body)은 목록에 절대 올리지 않는다.
    · 저장처는 config.js 의 appsScriptUrl 하나로 갈린다.
        - 비어 있음  : localStorage (임시·검수용)
-       - 주소 있음  : Google Apps Script → Google 시트
+       - 주소 있음(2026-12-23부터 https://reeds-api.netlify.app/api — Netlify Function + Blobs)
          GET  (JSONP)  action=list  → 공개 항목만(본문 없음)
          GET  (JSONP)  action=mine&key=<해시> → 그 해시로 쓴 사연만 본문까지
          POST (no-cors, text/plain) action=add → 사연 저장
@@ -39,7 +39,8 @@
     sending: false,
     highlight: null,
     viewing: false,     // 사연 열람 화면이 열려 있는가
-    viewHash: ''        // 연람 화면을 연 비밀번호의 해시 — 이 해시로 쓴 사연만 보인다
+    viewHash: '',       // 연람 화면을 연 비밀번호의 해시 — 이 해시로 쓴 사연만 보인다
+    viewRemote: []      // 서버(action=mine)가 돌려준 내 사연 — 열람 화면에서만 쓴다
   };
 
   /* 열람용 — 비밀번호를 통과한 뒤에만 채워진다(id → 본문). 닫으면 비운다. */
@@ -566,8 +567,9 @@
     return null;
   }
 
-  /* 시트에서 내 사연만 받기 — 이 비밀번호 해시로 쓴 사연만 돌려달라고 한다.
-     서버는 모르는 해시면 본문을 주지 않는다(README 「시트로 옮길 때」). */
+  /* 서버에서 내 사연만 받기 — 이 비밀번호 해시로 쓴 사연만 돌려달라고 한다.
+     서버는 모르는 해시면 본문을 주지 않는다(README 「시트로 옮길 때」).
+     목록(action=list)에는 pwHash 가 없으므로, 원격 모드에서는 서버가 걸러 준 사연을 그대로 쓴다. */
   function fetchBodies(hash) {
     var base = String(CFG.appsScriptUrl);
     var url = base + (base.indexOf('?') >= 0 ? '&' : '?') +
@@ -578,6 +580,7 @@
       if (!Array.isArray(res.stories)) throw new Error('bad');
       var map = {};
       var pmap = {};
+      var rows = [];
       res.stories.forEach(function (r) {
         if (!r) return;
         var txt = r.body == null ? '' : String(r.body);
@@ -586,8 +589,11 @@
         if (r.id) { map[String(r.id)] = txt; if (ph) pmap[String(r.id)] = ph; }
         if (!(nk in map)) map[nk] = txt;
         if (ph && !(nk in pmap)) pmap[nk] = ph;
+        var ns = normalizeStory(r);
+        if (ns) { ns.phone = clean(ph, 24); rows.push(ns); }
       });
-      return { bodies: map, phones: pmap };
+      rows.sort(function (a, b) { return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0); });
+      return { bodies: map, phones: pmap, stories: rows };
     });
   }
 
@@ -687,6 +693,7 @@
     if (!state.viewing) return;
     state.viewing = false;
     state.viewHash = '';         // 닫으면 다시 비밀번호를 받아야 한다
+    state.viewRemote = [];
     bodies = {};
     phones = {};
     if (el.viewerList) el.viewerList.textContent = '';   // 본문을 화면 어디에도 남기지 않는다
@@ -696,8 +703,10 @@
     if (el.viewAll) { try { el.viewAll.focus(); } catch (e) {} }
   }
 
-  /* 연람 화면에 올릴 사연 — 연 비밀번호의 해시로 쓴 사연만(예시 사연은 빼고) */
+  /* 열람 화면에 올릴 사연 — 연 비밀번호의 해시로 쓴 사연만(예시 사연은 빼고) */
   function myStories() {
+    /* 원격 모드에는 목록에 pwHash 가 없으니, 서버(action=mine)가 걸러 돌려준 사연을 그대로 보인다 */
+    if (isRemote()) return state.viewRemote.slice();
     var hash = state.viewHash;
     if (!hash) return [];
     return buildList().filter(function (s) {
@@ -791,18 +800,17 @@
     setKeyBusy(true);
     showKeyErr('');
     sha256Hex(v).then(function (hash) {
-      var mine = buildList().filter(function (s) {
-        return !sampleIds[s.id] && s.pwHash === hash;
-      });
-      if (!mine.length) {
-        setKeyBusy(false);
-        showKeyErr('비밀번호가 맞지 않아요.');
-        try { el.keyInput.select(); } catch (e) {}
-        return null;
-      }
-      state.viewHash = hash;
-
       if (!isRemote()) {
+        var mine = buildList().filter(function (s) {
+          return !sampleIds[s.id] && s.pwHash === hash;
+        });
+        if (!mine.length) {
+          setKeyBusy(false);
+          showKeyErr('비밀번호가 맞지 않아요.');
+          try { el.keyInput.select(); } catch (e) {}
+          return null;
+        }
+        state.viewHash = hash;
         /* 이 비밀번호로 쓴 사연의 본문·번호만 읽는다 — 남의 것은 메모리에 올리지 않는다 */
         var allBodies = loadLocalBodies();
         var allPhones = loadLocalPhones();
@@ -816,21 +824,26 @@
         openViewer();
         return null;
       }
+
+      /* 원격 모드 — 서버가 이 해시로 쓴 사연만 골라 준다(목록에는 해시가 없으니 서버가 걸러야 진짜 잠금) */
+      state.viewHash = hash;
       return fetchBodies(hash).then(function (got) {
+        var gotStories = (got && got.stories) || [];
         var gotBodies = (got && got.bodies) || {};
         var gotPhones = (got && got.phones) || {};
         bodies = {};
         phones = {};
-        mine.forEach(function (s) {
-          var k = s.nickname + '|' + s.title;
-          if (gotBodies[s.id] != null) bodies[s.id] = gotBodies[s.id];
-          else if (gotBodies[k] != null) bodies[s.id] = gotBodies[k];
-          if (gotPhones[s.id]) phones[s.id] = gotPhones[s.id];
-          else if (gotPhones[k]) phones[s.id] = gotPhones[k];
+        state.viewRemote = [];
+        gotStories.forEach(function (s) {
+          state.viewRemote.push(s);
+          if (s.id && gotBodies[s.id] != null) bodies[s.id] = gotBodies[s.id];
+          if (s.id && gotPhones[s.id]) phones[s.id] = gotPhones[s.id];
         });
         setKeyBusy(false);
         openViewer();
       }).catch(function (err) {
+        state.viewHash = '';
+        state.viewRemote = [];
         setKeyBusy(false);
         showKeyErr(err && err.code === 'key'
           ? '비밀번호가 맞지 않아요.'

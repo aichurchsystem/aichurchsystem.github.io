@@ -4,22 +4,35 @@
        - 기본값은 admin-key.js 의 상수, 「비밀번호 바꾸기」로 바꾸면 그 해시가
          이 브라우저(localStorage: reeds_admin_hash_v1)에 저장되어 상수를 덮어쓴다.
        - 평문은 어디에도 저장하지 않는다.
-   · 사연은 본 화면과 같은 저장처(localStorage)를 그대로 읽고 쓴다.
+   · 저장처는 본 화면과 같다.
+       - appsScriptUrl 이 비어 있음: 이 브라우저(localStorage) — 테스트·검수용.
+       - 주소 있음(2026-12-23부터 서버 https://reeds-api.netlify.app/api):
+           들어온 뒤 ?action=full&key=<관리자 열쇠> 로 전제 사연을 받아 같은 양식으로 그리고,
+           비밀번호 다시 정하기·상담 완료 표시·삭제도 서버(setpw·answered·delete)에 저장한다.
+   · 서버 관리자 열쇠 = sha256('reeds-admin:v1|' + 들어온 비밀번호).
+       파일에 평문 열쇠를 두지 않고, 로그인한 그 자리에서 만들어 메모리에만 들고 쓴다.
+       (관리자 비밀번호·마스터키 두 가지로 들어올 수 있고, 서버는 그 해시 두 개만 안다.)
    · 사연 비밀번호도 해시(pwHash)만 남긴다 — 사연 쓴 사람이 「내 사연 보기」에서
      자기 비밀번호로 자기 사연만 열 수 있게 하는 값이다.
-   · 구글 시트(App Script)로 연결된 상태에서는 아직 이 화면에서 고칠 수 없다(서버 함수 필요).
    ========================================================================= */
 (function () {
   'use strict';
 
   var CFG = window.REEDS_CONFIG || {};
   var ADMIN_HASH = String(window.REEDS_ADMIN_HASH || '').trim().toLowerCase();
+  var ADMIN_KEY_SALT = 'reeds-admin:v1|';   // 서버 관리자 열쇠 = sha256(이 값 + 들어온 비밀번호)
 
   var LS_ADMIN = 'reeds_admin_hash_v1';   // 「비밀번호 바꾸기」로 저장한 해시(상수를 덮어씀)
   var MASTER_KEY = 'Church0515';           // 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22)
   var LS_STORY = 'reeds_local_stories_v1';
   var LS_BODY = 'reeds_local_bodies_v1';
   var LS_PHONE = 'reeds_local_phones_v1';
+
+  /* 서버(원격) 모드 — 이 화면이 들고 있는 상태 */
+  var remoteKey = '';            // 로그인 비밀번호로 그 자리에서 만든 서버 열쇠(메모리에만)
+  var remoteStories = null;      // 서버에서 받은 전제 사연(최신순). null = 아직 안 받음
+  var remoteBusy = false;
+  var remoteError = '';          // '' | 'forbidden' | 'network' | 'nokey'
 
   var LEVELS = {
     urgent: { label: '긴급 상담', cls: 'lv-urgent' },
@@ -33,7 +46,7 @@
     gateCard: $('gateCard'), gateForm: $('gateForm'), gateErr: $('gateErr'), gateBtn: $('gateBtn'),
     admPw: $('admPw'), admPwEye: $('admPwEye'),
     main: $('adminMain'), count: $('adminCount'), list: $('adminList'), empty: $('adminEmpty'),
-    status: $('adminStatus'), remoteNote: $('adminRemoteNote'),
+    status: $('adminStatus'), remoteNote: $('adminRemoteNote'), refreshBtn: $('refreshBtn'),
     pwChangeBtn: $('pwChangeBtn'), logoutBtn: $('logoutBtn'),
     pwLayer: $('pwLayer'), pwScrim: $('pwScrim'), pwForm: $('pwForm'),
     newPw: $('newPw'), newPw2: $('newPw2'), newPwEye: $('newPwEye'), newPw2Eye: $('newPw2Eye'),
@@ -81,6 +94,18 @@
   }
 
   function isRemote() { return !!(CFG.appsScriptUrl && String(CFG.appsScriptUrl).trim()); }
+
+  /* 서버 관리자 열쇠 — 들어온 비밀번호에서 그 자리에서 만든다(파일에 평문 없음) */
+  function serverKey(material) {
+    return sha(ADMIN_KEY_SALT + String(material == null ? '' : material)).catch(function () { return ''; });
+  }
+  function apiPost(payload) {
+    return fetch(String(CFG.appsScriptUrl), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
 
   function fmtDate(iso) {
     if (!iso) return '';
@@ -165,18 +190,14 @@
 
     // 마스터키 — 대소문자·공백 무시, 늘 통한다(2026-12-22).
     if (String(v).trim().toLowerCase() === MASTER_KEY.toLowerCase()) {
-      el.admPw.value = '';
-      resetEye(el.admPwEye, el.admPw);
-      unlock();
+      openWith(v.trim().toLowerCase());
       return;
     }
     var savedHash = '';
     try { savedHash = normHash(localStorage.getItem(LS_ADMIN)); } catch (e) { savedHash = ''; }
     // 초기값 0000 — 아직 비밀번호를 바꾸지 않은 기기에서만 통한다(2026-12-22).
     if (savedHash.length !== 64 && String(v).trim() === '0000') {
-      el.admPw.value = '';
-      resetEye(el.admPwEye, el.admPw);
-      unlock();
+      openWith(v.trim());
       return;
     }
 
@@ -194,9 +215,7 @@
         try { el.admPw.select(); } catch (e) {}
         return;
       }
-      el.admPw.value = '';
-      resetEye(el.admPwEye, el.admPw);
-      unlock();
+      openWith(v.trim());
     }).catch(function () {
       busy = false;
       el.gateBtn.disabled = false;
@@ -206,10 +225,24 @@
   });
   bindEye(el.admPwEye, el.admPw);
 
+  /* 들어온 비밀번호로 서버 열쇠를 만들어 둔 뒤 화면을 연다 */
+  function openWith(material) {
+    el.admPw.value = '';
+    resetEye(el.admPwEye, el.admPw);
+    if (!isRemote()) { remoteKey = ''; unlock(); return; }
+    serverKey(material).then(function (k) {
+      remoteKey = k || '';
+      remoteStories = null;
+      remoteError = '';
+      remoteBusy = false;
+      unlock();
+    });
+  }
+
   function unlock() {
     el.gateCard.hidden = true;
     el.main.hidden = false;
-    renderList();
+    if (isRemote()) loadRemote(); else renderList();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function lock() {
@@ -218,9 +251,51 @@
     setLine(el.gateErr, '');
     el.admPw.value = '';
     resetEye(el.admPwEye, el.admPw);
+    remoteKey = '';
+    remoteStories = null;
+    remoteError = '';
+    remoteBusy = false;
+    if (el.list) el.list.textContent = '';   // 서버에서 받은 본문을 화면에 남기지 않는다
     try { el.admPw.focus(); } catch (e) {}
   }
   el.logoutBtn.addEventListener('click', lock);
+  if (el.refreshBtn) el.refreshBtn.addEventListener('click', function () {
+    if (isRemote()) loadRemote(); else renderList();
+  });
+
+  /* ── ②' 서버(원격) 사연 불러오기 ─────────────────────────── */
+  function loadRemote() {
+    if (!isRemote() || remoteBusy) return;
+    if (!remoteKey) { remoteError = 'nokey'; remoteStories = null; renderList(); return; }
+    remoteBusy = true;
+    remoteError = '';
+    renderList();
+    var base = String(CFG.appsScriptUrl);
+    var url = base + (base.indexOf('?') >= 0 ? '&' : '?') +
+      'action=full&key=' + encodeURIComponent(remoteKey) + '&_=' + Date.now();
+    fetch(url, { method: 'GET', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        remoteBusy = false;
+        if (!res || res.ok !== true) {
+          remoteStories = null;
+          remoteError = (res && res.error === 'forbidden') ? 'forbidden' : 'network';
+          renderList();
+          return;
+        }
+        remoteStories = (Array.isArray(res.stories) ? res.stories : []).slice().sort(function (a, b) {
+          return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+        });
+        remoteError = '';
+        renderList();
+      })
+      .catch(function () {
+        remoteBusy = false;
+        remoteStories = null;
+        remoteError = 'network';
+        renderList();
+      });
+  }
 
   /* ── ② 사연 목록 ───────────────────────────────────────── */
   function getStories() {
@@ -252,9 +327,47 @@
     setLine(el.status, '');
 
     if (isRemote()) {
-      if (el.remoteNote) el.remoteNote.hidden = false;
-      el.empty.hidden = true;
-      el.count.textContent = '';
+      /* 서버(원격) 사연 — loadRemote() 가 받아 둔 것을 같은 양식으로 그린다 */
+      if (remoteBusy) {
+        if (el.remoteNote) { el.remoteNote.hidden = false; el.remoteNote.textContent = '서버에서 사연을 불러오는 중…'; }
+        el.empty.hidden = true;
+        el.count.textContent = '';
+        return;
+      }
+      if (remoteError) {
+        if (el.remoteNote) {
+          el.remoteNote.hidden = false;
+          el.remoteNote.textContent = remoteError === 'forbidden'
+            ? '서버에서 사연을 불러오지 못했어요 — 관리자 열쇠가 맞지 않아요. 관리자 비밀번호로 다시 들어와 주세요.'
+            : (remoteError === 'nokey'
+              ? '서버 사연을 읽을 열쇠가 없어요. 관리자 비밀번호로 다시 들어와 주세요.'
+              : '서버에서 사연을 불러오지 못했어요. 잠시 뒤 「새로고침」을 눌러 주세요.');
+        }
+        el.empty.hidden = true;
+        el.count.textContent = '';
+        return;
+      }
+      if (remoteStories === null) {
+        if (el.remoteNote) el.remoteNote.hidden = true;
+        el.empty.hidden = true;
+        el.count.textContent = '';
+        return;
+      }
+      if (el.remoteNote) el.remoteNote.hidden = true;
+      var rows = remoteStories;
+      el.count.textContent = rows.length ? rows.length.toLocaleString('ko-KR') + '건 · 최근 순' : '';
+      el.empty.hidden = rows.length > 0;
+      var rbodies = {};
+      var rphones = {};
+      rows.forEach(function (s) {
+        if (s && s.id) {
+          if (s.body != null) rbodies[s.id] = s.body;
+          if (s.phone) rphones[s.id] = s.phone;
+        }
+      });
+      rows.forEach(function (s, i) {
+        el.list.appendChild(makeItem(s, rows.length - i, rbodies, rphones));
+      });
       return;
     }
     if (el.remoteNote) el.remoteNote.hidden = true;
@@ -383,15 +496,32 @@
       var v = pwText(resetInput.value);
       if (v.length < 4) { setLine(resetMsg, '네 글자 이상으로 정해 주세요.'); resetInput.focus(); return; }
       sha(v).then(function (hash) {
-        updateStory(s.id, function (row) { row.pwHash = hash; });
-        resetInput.value = '';
-        resetEye(resetEyeBtn, resetInput);
-        st.textContent = '비밀번호 있음 — 「다시 정하기」로 새 값으로 바꿀 수 있어요';
-        if (top.querySelector('.b-nopw')) {
-          var nb = top.querySelector('.b-nopw');
-          if (nb && nb.parentNode) nb.parentNode.removeChild(nb);
+        function saved() {
+          s.pwHash = hash;
+          resetInput.value = '';
+          resetEye(resetEyeBtn, resetInput);
+          st.textContent = '비밀번호 있음 — 「다시 정하기」로 새 값으로 바꿀 수 있어요';
+          if (top.querySelector('.b-nopw')) {
+            var nb = top.querySelector('.b-nopw');
+            if (nb && nb.parentNode) nb.parentNode.removeChild(nb);
+          }
+          setLine(resetMsg, '바뀌었습니다. 사연을 쓴 사람에게 새 비밀번호를 알려 주세요.');
         }
-        setLine(resetMsg, '바뀌었습니다. 사연을 쓴 사람에게 새 비밀번호를 알려 주세요.');
+        if (isRemote()) {
+          /* 서버 사연 — setpw 로 서버에 저장 */
+          setLine(resetMsg, '저장 중…');
+          apiPost({ action: 'setpw', key: remoteKey, id: s.id, pwHash: hash }).then(function (res) {
+            if (res && res.ok) saved();
+            else setLine(resetMsg, res && res.error === 'forbidden'
+              ? '서버 열쇠가 맞지 않아 저장하지 못했어요. 관리자 비밀번호로 다시 들어와 주세요.'
+              : '바꾸지 못했어요. 다시 한 번 눌러 주세요.');
+          }).catch(function () {
+            setLine(resetMsg, '바꾸지 못했어요. 다시 한 번 눌러 주세요.');
+          });
+          return;
+        }
+        updateStory(s.id, function (row) { row.pwHash = hash; });
+        saved();
       }).catch(function () {
         setLine(resetMsg, '바꾸지 못했어요. 다시 한 번 눌러 주세요.');
       });
@@ -399,6 +529,20 @@
 
     btnDone.addEventListener('click', function () {
       var next = !s.answered;
+      if (isRemote()) {
+        apiPost({ action: 'answered', key: remoteKey, id: s.id, answered: next }).then(function (res) {
+          if (res && res.ok) {
+            s.answered = next;
+            renderList();
+            setLine(el.status, next ? '상담 완료로 표시했어요.' : '상담 중으로 되돌렸어요.');
+          } else {
+            setLine(el.status, '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+          }
+        }).catch(function () {
+          setLine(el.status, '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        });
+        return;
+      }
       updateStory(s.id, function (row) { row.answered = next; });
       renderList();
       setLine(el.status, next ? '상담 완료로 표시했어요.' : '상담 중으로 되돌렸어요.');
@@ -413,6 +557,20 @@
       var act = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-act') : null;
       if (act === 'no') { confirmBox.hidden = true; return; }
       if (act !== 'del') return;
+      if (isRemote()) {
+        apiPost({ action: 'delete', key: remoteKey, id: s.id }).then(function (res) {
+          if (res && res.ok) {
+            remoteStories = (remoteStories || []).filter(function (x) { return !(x && x.id === s.id); });
+            renderList();
+            setLine(el.status, '사연을 지웠습니다.');
+          } else {
+            setLine(el.status, '지우지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+          }
+        }).catch(function () {
+          setLine(el.status, '지우지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        });
+        return;
+      }
       removeStory(s.id);
       renderList();
       setLine(el.status, '사연을 지웠습니다.');
