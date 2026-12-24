@@ -944,7 +944,10 @@
     setTimeout(function () {
       renderQueued = false;
       var ae = document.activeElement;
-      if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && $('#view').contains(ae)) {
+      /* 쓰는 중인 입력칸은 다시 그리지 않고 잠시 뒤로 미룬다.
+         단, 이야기(채팅) 입력칸은 새 글이 실시간으로 보이도록 그대로 다시 그린다(쓰던 글은 S.talkDraft 로 복원). */
+      var typingTalk = !!(ae && ae.getAttribute && ae.getAttribute('data-act') === 'talk-input');
+      if (ae && /INPUT|TEXTAREA/.test(ae.tagName) && $('#view').contains(ae) && !typingTalk) {
         setTimeout(scheduleRender, 1200);   // 입력 중이면 잠시 뒤 다시 그린다
         return;
       }
