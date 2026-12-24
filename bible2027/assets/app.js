@@ -517,7 +517,10 @@
       var changed = d ? mergeRemote(d) : false;
       setConn('live', '실시간 연결');
       /* 스냅샷에 반응해 내 문서를 다시 쓰지 않는다(pushMine 제거).
-         내가 바꾼 내용은 저장 동작 쪽에서 이미 pushMine 을 직접 부른다. */
+         내가 바꾼 내용은 저장 동작 쪽에서 이미 pushMine 을 직접 부른다.
+         다만 첫 연결이 늦어 입장 직후 FB.ready 가 아직 false 이던 경우를 위해,
+         첫 스냅샷 때 이름이 이미 있으면 그 한 번만 올린다. */
+      if (!wasReady && S.me.name) pushMine();
       flushMeds();
       /* 돌아온 스냅샷이 새로 더한 내용이 없으면 화면을 다시 그리지 않는다. */
       if (changed || !wasReady) scheduleRender();
