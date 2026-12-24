@@ -1215,8 +1215,7 @@
     /* 성경 일독 챌린지 — 리더보드 상위 10명 */
     if (isChallenge()) html += challengeBoardCardHTML(10);
 
-    /* 성경 문제 — 문제은행 전체를 무작위로(연습·시험) */
-    html += freeQuizCardHTML();
+    /* 2026-12-24 목사님 지시 — 맨 위 「성경 문제 풀기」(문제은행 연습·시험) 카드는 없앴다 */
 
     html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>' + PLAN.verseLabel + '</div>' +
       '<div class="ref">' + esc(d.ref) + '</div></div><p>' + esc(d.verse) + '</p>' +
