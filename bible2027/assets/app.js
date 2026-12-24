@@ -1049,14 +1049,7 @@
   function render() {
     if (!S.ready) return;
     var pl = $('#prelock'); if (pl) pl.hidden = true;
-    /* 2026-12-24 목사님 지시 — 시작일 전에도 앱은 열리고, 안에서 무언가 누르면 잠금 안내가 뜬다 */
-    if (isBeforeStart()) {
-      var ob0 = $('#onboard'); if (ob0) ob0.hidden = true;
-      renderAppbar(); renderTabbar();
-      var v0 = $('#view');
-      if (v0) setHTML(v0, '<div class="empty"><b>2027년 1월 4일, 함께 시작합니다</b><span>그날이 되면 오늘의 말씀과 퀴즈가 열립니다.</span></div>');
-      return;
-    }
+    /* 2026-12-24 목사님 지시 — 시작일 전에도 정식 화면을 그대로 보여 주고, 안에서 누르면 잠금 안내가 뜬다 */
     var onboard = $('#onboard');
     if (!S.me.name) { showOnboard(); obRenderBoard(); return; }
     if (onboard) onboard.hidden = true;
@@ -2373,10 +2366,12 @@
   document.addEventListener('click', function (e) {
     if (!isBeforeStart()) return;
     var c = e.target && e.target.closest ? e.target : null;
-    if (c && c.closest('a.prelock-admin, a[href="admin.html"], #storeInstall')) return;
     if (c && c.closest('#prelock')) { var plk = $('#prelock'); if (plk) plk.hidden = true; return; }
-    e.preventDefault(); e.stopPropagation();
-    prelockShow();
+    /* 시작일 전 닫는 것은 두 가지 — «읽었다» 표시와 그날 성경 읽기. 회원가입·참여자 등록은 그대로 연다 */
+    if (c && c.closest('[data-act="toggle-done"], [data-act="toggle-done-sheet"], [data-act="day-open"]')) {
+      e.preventDefault(); e.stopPropagation();
+      prelockShow();
+    }
   }, true);
 
   document.addEventListener('click', function (e) {
@@ -2686,13 +2681,6 @@
       } catch (e) {}
       S.ready = true;
       render();
-      if (isBeforeStart()) {
-        /* 시작일 전 — 잠금 화면만 보여 주고 자료를 읽거나 쓰지 않는다 */
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('sw.js?v=20261224shell').catch(function () {});
-        }
-        return;
-      }
       BQ.load().then(function () {
         BQ.setCustom(S.quizBank);
         scheduleRender();
