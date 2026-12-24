@@ -1495,3 +1495,4 @@ body.ob-open .app{visibility:hidden}
 .prelock-card h1{font-family:var(--serif);font-size:25px;line-height:1.4;font-weight:700;color:#FFF7E6;letter-spacing:-.03em}
 .prelock-msg{margin-top:14px;font-size:20px;font-weight:750;line-height:1.6;color:#F3DFAC}
 .prelock-sub{margin-top:8px;font-size:17px;font-weight:640;line-height:1.6;color:#A9B7C9}
+.prelock-admin{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid rgba(216,179,106,.4);font-size:15px;font-weight:700;color:#E6CC95;text-decoration:none}
