@@ -439,6 +439,22 @@
 
   /* ---------------------------------------------------------------- Firebase */
   var FB = { app: null, db: null, auth: null, uid: '', unsub: [], ready: false, writing: 0 };
+  /* 마지막 접속 시각(lastSeen) — 앱이 화면에 보이는 동안 5분에 한 번만 가볍게 남긴다.
+     스냅샷에 반응해 쓰지 않는다(스냅샷 → 쓰기 → 스냅샷 무한 반복 방지). */
+  var HB = { timer: null, at: 0 };
+  function startHeartbeat() {
+    if (!HB.timer) HB.timer = setInterval(heartbeatLastSeen, 60000);
+  }
+  function heartbeatLastSeen() {
+    if (!FB.ready || !FB.uid || !S.me.name) return;      // 이름 없이 들어온 방문자는 문서를 만들지 않는다
+    if (document.visibilityState !== 'visible') return;   // 탭이 안 보이면 건너뛴다
+    var now = Date.now();
+    if (now - HB.at < 300000) return;                     // 5분에 한 번만
+    HB.at = now;
+    FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid)
+      .set({ lastSeen: new Date().toISOString() }, { merge: true })
+      .catch(function () {});
+  }
 
   function setConn(state, text) {
     S.conn = { state: state, text: text };
@@ -495,21 +511,29 @@
     }).catch(function () {});
 
     FB.unsub.push(base.onSnapshot(function (snap) {
+      var wasReady = FB.ready;
       FB.ready = true;
       var d = snap.data();
-      if (d) mergeRemote(d);
+      var changed = d ? mergeRemote(d) : false;
       setConn('live', '실시간 연결');
-      pushMine();
+      /* 스냅샷에 반응해 내 문서를 다시 쓰지 않는다(pushMine 제거).
+         내가 바꾼 내용은 저장 동작 쪽에서 이미 pushMine 을 직접 부른다. */
       flushMeds();
-      scheduleRender();
+      /* 돌아온 스냅샷이 새로 더한 내용이 없으면 화면을 다시 그리지 않는다. */
+      if (changed || !wasReady) scheduleRender();
     }, function () { setConn('error', '연결 안 됨'); }));
 
     FB.unsub.push(FB.db.collection('bible2027/' + S.room + '/members').onSnapshot(function (snap) {
       var m = {};
       snap.forEach(function (doc) {
         if (doc.id === FB.uid) return;
-        var d = doc.data() || {}; d.id = doc.id; m[doc.id] = d;
+        var d = doc.data() || {}; d.id = doc.id;
+        delete d.lastSeen; delete d.updatedAt;   // 화면에 쓰지 않는 값 — 하트비트만으로는 다시 그리지 않는다
+        m[doc.id] = d;
       });
+      var sig = JSON.stringify(m);
+      if (sig === membersSig) return;
+      membersSig = sig;
       S.members = m;
       scheduleRender();
     }, function () {}));
@@ -566,17 +590,20 @@
           scheduleRender();
         }, function () { S.chatLoaded = true; scheduleRender(); }));
     }
+
+    /* lastSeen 하트비트 — 60초마다 깨어나 보이는 동안 5분에 한 번만 쓴다 */
+    startHeartbeat();
   }
 
   function mergeRemote(d) {
     var changed = false;
     if (d.name && !S.me.name) { S.me.name = d.name; changed = true; }
-    if (d.name) S.me.name = d.name;
-    if (typeof d.dept === 'string' && d.dept) S.me.dept = d.dept;
-    if (typeof d.role === 'string' && d.role) S.me.role = d.role;
-    if (typeof d.sex === 'string' && d.sex) S.me.sex = d.sex;
-    if (typeof d.ageBand === 'string' && d.ageBand) S.me.ageBand = d.ageBand;
-    if (d.rosterId) S.me.rosterId = d.rosterId;
+    if (d.name) { if (S.me.name !== d.name) changed = true; S.me.name = d.name; }
+    if (typeof d.dept === 'string' && d.dept) { if (S.me.dept !== d.dept) changed = true; S.me.dept = d.dept; }
+    if (typeof d.role === 'string' && d.role) { if (S.me.role !== d.role) changed = true; S.me.role = d.role; }
+    if (typeof d.sex === 'string' && d.sex) { if (S.me.sex !== d.sex) changed = true; S.me.sex = d.sex; }
+    if (typeof d.ageBand === 'string' && d.ageBand) { if (S.me.ageBand !== d.ageBand) changed = true; S.me.ageBand = d.ageBand; }
+    if (d.rosterId) { if (S.me.rosterId !== d.rosterId) changed = true; S.me.rosterId = d.rosterId; }
     var tk = d.talk || {};
     Object.keys(tk).forEach(function (k) { if (tk[k] && !S.talkDays[k]) { S.talkDays[k] = tk[k]; changed = true; } });
     var done = d.done || {};
@@ -608,14 +635,19 @@
       if (!cur || (r.c / r.t) > (cur.c / (cur.t || 1))) { S.dayQuiz[k] = { c: r.c, t: r.t, at: r.at || '' }; changed = true; }
     });
     if (changed) saveLocal();
+    return changed;
   }
+
+  var membersSig = '';
 
   var pushT = null;
   function pushMine() {
     if (!FB.ready || !FB.uid) return;
+    startHeartbeat();
     clearTimeout(pushT);
     pushT = setTimeout(function () {
       var sc = myScores();
+      HB.at = Date.now();   // 방금 lastSeen 을 썼으니 하트비트도 5분 뒤로 미룬다
       var r1 = function (v) { return Math.round((+v || 0) * 10) / 10; };
       var payload = {
         name: S.me.name || '', dept: S.me.dept || '', rosterId: S.me.rosterId || '', joinedAt: S.me.joinedAt || new Date().toISOString(),
@@ -937,6 +969,15 @@
   }
 
   /* ---------------------------------------------------------------- 렌더 */
+  /* 같은 내용이면 DOM 을 다시 그리지 않는다(스냅샷이 겹쳐 올 때 버튼·입력칸이 끊기지 않게). */
+  var lastHTML = {};
+  function setHTML(el, html) {
+    if (!el) return;
+    if (lastHTML[el.id] === html) return;
+    el.innerHTML = html;
+    lastHTML[el.id] = html;
+  }
+
   var renderQueued = false;
   function scheduleRender() {
     if (renderQueued) return;
@@ -1006,17 +1047,21 @@
     var focusId = focus && focus.dataset && focus.dataset.focus ? focus.dataset.focus : null;
     var selStart = focus && focus.selectionStart, selEnd = focus && focus.selectionEnd;
 
-    if (S.tab === 'today') v.innerHTML = viewToday();
-    else if (S.tab === 'plan') v.innerHTML = viewPlan();
-    else if (S.tab === 'feed') v.innerHTML = viewFeed();
-    else if (S.tab === 'talk' && isChallenge()) v.innerHTML = viewTalk();
-    else if (S.tab === 'together') v.innerHTML = viewTogether();
-    else v.innerHTML = viewMe();
-    if (S.tab === 'talk' && isChallenge()) { var tlEl = $('#talkList'); if (tlEl) tlEl.scrollTop = tlEl.scrollHeight; }
-
-    if (focusId) {
-      var again = $('[data-focus="' + focusId + '"]');
-      if (again) { again.focus(); try { again.setSelectionRange(selStart, selEnd); } catch (e) {} }
+    var html;
+    if (S.tab === 'today') html = viewToday();
+    else if (S.tab === 'plan') html = viewPlan();
+    else if (S.tab === 'feed') html = viewFeed();
+    else if (S.tab === 'talk' && isChallenge()) html = viewTalk();
+    else if (S.tab === 'together') html = viewTogether();
+    else html = viewMe();
+    var sameView = (lastHTML.view === html);
+    setHTML(v, html);
+    if (!sameView) {
+      if (S.tab === 'talk' && isChallenge()) { var tlEl = $('#talkList'); if (tlEl) tlEl.scrollTop = tlEl.scrollHeight; }
+      if (focusId) {
+        var again = $('[data-focus="' + focusId + '"]');
+        if (again) { again.focus(); try { again.setSelectionRange(selStart, selEnd); } catch (e) {} }
+      }
     }
   }
 
@@ -1039,7 +1084,7 @@
     } else {
       html = '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div><div class="spacer"></div>' + right;
     }
-    $('#appbar').innerHTML = html;
+    setHTML($('#appbar'), html);
   }
 
   function tabList() {
@@ -1052,12 +1097,12 @@
     var list = tabList();
     var count = todayPublicMeds().length;
     var tbEl = $('#tabbar');
-    tbEl.innerHTML = list.map(function (t) {
+    setHTML(tbEl, list.map(function (t) {
       var badge = (t[0] === 'feed' && count) ? '<span class="tab-badge">' + count + '</span>' : '';
       return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICON[t[0]] + '</svg>' +
         '<span>' + t[1] + '</span>' + badge + '</button>';
-    }).join('');
+    }).join(''));
     tbEl.style.gridTemplateColumns = 'repeat(' + list.length + ',1fr)';
   }
 
@@ -1074,7 +1119,7 @@
       '<div class="rl-note">' + PLAN.startText + ' 시작<br>' + PLAN.note + '</div>' +
       '<div class="rl-user"><div class="me">' + esc(firstName(S.me.name)) + '</div><div><b>' + esc(S.me.name) + '</b><span>' +
       esc(whoMeta(S.me)) + ' · ' + dayNum(curDay()) + '일째</span></div></div>';
-    $('#railL').innerHTML = l;
+    setHTML($('#railL'), l);
 
     var r = '<div class="rcard"><h4>오늘 함께 읽는 사람</h4>' +
       (readers.length ? readers.slice(0, 6).map(function (m) {
@@ -1091,7 +1136,7 @@
         var p = planOf(n);
         return '<div class="mini-row"><b>' + p.md + ' (' + p.wd + ')</b><span>' + esc(p.label) + '</span></div>';
       }).join('') + '</div>';
-    $('#railR').innerHTML = r;
+    setHTML($('#railR'), r);
   }
 
   /* ---------------------------------------------------------------- 오늘 */
@@ -2638,8 +2683,11 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261224talk').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261224loop').catch(function () {});
       }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') heartbeatLastSeen();
+      });
       initFirebase();
     }).catch(function (err) {
       $('#view').innerHTML = '<div class="empty"><b>자료를 불러오지 못했습니다</b><span>인터넷 연결을 확인한 뒤 새로고침해 주세요.</span></div>';
@@ -2657,6 +2705,7 @@
     stopSync: function () {
       (FB.unsub || []).forEach(function (f) { try { f(); } catch (e) {} });
       FB.unsub = []; FB.ready = false;
+      if (HB.timer) { clearInterval(HB.timer); HB.timer = null; }
     }
   };
 })();
