@@ -1481,3 +1481,17 @@ body.ob-open .app{visibility:hidden}
 .talk-cnt{font-size:10px;color:#8FA0B4;font-weight:650;white-space:nowrap}
 .talk-tip{font-size:10px;color:#8FA0B4;font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .talk-foot .btn{flex:0 0 auto;height:34px;padding:0 14px;font-size:12px;border-radius:10px}
+
+/* 시작일 전 잠금 — 2026-12-24 목사님 지시. 앱을 열어도 이 화면만 뜨고 아무것도 되지 않는다 */
+.prelock{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:26px;
+  background:radial-gradient(120% 80% at 50% 0%,#16294A 0%,#0B1728 58%,#081220 100%);cursor:pointer}
+.prelock[hidden]{display:none}
+.prelock-card{width:100%;max-width:340px;text-align:center;padding:28px 22px 26px;border-radius:20px;
+  background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(216,179,106,.32);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.prelock-mark{font-size:10.5px;font-weight:750;letter-spacing:.12em;color:var(--gold-dp)}
+.prelock-ico{width:60px;height:60px;margin:16px auto 14px;border-radius:50%;display:grid;place-items:center;
+  color:#E6CC95;background:rgba(216,179,106,.12);border:1px solid rgba(216,179,106,.35)}
+.prelock-card h1{font-family:var(--serif);font-size:21px;line-height:1.42;font-weight:700;color:#FFF7E6;letter-spacing:-.03em}
+.prelock-msg{margin-top:12px;font-size:13.5px;font-weight:750;line-height:1.6;color:#F3DFAC}
+.prelock-sub{margin-top:7px;font-size:11.5px;font-weight:640;line-height:1.6;color:#A9B7C9}

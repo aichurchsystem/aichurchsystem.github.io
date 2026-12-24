@@ -1037,8 +1037,20 @@
     return '<svg viewBox="0 0 24 24" fill="currentColor">' + ICON.fire + '</svg>';
   }
 
+  function prelockShow() {
+    var el = $('#prelock'); if (!el) return;
+    el.hidden = false;
+    if (!el._wired) {
+      el._wired = true;
+      el.addEventListener('click', function () { toast(PLAN.startText + '이 되어야 앱이 실행됩니다', true); });
+    }
+  }
+
   function render() {
     if (!S.ready) return;
+    /* 2026-12-24 목사님 지시 — 시작일 전에는 앱을 열어도 아무것도 되지 않고 안내 팝업만 뜬다 */
+    if (isBeforeStart()) { prelockShow(); return; }
+    var pl = $('#prelock'); if (pl) pl.hidden = true;
     var onboard = $('#onboard');
     if (!S.me.name) { showOnboard(); obRenderBoard(); return; }
     if (onboard) onboard.hidden = true;
@@ -1125,10 +1137,12 @@
     setHTML($('#railL'), l);
 
     var r = '<div class="rcard"><h4>오늘 함께 읽는 사람</h4>' +
-      (readers.length ? readers.slice(0, 6).map(function (m) {
+      (readers.length ? (isChallenge()
+        ? '<div class="rtext" style="font-size:11.5px;color:#767F8E">오늘 <b style="color:#F3E5BE">' + readers.length + '명</b>이 함께 읽었습니다.</div>'
+        : readers.slice(0, 6).map(function (m) {
         return '<div class="mini-row"><div class="av ' + avClass(m.id) + '" style="width:24px;height:24px;font-size:9.5px;margin:0">' +
           esc(firstName(m.name)) + '</div><b>' + esc(m.name) + '</b><span>' + fmtTime(m.done[curDay()]) + '</span></div>';
-      }).join('') : '<div class="rtext" style="font-size:11.5px;color:#767F8E">아직 오늘 읽은 사람이 없습니다. 내가 먼저 시작해 보세요.</div>') +
+      }).join('')) : '<div class="rtext" style="font-size:11.5px;color:#767F8E">아직 오늘 읽은 사람이 없습니다. 내가 먼저 시작해 보세요.</div>') +
       '<div style="font-size:10.8px;color:#767F8E;font-weight:650;padding-top:8px">오늘 ' + readers.length + '명 · 공개 묵상 ' +
       todayPublicMeds().length + '편</div></div>' +
       '<div class="rcard"><h4>오늘의 묵상 안내</h4><div class="rtext">“오늘 읽은 본문에서 한 구절을 붙들고, 하나님께서 내게 하시는 말씀을 두세 문장으로 적어 보세요.”</div>' +
@@ -1576,7 +1590,8 @@
       '</div></li>';
   }
   function challengeBoardCardHTML(limit) {
-    var lim = limit || 10;
+    /* 2026-12-24 목사님 지시 — 챌린지 방은 상위 3명만 보여 준다 */
+    var lim = isChallenge() ? 3 : (limit || 10);
     var list = challengeBoard(lim);
     var html = '<section class="card ch-board"><div class="card-hd"><h3>성경 일독 챌린지 리더보드</h3>' +
       '<div class="right"><span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span></div></div>' +
@@ -1714,7 +1729,7 @@
 
     html += viewRosterCard();
 
-    html += '<section class="card" style="padding:11px 11px 9px"><div class="card-hd" style="margin-bottom:7px"><h3 style="font-size:13.5px">함께 걷는 사람들</h3>' +
+    if (!isChallenge()) html += '<section class="card" style="padding:11px 11px 9px"><div class="card-hd" style="margin-bottom:7px"><h3 style="font-size:13.5px">함께 걷는 사람들</h3>' +
       '<div class="right"><span class="chip gold" style="height:23px;font-size:11px"><i class="d"></i>오늘 ' + readers.length + '명</span></div></div><div class="people">' +
       people.slice(0, 12).map(function (m) {
         var st = streakOf(m.done, n), dc = doneCountOf(m), chs = chaptersOfMember(m);
@@ -2273,32 +2288,6 @@
     if (total == null) total = read + med + talk + quiz;
     return { read: read, med: med, talk: talk, quiz: quiz, total: total, has: has };
   }
-  /* 데모 — 실제 방 데이터와 섞지 않는다. 화면 표시용 상수 */
-  var OB_DEMO = [
-    { name: '베드로', dept: '제자', days: 40, ch: 160, read: 600, med: 200, quiz: 200, twice: false },
-    { name: '요한', dept: '제자', days: 38, ch: 152, read: 540, med: 200, quiz: 200, twice: false },
-    { name: '야고보', dept: '제자', days: 36, ch: 144, read: 510, med: 180, quiz: 180, twice: false },
-    { name: '안드레', dept: '제자', days: 34, ch: 136, read: 480, med: 160, quiz: 160, twice: false },
-    { name: '도마', dept: '제자', days: 22, ch: 180, read: 410, med: 200, quiz: 0, twice: true },
-    { name: '마태', dept: '제자', days: 31, ch: 124, read: 340, med: 120, quiz: 80, twice: false },
-    { name: '빌립', dept: '제자', days: 28, ch: 112, read: 300, med: 100, quiz: 70, twice: false },
-    { name: '바돌로매', dept: '제자', days: 24, ch: 96, read: 250, med: 80, quiz: 60, twice: false },
-    { name: '다대오', dept: '제자', days: 20, ch: 80, read: 200, med: 60, quiz: 40, twice: false },
-    { name: '셀롯인 시몬', dept: '제자', days: 16, ch: 64, read: 150, med: 40, quiz: 20, twice: false },
-    { name: '맛디아', dept: '제자', days: 12, ch: 48, read: 90, med: 20, quiz: 10, twice: false },
-    { name: '알패오의 야고보', dept: '제자', days: 8, ch: 32, read: 50, med: 10, quiz: 0, twice: false }
-  ];
-  function obDemoList() {
-    var chs = isChallenge();
-    return OB_DEMO.map(function (m, i) {
-      /* 챌린지 방 데모는 배분(묵상 150 · 나눔 50)에 맞춰 다시 계산한다. 교회 방은 원래 값 그대로. */
-      var med = chs ? Math.round(m.med * CHALLENGE_SCORE.med / 200) : m.med;
-      var talk = chs ? Math.round(CHALLENGE_SCORE.talk * Math.min(1, m.med / 200)) : 0;
-      return { id: 'demo' + i, name: m.name, dept: m.dept, role: chs ? '성도' : '', sex: chs ? (i % 2 ? '여' : '남') : '', ageBand: chs ? AGE_BANDS[i % AGE_BANDS.length] : '',
-        days: m.days, ch: m.ch, read: m.read, med: med, talk: talk, quiz: m.quiz,
-        total: m.read + med + talk + m.quiz, has: true, twice: !!m.twice, demo: true };
-    });
-  }
   function obMembers() {
     var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
     var out = [];
@@ -2316,9 +2305,6 @@
       if (b.days !== a.days) return b.days - a.days;
       return b.ch - a.ch;
     });
-    // 아직 이 방에 들어온 사람이 없으면, 화면을 보여 드리기 위한 데모(열두 제자)를 쓴다.
-    // 저장·전송하지 않고 온보딩 화면에만 그린다.
-    if (!out.length) out = obDemoList();
     return out;
   }
   function obPct(v, max) { var p = Math.max(0, Math.min(1, (v || 0) / max)); return (p * 100).toFixed(1) + '%'; }
@@ -2333,11 +2319,9 @@
       box.innerHTML = '<div class="ob-empty">아직 함께하는 분이 없습니다 · 첫 번째로 시작해 보세요</div>';
       return;
     }
-    var isDemo = !!list[0].demo;
-    $('#obDemoTag') && ($('#obDemoTag').hidden = !isDemo);
     var anyScore = list.some(function (m) { return m.total > 0; });
-    var html = (isDemo ? '<div class="ob-demo-note">예시로 보여 드리는 화면입니다 · 이름을 누르면 실제로 시작합니다</div>' : '') +
-      '<ol class="ob-rank">' + list.slice(0, 10).map(function (m, i) {
+    var html =
+      '<ol class="ob-rank">' + list.slice(0, isChallenge() ? 3 : 10).map(function (m, i) {
       var rk = i + 1, cls = rk <= 3 ? ' rk' + rk : '';
       return '<li class="ob-row' + cls + '">' +
         '<div class="rk-top"><span class="rk-b">' + rk + '</span>' +
@@ -2355,6 +2339,13 @@
     box.innerHTML = html;
 
     var ppl = $('#obPeople'); if (!ppl) return;
+    /* 2026-12-24 목사님 지시 — 챌린지 방(공개)에서는 상위 3명 외에는 누가 읽는지 보이지 않게 한다 */
+    if (isChallenge()) {
+      var psec = ppl.closest ? ppl.closest('.ob-people') : null;
+      if (psec) psec.style.display = 'none';
+      ppl.innerHTML = '';
+      return;
+    }
     var n = $('#obPeopleN'); if (n) n.textContent = list.length + '명';
     ppl.innerHTML = '<div class="ob-people-grid">' + list.map(function (m) {
       return '<button type="button" class="ob-person" data-ob-name="' + esc(m.name) + '" data-ob-dept="' + esc(m.dept) + '">' +
@@ -2680,13 +2671,20 @@
       } catch (e) {}
       S.ready = true;
       render();
+      if (isBeforeStart()) {
+        /* 시작일 전 — 잠금 화면만 보여 주고 자료를 읽거나 쓰지 않는다 */
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('sw.js?v=20261224lock').catch(function () {});
+        }
+        return;
+      }
       BQ.load().then(function () {
         BQ.setCustom(S.quizBank);
         scheduleRender();
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261224loop').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261224lock').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
