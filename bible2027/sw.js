@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.4.2-quiz';
+var VERSION = 'bible2027-v1.5.0-btl';
 var SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ var SHELL = [
   'assets/admin.js',
   'assets/config.js',
   'assets/plan.json',
+  'assets/plan-btl.json',
   'assets/bg/bible-greek.jpg',
   'assets/bg/bible-greek-sm.jpg',
   'assets/bg/bible-greek-portrait.jpg',

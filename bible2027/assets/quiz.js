@@ -166,6 +166,10 @@
   function bookOf(s) { var m = String(s || '').match(/^(.+?)\s+\d+장$/); return m ? normBook(m[1]) : ''; }
   function chapRangeOf(s) { var m = String(s || '').match(/(\d+)장$/); return m ? +m[1] : 0; }
   function ranges(plan) {
+    /* BTL 배치처럼 한 날에 여러 책을 나눠 읽는 경우: plan.parts = [{b,c1,c2}, …] 를 그대로 쓴다. */
+    if (plan && Array.isArray(plan.parts) && plan.parts.length) {
+      return plan.parts.map(function (p) { return { b: p.b, c1: p.c1, c2: p.c2 }; });
+    }
     var b1 = bookOf(plan.from) || normBook(plan.book), c1 = chapRangeOf(plan.from) || 1;
     var b2 = bookOf(plan.to) || b1, c2 = chapRangeOf(plan.to) || c1;
     if (!b1) return [];

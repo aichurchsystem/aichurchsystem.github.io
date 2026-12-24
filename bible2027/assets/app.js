@@ -25,10 +25,30 @@
     pct: function () { return 0; }
   };
 
-  var START = '2027-01-01';
   var DEFAULT_ROOM = 'gvch';
-  var TOTAL_DAYS = 365;
   var TOTAL_CH = 1189;
+  /* 통독 배치(버전) — 방 문서의 plan 값으로 고릅니다.
+     · canon: 정경 순서 365일(기본, 글로벌비전교회 방)
+     · btl: BTL 바이블 타임라인 — 주 5일 260읽기일, 2027-01-04 시작(성경 일독 챌린지 방)
+     달력 날짜 하루하루(365/364칸)를 plan 파일에 담고, 토요일(복습)·주일(묵상)은 chapters 0인 선택일입니다. */
+  var PLANS = {
+    canon: {
+      key: 'canon', file: 'assets/plan.json', start: '2027-01-01', readDays: 365,
+      name: '성경 1년 1독', note: '365일 · 1,189장 · 66권', startText: '2027년 1월 1일',
+      footText: '성경 1년 1독 · 2027 · 365일 · 1,189장', verseLabel: '오늘의 한 절', verseNote: '요약 성구'
+    },
+    btl: {
+      key: 'btl', file: 'assets/plan-btl.json', start: '2027-01-04', readDays: 260,
+      name: 'BTL 바이블 타임라인', note: '260일 · 주 5일 · 1,189장 · 66권', startText: '2027년 1월 4일',
+      footText: '성경 일독 챌린지 · BTL 바이블 타임라인 · 2027 · 260일 · 1,189장', verseLabel: '오늘의 말씀 한 줄', verseNote: '배경 설명에서 고른 한 줄'
+    }
+  };
+  var PLAN = PLANS.canon;
+  var START = PLAN.start;
+  var TOTAL_DAYS = 365;
+  /* 공개(초교파) 방 — 관리자 명부 없이 이름만 넣고 누구나 들어오는 방. 방 코드 → 그 방의 통독 배치 */
+  var PUBLIC_ROOMS = { btl: 'btl' };
+  var ROOM_NAMES = { btl: '성경 일독 챌린지' };
   var TAGS = ['감사', '순종', '기도', '소망', '회개', '사랑', '믿음', '기쁨', '인내', '은혜'];
   /* 직분 제안 — 주일학교 부서 → 교역자·임원 순. 목록에 없는 값도 직접 입력해 저장할 수 있습니다. */
   var DEPTS = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
@@ -110,8 +130,30 @@
     toast._t = setTimeout(function () { t.hidden = true; }, 2400);
   }
 
-  function roomNameOf(code) { return code === DEFAULT_ROOM ? '글로벌비전교회' : '공동체 방 ' + code; }
+  function roomNameOf(code) {
+    if (code === DEFAULT_ROOM) return '글로벌비전교회';
+    if (ROOM_NAMES[code]) return ROOM_NAMES[code];
+    return '공동체 방 ' + code;
+  }
   var roomNameGiven = false;   /* 주소에 교회 이름이 붙어 왔는지 (?room=…&name=교회명) */
+  /* 공개(초교파) 방 — 성경 일독 챌린지. 누구나 이름만 넣고 들어오고, 직분은 묻지 않습니다. */
+  function isPublicRoom() { return !!PUBLIC_ROOMS[S.room]; }
+  function isChallenge() { return isPublicRoom(); }
+  function planKeyOfRoom(code) { return PUBLIC_ROOMS[code] || 'canon'; }
+  function deptLabel(m) { return (m && m.dept) ? m.dept : (isChallenge() ? '참가자' : '공동체'); }
+  function applyPlan(key) {
+    var p = PLANS[key] || PLANS.canon;
+    PLAN = p; START = p.start;
+    /* 하루 배점 — 1독 만점 1,000점(읽기 600·묵상 200·퀴즈 200)을 그 배치의 읽기일 수로 나눕니다. */
+    BQ.P.DAYS = p.readDays;
+    BQ.P.PER_DAY_READ = 600 / p.readDays;
+    BQ.P.PER_DAY_MED = 200 / p.readDays;
+    BQ.P.PER_DAY_QUIZ = 200 / p.readDays;
+    BQ.P.PER_QUESTION = 200 / p.readDays / 10;
+    try {
+      document.title = (isChallenge() ? '성경 일독 챌린지 · 초교파 성경 읽기' : p.name) + ' · ' + (isChallenge() ? 'BTL 바이블 타임라인' : S.roomName);
+    } catch (e) {}
+  }
   function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, '').trim(); }
   /* 비밀번호는 서버에 그대로 두지 않고 SHA-256 해시로만 저장·대조합니다. */
   function sha256(s) {
@@ -150,6 +192,7 @@
     if (code.length < 2) code = DEFAULT_ROOM;
     S.room = code; S.roomName = roomNameOf(code);
     try { localStorage.setItem(LS.room, code); } catch (e) {}
+    applyPlan(planKeyOfRoom(code));
   }
 
   /* ---------------------------------------------------------------- 저장 */
@@ -190,34 +233,47 @@
   function curDay() { return S.preview || realDay(); }
   function planOf(n) { return S.plan[clamp(n, 1, TOTAL_DAYS) - 1]; }
   function isPreviewing() { return !!S.preview && S.preview !== realDay(); }
+  /* 정독일(읽기일)과 선택일(토 복습·주일 묵상) — 기본 배치는 모든 날이 정독일입니다. */
+  function isReadDay(n) { var p = planOf(n); return !!(p && (!p.kind || p.kind === 'read')); }
+  function readDaysTotal() { return PLAN.readDays; }
+  function readDaysDone() { var c = 0; for (var k in S.done) if (S.done[k] && isReadDay(+k)) c++; return c; }
+  function readIndex(n) { var c = 0; for (var i = 1; i <= n && i <= TOTAL_DAYS; i++) if (isReadDay(i)) c++; return c; }
+  function dayNum(n) { var p = planOf(n); return (p && p.rday) ? p.rday : readIndex(n); }
+  function dayWord(n) { var p = planOf(n); if (p && p.kind === 'review') return '토요일 복습'; if (p && p.kind === 'worship') return '주일 묵상'; return dayNum(n) + '일차'; }
+  function dayShortLabel(n) { var p = planOf(n); if (p && p.kind === 'review') return '복습일'; if (p && p.kind === 'worship') return '주일 묵상'; return dayNum(n) + '일차'; }
+  function dayTag(n) { var p = planOf(n); if (p && p.kind === 'review') return '복습일'; if (p && p.kind === 'worship') return '주일 묵상'; return 'DAY ' + dayNum(n); }
   function dayState(n) { // done / later / miss / today / fut
     if (S.done[n]) return 'done';
     if (n === curDay()) return 'today';
     if (S.later[n]) return 'later';
-    if (n < curDay()) return 'miss';
+    if (n < curDay() && isReadDay(n)) return 'miss';
     return 'fut';
   }
   function streak() {
     var n = curDay(), s = 0;
     if (!S.done[n]) n = n - 1;
-    while (n >= 1 && S.done[n]) { s++; n--; }
+    while (n >= 1) {
+      if (!isReadDay(n)) { n--; continue; }
+      if (S.done[n]) { s++; n--; } else break;
+    }
     return s;
   }
   function longestStreak() {
     var best = 0, cur = 0;
     for (var n = 1; n <= TOTAL_DAYS; n++) {
+      if (!isReadDay(n)) continue;
       if (S.done[n]) { cur++; if (cur > best) best = cur; } else cur = 0;
     }
     return best;
   }
-  function doneDays() { var c = 0; for (var k in S.done) if (S.done[k]) c++; return c; }
+  function doneDays() { var c = 0; for (var k in S.done) if (S.done[k] && isReadDay(+k)) c++; return c; }
   function chaptersDone() {
     var c = 0; for (var k in S.done) if (S.done[k]) { var p = planOf(+k); if (p) c += p.chapters; }
     return c;
   }
   function missedDays() {
     var out = [];
-    for (var n = 1; n < curDay(); n++) if (!S.done[n]) out.push(n);
+    for (var n = 1; n < curDay(); n++) if (!S.done[n] && isReadDay(n)) out.push(n);
     return out;
   }
   function chaptersOf(list) { var c = 0; list.forEach(function (n) { c += planOf(n).chapters; }); return c; }
@@ -235,10 +291,13 @@
     return set;
   }
   function dayScoreOf(day, medSet) {
+    var p = planOf(day) || {};
     var q = S.dayQuiz[day];
+    /* 토 복습·주일 묵상 같은 선택일은 체크해도 점수에 넣지 않습니다(1독 1,000점 = 정독 260일 기준). */
+    var opt = (p.kind && p.kind !== 'read');
     return BQ.dayScore({
-      done: !!S.done[day], med: !!(medSet ? medSet[day] : myMedForDay(day)),
-      quizC: q ? q.c : 0, quizT: q ? q.t : 0, rounds: roundsOf(day)
+      done: !opt && !!S.done[day], med: !opt && !!(medSet ? medSet[day] : myMedForDay(day)),
+      quizC: opt ? 0 : (q ? q.c : 0), quizT: opt ? 0 : (q ? q.t : 0), rounds: roundsOf(day)
     });
   }
   function myScores() {
@@ -283,7 +342,7 @@
     var read = +s.read || 0, med = +s.med || 0, quiz = +s.quiz || 0;
     return { read: read, med: med, quiz: quiz, total: +s.total || (read + med + quiz), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
   }
-  function doneCountOf(m) { var c = 0; for (var k in m.done) if (m.done[k]) c++; return c; }
+  function doneCountOf(m) { var c = 0; for (var k in m.done) if (m.done[k] && isReadDay(+k)) c++; return c; }
   function chaptersOfMember(m) {
     var c = 0; for (var k in m.done) if (m.done[k]) { var p = planOf(+k); if (p) c += p.chapters; }
     return c;
@@ -291,7 +350,10 @@
   function streakOf(done, day) {
     var n = day, s = 0;
     if (!done[n]) n = n - 1;
-    while (n >= 1 && done[n]) { s++; n--; }
+    while (n >= 1) {
+      if (!isReadDay(n)) { n--; continue; }
+      if (done[n]) { s++; n--; } else break;
+    }
     return s;
   }
   function todayReaders() {
@@ -320,9 +382,11 @@
     var total = memberList().length, sum = 0, cnt = 0;
     for (var i = 0; i < 7; i++) {
       var n = curDay() - i; if (n < 1) continue;
-      var r = 0;
-      memberList().forEach(function (m) { if (m.done[n]) r++; });
-      sum += total ? r / total : 0; cnt++;
+      if (isReadDay(n)) {
+        var r = 0;
+        memberList().forEach(function (m) { if (m.done[n]) r++; });
+        sum += total ? r / total : 0; cnt++;
+      }
     }
     return cnt ? Math.round(sum / cnt * 100) : 0;
   }
@@ -388,7 +452,10 @@
     var roomRef = FB.db.doc('bible2027/' + S.room);
     roomRef.get().then(function (snap) {
       if (snap && snap.exists && !roomNameGiven) return null;
-      return roomRef.set({ name: S.roomName, startDate: START, note: '성경 1년 1독' }, { merge: true });
+      /* 방 문서에는 통독 배치(plan)와 시작일만 남깁니다. 배치 표는 공용 plan 파일에서 불러옵니다. */
+      var roomDoc = { name: S.roomName, startDate: START, note: PLAN.key === 'btl' ? 'BTL 바이블 타임라인 · 주 5일 260일 · 1,189장' : '성경 1년 1독' };
+      if (PLAN.key === 'btl') roomDoc.plan = 'btl';
+      return roomRef.set(roomDoc, { merge: true });
     }).catch(function () {});
 
     FB.unsub.push(base.onSnapshot(function (snap) {
@@ -419,6 +486,8 @@
       S.adminChecks = Array.isArray(d.adminChecks) ? d.adminChecks : [];
       if (Array.isArray(d.quizBank)) { S.quizBank = d.quizBank; BQ.setCustom(d.quizBank); }
       S.roomDocLoaded = true;
+      /* 방 문서의 plan 이 지금 배치와 다르면 그 배치로 바꿉니다(예: 방 문서 plan:'btl'). */
+      if (d.plan && PLANS[d.plan] && PLANS[d.plan].key !== PLAN.key) switchPlan(d.plan);
       if (S._rosterRes) { var rr = S._rosterRes; S._rosterRes = null; rr(); }
       var changed = false;
       S.adminChecks.forEach(function (c) {
@@ -678,7 +747,7 @@
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
     } else {
       var p = planOf(r.day);
-      head = '<div class="sh-top"><div><h2>오늘의 성경 퀴즈</h2><p>' + r.day + '일차 · ' + esc(p.label) + '</p></div>' +
+      head = '<div class="sh-top"><div><h2>오늘의 성경 퀴즈</h2><p>' + dayWord(r.day) + ' · ' + esc(p.label) + '</p></div>' +
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
     }
     if (r.done && free) {
@@ -780,6 +849,8 @@
     if (el) el.innerHTML = quizBodyHTML();
   }
   function quizCardHTML(n) {
+    /* 토 복습·주일 묵상 같은 선택일은 그날 본문 퀴즈가 없습니다(문제은행 무작위 연습은 위 카드에서). */
+    if (!isReadDay(n)) return '';
     var list = quizListFor(n);
     var inN = quizInCount(list), bk = list.length - inN;
     var q = S.dayQuiz[n];
@@ -880,7 +951,7 @@
     var d = planOf(curDay());
     var titles = { plan: '통독표', feed: '묵상', together: '함께 걷는 중', me: '내 기록' };
     var subs = {
-      plan: '365일 · 1,189장 · 66권',
+      plan: PLAN.note,
       feed: d.md + ' · ' + d.label,
       together: S.roomName + ' · ' + memberList().length + '명',
       me: S.me.name + ' · ' + d.md
@@ -889,8 +960,8 @@
       '<button class="icon-btn" data-act="settings" aria-label="설정">' + ico('gear') + '</button>';
     var html;
     if (S.tab === 'today') {
-      html = '<div class="brand"><div class="brand-txt"><div class="brand-name">성경 1년 1독</div>' +
-        '<div class="brand-sub">' + esc(S.roomName) + ' · 2027</div></div></div><div class="spacer"></div>' + right;
+      html = '<div class="brand"><div class="brand-txt"><div class="brand-name">' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</div>' +
+        '<div class="brand-sub">' + (isChallenge() ? '초교파 · BTL 바이블 타임라인 · 2027' : esc(S.roomName) + ' · 2027') + '</div></div></div><div class="spacer"></div>' + right;
     } else {
       html = '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div><div class="spacer"></div>' + right;
     }
@@ -911,16 +982,16 @@
   function renderRails() {
     var d = planOf(curDay());
     var readers = todayReaders();
-    var l = '<div class="rl-brand">' + mark() + '<div><b>성경 1년 1독</b><span>' + esc(S.roomName) + '</span></div></div>' +
+    var l = '<div class="rl-brand">' + mark() + '<div><b>' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</b><span>' + esc(S.roomName) + '</span></div></div>' +
       '<div class="rl-nav">' + [['today', '오늘'], ['plan', '통독표'], ['feed', '묵상'], ['together', '함께'], ['me', '내 기록']].map(function (t) {
         var cnt = t[0] === 'feed' ? todayPublicMeds().length : (t[0] === 'together' ? memberList().length : 0);
         return '<a class="a' + (S.tab === t[0] ? ' on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICON[t[0]] + '</svg>' + t[1] +
           (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</a>';
       }).join('') + '</div>' +
-      '<div class="rl-note">2027년 1월 1일 시작<br>365일 · 1,189장 · 66권</div>' +
+      '<div class="rl-note">' + PLAN.startText + ' 시작<br>' + PLAN.note + '</div>' +
       '<div class="rl-user"><div class="me">' + esc(firstName(S.me.name)) + '</div><div><b>' + esc(S.me.name) + '</b><span>' +
-      esc(S.me.dept || '공동체') + ' · ' + curDay() + '일째</span></div></div>';
+      esc(deptLabel(S.me)) + ' · ' + dayNum(curDay()) + '일째</span></div></div>';
     $('#railL').innerHTML = l;
 
     var r = '<div class="rcard"><h4>오늘 함께 읽는 사람</h4>' +
@@ -944,7 +1015,8 @@
   /* ---------------------------------------------------------------- 오늘 */
   function viewToday() {
     var n = curDay(), d = planOf(n), done = !!S.done[n], later = !!S.later[n];
-    var pct = doneDays() / TOTAL_DAYS;
+    var readDay = isReadDay(n);
+    var pct = doneDays() / readDaysTotal();
     var C = 2 * Math.PI * 38;
     var ring = (pct * C).toFixed(1);
     var ws = weekDays(n);
@@ -958,37 +1030,37 @@
     var html = '';
 
     // 상단 사진 띠 — 헬라어 신약 사본 사진이 크게 보이는 자리
-    html += '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>365일 · 1,189장 · 66권</span><span>2027</span></div></section>';
+    html += '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>' + PLAN.note + '</span><span>2027</span></div></section>';
 
     if (isPreviewing() || isBeforeStart()) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
-        (isBeforeStart() ? '2027년 1월 1일 시작 · 지금은 <b>' + n + '일차</b> 미리보기입니다' : '미리보기 <b>' + n + '일차</b> · 기록은 그대로 저장됩니다') +
+        (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다') +
         '</span><button data-act="preview-off">실제 오늘로</button></div>';
     }
 
     html += '<section class="hero' + (done ? ' done-hero' : '') + '">' +
-      '<div class="h-top"><span class="day-tag">DAY ' + n + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
+      '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
       '<div class="h-body"><div class="h-main"><div class="reading">' + heroReading(d) + '</div>' +
-      '<div class="h-meta">' + d.chapters + '장 · 약 ' + d.minutes + '분 <i></i> ' + esc(d.title) + '</div></div>' +
+      '<div class="h-meta">' + metaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
       '<div class="ring"><svg viewBox="0 0 88 88"><circle class="r-bg" cx="44" cy="44" r="38"/>' +
       '<circle class="r-fg" cx="44" cy="44" r="38" stroke-dasharray="' + ring + ' ' + C.toFixed(1) + '" stroke-dashoffset="0"/>' +
       '<line class="r-tick" x1="6" y1="44" x2="9.6" y2="44"/><line class="r-tick" x1="82" y1="44" x2="78.4" y2="44"/>' +
       '<line class="r-tick" x1="44" y1="82" x2="44" y2="78.4"/></svg>' +
-      '<div class="r-txt"><div class="r-num">' + doneDays() + '<small>/365</small></div><div class="r-pct">' + Math.round(doneDays() / TOTAL_DAYS * 100) + '%</div></div></div></div>' +
+      '<div class="r-txt"><div class="r-num">' + doneDays() + '<small>/' + readDaysTotal() + '</small></div><div class="r-pct">' + Math.round(doneDays() / readDaysTotal() * 100) + '%</div></div></div></div>' +
       '<div class="h-foot"><button class="btn ' + (done ? 'is-done' : 'btn-gold') + '" data-act="toggle-done" data-day="' + n + '">' +
-      (done ? ico('check', 15) + '읽었어요 · 완료' : ico('check', 15) + '읽었어요') + '</button>' +
+      ico('check', 15) + checkLabel(d, done) + '</button>' +
       '<button class="btn btn-ghost' + (later ? ' on' : '') + '" data-act="later" data-day="' + n + '">' + (later ? '보류 중' : '나중에') + '</button>' +
       '<div class="h-stat">' + fireIcon() + ' <b>' + streak() + '</b>일 연속</div></div>' +
-      '<div class="rounds"><span class="rl">독수</span>' +
+      (readDay ? '<div class="rounds"><span class="rl">독수</span>' +
       [1, 2, 3].map(function (k) {
         return '<button class="rchip' + (roundsOf(n) === k ? ' on' : '') + '" data-act="set-round" data-day="' + n + '" data-n="' + k + '">' + k + '독</button>';
       }).join('') +
       (roundsOf(n) > 3 ? '<button class="rchip on" data-act="set-round" data-day="' + n + '" data-n="' + roundsOf(n) + '">' + roundsOf(n) + '독</button>' : '') +
-      '<span class="rn">' + (roundsOf(n) > 1 ? roundsOf(n) + '독 · 그날 점수 ' + roundsOf(n) + '배' : '2독부터 그날 점수 2배') + '</span></div></section>';
+      '<span class="rn">' + (roundsOf(n) > 1 ? roundsOf(n) + '독 · 그날 점수 ' + roundsOf(n) + '배' : '2독부터 그날 점수 2배') + '</span></div>' : '') + '</section>';
 
     html += '<div class="weekstrip">' + ws.map(function (x) {
       var st = x.st, cls = st === 'done' ? 'done' : st === 'today' ? 'today' : st === 'miss' ? 'miss' : st === 'out' ? 'out' : '';
-      var label = st === 'done' ? (roundsOf(x.n) > 1 ? roundsOf(x.n) + '독' : '완료') : st === 'today' ? '오늘' : st === 'miss' ? '밀림' : st === 'later' ? '보류' : st === 'out' ? '시작 전' : (x.ch + '장');
+      var label = st === 'done' ? (roundsOf(x.n) > 1 && x.kind === 'read' ? roundsOf(x.n) + '독' : '완료') : st === 'today' ? '오늘' : st === 'miss' ? '밀림' : st === 'later' ? '보류' : st === 'out' ? '시작 전' : (x.ch ? x.ch + '장' : (x.kind === 'review' ? '복습' : x.kind === 'worship' ? '주일' : '0장'));
       var chk = st === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + ICON.check + '</svg>' : '';
       var tag = x.n ? 'button data-act="day-open" data-day="' + x.n + '"' : 'div';
       var close = x.n ? 'button' : 'div';
@@ -996,14 +1068,17 @@
         '<div class="wd-d">' + x.md + chk + '</div><div class="wd-l">' + label + '</div></' + close + '>';
     }).join('') + '</div>';
 
+    /* 성경 일독 챌린지 — 리더보드 상위 10명 */
+    if (isChallenge()) html += challengeBoardCardHTML(10);
+
     /* 성경 문제 — 문제은행 전체를 무작위로(연습·시험) */
     html += freeQuizCardHTML();
 
-    html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>오늘의 한 절</div>' +
+    html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>' + PLAN.verseLabel + '</div>' +
       '<div class="ref">' + esc(d.ref) + '</div></div><p>' + esc(d.verse) + '</p>' +
       '<div class="v-foot"><button class="amen" data-act="amen" data-med="' + verseId + '" style="' + (S.amens[verseId] ? '' : 'opacity:.7') + '">' +
       ico('amen', 13) + '아멘 ' + amenN + '</button>' +
-      '<span class="v-note">요약 성구 · 오늘 ' + readers.length + '명이 함께 읽는 중</span></div></section>';
+      '<span class="v-note">' + PLAN.verseNote + ' · 오늘 ' + readers.length + '명이 함께 읽는 중</span></div></section>';
 
     // 묵상 작성
     if (myMed && !draft.open) {
@@ -1043,12 +1118,21 @@
         '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + readers.length + '명</span></div></div><div class="rowlist">' +
         readers.slice(0, 6).map(function (m) {
           return '<div class="row"><div class="av ' + avClass(m.id) + '" style="width:28px;height:28px;font-size:10.5px;margin:0">' + esc(firstName(m.name)) + '</div>' +
-            '<div class="rng"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b><span>' + esc(m.dept || '공동체') + '</span></div>' +
+            '<div class="rng"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b><span>' + esc(deptLabel(m)) + '</span></div>' +
             '<div class="state ok">' + fmtTime(m.done[curDay()]) + '</div></div>';
         }).join('') + '</div></section>';
     }
-    html += '<div class="foot-link"><span>성경 1년 1독 · 2027 · 365일 · 1,189장</span><a href="admin.html">관리자</a></div>';
+    html += '<div class="foot-link"><span>' + PLAN.footText + '</span>' + (isPublicRoom() ? '' : '<a href="admin.html">관리자</a>') + '</div>';
     return html;
+  }
+  function metaText(d) {
+    if (d.kind === 'review') return '복습 · 약 ' + d.minutes + '분';
+    if (d.kind === 'worship') return '읽기 없음 · 예배와 묵상';
+    return d.chapters + '장 · 약 ' + d.minutes + '분';
+  }
+  function checkLabel(d, done) {
+    var a = d.kind === 'review' ? '복습했어요' : d.kind === 'worship' ? '주일 묵상' : '읽었어요';
+    return done ? a + ' · 완료' : a;
   }
   function heroReading(d) {
     var label = String(d.label || '');
@@ -1073,7 +1157,8 @@
       var dd = new Date(start); dd.setDate(start.getDate() + i);
       var s = iso(dd), num = dayOfDate(s);
       if (num < 1 || num > TOTAL_DAYS) { out.push({ n: 0, wd: ['일', '월', '화', '수', '목', '금', '토'][i], md: dd.getDate(), st: 'out', ch: 0 }); continue; }
-      out.push({ n: num, wd: wdOf(s), md: dd.getDate(), st: dayState(num), ch: planOf(num).chapters });
+      var pp = planOf(num) || {};
+      out.push({ n: num, wd: wdOf(s), md: dd.getDate(), st: dayState(num), ch: pp.chapters || 0, kind: pp.kind || 'read' });
     }
     return out;
   }
@@ -1118,6 +1203,8 @@
     // 달력
     var first = S.plan.filter(function (p) { return parseISO(p.date).getMonth() + 1 === month; })[0];
     var last = S.plan.filter(function (p) { return parseISO(p.date).getMonth() + 1 === month; }).slice(-1)[0];
+    var mReads = S.plan.filter(function (p) { return parseISO(p.date).getMonth() + 1 === month && isReadDay(p.day); });
+    var firstRead = mReads[0], lastRead = mReads[mReads.length - 1];
     var monthDone = 0, monthTotal = 0, monthCh = 0;
     S.plan.forEach(function (p) {
       if (parseISO(p.date).getMonth() + 1 !== month) return;
@@ -1125,11 +1212,11 @@
     });
     var pad0 = parseISO(first.date).getDay();
     var monthMissed = S.plan.filter(function (p) {
-      return parseISO(p.date).getMonth() + 1 === month && p.day < n && !S.done[p.day];
+      return parseISO(p.date).getMonth() + 1 === month && p.day < n && !S.done[p.day] && isReadDay(p.day);
     }).length;
 
     html += '<section class="card" style="padding:10px 11px 9px">' +
-      '<div class="card-hd" style="margin-bottom:6px"><h3 style="font-size:13.5px">' + month + '월 · ' + esc(first.label.split('–')[0]) + ' – ' + esc(last.label.split('–').slice(-1)[0]) + '</h3>' +
+      '<div class="card-hd" style="margin-bottom:6px"><h3 style="font-size:13.5px">' + month + '월 · ' + esc(firstRead ? firstRead.label.split('–')[0] : first.label.split('–')[0]) + ' – ' + esc(lastRead ? lastRead.label.split('–').slice(-1)[0] : last.label.split('–').slice(-1)[0]) + '</h3>' +
       '<div class="right"><span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>완료 ' + monthDone + '</span>' +
       (monthMissed ? '<span class="chip clay" style="height:22px;font-size:11px"><i class="d"></i>밀림 ' + monthMissed + '</span>' : '') + '</div></div>' +
       '<div class="cal-head"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="cal">' +
@@ -1166,11 +1253,12 @@
             st === 'later' ? '<div class="state" style="color:#D9BB7E">보류</div>' :
               st === 'miss' ? '<div class="state miss">밀림</div>' : '<div class="state" style="color:#98A0AC">예정</div>';
         return '<div class="row" data-act="day-open" data-day="' + x.n + '"><div class="dt" style="width:34px"><b style="font-size:12.5px">' + parseISO(p.date).getDate() + '</b><span>' + p.wd + '</span></div>' +
-          '<div class="rng' + (st === 'miss' ? ' over' : '') + '"><b>' + esc(p.label) + '</b><span>' + p.chapters + '장 · ' + esc(p.title) + '</span></div>' + state + '</div>';
+          '<div class="rng' + (st === 'miss' ? ' over' : '') + '"><b>' + esc(p.label) + '</b><span>' + (p.chapters ? p.chapters + '장 · ' : '') + esc(p.title) + '</span></div>' + state + '</div>';
       }).join('') + '</div></section>';
 
     // 다음 달 안내
-    var next = month < 12 ? S.plan.filter(function (p) { return parseISO(p.date).getMonth() + 1 === month + 1; })[0] : null;
+    var nextMonth = month < 12 ? S.plan.filter(function (p) { return parseISO(p.date).getMonth() + 1 === month + 1; }) : [];
+    var next = nextMonth.filter(function (p) { return isReadDay(p.day); })[0] || nextMonth[0] || null;
     if (next) {
       html += '<div class="strip" style="padding:9px 12px"><div class="st-txt"><b>' + (month + 1) + '월은 ' + esc(next.label.split('–')[0]) + '부터입니다</b>' +
         '<span>' + (month + 1) + '월 1일 · ' + esc(next.label) + '</span></div></div>';
@@ -1196,7 +1284,7 @@
     var html = '<section class="card" style="padding:11px 14px 10px;background:linear-gradient(160deg,#12253F,#0A1626);border-color:rgba(230,204,149,.28)">' +
       '<div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1;min-width:0">' +
       '<div class="kicker" style="color:#C9B98F;font-size:11px"><span class="bar" style="background:#C9B98F"></span>오늘의 묵상</div>' +
-      '<div style="font-family:var(--serif);font-size:20px;font-weight:700;color:#FFFCF3;letter-spacing:-.035em;line-height:1.22;margin-top:4px">' + esc(d.label) + '을 읽고</div>' +
+      '<div style="font-family:var(--serif);font-size:20px;font-weight:700;color:#FFFCF3;letter-spacing:-.035em;line-height:1.22;margin-top:4px">' + esc(d.label) + (isReadDay(n) ? '을 읽고' : ' 묵상') + '</div>' +
       '<div style="font-size:11px;color:#A9B7C9;font-weight:600;margin-top:3px">' + d.md + ' ' + d.wd + '요일 · ' +
       memberList().length + '명 중 ' + todayReaders().length + '명 참여</div></div>' +
       '<div style="text-align:right;flex:0 0 auto;padding-bottom:2px"><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:#E6CC95;line-height:1;letter-spacing:-.03em">' + today.length + '</div>' +
@@ -1224,7 +1312,7 @@
       html += '<section class="card feed" style="padding:11px 13px 9px"><div class="feed-hd">' +
         '<div class="av ' + avClass(m.owner || m.name) + '" style="margin:0;width:32px;height:32px">' + esc(firstName(m.name)) + '</div>' +
         '<div class="who"><b>' + esc(m.name || '성도') + (mine ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
-        '<span>' + esc(m.dept || '공동체') + ' · ' + fmtTime(m.at) + '</span></div>' +
+        '<span>' + esc(deptLabel(m)) + ' · ' + fmtTime(m.at) + '</span></div>' +
         '<span class="rngchip">' + esc(p ? p.label : '') + '</span></div>' +
         '<p>' + esc(m.text) + '</p>' +
         ((m.tags || []).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap">' + m.tags.map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
@@ -1329,6 +1417,49 @@
       }).join('') + '</div></div>', { name: 'roster' });
   }
 
+  /* ---------------------------------------------------------------- 성경 일독 챌린지 리더보드 */
+  function challengeBoard(limit) {
+    var list = memberList().map(function (m) {
+      var sc = scoresOfMember(m);
+      return { id: m.id, name: m.name, dept: m.dept || '', me: !!m.me,
+        days: doneCountOf(m), ch: chaptersOfMember(m),
+        read: +sc.read || 0, med: +sc.med || 0, quiz: +sc.quiz || 0, total: +sc.total || 0 };
+    });
+    list.sort(function (a, b) {
+      return b.total - a.total || b.days - a.days || b.ch - a.ch || String(a.name).localeCompare(String(b.name));
+    });
+    return list.slice(0, limit || 10);
+  }
+  function challengeRowHTML(m, rk) {
+    var cls = rk <= 3 ? ' rk' + rk : '';
+    return '<li class="ob-row' + cls + '">' +
+      '<div class="rk-top"><span class="rk-b">' + rk + '</span>' +
+      '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+      '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
+      '<span>' + esc(deptLabel(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
+      '<span class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></span></div>' +
+      '<div class="ob-bars">' +
+      '<div class="bcol br"><span class="bl">읽기 <b>' + obNum1(m.read) + '</b></span><i><b style="width:' + obPct(m.read, 600) + '"></b></i></div>' +
+      '<div class="bcol bm"><span class="bl">묵상 <b>' + obNum1(m.med) + '</b></span><i><b style="width:' + obPct(m.med, 200) + '"></b></i></div>' +
+      '<div class="bcol bq"><span class="bl">퀴즈 <b>' + obNum1(m.quiz) + '</b></span><i><b style="width:' + obPct(m.quiz, 200) + '"></b></i></div>' +
+      '</div></li>';
+  }
+  function challengeBoardCardHTML(limit) {
+    var lim = limit || 10;
+    var list = challengeBoard(lim);
+    var html = '<section class="card ch-board"><div class="card-hd"><h3>성경 일독 챌린지 리더보드</h3>' +
+      '<div class="right"><span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span></div></div>' +
+      '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기 600</span><span><i class="lg-med"></i>묵상 200</span><span><i class="lg-quiz"></i>퀴즈 200</span>' +
+      '<span style="margin-left:auto">1,000점 만점</span></div>';
+    if (!list.length) {
+      html += '<div class="ob-empty">아직 리더보드가 비어 있습니다. 이름을 적고 첫 걸음을 내디뎌 보세요.</div>';
+    } else {
+      html += '<ol class="ob-rank">' + list.map(function (m, i) { return challengeRowHTML(m, i + 1); }).join('') + '</ol>';
+      html += '<div class="ob-hint">' + (list.length < 3 ? '초교파 누구나 함께합니다 · 참여할수록 리더보드가 채워집니다' : '초교파 누구나 함께합니다 · 매일 점수가 쌓입니다') + '</div>';
+    }
+    return html + '</section>';
+  }
+
   /* ---------------------------------------------------------------- 함께 */
   function viewTogether() {
     var n = curDay();
@@ -1358,6 +1489,8 @@
       '<span>함께 읽은 장 <b style="color:#F3E5BE">' + communityChapters().toLocaleString('ko-KR') + '장</b></span>' +
       '<span>최장 연속 <b style="color:#F3E5BE">' + maxStreakAll() + '일</b></span>' +
       '<span style="margin-left:auto">오늘 완료 <b style="color:#F3E5BE">' + readers.length + '명</b></span></div></section>';
+
+    if (isChallenge()) html += challengeBoardCardHTML(10);
 
     html += '<section class="card" style="padding:11px 12px 10px"><div class="card-hd" style="margin-bottom:7px"><h3 style="font-size:13.5px">완료 일수 분포</h3>' +
       '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + members.length + '명 · 순위 아님</span></div></div><div class="dist">' +
@@ -1393,7 +1526,7 @@
     return html;
   }
   function distBuckets(n, members) {
-    var max = Math.max(12, n);
+    var max = Math.max(12, readIndex(n));
     var edges = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return Math.max(1, Math.round(max * f)); });
     var out = [];
     for (var i = 0; i < 5; i++) {
@@ -1419,8 +1552,8 @@
 
     var html = '<section class="hero profile" style="padding:13px 14px 12px"><div class="p-top">' +
       '<div class="p-av" style="width:44px;height:44px;font-size:17px">' + esc(firstName(S.me.name)) + '</div>' +
-      '<div class="p-name"><b>' + esc(S.me.name) + '</b><span>' + esc(S.me.dept || '공동체') + ' · 2027년 1월 1일 시작</span></div>' +
-      '<div class="p-day"><b style="font-size:18px">' + n + '일</b><span>함께 걷는 중</span></div></div>' +
+      '<div class="p-name"><b>' + esc(S.me.name) + '</b><span>' + esc(deptLabel(S.me)) + ' · ' + PLAN.startText + ' 시작</span></div>' +
+      '<div class="p-day"><b style="font-size:18px">' + dayNum(n) + '일</b><span>함께 걷는 중</span></div></div>' +
       '<div class="pstats" style="margin-top:11px;padding-top:9px">' +
       '<div class="pstat"><b>' + dc + '<small>일</small></b><span>완료</span></div>' +
       '<div class="pstat"><b>' + st + '<small>일</small></b><span>연속</span></div>' +
@@ -1518,20 +1651,39 @@
     list.sort(function (a, b) { return +b.day - +a.day; });
     return list;
   }
+  function bookDays(book) {
+    var out = {};
+    for (var i = 1; i <= TOTAL_DAYS; i++) {
+      var p = planOf(i); if (!p || !isReadDay(i)) continue;
+      var hit = false;
+      if (Array.isArray(p.parts) && p.parts.length) hit = p.parts.some(function (x) { return x.b === book; });
+      else hit = String(p.label || '').indexOf(book) >= 0;
+      if (hit) out[i] = 1;
+    }
+    return out;
+  }
+  function bookBadge(book) {
+    var days = bookDays(book), done = 0, total = Object.keys(days).length;
+    Object.keys(days).forEach(function (k) { if (S.done[k]) done++; });
+    return { done: done, total: total };
+  }
   function badgeList() {
     var dc = doneDays(), st = longestStreak(), meds = allMyMeds().length;
     var genDone = 0; for (var i = 1; i <= 16; i++) if (S.done[i]) genDone++;
     var ps = { 148: 1, 149: 1, 150: 1, 151: 1, 152: 1, 153: 1, 154: 1, 155: 1, 156: 1, 157: 1, 158: 1, 159: 1, 160: 1, 161: 1, 162: 1, 163: 1, 164: 1, 165: 1, 166: 1, 167: 1, 168: 1, 169: 1, 170: 1, 171: 1, 172: 1, 173: 1 };
     var psDone = 0; Object.keys(ps).forEach(function (k) { if (S.done[k]) psDone++; });
+    /* BTL 배치에서는 책이 나오는 날을 표에서 직접 찾아 셉니다(창세기 13일 · 시편 56일). */
+    var gb = PLAN.key === 'btl' ? bookBadge('창세기') : { done: genDone, total: 16 };
+    var pb = PLAN.key === 'btl' ? bookBadge('시편') : { done: psDone, total: 26 };
     return [
       { name: '첫걸음', sub: dc ? '달성' : '1일 완료', got: dc >= 1, icon: ICON.check, pct: null },
       { name: '3일 연속', sub: st >= 3 ? '달성' : st + ' / 3', got: st >= 3, icon: ICON.fire, pct: Math.min(100, Math.round(st / 3 * 100)) },
       { name: '6일 연속', sub: st >= 6 ? '달성' : st + ' / 6', got: st >= 6, icon: ICON.fire, pct: Math.min(100, Math.round(st / 6 * 100)) },
       { name: '10일 연속', sub: st >= 10 ? '달성' : st + ' / 10', got: st >= 10, icon: ICON.fire, pct: Math.min(100, Math.round(st / 10 * 100)) },
-      { name: '창세기 완주', sub: genDone + ' / 16일', got: genDone >= 16, icon: ICON.today, pct: Math.round(genDone / 16 * 100) },
-      { name: '시편 완주', sub: psDone + ' / 26일', got: psDone >= 26, icon: ICON.today, pct: Math.round(psDone / 26 * 100) },
+      { name: '창세기 완주', sub: gb.done + ' / ' + gb.total + '일', got: gb.total > 0 && gb.done >= gb.total, icon: ICON.today, pct: gb.total ? Math.round(gb.done / gb.total * 100) : 0 },
+      { name: '시편 완주', sub: pb.done + ' / ' + pb.total + '일', got: pb.total > 0 && pb.done >= pb.total, icon: ICON.today, pct: pb.total ? Math.round(pb.done / pb.total * 100) : 0 },
       { name: '묵상 10편', sub: meds + ' / 10편', got: meds >= 10, icon: ICON.feed, pct: Math.min(100, meds * 10) },
-      { name: '365 완주', sub: dc + ' / 365일', got: dc >= 365, icon: ICON.heart, pct: Math.round(dc / 365 * 100) }
+      { name: readDaysTotal() + ' 완주', sub: dc + ' / ' + readDaysTotal() + '일', got: dc >= readDaysTotal(), icon: ICON.heart, pct: Math.round(dc / readDaysTotal() * 100) }
     ].map(function (b) { if (b.got) b.pct = null; return b; });
   }
 
@@ -1556,41 +1708,50 @@
 
   function sheetSettings() {
     var n = curDay();
-    var opts = [['', '실제 오늘 (' + realDay() + '일차)'], ['1', '1일차 · 창세기 1–3장'], ['12', '12일차 · 창세기 37–39장'],
-      ['40', '40일차 · 민수기 11–13장'], ['90', '90일차 · 사무엘하 24–열왕기상 2장'], ['180', '180일차 · 시편 106–108장'],
-      ['270', '270일차 · 요엘–아모스 1장'], ['365', '365일차 · 요한계시록 20–22장']];
+    var picks = PLAN.key === 'btl'
+      ? S.plan.filter(function (p) { return p.rday === 1 || (p.rday && p.rday % 50 === 0); }).map(function (p) { return p.day; })
+      : [1, 12, 40, 90, 180, 270, 365];
+    var opts = [['', '실제 오늘 (' + dayWord(realDay()) + ')']].concat(picks.map(function (d) {
+      if (d < 1 || d > TOTAL_DAYS) return null;
+      var p = planOf(d);
+      return [String(d), dayShortLabel(d) + ' · ' + p.label];
+    }).filter(Boolean));
     openSheet(
       '<div class="sh-top"><div><h2>설정</h2><p>' + esc(S.roomName) + ' 방 · ' + esc(S.conn.text) + '</p></div>' +
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body">' +
       '<div class="setlist">' +
-      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(S.me.dept || '직분 없음') + '</span></div><span class="v">이름·직분 변경</span></button>' +
-      '<div class="setrow"><div><b>방 코드 · ' + esc(S.room) + '</b><span>같은 방에 모일 때 쓰는 코드입니다. 다른 기기 주소 끝에 ?room=' + esc(S.room) + ' 를 붙이면 같은 방으로 들어옵니다.</span></div></div>' +
+      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(S.me.dept || (isChallenge() ? '참가자' : '직분 없음')) + '</span></div><span class="v">' + (isChallenge() ? '이름 변경' : '이름·직분 변경') + '</span></button>' +
+      (isChallenge()
+        ? '<div class="setrow"><div><b>공개 방 · ' + esc(S.roomName) + '</b><span>초교파 공개 방입니다. 주소 끝에 ?room=' + esc(S.room) + ' 를 붙인 링크를 받은 누구나 이름만 넣고 함께 읽습니다.</span></div></div>'
+        : '<div class="setrow"><div><b>방 코드 · ' + esc(S.room) + '</b><span>같은 방에 모일 때 쓰는 코드입니다. 다른 기기 주소 끝에 ?room=' + esc(S.room) + ' 를 붙이면 같은 방으로 들어옵니다.</span></div></div>') +
       '<div class="setrow" style="display:block"><b style="font-size:12.8px">미리보기 날짜</b><span style="display:block;margin:2px 0 8px">시작 전 점검용입니다. 실제 날짜와 다른 일차를 열어 볼 수 있습니다.</span>' +
       '<select class="inp" data-act="preview-set">' + opts.map(function (o) {
         var sel = (o[0] === '' && !S.preview) || (o[0] !== '' && +o[0] === S.preview) ? ' selected' : '';
         return '<option value="' + o[0] + '"' + sel + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<button class="setrow" data-act="export"><div><b>내 기록 백업</b><span>이 기기 기록을 파일로 내려받습니다</span></div><span class="v">JSON</span></button>' +
-      '<a class="setrow admin-entry" href="admin.html"><div><b>관리자 화면</b><span>명부 올리기 · 진도·비밀번호 관리</span></div><span class="v">열기 ›</span></a>' +
+      (isPublicRoom() ? '' : '<a class="setrow admin-entry" href="admin.html"><div><b>관리자 화면</b><span>명부 올리기 · 진도·비밀번호 관리</span></div><span class="v">열기 ›</span></a>') +
       '<button class="setrow" data-act="leave"><div><b>이 기기에서 나가기</b><span>이 기기의 이름과 기록을 지우고 처음 화면으로 돌아갑니다</span></div><span class="v">나가기</span></button>' +
       '<button class="setrow danger" data-act="reset-me"><div><b>내 기록 초기화</b><span>완료·묵상·아멘을 모두 지웁니다(서버 포함)</span></div><span class="v">' + doneDays() + '일</span></button>' +
       '</div>' +
       '<div class="sheet-note">' + (S.conn.state === 'live'
         ? '같은 방의 사람들과 실시간으로 연결되어 있습니다. 이 기기에서 남긴 기록은 바로 공동체에 반영됩니다.'
         : '지금은 기기 저장 모드입니다. 기록은 이 기기에 안전하게 남고, 연결되면 공동체에 함께 반영됩니다.') + '</div>' +
-      '<div class="sheet-note">성경 1년 1독 v1.0 · 2027년 1월 1일 시작 · 365일 · 1,189장<br>오늘의 한 절은 저작권 걱정 없는 요약 성구입니다.</div>' +
+      '<div class="sheet-note">' + (isChallenge()
+        ? '성경 일독 챌린지 · BTL 바이블 타임라인 · 2027년 1월 4일 시작 · 260일(주 5일) · 1,189장<br>초교파 누구나 함께하는 성경 읽기 챌린지입니다.'
+        : '성경 1년 1독 v1.0 · 2027년 1월 1일 시작 · 365일 · 1,189장<br>오늘의 한 절은 저작권 걱정 없는 요약 성구입니다.') + '</div>' +
       '</div>');
   }
 
   function sheetProfile() {
-    openSheet('<div class="sh-top"><div><h2>이름·직분</h2><p>방에서 함께 보이는 이름입니다.</p></div>' +
+    openSheet('<div class="sh-top"><div><h2>' + (isChallenge() ? '이름' : '이름·직분') + '</h2><p>방에서 함께 보이는 이름입니다.</p></div>' +
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
-      '<div class="sh-body"><div class="field"><label>이름</label><input class="inp" id="pfName" data-focus="pfName" value="' + esc(S.me.name) + '" placeholder="예: 이서연"></div>' +
-      '<div class="field"><label>직분</label><input class="inp" id="pfDept" data-focus="pfDept" value="' + esc(S.me.dept) + '" placeholder="예: 장로 · 권사 · 청년부"></div>' +
+      '<div class="sh-body"><div class="field"><label>' + (isChallenge() ? '이름 (닉네임)' : '이름') + '</label><input class="inp" id="pfName" data-focus="pfName" value="' + esc(S.me.name) + '" placeholder="' + (isChallenge() ? '예: 시몬 베드로' : '예: 이서연') + '"></div>' +
+      (isChallenge() ? '' : '<div class="field"><label>직분</label><input class="inp" id="pfDept" data-focus="pfDept" value="' + esc(S.me.dept) + '" placeholder="예: 장로 · 권사 · 청년부"></div>' +
       '<div class="tagrow">' + DEPTS.map(function (d) {
         return '<button class="tag' + (S.me.dept === d ? ' on' : '') + '" data-act="dept-pick" data-dept="' + esc(d) + '">' + esc(d) + '</button>';
-      }).join('') + '</div></div>' +
+      }).join('') + '</div>') + '</div>' +
       '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button><button class="btn btn-gold" data-act="save-profile">저장</button></div>');
   }
 
@@ -1598,24 +1759,27 @@
     var p = planOf(day), st = dayState(day);
     var med = myMedForDay(day);
     var label = st === 'done' ? '완료' : st === 'today' ? '오늘' : st === 'miss' ? '밀린 날' : st === 'later' ? '보류' : '예정';
-    openSheet('<div class="sh-top"><div><h2>' + day + '일차 · ' + esc(p.label) + '</h2>' +
-      '<p>' + esc(p.md) + ' ' + p.wd + '요일 · ' + p.chapters + '장 · 약 ' + p.minutes + '분 · ' + label + '</p></div>' +
+    if (p.kind === 'review') label = '복습일';
+    if (p.kind === 'worship') label = '주일 묵상';
+    openSheet('<div class="sh-top"><div><h2>' + dayWord(day) + ' · ' + esc(p.label) + '</h2>' +
+      '<p>' + esc(p.md) + ' ' + p.wd + '요일 · ' + metaText(p) + ' · ' + label + '</p></div>' +
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body">' +
       '<div class="card verse" style="box-shadow:none;background:rgba(16,26,40,.92)">' +
       '<div class="v-top"><div class="kicker"><span class="bar"></span>' + esc(p.title) + '</div><div class="ref">' + esc(p.ref) + '</div></div>' +
       '<p>' + esc(p.verse) + '</p></div>' +
       (med ? '<div class="sheet-note" style="white-space:pre-wrap">내 묵상 · ' + (med.public ? '공개' : '나만 보기') + '\n' + esc(med.text) + '</div>' : '') +
-      '<div class="day-score"><div><b>이 날 점수</b><span>' + esc(p.label) + '</span></div>' +
+      (isReadDay(day) ? '<div class="day-score"><div><b>이 날 점수</b><span>' + esc(p.label) + '</span></div>' +
       '<div class="ds-v">' + scoreText(dayScoreOf(day).total) + '<small>점</small></div></div>' +
       '<div class="rounds" style="margin:8px 2px 0"><span class="rl">독수</span>' +
       [1, 2, 3].map(function (k) {
         return '<button class="rchip' + (roundsOf(day) === k ? ' on' : '') + '" data-act="set-round" data-day="' + day + '" data-n="' + k + '">' + k + '독</button>';
       }).join('') +
-      '<span class="rn">' + (roundsOf(day) > 1 ? roundsOf(day) + '독 · 점수 ' + roundsOf(day) + '배' : '2독부터 점수 2배') + '</span></div>' +
+      '<span class="rn">' + (roundsOf(day) > 1 ? roundsOf(day) + '독 · 점수 ' + roundsOf(day) + '배' : '2독부터 점수 2배') + '</span></div>'
+        : '<div class="sheet-note">복습일·주일 묵상 같은 선택일은 체크해도 점수에 들어가지 않습니다. 점수는 정독 260일을 기준으로 합니다.</div>') +
       '</div><div class="sh-foot">' +
       '<button class="btn ' + (st === 'done' ? 'btn-line' : 'btn-gold') + '" data-act="toggle-done-sheet" data-day="' + day + '">' +
-      (st === 'done' ? ico('check', 15) + '완료 취소' : ico('check', 15) + '읽었어요') + '</button>' +
+      (st === 'done' ? ico('check', 15) + '완료 취소' : ico('check', 15) + checkLabel(p, false)) + '</button>' +
       (st !== 'today' ? '<button class="btn btn-line" data-act="go-day" data-day="' + day + '">이 날 보기</button>' : '') +
       '</div>');
   }
@@ -1641,7 +1805,7 @@
       var m = members.filter(function (x) { return x.id === who; })[0] ||
         (S.me.id === who ? { id: who, name: S.me.name, dept: S.me.dept } : null);
       if (!m) { toast('응원할 사람을 찾지 못했습니다'); return; }
-      openSheet('<div class="sh-top"><div><h2>' + esc(m.name) + '님에게 응원</h2><p>' + esc(m.dept || '공동체') + ' · ' + doneCountOf(m) + '일 · ' + chaptersOfMember(m) + '장</p></div>' +
+      openSheet('<div class="sh-top"><div><h2>' + esc(m.name) + '님에게 응원</h2><p>' + esc(deptLabel(m)) + ' · ' + doneCountOf(m) + '일 · ' + chaptersOfMember(m) + '장</p></div>' +
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
         '<div class="sh-body"><div class="sheet-note">짧은 응원이 오늘의 힘이 됩니다. 순위를 매기지 않고, 함께 걷는 마음만 전합니다.</div></div>' +
         '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
@@ -1652,7 +1816,7 @@
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body"><div class="setlist">' + members.slice(0, 40).map(function (m) {
         return '<button class="setrow" data-act="cheer-send" data-who="' + esc(m.id) + '"><div class="av ' + avClass(m.id) + '" style="width:28px;height:28px;font-size:10.5px;margin:0">' +
-          esc(firstName(m.name)) + '</div><div><b>' + esc(m.name) + '</b><span>' + esc(m.dept || '공동체') + ' · ' + doneCountOf(m) + '일</span></div>' +
+          esc(firstName(m.name)) + '</div><div><b>' + esc(m.name) + '</b><span>' + esc(deptLabel(m)) + ' · ' + doneCountOf(m) + '일</span></div>' +
           '<span class="v">응원</span></button>';
       }).join('') + '</div>' + (!members.length ? '<div class="sheet-note">아직 이 방에 함께 온 사람이 없습니다. 앱 주소를 나눠 보세요.</div>' : '') + '</div>');
   }
@@ -1755,31 +1919,39 @@
       el = document.createElement('div');
       el.className = 'onboard'; el.id = 'onboard';
       document.body.appendChild(el);
+      var ch = isChallenge();
+      var obTitle = ch ? '성경 일독 챌린지' : PLAN.name;
+      var obSub = ch
+        ? '성경을 사모하는 그리스도인들이 초교파로 함께 모여<br>' + PLAN.startText + '부터 ' + PLAN.readDays + '일(주 5일) · 1,189장<br>BTL 바이블 타임라인'
+        : PLAN.startText + '부터 ' + PLAN.readDays + '일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.';
       el.innerHTML = '<div class="ob-card">' +
         '<div class="ob-brand">' + mark().replace('class="mark"', 'class="mark ob-mark"') +
-        '<h1>성경 1년 1독</h1><p class="ob-sub">2027년 1월 1일부터 365일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.</p></div>' +
+        '<h1>' + obTitle + (ch ? '<em class="ch-pill">초교파</em>' : '') + '</h1><p class="ob-sub">' + obSub + '</p></div>' +
         '<div class="ob-fields">' +
-        '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="예: 이서연" autocomplete="name"></div>' +
+        '<div class="field"><label for="obName">' + (ch ? '이름 (닉네임)' : '이름') + '</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (ch ? '예: 시몬 베드로' : '예: 이서연') + '" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
-        '<div class="field"><label>직분 <span class="hint">(선택)</span></label>' +
+        (ch ? '' : '<div class="field"><label>직분 <span class="hint">(선택)</span></label>' +
         '<button type="button" class="ob-dept" id="obDeptBtn" data-act="ob-dept-open" aria-haspopup="dialog">' +
         '<span id="obDeptTxt">직분 선택</span>' + ico('right', 15) + '</button>' +
-        '<input type="hidden" id="obDept"></div>' +
+        '<input type="hidden" id="obDept"></div>') +
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
-        '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
+        '<button class="btn btn-gold" id="obStart">' + (ch ? '이름만 적고 참여하기' : '함께 시작하기') + '</button>' +
         '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
-        '<div class="ob-note">회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.</div>' +
-        '<section class="ob-board"><div class="ob-hd"><h3>진도·점수 순위 <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · 1,000점 만점</span></div>' +
+        '<div class="ob-note">' + (ch
+          ? '회원가입 없이 이름(닉네임)만 적으면 바로 시작합니다. 초교파 누구나 함께 읽고, 이름·완료 여부·점수는 같은 방에 공개됩니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 공개·비공개를 직접 고릅니다.'
+          : '회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.') + '</div>' +
+        '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · 1,000점 만점</span></div>' +
         '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기</span><span><i class="lg-med"></i>묵상 나눔</span><span><i class="lg-quiz"></i>성경 퀴즈</span></div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
-        '<a class="ob-admin" href="admin.html">관리자 화면</a></div>';
+        (isPublicRoom() ? '' : '<a class="ob-admin" href="admin.html">관리자 화면</a>') + '</div>';
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
-        var dept = ($('#obDept').value || '').trim();
-        if (!name) { $('#obName').focus(); toast('이름을 적어 주세요'); return; }
-        waitRoster().then(function () { obSubmit(name, dept); });
+        var dept = ($('#obDept') ? $('#obDept').value : '').trim();
+        if (!name) { $('#obName').focus(); toast(ch ? '이름(닉네임)을 적어 주세요' : '이름을 적어 주세요'); return; }
+        if (isPublicRoom()) obSubmit(name, dept);
+        else waitRoster().then(function () { obSubmit(name, dept); });
       });
       // 명단에서 내 이름을 고르면 그 이름·직분으로 채워 준다
       el.addEventListener('click', function (e) {
@@ -1787,14 +1959,19 @@
         if (!b) return;
         var nm = $('#obName'), dp = $('#obDept');
         if (nm) nm.value = b.getAttribute('data-ob-name') || '';
-        obSetDept(b.getAttribute('data-ob-dept') || '');
+        if (dp) obSetDept(b.getAttribute('data-ob-dept') || '');
         obRenderMatch(); obRenderPw();
         if (nm) nm.focus();
         toast('이 이름으로 시작합니다');
       });
       $('#obName').addEventListener('input', obRenderMatch);
-      $('#obDept').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#obStart').click(); });
-      $('#obName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (obNeedPw() && $('#obPw')) $('#obPw').focus(); else $('#obDept').focus(); } });
+      if ($('#obDept')) $('#obDept').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#obStart').click(); });
+      $('#obName').addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        if (obNeedPw() && $('#obPw')) $('#obPw').focus();
+        else if ($('#obDept')) $('#obDept').focus();
+        else $('#obStart').click();
+      });
     }
     el.hidden = false;
     document.body.classList.add('ob-open');
@@ -1869,7 +2046,7 @@
       var m = S.members[id];
       if (!m || !m.name || hid.indexOf(id) >= 0) return;
       var d = m.done || {}, days = 0, ch = 0;
-      for (var k in d) { if (d[k]) { days++; var p = planOf(+k); if (p) ch += p.chapters; } }
+      for (var k in d) { if (d[k]) { var pk = planOf(+k); if (pk) { if (isReadDay(+k)) days++; ch += pk.chapters; } } }
       var sc = obScore(m);
       out.push({ id: id, name: m.name, dept: m.dept || '', days: days, ch: ch, read: sc.read, med: sc.med, quiz: sc.quiz, total: sc.total, has: sc.has });
     });
@@ -1904,7 +2081,7 @@
       return '<li class="ob-row' + cls + '">' +
         '<div class="rk-top"><span class="rk-b">' + rk + '</span>' +
         '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
-        '<span class="nm"><b>' + esc(m.name) + (m.twice ? '<i class="dbl">2독</i>' : '') + '</b><span>' + esc(m.dept || '공동체') + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
+        '<span class="nm"><b>' + esc(m.name) + (m.twice ? '<i class="dbl">2독</i>' : '') + '</b><span>' + esc(deptLabel(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
         '<span class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></span></div>' +
         '<div class="ob-bars">' +
         '<div class="bcol br"><span class="bl">읽기 <b>' + obNum1(m.read) + '</b></span><i><b style="width:' + obPct(m.read, 600) + '"></b></i></div>' +
@@ -1912,7 +2089,7 @@
         '<div class="bcol bq"><span class="bl">퀴즈 <b>' + obNum1(m.quiz) + '</b></span><i><b style="width:' + obPct(m.quiz, 200) + '"></b></i></div>' +
         '</div></li>';
     }).join('') + '</ol>';
-    if (!anyScore) html += '<div class="ob-hint">1월 1일부터 점수가 쌓입니다</div>';
+    if (!anyScore) html += '<div class="ob-hint">' + PLAN.startText + '부터 점수가 쌓입니다</div>';
     box.innerHTML = html;
 
     var ppl = $('#obPeople'); if (!ppl) return;
@@ -1920,7 +2097,7 @@
     ppl.innerHTML = '<div class="ob-people-grid">' + list.map(function (m) {
       return '<button type="button" class="ob-person" data-ob-name="' + esc(m.name) + '" data-ob-dept="' + esc(m.dept) + '">' +
         '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
-        '<span class="pt"><b>' + esc(m.name) + '</b><span>' + esc(m.dept || '공동체') + '</span></span></button>';
+        '<span class="pt"><b>' + esc(m.name) + '</b><span>' + esc(deptLabel(m)) + '</span></span></button>';
     }).join('') + '</div>';
   }
 
@@ -2047,7 +2224,8 @@
     }
     if (act === 'save-profile') {
       var nm = ($('#pfName').value || '').trim();
-      var dp = ($('#pfDept').value || '').trim();
+      var dpEl = $('#pfDept');
+      var dp = dpEl ? (dpEl.value || '').trim() : (S.me.dept || '').trim();
       if (!nm) { toast('이름을 적어 주세요'); return; }
       S.me.name = nm.slice(0, 20); S.me.dept = dp.slice(0, 24);
       saveLocal(); pushMine();
@@ -2131,7 +2309,7 @@
       var v = t.value;
       S.preview = v ? +v : null;
       saveLocal(); closeSheet(); render();
-      toast(v ? (+v) + '일차 미리보기로 열었습니다' : '실제 오늘로 돌아왔습니다', true);
+      toast(v ? dayWord(+v) + ' 미리보기로 열었습니다' : '실제 오늘로 돌아왔습니다', true);
     }
   });
 
@@ -2153,13 +2331,14 @@
   function initFromURL() {
     try {
       var q = new URLSearchParams(location.search);
-      var d = parseInt(q.get('day'), 10);
-      if (d >= 1 && d <= TOTAL_DAYS) { S.preview = d; }
       var rm = q.get('room');
       if (rm) setRoom(rm);
       /* 교회가 산 방 주소 — ?room=방코드&name=교회명. 이름이 오면 방 이름으로 씁니다. */
       var nm = String(q.get('name') || '').replace(/[<>]/g, '').trim().slice(0, 40);
       if (nm) { S.roomName = nm; roomNameGiven = true; }
+      applyPlan(planKeyOfRoom(S.room));
+      var d = parseInt(q.get('day'), 10);
+      if (d >= 1 && d <= TOTAL_DAYS) { S.preview = d; }
       var tab = q.get('tab');
       if (tab && ['today', 'plan', 'feed', 'together', 'me'].indexOf(tab) >= 0) S.tab = tab;
       /* ?quiz=1|practice|exam|all — 이름 넣기없이 문제부터 바로 연다(폰 링크용) */
@@ -2174,11 +2353,25 @@
     } catch (e) {}
   }
 
+  var planLoading = false;
+  function switchPlan(key) {
+    if (!PLANS[key] || key === PLAN.key || planLoading) return;
+    planLoading = true;
+    applyPlan(key);
+    fetch(PLAN.file, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (plan) {
+      if (Array.isArray(plan) && plan.length) { S.plan = plan; TOTAL_DAYS = plan.length; }
+      planLoading = false;
+      scheduleRender();
+    }).catch(function () { planLoading = false; });
+  }
+
   function boot() {
     loadLocal();
     initFromURL();
-    fetch('assets/plan.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (plan) {
+    fetch(PLAN.file, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (plan) {
       S.plan = plan;
+      TOTAL_DAYS = plan.length;
+      if (S.preview && S.preview > TOTAL_DAYS) S.preview = TOTAL_DAYS;
       if (S.preview) saveLocal();
       try {
         var d = JSON.parse(localStorage.getItem(LS.draft) || 'null');
@@ -2192,7 +2385,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261213q2').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261224btl').catch(function () {});
       }
       initFirebase();
     }).catch(function (err) {

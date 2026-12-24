@@ -1423,3 +1423,19 @@ body.ob-open .app{visibility:hidden}
   .sc-l{flex:0 0 44px}
   .rounds .rn{display:none}
 }
+
+/* ============================================================
+   2026-12-24 · 성경 일독 챌린지 — 초교파 공개 방(room=btl)
+   ============================================================ */
+.onboard .ob-brand h1 .ch-pill{
+  display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 9px 2px;border-radius:999px;
+  font-family:var(--sans);font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;
+  color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052);
+}
+.card.ch-board{border-color:rgba(216,179,106,.42);
+  background:linear-gradient(165deg,rgba(216,179,106,.13),rgba(13,21,33,.6) 58%)}
+.card.ch-board .card-hd h3{font-size:14px}
+.card.ch-board .ob-legend{margin-bottom:9px}
+.card.ch-board .ob-legend span{color:#C9B88F}
+.card.ch-board .ob-row .selfmark{color:#E6CC95}
+.card.ch-board .ob-hint{margin-top:8px}
