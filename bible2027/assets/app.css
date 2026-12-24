@@ -1439,3 +1439,45 @@ body.ob-open .app{visibility:hidden}
 .card.ch-board .ob-legend span{color:#C9B88F}
 .card.ch-board .ob-row .selfmark{color:#E6CC95}
 .card.ch-board .ob-hint{margin-top:8px}
+
+/* ============================================================
+   2026-12-24 — 성경 일독 챌린지: 입장 정보(직분·성별·나이대) · 이야기(채팅) · 나눔 50
+   ============================================================ */
+.ob-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-seg{display:flex;gap:6px}
+.ob-opt{flex:1;height:38px;border-radius:10px;border:1px solid rgba(216,179,106,.26);background:rgba(255,255,255,.06);
+  color:#D6DFEA;font-size:12.5px;font-weight:750;letter-spacing:.02em}
+.ob-opt.on{background:rgba(216,179,106,.20);border-color:rgba(216,179,106,.55);color:#F6E3B4}
+.ob-bars.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ob-legend .lg-talk{background:#8FA8E0}
+.ob-bars .bt i b{background:linear-gradient(90deg,#B4C6F2,#7189CC)}
+.sc-row.bt i b{background:linear-gradient(90deg,#B4C6F2,#7189CC)}
+
+.talk-hero{display:flex;align-items:center;gap:10px;padding:12px 13px;margin-bottom:9px;border-radius:16px;
+  border:1px solid rgba(216,179,106,.30);background:linear-gradient(135deg,rgba(216,179,106,.16),rgba(12,20,31,.55))}
+.talk-hero .th-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(216,179,106,.14);border:1px solid rgba(216,179,106,.34);color:#E6CC95}
+.talk-hero h2{font-family:var(--serif);font-size:16px;font-weight:700;color:#FFF6E0;letter-spacing:-.03em;line-height:1.2}
+.talk-hero p{font-size:10.8px;color:#A9B7C9;font-weight:650;margin-top:2px}
+.talk-hero .th-n{margin-left:auto;font-size:10.5px;color:#C9B88F;font-weight:700;white-space:nowrap}
+.talk-card{padding:11px 11px 11px}
+.talk-list{max-height:54vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:2px 2px 8px}
+.talk-empty{padding:26px 10px;text-align:center;font-size:11.5px;line-height:1.7;color:#8FA0B4;font-weight:640}
+.talk-msg{display:flex;gap:8px;align-items:flex-start}
+.talk-msg .av{width:28px;height:28px;font-size:10.5px;margin:0;border-width:0;flex:0 0 auto}
+.talk-msg .tm-b{min-width:0;max-width:82%;padding:8px 10px 8px;border-radius:4px 13px 13px 13px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+.talk-msg .tm-h{display:flex;align-items:center;gap:6px;line-height:1.2}
+.talk-msg .tm-h b{font-size:11.5px;font-weight:750;color:#F3EDE0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talk-msg .tm-t{font-size:9.8px;color:#8FA0B4;font-weight:650;white-space:nowrap}
+.talk-msg .tm-del{margin-left:auto;color:#8FA0B4;display:inline-grid;place-items:center;padding:1px;flex:0 0 auto}
+.talk-msg .tm-del svg{width:11px;height:11px}
+.talk-msg .tm-x{margin-top:3px;font-size:12.4px;line-height:1.62;color:#EDE7DA;white-space:pre-wrap;word-break:break-word}
+.talk-msg.mine{flex-direction:row-reverse}
+.talk-msg.mine .tm-b{border-radius:13px 4px 13px 13px;background:rgba(216,179,106,.13);border-color:rgba(216,179,106,.38)}
+.talk-form{margin-top:4px;border-top:1px solid rgba(216,179,106,.16);padding-top:9px}
+.talk-inp{min-height:58px;font-size:12.8px;line-height:1.6;padding:9px 11px;resize:none}
+.talk-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.talk-cnt{font-size:10px;color:#8FA0B4;font-weight:650;white-space:nowrap}
+.talk-tip{font-size:10px;color:#8FA0B4;font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talk-foot .btn{flex:0 0 auto;height:34px;padding:0 14px;font-size:12px;border-radius:10px}

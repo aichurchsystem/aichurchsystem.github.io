@@ -19,6 +19,9 @@
     } catch (e) {}
     return 'gvch';
   })();
+  var IS_CHALLENGE = (ROOM === 'btl');     /* 성경 일독 챌린지 공개 방 — 직분·성별·나이대·이야기 관리 */
+  var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
+  var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   var TOTAL_CH = 1189;
   var TOTAL_DAYS = 365;
   var START = '2027-01-01';
@@ -37,6 +40,7 @@
     plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
     quizBank: [], quizUpload: null,
     uid: '', route: 'board', q: '', role: '', missOnly: false,
+    sex: '', age: '', chat: [],
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
     tries: 0, lockUntil: 0, ready: false, conn: 'connecting', connText: '연결 중',
     db: null, busy: false, dirty: false
@@ -120,6 +124,14 @@
     return 'a' + (h % 6 + 1);
   }
   function firstName(name) { return String(name || '?').trim().slice(0, 1); }
+  /* 사람 옆 한 줄 — 챌린지 방은 직분 · 성별 · 나이대, 교회 방은 직분만 */
+  function personMeta(x) {
+    if (IS_CHALLENGE) return [x.role || '성도', x.sex, x.ageBand].filter(Boolean).join(' · ');
+    return x.role || '직분 없음';
+  }
+  function personSub(x) {
+    return personMeta(x) + (IS_CHALLENGE || x.inRoster ? '' : ' · 명부 밖');
+  }
 
   /* ---------------------------------------------------------------- 사람 */
   function hiddenIds() { return Array.isArray(A.admin.hidden) ? A.admin.hidden : []; }
@@ -131,7 +143,7 @@
   function buildPerson(r, m) {
     var uidv = m ? m.id : '';
     var name = r ? r.name : (m.name || '');
-    var role = r ? (r.role || '') : (m.dept || '');
+    var role = r ? (r.role || '') : ((m && (m.role || m.dept)) || '');
     var done = {};
     if (m && m.done && typeof m.done === 'object') {
       for (var k in m.done) if (m.done[k]) done[k] = m.done[k];
@@ -155,15 +167,15 @@
     while (n >= 1 && done[n]) { streak++; n--; }
     var startS = minDay ? dateOfDay(minDay) : ((m && m.joinedAt) ? String(m.joinedAt).slice(0, 10) : (r && r.addedAt ? String(r.addedAt).slice(0, 10) : ''));
     var sc = (m && m.scores && typeof m.scores === 'object') ? m.scores : {};
-    var scRead = +sc.read || 0, scMed = +sc.med || 0, scQuiz = +sc.quiz || 0;
+    var scRead = +sc.read || 0, scMed = +sc.med || 0, scTalk = +sc.talk || 0, scQuiz = +sc.quiz || 0;
     var rounds = Math.max(1, Math.round(+(m && m.rounds) || 1));
     var ri = (m && m.roundsInfo) || {};
     return {
       key: r ? 'r:' + r.id : 'm:' + (m && m.id), roster: r || null, member: m || null, uid: uidv,
-      name: name, role: role, done: done, days: days, chapters: chs,
+      name: name, role: role, sex: (m && m.sex) || '', ageBand: (m && m.ageBand) || '', done: done, days: days, chapters: chs,
       pct: Math.min(100, chs / TOTAL_CH * 100), start: startS, lastDay: maxDay, lastAt: lastAt,
       week: week, streak: streak, today: !!done[today], inRoster: !!r,
-      scores: { read: scRead, med: scMed, quiz: scQuiz, total: +sc.total || (scRead + scMed + scQuiz) },
+      scores: { read: scRead, med: scMed, talk: scTalk, quiz: scQuiz, total: +sc.total || (scRead + scMed + scTalk + scQuiz) },
       rounds: rounds, days2: +ri.days2 || 0, days3: +ri.days3 || 0, quizDays: +(m && m.quizDays) || 0
     };
   }
@@ -261,6 +273,14 @@
       A.ready = true;
       scheduleRender();
     }, function () { scheduleRender(); });
+    if (IS_CHALLENGE) {
+      A.db.collection('bible2027/' + ROOM + '/chat').orderBy('createdAt').limitToLast(200).onSnapshot(function (snap) {
+        var c = [];
+        snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; c.push(d); });
+        A.chat = c;
+        scheduleRender();
+      }, function () { scheduleRender(); });
+    }
   }
   function saveField(field, value) {
     if (!A.db) { toast('연결되지 않아 저장하지 못했습니다'); return Promise.reject(); }
@@ -322,6 +342,8 @@
     var list = rows.filter(function (x) {
       if (A.missOnly && x.week > 0) return false;
       if (A.role && normName(x.role) !== normName(A.role)) return false;
+      if (IS_CHALLENGE && A.sex && x.sex !== A.sex) return false;
+      if (IS_CHALLENGE && A.age && x.ageBand !== A.age) return false;
       if (A.q && normName(x.name).indexOf(normName(A.q)) < 0) return false;
       return true;
     });
@@ -339,7 +361,7 @@
       (st.top && st.top.streak ? '<em class="nm2">' + esc(st.top.name) + '</em>' : '') + '</div>' +
       '</div>';
 
-    if (!A.roster.length) {
+    if (!A.roster.length && !IS_CHALLENGE) {
       html += '<div class="adn info">' + ico('info', 14) + '<span>아직 올린 명부가 없습니다. <b>엑셀 올리기</b>에서 교인 명부(CSV)를 올리면 여기에 진도표가 만들어집니다. 앱에 직접 들어온 교인은 이름만으로 함께 집계됩니다.</span></div>';
     }
 
@@ -353,6 +375,7 @@
         html += '<div class="rk' + (i < 3 ? ' top' + (i + 1) : '') + '">' +
           '<div class="rk-top"><span class="rk-n">' + (i + 1) + '</span><b class="rk-nm">' + esc(x.name) + '</b>' +
           (x.role ? '<span class="rk-role">' + esc(x.role) + '</span>' : '') +
+          (IS_CHALLENGE && (x.sex || x.ageBand) ? '<span class="rk-role">' + esc([x.sex, x.ageBand].filter(Boolean).join(' · ')) + '</span>' : '') +
           '<span class="rk-pct">' + x.pct.toFixed(1) + '%</span></div>' +
           '<div class="rk-bar"><i style="width:' + Math.max(x.pct, 0).toFixed(2) + '%"></i></div>' +
           '<div class="rk-meta"><span>점수 <b>' + fmt1(scoreOf(x)) + '점</b></span><span>시작 <b>' + fmtMD(x.start) + '</b></span><span>연속 <b>' + x.streak + '일</b></span><span>' + x.chapters.toLocaleString('ko-KR') + '장</span>' +
@@ -368,7 +391,7 @@
         '<span class="right">' + rest.length + '명 · 진도가 오르면 위 그래프로 올라갑니다</span></div><div class="cbody" style="padding-top:4px"><div class="rlist">';
       rest.forEach(function (x, i) {
         html += '<div class="rrow2"><span class="rr-n">' + (i + 11) + '</span>' +
-          '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + (x.inRoster ? '' : ' · 명부 밖') + '</span></div>' +
+          '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(personSub(x)) + '</span></div>' +
           '<div class="rr-p">' + x.pct.toFixed(1) + '%<span>' + x.chapters.toLocaleString('ko-KR') + '장</span></div>' +
           '<div class="rr-s"><b>시작 ' + fmtMD(x.start) + '</b>연속 ' + x.streak + '일</div></div>';
       });
@@ -390,7 +413,7 @@
       (multi.length ? '<em class="nm2">' + esc(multi[0].name) + '</em>' : '') + '</div></div>' +
       (multi.length ? '<div class="rlist">' + multi.slice(0, 8).map(function (x) {
         return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 84px 52px">' +
-          '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + '</span></div>' +
+          '<div class="rr-nm"><b>' + esc(x.name) + '</b><span>' + esc(personMeta(x)) + '</span></div>' +
           '<div class="rr-p">' + x.rounds + '독<span>' + x.days2 + '일 2독' + (x.days3 ? ' · ' + x.days3 + '일 3독' : '') + '</span></div>' +
           '<div class="rr-s"><b>' + fmt1(scoreOf(x)) + '점</b>' + x.days + '일</div></div>';
       }).join('') + '</div>' : '<div style="padding:8px 2px 10px;font-size:11px;color:var(--muted);font-weight:640">아직 2독 이상 표시한 교인이 없습니다.</div>') +
@@ -407,9 +430,22 @@
       '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">문제는 그날 본문(책·장)에 맞춰 최대 10개가 나갑니다. 본문 문제가 모자란 날은 같은 책 복습으로 채우고, 여기에 문제은행을 올리면 본문 문제로 바뀝니다.</div>' +
       '</div></section>';
 
+    if (IS_CHALLENGE) {
+      var chats = (A.chat || []).slice().sort(function (a, b) { return String(a.createdAt || '') > String(b.createdAt || '') ? -1 : 1; }).slice(0, 30);
+      html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>이야기 나눔</h3><span class="right">최근 ' + chats.length + '개</span></div>' +
+        '<div class="cbody" style="padding-top:4px">' +
+        (chats.length ? '<div class="rlist" style="max-height:300px;overflow:auto">' + chats.map(function (c) {
+          return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 58px"><div class="rr-nm"><b>' + esc(c.name || '성도') + ' <span style="font-weight:650;color:#98A0AC">' + esc(fmtTime(c.createdAt)) + '</span></b><span>' + esc(c.text || '') + '</span></div>' +
+            '<div class="rr-s"><button class="btn btn-line" data-act="chat-del" data-id="' + esc(c.id) + '">지우기</button></div></div>';
+        }).join('') + '</div>' : '<div style="padding:10px 2px;font-size:11px;color:var(--muted);font-weight:650">아직 이야기가 없습니다.</div>') +
+        '<div class="cfoot">참여자가 남긴 이야기입니다. 지우기를 누르면 앱에서도 바로 사라집니다.</div></div></section>';
+    }
+
     /* 명부 */
     var extra = rows.length - A.roster.length;
-    html += '<section class="card"><div class="chd"><h3>교인 명부</h3><span class="right">명부 ' + A.roster.length + '명' + (extra > 0 ? ' · 앱에서만 온 ' + extra + '명' : '') + ' · 직분으로 구분</span></div>' +
+    html += '<section class="card"><div class="chd"><h3>' + (IS_CHALLENGE ? '참여자 명부' : '교인 명부') + '</h3><span class="right">' +
+      (IS_CHALLENGE ? '참여자 ' + rows.length + '명 · 직분·성별·나이대로 구분'
+        : '명부 ' + A.roster.length + '명' + (extra > 0 ? ' · 앱에서만 온 ' + extra + '명' : '') + ' · 직분으로 구분') + '</span></div>' +
       '<div class="cbody"><div class="toolbar">' +
       '<input class="inp" data-act="q" placeholder="이름으로 찾기" value="' + esc(A.q) + '">' +
       '<button class="tabchip' + (A.missOnly ? ' on' : '') + '" data-act="miss">미참여<span class="n">' + st.miss + '</span></button>' +
@@ -420,6 +456,20 @@
         var n = rows.filter(function (x) { return x.role === r; }).length;
         return '<button class="tabchip' + (A.role === r ? ' on' : '') + '" data-act="role" data-role="' + esc(r) + '">' + esc(r) + '<span class="n">' + n + '</span></button>';
       }).join('') + '</div>';
+    if (IS_CHALLENGE) {
+      html += '<div class="hscroll" style="margin-bottom:4px">' +
+          '<button class="tabchip' + (!A.sex ? ' on' : '') + '" data-act="fsex" data-sex="">성별 전체<span class="n">' + rows.length + '</span></button>' +
+          ['남', '여'].map(function (sv) {
+            var n = rows.filter(function (x) { return x.sex === sv; }).length;
+            return '<button class="tabchip' + (A.sex === sv ? ' on' : '') + '" data-act="fsex" data-sex="' + sv + '">' + sv + '<span class="n">' + n + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="hscroll" style="margin-bottom:4px">' +
+          '<button class="tabchip' + (!A.age ? ' on' : '') + '" data-act="fage" data-age="">나이대 전체<span class="n">' + rows.length + '</span></button>' +
+          AGE_BANDS.map(function (av) {
+            var n = rows.filter(function (x) { return x.ageBand === av; }).length;
+            return '<button class="tabchip' + (A.age === av ? ' on' : '') + '" data-act="fage" data-age="' + esc(av) + '">' + esc(av) + '<span class="n">' + n + '</span></button>';
+          }).join('') + '</div>';
+    }
 
     if (!list.length) {
       html += '<div style="padding:16px 2px 18px;font-size:11.5px;color:var(--muted);font-weight:640;line-height:1.6">' +
@@ -428,14 +478,16 @@
       list.forEach(function (x) {
         var miss = x.week === 0;
         html += '<div class="roster-row2' + (miss ? ' miss' : '') + '">' +
-          '<div class="nm"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '직분 없음') + (x.inRoster ? '' : ' · 명부 밖') + '</span></div>' +
+          '<div class="nm"><b>' + esc(x.name) + '</b><span>' + esc(personSub(x)) + '</span></div>' +
           '<div class="wk">' + (x.today ? '오늘 읽음' : '이번 주 ' + x.week + '일') + '<span>' + x.chapters.toLocaleString('ko-KR') + '장</span></div>' +
           '<div class="last">' + (x.lastDay ? fmtMD(dateOfDay(x.lastDay)) : '—') + '</div>' +
           '<div class="go">' + (x.inRoster ? '<button class="btn btn-line" data-act="edit" data-id="' + esc(x.roster.id) + '">수정</button>'
             : '<button class="btn btn-line" data-act="hide" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">숨기기</button>') + '</div></div>';
       });
     }
-    html += '<div class="cfoot">이름을 눌러 고칠 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.</div>';
+    html += '<div class="cfoot">' + (IS_CHALLENGE
+      ? '앱에서 직접 들어온 참여자입니다. 숨기기를 누르면 앱 목록에서 빠집니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.'
+      : '이름을 눌러 고칠 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.') + '</div>';
     html += '</div></section>';
     return html;
   }
@@ -1098,6 +1150,15 @@
     if (act === 'q') return;
     if (act === 'role') { A.role = t.getAttribute('data-role') || ''; A.dirty = true; render(); return; }
     if (act === 'miss') { A.missOnly = !A.missOnly; render(); return; }
+    if (act === 'fsex') { A.sex = t.getAttribute('data-sex') || ''; render(); return; }
+    if (act === 'fage') { A.age = t.getAttribute('data-age') || ''; render(); return; }
+    if (act === 'chat-del') {
+      var cid = t.getAttribute('data-id');
+      if (!A.db || !cid) return;
+      A.db.doc('bible2027/' + ROOM + '/chat/' + cid).delete().then(function () { toast('이야기를 지웠습니다'); })
+        .catch(function () { toast('이야기를 지우지 못했습니다'); });
+      return;
+    }
     if (act === 'mode') { if (A.upload) { A.upload.mode = t.getAttribute('data-mode'); render(); } return; }
     if (act === 'cancel') { A.upload = null; render(); return; }
     if (act === 'pick') { var fi = $('#fileInput'); if (fi) fi.click(); return; }
@@ -1347,8 +1408,8 @@
 
   /* ---------------------------------------------------------------- 시작 */
   function boot() {
-    fetch('assets/plan.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (p) { A.plan = p; }).catch(function () { A.plan = []; })
+    fetch(IS_CHALLENGE ? 'assets/plan-btl.json' : 'assets/plan.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (p) { A.plan = p; if (Array.isArray(p) && p.length) TOTAL_DAYS = p.length; if (IS_CHALLENGE) START = '2027-01-04'; }).catch(function () { A.plan = []; })
       .then(function () {
         initFirebase();
         if (window.BQ) window.BQ.load().then(function () { if (A.ready) render(); });

@@ -1,9 +1,10 @@
 /* ============================================================
    성경 1년 1독 · 성경 퀴즈 문제은행·채점 엔진
    ------------------------------------------------------------
-   · 1,000점 만점 배점 (1독 기준)
-       성경 본문 읽기 600점 · 묵상 나눔 200점 · 성경 퀴즈 200점
-     하루 배점 = 600/365 · 200/365 · 200/365
+   · 1,000점 만점 배점 (1독 기준) — 실제 배분은 app.js CHALLENGE_SCORE/SCORE_DEFAULT 상수
+       교회 방: 읽기 600 · 묵상 200 · 퀴즈 200
+       챌린지 방: 읽기 600 · 묵상 150 · 나눔 50 · 퀴즈 200
+     하루 배점 = 각 배점 / 읽기일 수(365 또는 260)
    · 2독·3독은 그날 점수에 독수만큼 곱한다(만점 2,000·3,000점)
    · 하루 퀴즈는 그날 본문(책·장)에 맞는 문제를 최대 10개 고른다.
      본문 안 문제가 모자라면 같은 책 → 같은 약속(구약·신약) 순서로 채우되,
@@ -17,9 +18,11 @@
     DAYS: 365,
     READ_MAX: 600,
     MED_MAX: 200,
+    TALK_MAX: 0,                 // 나눔(이야기 첫 글) — 챌린지 방만 50, 교회 방은 0
     QUIZ_MAX: 200,
     PER_DAY_READ: 600 / 365,     // 1.6438356…
     PER_DAY_MED: 200 / 365,      // 0.5479452…
+    PER_DAY_TALK: 0,
     PER_DAY_QUIZ: 200 / 365,     // 0.5479452…
     PER_QUESTION: 200 / 365 / 10 // 0.0547945… (하루 10문제 기준)
   };
@@ -251,12 +254,13 @@
     return P.PER_DAY_QUIZ * Math.max(0, Math.min(1, correct / total));
   }
   function dayScore(o) {
-    // o: { done:bool, med:bool, quizC, quizT, rounds }
+    // o: { done:bool, med:bool, talk:bool, quizC, quizT, rounds }
     var mult = Math.max(1, Math.round(+o.rounds || 1));
     var read = o.done ? P.PER_DAY_READ : 0;
     var med = o.med ? P.PER_DAY_MED : 0;
+    var talk = o.talk ? P.PER_DAY_TALK : 0;
     var quiz = quizScore(o.quizC || 0, o.quizT || 0);
-    return { mult: mult, read: read * mult, med: med * mult, quiz: quiz * mult, total: (read + med + quiz) * mult };
+    return { mult: mult, read: read * mult, med: med * mult, talk: talk * mult, quiz: quiz * mult, total: (read + med + talk + quiz) * mult };
   }
   function fmt(n, d) {
     d = d == null ? 1 : d;
