@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.6.5-btl-bigger';
+var VERSION = 'bible2027-v1.6.6-btl-prebig';
 var SHELL = [
   './',
   'index.html',
