@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.61-btl-apptab';
+var VERSION = 'bible2027-v1.7.62-btl-anav1';
 var SHELL = [
   './',
   'index.html',
