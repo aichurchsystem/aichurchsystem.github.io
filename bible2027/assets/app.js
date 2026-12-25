@@ -1675,12 +1675,8 @@
       return '<div class="pod rk' + rk + '">' +
         '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
         '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
-        '<div class="pod-nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b></div>' +
-        '<div class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></div>' +
-        '<div class="pod-sub"><span class="bm">묵상 <b>' + obNum1(m.med) + '</b></span>' +
-        '<span class="bt">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
-        '<span class="bc">응원 <b>' + obNum1(m.cheer) + '</b></span>' +
-        '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
+        /* 2026-12-25 목사님 지시 — 리더보드는 1·2·3등 이름만. 점수는 함께 탭에서 본다 */
+        '<div class="pod-nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b></div></div>';
     }).join('') + '</div>';
   }
   function challengeRowHTML(m, rk) {
@@ -2593,13 +2589,8 @@
       return '<div class="pod rk' + rk + '">' +
         '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
         '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
-        '<div class="pod-nm"><b>' + esc(m.name) + (m.twice ? '<span class="selfmark">2독</span>' : '') + '</b></div>' +
-        '<div class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></div>' +
-        '<div class="pod-sub"><span class="bm">읽기 <b>' + obNum1(m.read) + '</b></span>' +
-        '<span class="bt">묵상 <b>' + obNum1(m.med) + '</b></span>' +
-        '<span class="bq">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
-        '<span class="bq">응원 <b>' + obNum1(m.cheer) + '</b></span>' +
-        '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
+        /* 2026-12-25 목사님 지시 — 입장 화면 리더보드도 이름만 */
+        '<div class="pod-nm"><b>' + esc(m.name) + (m.twice ? '<span class="selfmark">2독</span>' : '') + '</b></div></div>';
     }).join('') + '</div>';
   }
   function obRenderBoard() {

@@ -772,3 +772,9 @@ body.btl-skin .onboard .field label{font-size:10.5px}
 body.btl-skin .cheer-banner .cheer-sub{color:#5B5140 !important}
 body.btl-skin .pod-sub .bc b{color:#14213D}
 body.btl-skin .sc-row.bc .sc-l{color:#6B5426}
+
+/* 2026-12-25 — 리더보드 상위 3명: 번호와 이름만 (점수·세부 칸 아래로 빼고) */
+body.btl-skin .pod{padding:9px 6px 10px;gap:0}
+body.btl-skin .pod-nm{margin-top:5px}
+body.btl-skin .pod-nm b{font-size:12.5px;line-height:1.25}
+body.btl-skin .pod-sub,body.btl-skin .pod .tot{display:none}
