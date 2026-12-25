@@ -1281,6 +1281,8 @@
         '</div></section>'
       : '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>' + PLAN.note + '</span><span>2027</span></div></section>';
 
+    /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크 */
+    if (isChallenge()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
     if (isPreviewing() || isBeforeStart()) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
         (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다') +
