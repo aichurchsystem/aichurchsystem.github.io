@@ -1978,7 +1978,7 @@
     /* 글마다 댓글 수 — talkcomments 를 chatId 로 묶어 센다 */
     var cByChat = {};
     (S.talkComments || []).forEach(function (c) { if (c && c.chatId) (cByChat[c.chatId] = cByChat[c.chatId] || []).push(c); });
-    var html = '';
+    var html = viewNotices();
     html += '<section class="talk-hero"><div class="th-ico">' + ico('talk', 20) + '</div>' +
       '<div><h2>함께 나누는 이야기</h2><p>서로 존중하며 나눠 주세요.</p></div>' +
       '<span class="th-n">' + list.length + '개</span></section>';
