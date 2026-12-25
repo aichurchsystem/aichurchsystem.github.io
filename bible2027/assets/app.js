@@ -1713,9 +1713,7 @@
       '<div class="right">' + (all
         ? '<span style="font-size:11px;color:#767F8E;font-weight:650">' + list.length + '명</span>'
         : '<span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span>') + '</div></div>' +
-      '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기 ' + SCORE.read + '</span><span><i class="lg-med"></i>묵상 ' + SCORE.med + '</span>' +
-      '<span><i class="lg-talk"></i>나눔 ' + SCORE.talk + '</span><span><i class="lg-cheer"></i>응원 ' + SCORE.cheer + '</span><span><i class="lg-quiz"></i>퀴즈 ' + SCORE.quiz + '</span>' +
-      '<span style="margin-left:auto">' + SCORE.total.toLocaleString('ko-KR') + '점 만점</span></div>';
+      '';
     if (!list.length) {
       html += '<div class="ob-empty">아직 리더보드가 비어 있습니다. 이름을 적고 첫 걸음을 내디뎌 보세요.</div>';
     } else {
@@ -2470,10 +2468,7 @@
         '<div class="ob-note">' + (ch
           ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 공개·비공개를 직접 고릅니다.'
           : '회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.') + '</div>' +
-        '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · ' + SCORE.total.toLocaleString('ko-KR') + '점 만점</span></div>' +
-        '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기</span><span><i class="lg-med"></i>묵상 나눔</span>' +
-          (ch ? '<span><i class="lg-talk"></i>나눔</span><span><i class="lg-cheer"></i>응원</span>' : '') +
-          '<span><i class="lg-quiz"></i>성경 퀴즈</span></div>' +
+        '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + (ch ? '<span>상위 3명</span>' : '<span>상위 10명</span>') + '</div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
