@@ -848,10 +848,14 @@ body.btl-skin .av.av-img{background:#F4ECD8;border:1px solid rgba(201,162,39,.7)
 body.btl-skin .av.av-img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 body.btl-skin .p-av-pick{padding:0;border:1px solid rgba(201,162,39,.75);background:#F4ECD8;overflow:hidden;cursor:pointer}
 body.btl-skin .p-av-pick img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
-body.btl-skin .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 2px 8px}
+body.btl-skin .av-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:4px 2px 10px}
 body.btl-skin .av-cell{aspect-ratio:1/1;border-radius:50%;padding:0;overflow:hidden;border:2px solid rgba(20,33,61,.12);
   background:#FBF6E9;cursor:pointer}
 body.btl-skin .av-cell img{width:100%;height:100%;object-fit:cover;display:block}
+body.btl-skin .av-cell{display:flex;flex-direction:column;align-items:center;gap:5px;border:0!important;border-radius:0!important;background:none;overflow:visible;box-shadow:none!important;padding:0}
+body.btl-skin .av-cell .avc-img{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:2px solid rgba(20,33,61,.12)}
+body.btl-skin .av-cell.on .avc-img{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+body.btl-skin .av-cell .avc-nm{font-size:12px;font-weight:750;color:#14213D;letter-spacing:-.01em}
 body.btl-skin .av-cell.on{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.25)}
 
 /* 2026-12-25 목사님 지시 — 내 기록 맨 아래 후원 계좌 */

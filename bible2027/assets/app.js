@@ -146,8 +146,10 @@
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function uid() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   /* 2026-12-25 목사님 지시 — 성령의 아홉 가지 열매(갈 5:22-23) 중에서 고른다 */
-  var AV_N = 12;
-  function avSrc(n) { var i = Math.max(1, Math.min(AV_N, Math.round(+n || 1))); return 'assets/av/av' + (i < 10 ? '0' : '') + i + '.png'; }
+  var AV_N = 9;
+  var AV_NAMES = ['사랑', '희락', '화평', '인내', '친절', '양선', '충성', '온유', '절제'];
+  function avSrc(n) { var i = Math.max(1, Math.min(AV_N, Math.round(+n || 1))); return 'assets/av9/f0' + i + '.png'; }
+  function avName(n) { return AV_NAMES[Math.max(1, Math.min(AV_N, Math.round(+n || 1))) - 1] || ''; }
   function avBox(m) {
     if (m && m.avatar) return '<span class="av av-img' + (m.me ? ' me' : '') + '"><img src="' + avSrc(m.avatar) + '" alt="" draggable="false"></span>';
     return '<span class="av ' + avClass((m && (m.id || m.name)) || '') + '">' + esc(firstName(m && m.name)) + '</span>';
@@ -2319,8 +2321,8 @@
     var cur = +S.me.avatar || 0;
     var cells = '';
     for (var i = 1; i <= AV_N; i++) {
-      cells += '<button type="button" class="av-cell' + (i === cur ? ' on' : '') + '" data-act="av-set" data-n="' + i + '">' +
-        '<img src="' + avSrc(i) + '" alt="" draggable="false"></button>';
+      cells += '<button type="button" class="av-cell' + (i === cur ? ' on' : '') + '" data-act="av-set" data-n="' + i + '" aria-label="' + AV_NAMES[i - 1] + '">' +
+        '<span class="avc-img"><img src="' + avSrc(i) + '" alt="" draggable="false"></span><b class="avc-nm">' + AV_NAMES[i - 1] + '</b></button>';
     }
     openSheet(
       '<div class="sh-top"><div><h2>성령의 아홉 가지 열매</h2><p>고른 열매가 함께하는 사람들에 보입니다</p></div>' +
