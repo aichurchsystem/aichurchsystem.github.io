@@ -1370,8 +1370,6 @@
 
     /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크 */
     if (isChallenge()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
-    /* 2026-12-25 목사님 지시 — 공지는 이야기 탭이 아니라 메인(오늘) 화면 맨 위에 보여 준다 */
-    if (isChallenge()) html += viewNotices();
     var _pre = isPreviewing() || isBeforeStart();
     /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다 */
     if (_pre || (isChallenge() && S.topText)) {
