@@ -1951,6 +1951,14 @@
       '<span>최장 연속 <b style="color:#F3E5BE">' + maxStreakAll() + '일</b></span>' +
       '<span style="margin-left:auto">오늘 완료 <b style="color:#F3E5BE">' + readers.length + '명</b></span></div></section>';
 
+    /* 2026-12-25 목사님 지시 — 함께하는 사람이 늘어나도 묻히지 않게 「함께 응원합니다」를 맨 위로 */
+    var cheerCard = '<section class="card cheer-banner" style="padding:11px 12px 10px;background:linear-gradient(110deg,rgba(216,179,106,.16),rgba(216,179,106,.06))">' +
+      '<div style="display:flex;gap:10px;align-items:center">' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D8B36A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' + ICON.heart + '</svg>' +
+      '<div style="flex:1"><div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--navy-ink);letter-spacing:-.02em">' + (isChallenge() ? '함께 응원합니다' : '순위를 매기지 않습니다') + '</div>' +
+      '<div class="cheer-sub" style="font-size:11.2px;line-height:1.55;color:#D9D3C4;margin-top:2px">' + (isChallenge() ? '리더보드 위에서도, 아래에서도 같은 말씀 앞에 함께 서 있습니다. 서로 응원해 주세요.' : '앞선 사람과 뒤처진 사람이 아니라, 같은 말씀 앞에 함께 서 있는 사람들입니다.') + '</div></div>' +
+      '<button class="btn btn-gold btn-sm" style="flex:0 0 auto" data-act="cheer-all">응원 보내기</button></div></section>';
+    if (isChallenge()) html += cheerCard;
     /* 2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다 */
     if (isChallenge()) html += challengeMemberCardHTML();
 
@@ -1979,12 +1987,7 @@
       (people.length > 12 ? '<div class="person" style="border-style:dashed;background:rgba(255,255,255,.06)"><div class="p-t" style="text-align:center"><b style="color:#E4C88E">+ ' + (people.length - 12) + '명</b><span>오늘도 함께</span></div></div>' : '') +
       '</div>' + (people.length ? '<div style="font-size:10.8px;color:#8FA0B4;font-weight:650;text-align:center;margin-top:8px">사람을 누르면 응원을 보냅니다</div>' : '') + '</section>';
 
-    html += '<section class="card" style="padding:11px 12px 10px;background:linear-gradient(110deg,rgba(216,179,106,.16),rgba(216,179,106,.06))">' +
-      '<div style="display:flex;gap:10px;align-items:center">' +
-      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D8B36A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' + ICON.heart + '</svg>' +
-      '<div style="flex:1"><div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--navy-ink);letter-spacing:-.02em">' + (isChallenge() ? '함께 응원합니다' : '순위를 매기지 않습니다') + '</div>' +
-      '<div style="font-size:11.2px;line-height:1.55;color:#D9D3C4;margin-top:2px">' + (isChallenge() ? '리더보드 위에서도, 아래에서도 같은 말씀 앞에 함께 서 있습니다. 서로 응원해 주세요.' : '앞선 사람과 뒤처진 사람이 아니라, 같은 말씀 앞에 함께 서 있는 사람들입니다.') + '</div></div>' +
-      '<button class="btn btn-gold btn-sm" style="flex:0 0 auto" data-act="cheer-all">응원 보내기</button></div></section>';
+    if (!isChallenge()) html += cheerCard;
     return html;
   }
   function distBuckets(n, members) {
