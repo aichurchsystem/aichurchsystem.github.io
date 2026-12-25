@@ -2246,7 +2246,7 @@
     // 후원 계좌 — 2026-12-25 목사님 지시로 목회지원센터 엔학고레 계좌를 내 기록 맨 아래에 둔다
     if (isChallenge()) {
       html += '<section class="card donate"><div class="card-hd" style="margin-bottom:6px"><h3 style="font-size:13.5px">후원</h3></div>' +
-        '<p class="dn-lead">이 사역은 목회지원센터 엔학고레와 함께 세워집니다. 누르면 계좌번호가 복사돼요.</p>' +
+        '<p class="dn-lead">작은 후원으로 목회지원센터 엔학고레의 사역이 함께 세워집니다. 계좌를 누르면 번호가 복사돼요.</p>' +
         '<button type="button" class="dn-acc" data-act="copy-acc">' +
         '<span class="dn-bank">카카오뱅크</span><b class="dn-num">3333-39-2548341</b><span class="dn-cp">복사</span></button>' +
         '<p class="dn-owner">예금주 박재용(목회지원센터 엔학고레)</p></section>';
