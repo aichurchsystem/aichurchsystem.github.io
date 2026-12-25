@@ -413,6 +413,12 @@
       total: (read + med + talk + cheer + quiz + mbonus), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
   }
   function doneCountOf(m) { var c = 0; for (var k in m.done) if (m.done[k] && isReadDay(+k)) c++; return c; }
+  /* 2026-12-25 목사님 지시 — 점수가 같으면 빨리 읽은 사람이 위. 읽음 표시한 마지막 시각이 이른 사람 */
+  function lastDoneAt(m) {
+    var t = 0, d = (m && m.done) || {};
+    for (var k in d) { if (!d[k]) continue; var ms = Date.parse(d[k]); if (ms && (!t || ms < t)) t = ms; }
+    return t || 9999999999999;
+  }
   function chaptersOfMember(m) {
     var c = 0; for (var k in m.done) if (m.done[k]) { var p = planOf(+k); if (p) c += p.chapters; }
     return c;
@@ -1641,7 +1647,7 @@
     /* 2026-12-25 목사님 지시 — 1독을 마친 사람이 맨 위. 중간에 그친 사람이 완주자보다 위에 오지 않는다 */
     list.sort(function (a, b) {
       if (a.done1 !== b.done1) return a.done1 ? -1 : 1;
-      return b.total - a.total || b.days - a.days || b.ch - a.ch || String(a.name).localeCompare(String(b.name));
+      return b.total - a.total || lastDoneAt(a) - lastDoneAt(b) || b.days - a.days || String(a.name).localeCompare(String(b.name));
     });
     return list.slice(0, limit || 10);
   }
@@ -1684,6 +1690,7 @@
       (pages.length > 1 ? '<div class="mem-nav"><button class="mem-arw" data-act="mem-prev" aria-label="이전">‹</button>' +
         '<div class="mem-dots">' + pages.map(function (_, j) { return '<i class="mem-dot' + (j === 0 ? ' on' : '') + '"></i>'; }).join('') + '</div>' +
         '<button class="mem-arw" data-act="mem-next" aria-label="다음">›</button></div>' : '') +
+      '<div class="ob-hint">순서 · 점수 높은 순, 같으면 먼저 읽은 사람</div>' +
       '<div class="ob-hint">초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명</div>';
     }
     return html + '</section>';
@@ -1971,7 +1978,7 @@
     var people = members.slice().sort(function (a, b) {
       var ad = a.done[n] ? 1 : 0, bd = b.done[n] ? 1 : 0;
       if (ad !== bd) return bd - ad;
-      return scoresOfMember(b).total - scoresOfMember(a).total || doneCountOf(b) - doneCountOf(a) || a.name.localeCompare(b.name);
+      return scoresOfMember(b).total - scoresOfMember(a).total || lastDoneAt(a) - lastDoneAt(b) || doneCountOf(b) - doneCountOf(a) || a.name.localeCompare(b.name);
     });
 
     var html = '<section class="hero" style="padding:11px 15px 11px">' +
