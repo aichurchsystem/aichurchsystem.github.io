@@ -842,3 +842,14 @@ body.btl-skin .today-yt:active{opacity:.85}
 
 /* 2026-12-25 목사님 지시 — 함께하는 사람들 제목·인원수가 테두리에 걸려 잘리던 것을 안쪽으로 들인다 */
 body.btl-skin .card.ch-people .card-hd{padding:0 10px}
+
+/* 2026-12-25 목사님 지시 — 성경 상징 아바타 12종 (내 기록에서 고른다) */
+body.btl-skin .av.av-img{background:#F4ECD8;border:1px solid rgba(201,162,39,.7);overflow:hidden;padding:0}
+body.btl-skin .av.av-img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+body.btl-skin .p-av-pick{padding:0;border:1px solid rgba(201,162,39,.75);background:#F4ECD8;overflow:hidden;cursor:pointer}
+body.btl-skin .p-av-pick img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+body.btl-skin .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 2px 8px}
+body.btl-skin .av-cell{aspect-ratio:1/1;border-radius:50%;padding:0;overflow:hidden;border:2px solid rgba(20,33,61,.12);
+  background:#FBF6E9;cursor:pointer}
+body.btl-skin .av-cell img{width:100%;height:100%;object-fit:cover;display:block}
+body.btl-skin .av-cell.on{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.25)}

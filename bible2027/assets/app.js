@@ -145,6 +145,13 @@
   }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function uid() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  /* 2026-12-25 목사님 지시 — 성경 상징 아바타 12종 중에서 고른다 */
+  var AV_N = 12;
+  function avSrc(n) { var i = Math.max(1, Math.min(AV_N, Math.round(+n || 1))); return 'assets/av/av' + (i < 10 ? '0' : '') + i + '.png'; }
+  function avBox(m) {
+    if (m && m.avatar) return '<span class="av av-img' + (m.me ? ' me' : '') + '"><img src="' + avSrc(m.avatar) + '" alt="" draggable="false"></span>';
+    return '<span class="av ' + avClass((m && (m.id || m.name)) || '') + '">' + esc(firstName(m && m.name)) + '</span>';
+  }
   function avClass(key) {
     var h = 0, s = String(key || '');
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
@@ -410,7 +417,7 @@
     var myKey = isChallenge() ? personKey(S.me) : '';
     if (S.me.name) {
       out.push({ id: S.me.id, name: S.me.name, dept: S.me.dept, role: S.me.role || '', sex: S.me.sex || '', ageBand: S.me.ageBand || '',
-        rosterId: S.me.rosterId || '', done: S.done, later: S.later,
+        rosterId: S.me.rosterId || '', avatar: S.me.avatar || '', done: S.done, later: S.later,
         amens: S.amens, comments: S.comments, cheers: S.cheers, me: true, rounds: myScores().rounds });
     }
     var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
@@ -418,7 +425,7 @@
       var m = S.members[id]; if (!m || !m.name) return;
       if (m.id === S.me.id || m.id === FB.uid || hid.indexOf(id) >= 0) return;
       if (myKey && personKey(m) === myKey) return;   /* 이름·직분·나이대·성별이 모두 같은 한 사람 — 내 기록으로 이어져 있으므로 한 줄만 */
-      var ent = { id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '',
+      var ent = { id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', avatar: m.avatar || '',
         rosterId: m.rosterId || '', done: Object.assign({}, m.done || {}), later: Object.assign({}, m.later || {}),
         amens: m.amens || {}, comments: Array.isArray(m.comments) ? m.comments : [],
         cheers: Array.isArray(m.cheers) ? m.cheers : [], me: false,
@@ -749,6 +756,7 @@
       if (isChallenge()) {
         delete payload.dept;
         payload.role = S.me.role || '성도';
+        if (S.me.avatar) payload.avatar = +S.me.avatar || 1; else payload.avatar = 0;
         payload.sex = S.me.sex || '';
         payload.ageBand = S.me.ageBand || '';
         payload.talk = S.talkDays;
@@ -1695,7 +1703,7 @@
   function challengeBoard(limit) {
     var list = memberList().map(function (m) {
       var sc = scoresOfMember(m);
-      return { id: m.id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', me: !!m.me,
+      return { id: m.id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', avatar: m.avatar || '', me: !!m.me,
         days: doneCountOf(m), ch: chaptersOfMember(m), done1: doneCountOf(m) >= readDaysTotal(),
         read: +sc.read || 0, med: +sc.med || 0, talk: +sc.talk || 0, cheer: +sc.cheer || 0, quiz: +sc.quiz || 0, total: +sc.total || 0 };
     });
@@ -1719,7 +1727,7 @@
     var got = cheersGot(m.id);
     return '<li class="ob-row mem">' +
       '<div class="rk-top">' +
-      '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+      avBox(m) +
       '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
       '<span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span></div>' +
       '<div class="mem-chips">' +
@@ -1761,7 +1769,7 @@
     var cls = rk >= 1 && rk <= 3 ? ' rk' + rk : '';
     return '<li class="ob-row' + cls + '">' +
       '<div class="rk-top">' + (rk ? '<span class="rk-b">' + rk + '</span>' : '') +
-      '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+      avBox(m) +
       '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
       '<span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
       '<span class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></span></div>' +
@@ -2126,7 +2134,10 @@
     var monthCh = 0; monthList.forEach(function (p) { if (S.done[p.day]) monthCh += p.chapters; });
 
     var html = '<section class="hero profile" style="padding:13px 14px 12px"><div class="p-top">' +
-      '<div class="p-av" style="width:44px;height:44px;font-size:17px">' + esc(firstName(S.me.name)) + '</div>' +
+      (isChallenge()
+        ? '<button type="button" class="p-av p-av-pick" data-act="av-pick" aria-label="아바타 고르기">' +
+          (S.me.avatar ? '<img src="' + avSrc(S.me.avatar) + '" alt="" draggable="false">' : esc(firstName(S.me.name))) + '</button>'
+        : '<div class="p-av" style="width:44px;height:44px;font-size:17px">' + esc(firstName(S.me.name)) + '</div>') +
       '<div class="p-name"><b>' + esc(S.me.name) + '</b><span>' + esc(whoMeta(S.me)) + ' · ' + PLAN.startText + ' 시작</span></div>' +
       '<div class="p-day"><b style="font-size:18px">' + dayNum(n) + '일</b><span>함께 걷는 중</span></div></div>' +
       '<div class="pstats" style="margin-top:11px;padding-top:9px">' +
@@ -2297,6 +2308,18 @@
     S.commentOn = null; S.commentDraft = ''; S.commentSentAt = 0;
   }
 
+  function sheetAvatar() {
+    var cur = +S.me.avatar || 0;
+    var cells = '';
+    for (var i = 1; i <= AV_N; i++) {
+      cells += '<button type="button" class="av-cell' + (i === cur ? ' on' : '') + '" data-act="av-set" data-n="' + i + '">' +
+        '<img src="' + avSrc(i) + '" alt="" draggable="false"></button>';
+    }
+    openSheet(
+      '<div class="sh-top"><div><h2>아바타 고르기</h2><p>함께하는 사람들에 이 그림이 보입니다</p></div>' +
+      '<button class="sh-x" data-act="sheet-close" aria-label="닫기">' + ico('x', 18) + '</button></div>' +
+      '<div class="av-grid">' + cells + '</div>', { name: 'avatar' });
+  }
   function sheetSettings() {
     var n = curDay();
     var picks = PLAN.key === 'btl'
@@ -2492,6 +2515,7 @@
     if (best.dayRounds) S.rounds = Object.assign({}, best.dayRounds);
     if (best.talk) S.talkDays = Object.assign({}, best.talk);
     if (best.cheer) S.cheerDays = Object.assign({}, best.cheer);
+    if (!S.me.avatar && best.avatar) S.me.avatar = +best.avatar || '';
     S.me.linkedFrom = best.id || '';
     saveLocal();
     return true;
@@ -2843,6 +2867,8 @@
     if (act === 'roster-all') { S.sheet = null; sheetRoster(); return; }
     if (act === 'sheet-close') { closeSheet(); return; }
     if (act === 'mem-prev' || act === 'mem-next') { memPage(act === 'mem-next' ? 1 : -1); return; }
+    if (act === 'av-pick') { sheetAvatar(); return; }
+    if (act === 'av-set') { S.me.avatar = +t.getAttribute('data-n') || 1; saveLocal(); closeSheet(); pushMine(); render(); return; }
     if (act === 'talk-send') { sendTalk(); return; }
     if (act === 'talk-cmt') { sheetTalkComments(t.getAttribute('data-id')); return; }
     if (act === 'tcmt-send') { sendTalkComment(t.getAttribute('data-id')); return; }
