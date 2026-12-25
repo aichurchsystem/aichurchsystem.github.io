@@ -1,5 +1,5 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.4-btl-icon';
+var VERSION = 'bible2027-v1.7.5-btl-icon2';
 var SHELL = [
   './',
   'index.html',
@@ -33,11 +33,11 @@ var SHELL = [
   'assets/vendor/firebase-app-compat.js',
   'assets/vendor/firebase-auth-compat.js',
   'assets/vendor/firebase-firestore-compat.js',
-  'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png',
-  'icons/favicon-64.png'
+  'manifest.webmanifest?v=20261225icon',
+  'icons/icon-192.png?v=20261225icon',
+  'icons/icon-512.png?v=20261225icon',
+  'icons/apple-touch-icon.png?v=20261225icon',
+  'icons/favicon-64.png?v=20261225icon'
 ];
 
 self.addEventListener('install', function (e) {
