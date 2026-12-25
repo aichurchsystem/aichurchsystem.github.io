@@ -59,6 +59,8 @@
      ※ 배분을 바꿀 때는 CHALLENGE_SCORE 한 곳만 고치면 계산·표기가 함께 바뀐다. */
   var SCORE_DEFAULT = { read: 600, med: 200, talk: 0, cheer: 0, quiz: 200 };
   var CHALLENGE_SCORE = { read: 600, med: 150, talk: 50, cheer: 25, quiz: 175 };
+  /* 2026-12-25 목사님 지시 — 1독을 끝까지 마치면 보너스 1,000점. 중간에 그친 사람은 못 받는다 */
+  var FINISH_BONUS = 1000;
   function scoreScheme() {
     var sc = isChallenge() ? CHALLENGE_SCORE : SCORE_DEFAULT;
     var t = +sc.talk || 0, c = +sc.cheer || 0;
@@ -372,11 +374,14 @@
       if (S.done[n] && roundsOf(n) > 1) { days2++; if (roundsOf(n) > 2) days3++; }
       if (roundsOf(n) > maxR) maxR = roundsOf(n);
     }
-    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, total: read + med + talk + cheer + quiz,
+    var fin = (readDaysDone() >= readDaysTotal());
+    var bonus = fin ? FINISH_BONUS : 0;
+    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, bonus: bonus, finished: fin,
+      total: read + med + talk + cheer + quiz + bonus,
       rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit };
   }
   function scoreText(v) { return BQ.fmtNum(v, 1); }
-  function maxScoreText() { var r = myScores().rounds; return r > 1 ? (SCORE.total * r - SCORE.cheer * (r - 1)).toLocaleString('ko-KR') : SCORE.total.toLocaleString('ko-KR'); }
+  function maxScoreText() { var ms = myScores(), r = ms.rounds, base = r > 1 ? (SCORE.total * r - SCORE.cheer * (r - 1)) : SCORE.total; if (ms.finished) base += FINISH_BONUS; return base.toLocaleString('ko-KR'); }
 
   /* ---------------------------------------------------------------- 공동체 계산 */
   function memberList() {
@@ -403,7 +408,9 @@
     if (m && m.me) return myScores();
     var s = (m && m.scores) || {};
     var read = +s.read || 0, med = +s.med || 0, talk = +s.talk || 0, cheer = +s.cheer || 0, quiz = +s.quiz || 0;
-    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, total: (read + med + talk + cheer + quiz), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
+    var mfin = (doneCountOf(m) >= readDaysTotal()), mbonus = mfin ? FINISH_BONUS : 0;
+    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, bonus: mbonus, finished: mfin,
+      total: (read + med + talk + cheer + quiz + mbonus), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
   }
   function doneCountOf(m) { var c = 0; for (var k in m.done) if (m.done[k] && isReadDay(+k)) c++; return c; }
   function chaptersOfMember(m) {
@@ -2053,7 +2060,7 @@
       '<div class="sc-note">' + (isChallenge()
         ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 첫 응원 1건만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
-      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div>' +
+      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.' + (isChallenge() ? ' 1독을 끝까지 마치면 완주 보너스 ' + FINISH_BONUS.toLocaleString('ko-KR') + '점이 더해져 2,000점 만점이 됩니다.' : '') + '</div>' +
       /* 2026-12-25 목사님 지시 — 1,000점 배점표를 점수 카드 아래에 한눈에 */
       '<div class="sc-table">' + (isChallenge()
         ? [['br', '읽기', SCORE.read], ['bm', '묵상', SCORE.med], ['bt', '나눔', SCORE.talk], ['bc', '응원', SCORE.cheer], ['bq', '퀴즈', SCORE.quiz]]
