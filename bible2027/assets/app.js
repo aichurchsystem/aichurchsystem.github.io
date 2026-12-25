@@ -147,7 +147,7 @@
   function uid() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   /* 2026-12-25 목사님 지시 — 성령의 아홉 가지 열매(갈 5:22-23) 중에서 고른다 */
   var AV_N = 9;
-  var AV_NAMES = ['사랑', '희락', '화평', '인내', '친절', '양선', '충성', '온유', '절제'];
+  var AV_NAMES = ['사랑', '희락', '화평', '오래 참음', '자비', '양선', '충성', '온유', '절제'];
   function avSrc(n) { var i = Math.max(1, Math.min(AV_N, Math.round(+n || 1))); return 'assets/av9/f0' + i + '.png'; }
   function avName(n) { return AV_NAMES[Math.max(1, Math.min(AV_N, Math.round(+n || 1))) - 1] || ''; }
   function avBox(m) {
