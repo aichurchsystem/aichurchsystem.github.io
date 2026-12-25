@@ -778,3 +778,11 @@ body.btl-skin .pod{padding:9px 6px 10px;gap:0}
 body.btl-skin .pod-nm{margin-top:5px}
 body.btl-skin .pod-nm b{font-size:12.5px;line-height:1.25}
 body.btl-skin .pod-sub,body.btl-skin .pod .tot{display:none}
+
+/* 2026-12-25 — 리더보드 한 줄로: 번호 + 이름만 (성 동그라미·점수·세부 칸 모두 뺌) */
+body.btl-skin .pod-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.btl-skin .pod{flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:7px 6px;min-height:0}
+body.btl-skin .pod .rk-b{width:17px;height:17px;font-size:10px;flex:0 0 auto}
+body.btl-skin .pod .pod-nm{width:auto;margin-top:0;min-width:0;flex:0 1 auto}
+body.btl-skin .pod .pod-nm b{display:block;font-size:12.5px;font-weight:780;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.btl-skin .pod .av,body.btl-skin .pod .tot,body.btl-skin .pod .pod-sub{display:none}

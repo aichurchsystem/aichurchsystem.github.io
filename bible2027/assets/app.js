@@ -1670,13 +1670,11 @@
     return html + '</section>';
   }
   function challengePodiumHTML(list) {
+    /* 2026-12-25 목사님 지시 — 리더보드는 번호와 이름만 한 줄로. 성(姓) 동그라미·점수·세부 칸 없이 가장 짧게 */
     return '<div class="pod-row">' + list.map(function (m, i) {
       var rk = i + 1;
-      return '<div class="pod rk' + rk + '">' +
-        '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
-        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
-        /* 2026-12-25 목사님 지시 — 리더보드는 1·2·3등 이름만. 점수는 함께 탭에서 본다 */
-        '<div class="pod-nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b></div></div>';
+      return '<div class="pod rk' + rk + '"><span class="rk-b">' + rk + '</span>' +
+        '<span class="pod-nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b></span></div>';
     }).join('') + '</div>';
   }
   function challengeRowHTML(m, rk) {
@@ -2584,13 +2582,11 @@
     return n % 1 === 0 ? n.toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
   function obPodiumHTML(list) {
+    /* 2026-12-25 목사님 지시 — 입장 화면 리더보드도 번호와 이름만 */
     return '<div class="pod-row">' + list.map(function (m, i) {
       var rk = i + 1;
-      return '<div class="pod rk' + rk + '">' +
-        '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
-        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
-        /* 2026-12-25 목사님 지시 — 입장 화면 리더보드도 이름만 */
-        '<div class="pod-nm"><b>' + esc(m.name) + (m.twice ? '<span class="selfmark">2독</span>' : '') + '</b></div></div>';
+      return '<div class="pod rk' + rk + '"><span class="rk-b">' + rk + '</span>' +
+        '<span class="pod-nm"><b>' + esc(m.name) + (m.twice ? '<span class="selfmark">2독</span>' : '') + '</b></span></div>';
     }).join('') + '</div>';
   }
   function obRenderBoard() {
