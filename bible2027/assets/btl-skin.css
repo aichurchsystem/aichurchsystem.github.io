@@ -873,3 +873,23 @@ body.btl-skin .ch-notice .ntc-body{margin:0;font-size:12.2px;line-height:1.68;co
 body.btl-skin .ch-notice .ntc-body p{margin:0 0 6px}
 body.btl-skin .ch-notice .ntc-body p:last-child{margin-bottom:0}
 body.btl-skin .ch-notice .ntc-body b{color:#14213D;font-weight:800}
+
+/* ============================================================
+   2026-12-26 — 교회 방에도 스킨 적용 · 맨 위 이름/부제 관리자 설정 · 커버 아래 D-day
+   ============================================================ */
+/* 앱바 부제가 길면(교회가 정한 이름·부제) 한 줄로 줄이고 말줄임 */
+body.btl-skin .appbar-title.has-badge{min-width:0;max-width:100%}
+body.btl-skin .appbar-title .at-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* 오늘 화면 커버 — 금박 레터링 아래 빈 자리에 시작일까지 남은 날수 */
+body.btl-skin .cover .cv-dday{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  margin-top:14px;text-align:center;line-height:1;pointer-events:none}
+body.btl-skin .cover .cv-dday .dd-n{display:block;font-family:var(--serif);font-size:42px;font-weight:800;letter-spacing:.03em;
+  color:#F4DFA4;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 18px rgba(201,162,39,.42)}
+body.btl-skin .cover .cv-dday .dd-s{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#DEC690;
+  text-shadow:0 1px 3px rgba(0,0,0,.9)}
+@media (min-width:1024px){
+  body.btl-skin .cover .cv-dday{margin-top:18px}
+  body.btl-skin .cover .cv-dday .dd-n{font-size:52px}
+  body.btl-skin .cover .cv-dday .dd-s{font-size:13.5px}
+}

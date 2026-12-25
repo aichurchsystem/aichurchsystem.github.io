@@ -20,8 +20,8 @@
     return 'gvch';
   })();
   var IS_CHALLENGE = (ROOM === 'btl');     /* 성경 일독 챌린지 공개 방 — 직분·성별·나이대·이야기 관리 */
-  /* 공지 화면은 챌린지 공개 방(btl)에만 있다 */
-  var ROUTES = IS_CHALLENGE ? ['board', 'upload', 'quiz', 'manage', 'notice'] : ['board', 'upload', 'quiz', 'manage'];
+  /* 2026-12-26 — 교회 방 관리자 화면에도 공지·초대(설치)·초기화 되돌리기를 연다. 공개 방(btl) 메뉴는 그대로 둔다. */
+  var ROUTES = IS_CHALLENGE ? ['board', 'upload', 'quiz', 'manage', 'notice'] : ['board', 'upload', 'quiz', 'manage', 'notice', 'invite'];
   var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   var TOTAL_CH = 1189;
@@ -33,6 +33,7 @@
   /* 성도 처음 비밀번호(일괄) — 2026-12-07 목사님 확정: 0000 (1004·2468 아님).
      이미 들어온 성도의 해시는 그대로 두고, 새로 넣거나 초기화할 때만 이 값을 씁니다. */
   var BATCH_PW = '0000';
+  var BACKUP_FRESH_MS = 30 * 86400000;   /* 초기화 전 백업을 되돌릴 수 있는 기간(30일) — 지나면 단추 숨김 */
   function isBatchPw() { return A.admin && (A.admin.pwMode === 'batch' || A.admin.pwMode === '1004'); }
   var SESSION_KEY = 'bible2027.admin.session';
   var ROLE_SUGGEST = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
@@ -42,6 +43,7 @@
     plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
     quizBank: [], quizUpload: null,
     notices: [], topText: '', talkComments: [], noticePendingDel: null,
+    resetBackups: {}, restoreUid: null,   /* 2026-12-26 — 초기화 전 백업 목록과 되돌리기 대상 */
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     sex: '', age: '', chat: [],
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
@@ -279,21 +281,30 @@
       A.ready = true;
       scheduleRender();
     }, function () { scheduleRender(); });
-    if (IS_CHALLENGE) {
-      A.db.collection('bible2027/' + ROOM + '/chat').orderBy('createdAt').limitToLast(200).onSnapshot(function (snap) {
-        var c = [];
-        snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; c.push(d); });
-        A.chat = c;
-        scheduleRender();
-      }, function () { scheduleRender(); });
-      /* 이야기 글 댓글 — 신고 대응으로 아무 댓글이나 지울 수 있게 함께 본다 */
-      A.db.collection('bible2027/' + ROOM + '/talkcomments').orderBy('createdAt').limitToLast(1000).onSnapshot(function (snap) {
-        var cc = [];
-        snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; cc.push(d); });
-        A.talkComments = cc;
-        scheduleRender();
-      }, function () { scheduleRender(); });
-    }
+    /* 2026-12-26 — 교회 방에도 이야기(채팅)·댓글이 생겨 관리자가 함께 본다(room 경로는 방별로 분리) */
+    A.db.collection('bible2027/' + ROOM + '/chat').orderBy('createdAt').limitToLast(200).onSnapshot(function (snap) {
+      var c = [];
+      snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; c.push(d); });
+      A.chat = c;
+      scheduleRender();
+    }, function () { scheduleRender(); });
+    /* 이야기 글 댓글 — 신고 대응으로 아무 댓글이나 지울 수 있게 함께 본다 */
+    A.db.collection('bible2027/' + ROOM + '/talkcomments').orderBy('createdAt').limitToLast(1000).onSnapshot(function (snap) {
+      var cc = [];
+      snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; cc.push(d); });
+      A.talkComments = cc;
+      scheduleRender();
+    }, function () { scheduleRender(); });
+    /* 2026-12-26 — 내 기록 초기화 직전 백업 목록(초기화 전으로 되돌리기). 백업이 있는 사람만 단추가 보인다 */
+    A.db.collection('bible2027/' + ROOM + '/resetBackup').onSnapshot(function (snap) {
+      var rb = {};
+      snap.forEach(function (doc) {
+        var d = doc.data() || {};
+        rb[doc.id] = { uid: doc.id, at: d.at || '', name: d.name || '', hasMeds: !!(d.meds && Object.keys(d.meds).length) };
+      });
+      A.resetBackups = rb;
+      scheduleRender();
+    }, function () { scheduleRender(); });
   }
   function saveField(field, value) {
     if (!A.db) { toast('연결되지 않아 저장하지 못했습니다'); return Promise.reject(); }
@@ -330,7 +341,8 @@
     } else if (A.route === 'upload') $('#scroll').innerHTML = viewUpload();
     else if (A.route === 'quiz') $('#scroll').innerHTML = viewQuiz();
     else if (A.route === 'manage') $('#scroll').innerHTML = viewManage();
-    else if (A.route === 'notice' && IS_CHALLENGE) $('#scroll').innerHTML = viewNotice();
+    else if (A.route === 'notice') $('#scroll').innerHTML = viewNotice();
+    else if (A.route === 'invite' && !IS_CHALLENGE) $('#scroll').innerHTML = viewInvite();
     else $('#scroll').innerHTML = viewBoard();
     renderChrome();
     if (A.dirty) { A.dirty = false; }
@@ -338,17 +350,24 @@
   function renderChrome() {
     var rows = people();
     var st = stats(rows);
-    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>', notice: '통독 <b>› 공지</b>' }[A.route];
+    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>', notice: '통독 <b>› 공지</b>', invite: '교인 명부 <b>› 초대·앱 설치</b>' }[A.route];
     var tb = $('#crumb'); if (tb) tb.innerHTML = crumb;
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
     $$('.anav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-route') === A.route); });
-    /* 공지 메뉴는 챌린지 방(btl)에만 — 다른 방 관리자 화면에서는 숨긴다 */
+    /* 공지 메뉴는 모든 방에, 초대·설치 메뉴는 교회 방에만 — 공개 방(btl)은 지금 메뉴 그대로 둔다 */
     var nv1 = $('#navNotice'), nv2 = $('#anavNotice');
-    if (nv1) nv1.style.display = IS_CHALLENGE ? '' : 'none';
-    if (nv2) nv2.style.display = IS_CHALLENGE ? '' : 'none';
+    if (nv1) nv1.style.display = '';
+    if (nv2) nv2.style.display = '';
+    var iv1 = $('#navInvite'), iv2 = $('#anavInvite');
+    if (iv1) iv1.style.display = IS_CHALLENGE ? 'none' : '';
+    if (iv2) iv2.style.display = IS_CHALLENGE ? 'none' : '';
     var anav = document.querySelector('.anav');
-    if (anav) anav.style.gridTemplateColumns = 'repeat(' + (IS_CHALLENGE ? 5 : 4) + ',1fr)';
+    if (anav) {
+      var vis = 0;
+      Array.prototype.forEach.call(anav.children, function (c) { if (c.style.display !== 'none') vis++; });
+      anav.style.gridTemplateColumns = 'repeat(' + Math.max(1, vis) + ',1fr)';
+    }
     var cnt = $('#navCount'); if (cnt) cnt.textContent = st.total ? String(st.total) : '';
     var who = $('#whoName'); if (who) who.textContent = '박재용 목사';
   }
@@ -372,6 +391,13 @@
       '<p>명부와 앱 기록을 합쳐 매번 다시 계산합니다 · 순위는 고정하지 않습니다.</p></div>' +
       '<div class="right"><button class="btn btn-line btn-sm" data-act="add-open">직접 추가</button>' +
       '<button class="btn btn-gold btn-sm" data-route="upload">엑셀 올리기</button></div></div>';
+
+    /* 2026-12-26 — 교회 방 관리자가 앱 설치 초대 칸을 쉽게 찾게 */
+    if (!IS_CHALLENGE) {
+      html += '<div class="invite-bar"><div><b>성도들에게 앱 설치 주소·QR 보내기</b>' +
+        '<span>「초대·설치」에서 이 방의 설치 주소와 QR 코드를 보고 복사할 수 있습니다.</span></div>' +
+        '<button class="btn btn-gold btn-sm" data-route="invite">초대·설치 열기</button></div>';
+    }
 
     html += '<div class="mini">' +
       '<div class="m"><span>등록 인원</span><b>' + (A.roster.length || st.total) + '<i>명</i></b></div>' +
@@ -450,7 +476,8 @@
       '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">문제는 그날 본문(책·장)에 맞춰 최대 10개가 나갑니다. 본문 문제가 모자란 날은 같은 책 복습으로 채우고, 여기에 문제은행을 올리면 본문 문제로 바뀝니다.</div>' +
       '</div></section>';
 
-    if (IS_CHALLENGE) {
+    /* 2026-12-26 — 교회 방에도 이야기(채팅)·댓글이 생겨 모든 방에서 함께 본다 */
+    {
       var chats = (A.chat || []).slice().sort(function (a, b) { return String(a.createdAt || '') > String(b.createdAt || '') ? -1 : 1; }).slice(0, 30);
       var cmtAll = A.talkComments || [];
       html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>이야기 나눔</h3><span class="right">최근 ' + chats.length + '개 · 댓글 ' + cmtAll.length + '개</span></div>' +
@@ -510,7 +537,7 @@
           '<div class="last">' + (x.lastDay ? fmtMD(dateOfDay(x.lastDay)) : '—') + '</div>' +
           '<div class="go">' + (x.inRoster ? '<button class="btn btn-line" data-act="edit" data-id="' + esc(x.roster.id) + '">수정</button>'
             : '<button class="btn btn-line" data-act="hide" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">숨기기</button>' +
-              (IS_CHALLENGE ? '<button class="btn btn-line" style="color:#A3351A;border-color:rgba(163,53,26,.45)" data-act="block" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">강퇴</button>' : '')) + '</div></div>';
+              '<button class="btn btn-line" style="color:#A3351A;border-color:rgba(163,53,26,.45)" data-act="block" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">강퇴</button>') + '</div></div>';
       });
     }
     html += '<div class="cfoot">' + (IS_CHALLENGE
@@ -533,17 +560,22 @@
     return (A.talkComments || []).filter(function (c) { return c && c.chatId === cid; })
       .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1; });
   }
+  function startTextKo() {
+    var p = String(START).split('-');
+    return (+p[0]) + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일';
+  }
   function viewNotice() {
     var list = noticeList();
+    var stxt = startTextKo();
     var html = '<div class="page-hd"><div><h1>공지</h1>' +
       '<p>이야기 탭 맨 위에 고정되어 보이는 공지입니다. 가장 최근 공지가 늘 맨 위에 보이고, 지난 공지는 접혀 있습니다.</p></div>' +
       '<div class="right"><button class="btn btn-gold btn-sm" data-act="notice-new">새 공지 쓰기</button></div></div>';
     html += '<div class="adn info">' + ico('info', 14) + '<span>공지는 <b>이야기 탭 맨 위</b>에 보입니다. 공지를 지우면 앱에서도 바로 사라집니다.</span></div>';
-    html += '<section class="card"><div class="chd"><h3>메인 화면 종 모양 줄 문구</h3><span class="right">2027년 1월 4일 시작… 자리</span></div>' +
+    html += '<section class="card"><div class="chd"><h3>메인 화면 종 모양 줄 문구</h3><span class="right">' + stxt + ' 시작… 자리</span></div>' +
       '<div class="cbody" style="padding-top:6px">' +
-      '<div class="field"><input class="inp" id="topTextInp" maxlength="44" value="' + esc(A.topText || '') + '" placeholder="한 줄(44자까지) · 예: 2027년 1월 4일 시작합니다"></div>' +
+      '<div class="field"><input class="inp" id="topTextInp" maxlength="44" value="' + esc(A.topText || '') + '" placeholder="한 줄(44자까지) · 예: ' + stxt + ' 시작합니다"></div>' +
       '<div style="display:flex;gap:7px;align-items:center;margin-top:8px"><button class="btn btn-gold btn-sm" data-act="toptext-save">문구 저장</button>' +
-      '<span style="font-size:11px;font-weight:600;color:var(--muted)">비워 두면 ‘' + '2027년 1월 4일' + ' 시작 · 지금은 1일 차 미리보기입니다’ 기본 문구가 나옵니다.</span></div>' +
+      '<span style="font-size:11px;font-weight:600;color:var(--muted)">비워 두면 ‘' + stxt + ' 시작 · 지금은 1일 차 미리보기입니다’ 기본 문구가 나옵니다.</span></div>' +
       '</div></section>';
     if (!list.length) {
       html += '<section class="card"><div class="cbody" style="padding:26px 14px;text-align:center;font-size:11.5px;font-weight:650;color:var(--muted);line-height:1.7">' +
@@ -574,6 +606,72 @@
       '<div class="sheet-note">공지 작성·수정·삭제는 관리자 화면에서만 할 수 있습니다. 앱 참여자는 공지를 읽기만 합니다.</div>' +
       '</div><div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
       '<button class="btn btn-gold" data-act="notice-save" data-id="' + (n ? esc(n.id) : '') + '">' + (n ? '고치기' : '공지 올리기') + '</button></div>');
+  }
+
+  /* ---------- 초대·앱 설치 (교회 방 관리자) ---------- */
+  /* 2026-12-26 목사님 지시 — 교회 방의 앱 설치 주소와 QR을 관리자 화면에서 보여 준다.
+     QR은 외부 API 없이 브라우저 안에서 그린다(assets/vendor/qrcode.js). */
+  function inviteUrl() {
+    /* admin.html 에서도 앱 주소(폴더)를 가리키게 파일 이름을 바꿔 끼운다 */
+    var base = location.href.replace(/[?#].*$/, '').replace(/index\.html$/i, '').replace(/admin\.html$/i, '');
+    if (!/\/$/.test(base)) base += '/';
+    return base + '?room=' + encodeURIComponent(ROOM) + '&install=1';
+  }
+  var QR_CACHE = {};
+  function inviteQrDataUrl(url) {
+    if (QR_CACHE[url] !== undefined) return QR_CACHE[url];
+    var out = '';
+    try {
+      if (typeof qrcode === 'function') {
+        var q = qrcode(0, 'M'); q.addData(url, 'Byte'); q.make();
+        out = q.createDataURL(8, 16);
+      }
+    } catch (e) { out = ''; }
+    QR_CACHE[url] = out;
+    return out;
+  }
+  function viewInvite() {
+    var url = inviteUrl();
+    var qr = inviteQrDataUrl(url);
+    var requirePw = A.admin.requirePw !== false;
+    var rname = (A.room && A.room.name) ? A.room.name : (ROOM === 'gvch' ? '글로벌비전교회' : ROOM + ' 방');
+    var bn = (A.room && typeof A.room.brandName === 'string') ? A.room.brandName : '';
+    var bs = (A.room && typeof A.room.brandSub === 'string') ? A.room.brandSub : '';
+    var html = '<div class="page-hd"><div><h1>초대 · 앱 설치</h1>' +
+      '<p>성도들에게 이 주소나 QR 코드를 보여 주면, 성경 읽기 앱을 홈 화면에 설치하고 <b>' + esc(rname) + '</b> 방으로 바로 들어옵니다.</p></div></div>';
+
+    html += '<div class="inv-grid">';
+    html += '<section class="card"><div class="chd"><h3>앱 설치 주소 · QR</h3><span class="right">' + esc(ROOM) + ' 방</span></div>' +
+      '<div class="cbody">' +
+      '<div class="inv-qr">' + (qr ? '<img src="' + qr + '" alt="앱 설치 주소 QR 코드" width="216" height="216">' : '<div class="inv-noqr">QR 그림을 만들지 못했습니다</div>') + '</div>' +
+      '<button type="button" class="inv-url" data-act="copy-invite" title="누르면 복사됩니다"><span>' + esc(url) + '</span><em>복사</em></button>' +
+      '<div class="actions">' +
+      '<button class="btn btn-gold" data-act="copy-invite">주소 복사</button>' +
+      '<button class="btn btn-line" data-act="save-qr"' + (qr ? '' : ' disabled') + '>QR 그림 저장</button>' +
+      '</div>' +
+      '<div class="inv-guide"><b>설치 방법</b>' +
+      '<span>안드로이드 크롬 — 위 <b>⋮</b> 메뉴 → <b>앱 설치</b></span>' +
+      '<span>아이폰 사파리 — 아래 <b>공유</b> → <b>홈 화면에 추가</b></span>' +
+      '<span>PC 크롬 — 주소창 오른쪽 <b>설치</b> 아이콘</span></div>' +
+      '<div class="cfoot">이 주소로 들어온 성도는 이 방의 교인 명부에서 이름을 골라 함께 읽습니다. 주소를 바꾸지 말고 그대로 보여 주세요.</div>' +
+      '</div></section>';
+
+    html += '<section class="card"><div class="chd"><h3>입장 방식</h3><span class="right">' + (requirePw ? '비밀번호로 본인 확인' : '이름만으로 입장') + '</span></div>' +
+      '<div class="cbody"><div class="pwset"><div class="line"><div style="min-width:0;flex:1"><b>입장 시 비밀번호 받기</b>' +
+      '<span>' + (requirePw ? '켜짐 — 성도가 명부에서 이름을 고른 뒤 본인 확인 비밀번호를 받습니다.' : '꺼짐 — 성도가 명부에서 이름을 고르면 비밀번호 없이 바로 들어옵니다.') + '</span></div>' +
+      '<span class="tgl' + (requirePw ? ' on' : '') + '" data-act="toggle-pw" role="switch" aria-checked="' + (requirePw ? 'true' : 'false') + '" aria-label="입장 시 비밀번호 받기" title="입장 시 비밀번호 받기"></span></div></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">처음 비밀번호(전화번호 뒤 4자리 또는 일괄 0000)와 교인별 초기화는 「진도·비밀번호」 화면에서 다뤄니다. 이 스위치는 교회 방에만 있습니다.</div>' +
+      '</div></section>';
+
+    html += '<section class="card"><div class="chd"><h3>앱 맨 위 이름 · 부제</h3><span class="right">비워 두면 기본값</span></div>' +
+      '<div class="cbody">' +
+      '<div class="field"><label for="brandNameInp">이름</label><input class="inp" id="brandNameInp" maxlength="30" value="' + esc(bn) + '" placeholder="예: 성경 1년 1독"></div>' +
+      '<div class="field"><label for="brandSubInp">부제</label><input class="inp" id="brandSubInp" maxlength="50" value="' + esc(bs) + '" placeholder="예: ' + esc(rname) + ' · 2027"></div>' +
+      '<div class="actions" style="margin-top:9px"><button class="btn btn-gold" data-act="brand-save">저장</button></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">앱 「오늘」 화면 맨 위의 이름·부제와 다른 탭 머리글 부제에 이 값이 보입니다. 두 칸을 모두 비우고 저장하면 기본값(이름 ‘성경 1년 1독’ · 부제 ‘' + esc(rname) + ' · 2027’)으로 돌아갑니다.</div>' +
+      '</div></section>';
+    html += '</div>';
+    return html;
   }
 
   /* ---------- 엑셀 올리기 ---------- */
@@ -707,6 +805,25 @@
       '<div class="m"><span>오늘 체크</span><b>' + st.today + '<i>명</i></b></div>' +
       '<div class="m"><span>이번 주 미참여</span><b>' + st.miss + '<i>명</i></b></div>' +
       '<div class="m hi"><span>관리자 대신 체크</span><b>' + A.adminChecks.length + '<i>건</i></b></div></div>';
+
+    /* 2026-12-26 목사님 지시 — 내 기록 초기화 직전 백업(resetBackup/{uid})이 있으면 되돌리기 단추.
+       백업이 없거나 30일이 지나 오래되면 단추를 보이지 않는다. */
+    var bkeys = Object.keys(A.resetBackups || {}).filter(function (k) {
+      var b = A.resetBackups[k];
+      if (!b || !b.at) return false;
+      var t = Date.parse(b.at);
+      return t && (Date.now() - t) <= BACKUP_FRESH_MS;
+    }).sort(function (a, b) { return String(A.resetBackups[b].at) < String(A.resetBackups[a].at) ? -1 : 1; });
+    if (bkeys.length) {
+      html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>초기화 전으로 되돌리기</h3><span class="right">' + bkeys.length + '명 · 초기화 직전 백업 있음</span></div>' +
+        '<div class="cbody" style="padding-top:4px">' + bkeys.map(function (k) {
+          var b = A.resetBackups[k];
+          return '<div class="bk-row"><div class="bk-nm"><b>' + esc(b.name || '이름 없음') + '</b>' +
+            '<span>' + esc(fmtTime(b.at)) + ' 초기화' + (b.hasMeds ? ' · 묵상 포함' : '') + '</span></div>' +
+            '<button class="btn btn-line" data-act="restore-backup" data-id="' + esc(k) + '">초기화 전으로 되돌리기</button></div>';
+        }).join('') +
+        '<div class="cfoot">앱에서 「내 기록 초기화」를 누른 직전 기록을 여기서 되돌립니다. 되돌리면 초기화 전 기록(완료·묵상·아멘·점수)이 그대로 돌아오고, 30일이 지난 백업은 이 단추가 사라집니다.</div></div></section>';
+    }
 
     html += '<div class="grid"><div class="colL">';
 
@@ -1307,6 +1424,67 @@
         A.busy = false; A.notices = narr; closeSheet(); render();
         toast(nex ? '공지를 고쳤습니다' : '공지를 올렸습니다', true);
       }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
+      return;
+    }
+    if (act === 'copy-invite') {
+      var iu = inviteUrl();
+      var idone = function () { toast('초대 주소를 복사했습니다', true); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(iu).then(idone, function () { toast(iu); });
+      } else toast(iu);
+      return;
+    }
+    if (act === 'save-qr') {
+      var qurl = inviteUrl(), qdata = inviteQrDataUrl(qurl);
+      if (!qdata) { toast('QR 그림을 만들지 못했습니다'); return; }
+      var qa = document.createElement('a');
+      qa.href = qdata; qa.download = '성경일독-초대-QR-' + ROOM + (qdata.indexOf('data:image/png') === 0 ? '.png' : '.gif');
+      document.body.appendChild(qa); qa.click(); qa.remove();
+      toast('QR 그림을 저장했습니다', true);
+      return;
+    }
+    if (act === 'brand-save') {
+      var bnv = (($('#brandNameInp') || {}).value || '').trim().slice(0, 30);
+      var bsv = (($('#brandSubInp') || {}).value || '').trim().slice(0, 50);
+      if (A.busy) return;
+      A.busy = true;
+      Promise.all([saveField('brandName', bnv), saveField('brandSub', bsv)]).then(function () {
+        A.busy = false;
+        if (A.room) { A.room.brandName = bnv; A.room.brandSub = bsv; }
+        render();
+        toast((bnv || bsv) ? '맨 위 이름·부제를 저장했습니다' : '기본값으로 되돌렸습니다', true);
+      }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
+      return;
+    }
+    if (act === 'restore-backup') {
+      var rb = (A.resetBackups || {})[id];
+      if (!rb) return;
+      A.restoreUid = id;
+      confirmSheet('초기화 전으로 되돌릴까요?', '‘' + esc(rb.name || '이름 없음') + '’ 님을 ' + esc(fmtTime(rb.at)) + ' 초기화 전 기록으로 되돌립니다. 지금 쌓인 기록은 그 백업 내용으로 바뀝니다.', '초기화 전으로 되돌리기', 'restore-backup-do');
+      return;
+    }
+    if (act === 'restore-backup-do') {
+      var ru = A.restoreUid; A.restoreUid = null;
+      if (!ru || !A.db || A.busy) return;
+      var runame = ((A.resetBackups || {})[ru] || {}).name || '';
+      A.busy = true;
+      A.db.doc('bible2027/' + ROOM + '/resetBackup/' + ru).get().then(function (snap) {
+        if (!snap || !snap.exists) throw new Error('no backup');
+        var bk = snap.data() || {};
+        var mem = bk.member || {};
+        var meds = bk.meds || {};
+        var jobs = [A.db.doc('bible2027/' + ROOM + '/members/' + ru).set(mem, { merge: false })];
+        Object.keys(meds).forEach(function (mid) {
+          jobs.push(A.db.doc('bible2027/' + ROOM + '/meditations/' + mid).set(meds[mid], { merge: false }));
+        });
+        return Promise.all(jobs).then(function () {
+          return A.db.doc('bible2027/' + ROOM + '/resetBackup/' + ru).delete().catch(function () {});
+        });
+      }).then(function () {
+        A.busy = false; closeSheet();
+        toast((runame || '교인') + ' 님을 초기화 전으로 되돌렸습니다', true);
+        render();
+      }).catch(function () { A.busy = false; toast('되돌리지 못했습니다. 잠시 후 다시 시도해 주세요'); });
       return;
     }
     if (act === 'mode') { if (A.upload) { A.upload.mode = t.getAttribute('data-mode'); render(); } return; }

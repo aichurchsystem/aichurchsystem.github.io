@@ -417,3 +417,39 @@ body.ad-body .btn-line{background:var(--paper);border-color:var(--line);color:va
 .adm-cmt .ac-d{font-style:normal;font-size:9.5px;font-weight:650;color:var(--muted);margin-left:3px}
 .adm-cmt .ac-x{margin-top:1px;font-size:10.8px;line-height:1.55;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
 .adm-cmt .btn{height:26px;padding:0 8px;font-size:10px;flex:0 0 auto}
+
+/* ============================================================
+   2026-12-26 — 초대·설치(앱 설치 주소·QR·입장 방식·앱 이름) · 초기화 전 되돌리기
+   ============================================================ */
+.invite-bar{display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:9px 12px;border-radius:12px;
+  background:linear-gradient(100deg,#15304C,#0B1B2E);border:1px solid rgba(230,204,149,.28);color:#D9C79B;font-size:10.5px;font-weight:650}
+.invite-bar div{min-width:0;flex:1}
+.invite-bar b{display:block;color:#F6EFDE;font-size:12.5px;font-weight:750;letter-spacing:-.02em}
+.invite-bar span{display:block;margin-top:2px;line-height:1.5}
+.invite-bar .btn{flex:0 0 auto}
+
+.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.inv-grid > .card:first-child{grid-row:span 3}
+@media (max-width:1023px){ .inv-grid{grid-template-columns:1fr} .inv-grid > .card:first-child{grid-row:auto} }
+
+.inv-qr{display:flex;align-items:center;justify-content:center;padding:10px;border-radius:14px;
+  background:#fff;border:1px solid var(--line);margin:2px auto 10px;width:min(248px,100%)}
+.inv-qr img{display:block;width:100%;height:auto;max-width:216px;image-rendering:pixelated}
+.inv-noqr{padding:30px 8px;font-size:11px;font-weight:650;color:var(--muted);text-align:center}
+.inv-url{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:11px;cursor:pointer;
+  background:var(--paper-2);border:1px dashed var(--line);color:var(--ink-2);text-align:left;font-family:inherit}
+.inv-url span{min-width:0;flex:1;font-size:11px;font-weight:750;word-break:break-all;line-height:1.45}
+.inv-url em{font-style:normal;flex:0 0 auto;font-size:10.5px;font-weight:800;color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#D5AE5F);
+  border:1px solid #C09A4E;border-radius:999px;padding:3px 9px}
+.inv-guide{margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--paper-2);border:1px dashed var(--line);
+  font-size:10.5px;font-weight:650;color:var(--muted);line-height:1.65}
+.inv-guide b{display:block;margin-bottom:2px;color:var(--ink-2);font-size:11px;font-weight:780}
+.inv-guide span{display:block}
+.inv-guide span b{display:inline;font-weight:800;color:var(--ink-2);font-size:inherit;margin:0}
+
+.bk-row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line-2)}
+.bk-row:last-of-type{border-bottom:0}
+.bk-row .bk-nm{min-width:0;flex:1}
+.bk-row .bk-nm b{display:block;font-size:12.2px;font-weight:770;color:var(--navy-ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-row .bk-nm span{display:block;font-size:9.8px;font-weight:650;color:var(--muted);margin-top:1px}
+.bk-row .btn{flex:0 0 auto;height:30px;padding:0 11px;font-size:10.5px}

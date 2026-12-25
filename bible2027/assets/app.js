@@ -89,6 +89,7 @@
     notices: [],        // 방 문서 notices — 최신 공지가 이야기 탭 맨 위에 고정
     noticesOpen: false, // 지난 공지 펼침
     topText: '',        // 관리자가 정한 메인 화면 맨 위 문구(비어 있으면 기본 안내)
+    brandName: '', brandSub: '',   // 교회 관리자가 정한 맨 위 이름·부제(비면 기본값)
     quizRun: null,      // 지금 푸는 중인 퀴즈 {day,list,idx,ans,done}
     quizBank: [],       // 관리자가 올린 문제은행(방 문서)
     members: {},        // uid -> member doc (다른 사람)
@@ -176,11 +177,34 @@
   var roomNameGiven = false;   /* 주소에 교회 이름이 붙어 왔는지 (?room=…&name=교회명) */
   /* 공개(초교파) 방 — 성경 일독 챌린지. 누구나 이름만 넣고 들어오고, 직분은 묻지 않습니다. */
   function isPublicRoom() { return !!PUBLIC_ROOMS[S.room]; }
-  function isChallenge() { return isPublicRoom(); }
+  /* 2026-12-26 목사님 지시 — BTL 방의 디자인·기능(스킨·금박 배지·아바타·이야기·댓글·공지·리더보드·후원 카드 등)을
+     교회 방에도 똑같이 입힌다. 공개 방 고유 규칙(자유 입장 네 칸, 묵상 늘 공개, 이름으로 기록 잇기)만 isPublicRoom() 으로 가른다. */
+  function isChallenge() { return true; }
   function planKeyOfRoom(code) { return PUBLIC_ROOMS[code] || 'canon'; }
   function deptLabel(m) {
-    if (isChallenge()) return (m && (m.role || m.dept)) ? (m.role || m.dept) : '성도';
-    return (m && m.dept) ? m.dept : '공동체';
+    if (isPublicRoom()) return (m && (m.role || m.dept)) ? (m.role || m.dept) : '성도';
+    return (m && (m.dept || m.role)) ? (m.dept || m.role) : '공동체';
+  }
+  /* 2026-12-26 목사님 지시 — 맨 위 이름·부제는 방 문서의 brandName·brandSub 로 교회 관리자가 바꿀 수 있다. 비면 기본값 */
+  function roomBrandName() { return String(S.brandName || '').trim() || (isPublicRoom() ? '성경 일독 챌린지' : PLAN.name); }
+  function roomBrandSub() { return String(S.brandSub || '').trim() || (isPublicRoom() ? '초교파 · BTL 바이블 타임라인 · 2027' : S.roomName + ' · 2027'); }
+  function docTitle() {
+    if (String(S.brandName || '').trim()) return String(S.brandName).trim() + ' · ' + (isPublicRoom() ? 'BTL 바이블 타임라인' : S.roomName);
+    return (isPublicRoom() ? '성경 일독 챌린지 · 초교파 성경 읽기' : PLAN.name) + ' · ' + (isPublicRoom() ? 'BTL 바이블 타임라인' : S.roomName);
+  }
+  /* 2026-12-26 목사님 지시 — 오늘 화면 BTL 커버(금박 레터링) 아래 빈 자리에 시작일까지 남은 날수(D-9 / D-DAY). 시작일이 지나면 영역째 숨긴다. */
+  function kstTodayISO() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function ddayDiff() {
+    var a = parseISO(START), b = parseISO(kstTodayISO());
+    if (isNaN(a) || isNaN(b)) return null;
+    return Math.round((a - b) / 86400000);
+  }
+  function ddayHTML() {
+    var diff = ddayDiff();
+    if (diff == null || diff < 0) return '';
+    var p = String(START).split('-');
+    var dateTxt = (+p[0]) + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 시작';
+    return '<div class="cv-dday"><b class="dd-n">' + (diff > 0 ? 'D-' + diff : 'D-DAY') + '</b><span class="dd-s">' + dateTxt + '</span></div>';
   }
   /* 이름 옆 한 줄 — 챌린지 방은 직분 · 성별 · 나이대, 교회 방은 직분만 */
   function whoMeta(m) {
@@ -204,8 +228,8 @@
     BQ.P.PER_DAY_QUIZ = SCORE.quiz / p.readDays;
     BQ.P.PER_QUESTION = SCORE.quiz / p.readDays / 10;
     try {
-      document.title = (isChallenge() ? '성경 일독 챌린지 · 초교파 성경 읽기' : p.name) + ' · ' + (isChallenge() ? 'BTL 바이블 타임라인' : S.roomName);
-      /* 2026-12-25 — BTL 공개 방 스킨: 읽기북 일독 배지 디자인(남색 가죽·금박·양피지). room=btl 일 때만 body 에 스킨 클래스를 붙인다. */
+      document.title = docTitle();
+      /* 2026-12-26 목사님 지시 — BTL 스킨(남색 가죽·금박·양피지)을 교회 방에도 입힌다. body 에 스킨 클래스를 늘 붙인다. */
       document.body.classList.toggle('btl-skin', isChallenge());
       /* 2026-12-25 2차 — 금박 덩굴 문양 테두리(화면 고정) */
       var btlFr = document.querySelector('.btl-frame');
@@ -261,6 +285,28 @@
     try { localStorage.setItem(LS.room, code); } catch (e) {}
     applyPlan(planKeyOfRoom(code));
   }
+  /* 2026-12-26 — 교회 방은 홈 화면에 설치한 앱이 그 교회 방으로 바로 열리게, 매니페스트의 start_url 을 방 코드와 함께 바꾸어
+     끼운다(같은 출처 안의 manifest.webmanifest 는 ?room=btl 로 고정돼 있어 교회 방 설치가 챌린지 방으로 열린다).
+     챌린지 공개 방(btl)은 지금 매니페스트 그대로 둔다. */
+  function applyRoomManifest() {
+    if (isPublicRoom()) return;
+    try {
+      var base = location.href.replace(/[?#].*$/, '').replace(/index\.html$/i, '');
+      if (!/\/$/.test(base)) base += '/';
+      var scope = base;
+      var icons = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].map(function (f, i) {
+        return { src: scope + 'icons/' + f + '?v=20261225icon', sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: i === 2 ? 'maskable' : 'any' };
+      });
+      var m = {
+        name: '성경 일독 챌린지', short_name: '성경 일독 챌린지',
+        description: '성경을 1년에 1독하는 교회 공동체 앱입니다.',
+        start_url: base + '?room=' + encodeURIComponent(S.room), scope: scope,
+        display: 'standalone', orientation: 'portrait', background_color: '#0B1728', theme_color: '#0B1728', lang: 'ko', icons: icons
+      };
+      var l = document.querySelector('link[rel="manifest"]');
+      if (l) l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m));
+    } catch (e) {}
+  }
 
   /* ---------------------------------------------------------------- 저장 */
   function loadLocal() {
@@ -272,7 +318,7 @@
       if (Array.isArray(d.comments)) S.comments = d.comments;
       if (Array.isArray(d.cheers)) S.cheers = d.cheers;
       if (Array.isArray(d.meds)) S.meds = d.meds;
-      if (isChallenge()) S.meds.forEach(function (m) { if (m && m.public === false) { m.public = true; m.synced = false; } });
+      if (isPublicRoom()) S.meds.forEach(function (m) { if (m && m.public === false) { m.public = true; m.synced = false; } });
       if (d.rounds && typeof d.rounds === 'object') S.rounds = d.rounds;
       if (d.dayQuiz && typeof d.dayQuiz === 'object') S.dayQuiz = d.dayQuiz;
       if (d.talkDays && typeof d.talkDays === 'object') S.talkDays = d.talkDays;
@@ -417,7 +463,7 @@
   }
   function memberList() {
     var out = [];
-    var myKey = isChallenge() ? personKey(S.me) : '';
+    var myKey = isPublicRoom() ? personKey(S.me) : '';
     if (S.me.name) {
       out.push({ id: S.me.id, name: S.me.name, dept: S.me.dept, role: S.me.role || '', sex: S.me.sex || '', ageBand: S.me.ageBand || '',
         rosterId: S.me.rosterId || '', avatar: S.me.avatar || '', done: S.done, later: S.later,
@@ -434,7 +480,7 @@
         cheers: Array.isArray(m.cheers) ? m.cheers : [], me: false,
         scores: m.scores || null, rounds: Math.max(1, Math.round(+m.rounds || 1)),
         roundsInfo: m.roundsInfo || null, quizDays: +m.quizDays || 0 };
-      if (isChallenge()) {
+      if (isPublicRoom()) {
         var same = null;
         for (var i = 0; i < out.length; i++) { if (!out[i].me && personKey(out[i]) === personKey(m)) { same = out[i]; break; } }
         if (same) { mergeMemberInto(same, ent); return; }
@@ -629,6 +675,9 @@
       /* 공지 — 관리자 화면(admin.html?room=btl)에서만 쓰고, 앱은 읽기만 한다 */
       S.notices = Array.isArray(d.notices) ? d.notices : [];
       S.topText = typeof d.topText === 'string' ? d.topText : '';
+      /* 2026-12-26 — 교회 관리자가 정한 맨 위 이름·부제(비면 기본값) */
+      var bn = typeof d.brandName === 'string' ? d.brandName : '', bs = typeof d.brandSub === 'string' ? d.brandSub : '';
+      if (bn !== S.brandName || bs !== S.brandSub) { S.brandName = bn; S.brandSub = bs; try { document.title = docTitle(); } catch (e) {} }
       if (Array.isArray(d.quizBank)) { S.quizBank = d.quizBank; BQ.setCustom(d.quizBank); }
       S.roomDocLoaded = true;
       /* 방 문서의 plan 이 지금 배치와 다르면 그 배치로 바꿉니다(예: 방 문서 plan:'btl'). */
@@ -750,31 +799,30 @@
       var payload = {
         name: S.me.name || '', dept: S.me.dept || '', rosterId: S.me.rosterId || '', joinedAt: S.me.joinedAt || new Date().toISOString(),
         done: S.done, later: S.later, amens: S.amens, comments: S.comments, cheers: S.cheers,
-        scores: isChallenge()
-          ? { read: r1(sc.read), med: r1(sc.med), talk: r1(sc.talk), cheer: r1(sc.cheer), quiz: r1(sc.quiz), total: r1(sc.total) }
-          : { read: r1(sc.read), med: r1(sc.med), quiz: r1(sc.quiz), total: r1(sc.total) },
+        scores: { read: r1(sc.read), med: r1(sc.med), talk: r1(sc.talk), cheer: r1(sc.cheer), quiz: r1(sc.quiz), total: r1(sc.total) },
         rounds: sc.rounds, dayRounds: S.rounds, roundsInfo: { days2: sc.days2, days3: sc.days3, maxRound: sc.rounds },
         quiz: S.dayQuiz, quizDays: sc.quizDays,
         lastSeen: new Date().toISOString(), updatedAt: new Date().toISOString()
       };
-      if (isChallenge()) {
+      if (isPublicRoom()) {
         delete payload.dept;
         payload.role = S.me.role || '성도';
-        if (S.me.avatar) payload.avatar = +S.me.avatar || 1; else payload.avatar = 0;
         payload.sex = S.me.sex || '';
         payload.ageBand = S.me.ageBand || '';
-        payload.talk = S.talkDays;
-        payload.cheer = S.cheerDays;
       }
+      /* 2026-12-26 — 아바타·이야기(나눔)·응원은 교회 방에서도 함께 저장한다 */
+      if (S.me.avatar) payload.avatar = +S.me.avatar || 1; else payload.avatar = 0;
+      payload.talk = S.talkDays;
+      payload.cheer = S.cheerDays;
       FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid).set(payload, { merge: true })
         .catch(function () { setConn('offline', '저장 대기'); });
     }, 350);
   }
 
-  /* 묵상 문서에 함께 남기는 내 표시 — 챌린지 방은 직분·성별·나이대, 교회 방은 직분 */
+  /* 묵상 문서에 함께 남기는 내 표시 — 공개 방은 직분·성별·나이대, 교회 방은 직분 */
   function myAuthor() {
     var o = { name: S.me.name };
-    if (isChallenge()) { o.role = S.me.role || '성도'; o.sex = S.me.sex || ''; o.ageBand = S.me.ageBand || ''; }
+    if (isPublicRoom()) { o.role = S.me.role || '성도'; o.sex = S.me.sex || ''; o.ageBand = S.me.ageBand || ''; }
     else o.dept = S.me.dept;
     return o;
   }
@@ -817,8 +865,8 @@
   function saveMeditation(day, text, isPublic, tags) {
     text = String(text || '').trim();
     if (!text) { toast('묵상 내용을 먼저 적어 주세요'); return; }
-    /* 2026-12-25 목사님 지시 — 챌린지(공개) 방 묵상은 고르지 않고 늘 공개로 저장 */
-    if (isChallenge()) isPublic = true;
+    /* 2026-12-25 목사님 지시 — 챌린지(공개) 방 묵상은 고르지 않고 늘 공개로 저장 (교회 방은 공개/나만 보기 그대로) */
+    if (isPublicRoom()) isPublic = true;
     var existing = myMedForDay(day);
     var id = existing ? existing.id : (FB.uid ? FB.uid.slice(0, 8) + '-' + day : uid());
     var rec = { id: id, day: day, text: text, public: !!isPublic, tags: tags || [], at: new Date().toISOString() };
@@ -1192,6 +1240,7 @@
   }
   /* 2026-12-25 목사님 지시 — 누가 언제 들어오고 나갔는지 조용히 남겨 둔다(내 문서 visits 배열, 최근 80회) */
   var VIS = { done: false, at: '' };
+  var RESET_BUSY = false;   /* 내 기록 초기화(백업 저장 → 삭제)가 진행 중인지 */
   function logVisitIn() {
     if (VIS.done || !FB.ready || !FB.uid || !S.me.name) return;
     VIS.done = true;
@@ -1277,12 +1326,14 @@
       '<button class="icon-btn" data-act="settings" aria-label="설정">' + ico('gear') + '</button>';
     var html;
     if (S.tab === 'today') {
-      html = '<div class="brand">' + (isChallenge() ? badgeLogo('brand-badge') : '') + '<div class="brand-txt"><div class="brand-name">' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</div>' +
-        '<div class="brand-sub">' + (isChallenge() ? '초교파 · BTL 바이블 타임라인 · 2027' : esc(S.roomName) + ' · 2027') + '</div></div></div><div class="spacer"></div>' + right;
+      html = '<div class="brand">' + badgeLogo('brand-badge') + '<div class="brand-txt"><div class="brand-name">' + esc(roomBrandName()) + '</div>' +
+        '<div class="brand-sub">' + esc(roomBrandSub()) + '</div></div></div><div class="spacer"></div>' + right;
     } else {
-      html = (isChallenge()
-        ? '<div class="appbar-title has-badge">' + badgeLogo('brand-badge sm') + '<div class="at-txt">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div></div>'
-        : '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div>') + '<div class="spacer"></div>' + right;
+      /* 2026-12-26 — 교회가 정한 이름·부제가 있으면 다른 탭 머리글 부제에도 같은 값을 쓴다(없으면 지금 부제 그대로) */
+      var hasBrand = !!(String(S.brandName || '').trim() || String(S.brandSub || '').trim());
+      var subTxt = hasBrand ? (roomBrandName() + ' · ' + roomBrandSub()) : subs[S.tab];
+      html = '<div class="appbar-title has-badge">' + badgeLogo('brand-badge sm') + '<div class="at-txt">' + titles[S.tab] + '<small>' + esc(subTxt) + '</small></div></div>' +
+        '<div class="spacer"></div>' + right;
     }
     setHTML($('#appbar'), html);
   }
@@ -1309,7 +1360,7 @@
   function renderRails() {
     var d = planOf(curDay());
     var readers = todayReaders();
-    var l = '<div class="rl-brand">' + (isChallenge() ? badgeLogo('brand-badge rail-badge') : mark()) + '<div><b>' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</b><span>' + esc(S.roomName) + '</span></div></div>' +
+    var l = '<div class="rl-brand">' + badgeLogo('brand-badge rail-badge') + '<div><b>' + esc(roomBrandName()) + '</b><span>' + esc(S.roomName) + '</span></div></div>' +
       '<div class="rl-nav">' + tabList().map(function (t) {
         var cnt = t[0] === 'feed' ? todayPublicMeds().length : (t[0] === 'together' ? memberList().length : (t[0] === 'talk' ? S.chat.length : 0));
         return '<a class="a' + (S.tab === t[0] ? ' on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' +
@@ -1358,21 +1409,19 @@
 
     var html = '';
 
-    // 상단 사진 띠 — 헬라어 신약 사본 사진이 크게 보이는 자리
-    // 2026-12-25 2차(room=btl) — 두루마리 성경 그림 위에 금박 레터링 표제를 가운데 크게
-    html += isChallenge()
-      ? '<section class="cover btl-cover" aria-hidden="true"><div class="cv-title">' +
+    // 상단 사진 띠 — 2026-12-26 목사님 지시: BTL 스킨을 교회 방에도 입히며 두루마리 성경 그림 위 금박 레터링 표제를 늘 보여 준다
+    // 그 아래 빈 자리에 시작일까지 남은 날수(D-day) — 시작일이 지나면 영역째 숨긴다
+    html += '<section class="cover btl-cover" aria-hidden="true"><div class="cv-title">' +
         '<img class="cv-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
         '<img class="cv-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
         '<img class="cv-tl" src="assets/bg/btl-lettering-timeline.png" alt="" draggable="false">' +
-        '</div></section>'
-      : '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>' + PLAN.note + '</span><span>2027</span></div></section>';
+        '</div>' + ddayHTML() + '</section>';
 
-    /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크 */
-    if (isChallenge()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
+    /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크. 2026-12-26 교회 방은 숨김(볼 수 없으니까) */
+    if (isPublicRoom()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
     var _pre = isPreviewing() || isBeforeStart();
     /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다 */
-    if (_pre || (isChallenge() && S.topText)) {
+    if (_pre || S.topText) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
         (S.topText ? esc(S.topText) : (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다')) +
         '</span>' + (_pre ? '<button data-act="preview-off">실제 오늘로</button>' : '') + '</div>';
@@ -1418,7 +1467,7 @@
     // 묵상 작성
     if (myMed && !draft.open) {
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        '<span class="chip ' + ((myMed.public || isChallenge()) ? 'gold' : '') + '">' + ((myMed.public || isChallenge()) ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
+        '<span class="chip ' + ((myMed.public || isPublicRoom()) ? 'gold' : '') + '">' + ((myMed.public || isPublicRoom()) ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
         '<div class="w-body" style="padding:10px 11px"><p style="font-size:12.8px;line-height:1.66;color:#E6DFD0;white-space:pre-wrap">' + esc(myMed.text) + '</p></div>' +
         '<div class="w-tools">' + (myMed.tags || []).map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') +
         '<span class="w-meta">' + fmtTime(myMed.at) + ' 저장됨</span></div></section>';
@@ -1426,7 +1475,7 @@
     } else {
       var v = draft.text || '';
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        (isChallenge() ? '' : '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
+        (isPublicRoom() ? '' : '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
         '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div>') + '</div></div>' +
         '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절과, 나에게 하시는 말씀을 적어 보세요." maxlength="300">' + esc(v) + '</textarea>' +
         '<div class="w-count">' + v.length + '자</div></div>' +
@@ -1434,7 +1483,7 @@
           var on = (draft.tags || []).indexOf(t) >= 0;
           return '<button class="tag' + (on ? ' on' : '') + '" data-act="draft-tag" data-tag="' + esc(t) + '"># ' + esc(t) + '</button>';
         }).join('') + '</div>' +
-        '<div class="w-tools"><span class="w-meta" style="margin-left:0">' + (isChallenge() || draft.pub !== false ? '공동체 피드에 올라갑니다' : '나만 보기로 저장됩니다') + '</span>' +
+        '<div class="w-tools"><span class="w-meta" style="margin-left:0">' + (isPublicRoom() || draft.pub !== false ? '공동체 피드에 올라갑니다' : '나만 보기로 저장됩니다') + '</span>' +
         '<button class="btn btn-gold btn-sm" style="margin-left:auto" data-act="save-med" data-day="' + n + '">묵상 저장</button></div></section>';
     }
 
@@ -2395,8 +2444,8 @@
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body">' +
       '<div class="setlist">' +
-      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(isChallenge() ? whoMeta(S.me) : (S.me.dept || '직분 없음')) + '</span></div><span class="v">' + (isChallenge() ? '내 정보 변경' : '이름·직분 변경') + '</span></button>' +
-      (isChallenge()
+      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(isPublicRoom() ? whoMeta(S.me) : (S.me.dept || '직분 없음')) + '</span></div><span class="v">' + (isPublicRoom() ? '내 정보 변경' : '이름·직분 변경') + '</span></button>' +
+      (isPublicRoom()
         ? '<div class="setrow"><div><b>공개 방 · ' + esc(S.roomName) + '</b><span>초교파 공개 방입니다. 주소 끝에 ?room=' + esc(S.room) + ' 를 붙인 링크를 받은 누구나 이름·직분·성별·나이대를 적고 함께 읽습니다.</span></div></div>'
         : '<div class="setrow"><div><b>방 코드 · ' + esc(S.room) + '</b><span>같은 방에 모일 때 쓰는 코드입니다. 다른 기기 주소 끝에 ?room=' + esc(S.room) + ' 를 붙이면 같은 방으로 들어옵니다.</span></div></div>') +
       '<div class="setrow" style="display:block"><b style="font-size:12.8px">미리보기 날짜</b><span style="display:block;margin:2px 0 8px">시작 전 점검용입니다. 실제 날짜와 다른 일차를 열어 볼 수 있습니다.</span>' +
@@ -2407,19 +2456,19 @@
       '<button class="setrow" data-act="export"><div><b>내 기록 백업</b><span>이 기기 기록을 파일로 내려받습니다</span></div><span class="v">JSON</span></button>' +
       (isPublicRoom() ? '' : '<a class="setrow admin-entry" href="admin.html"><div><b>관리자 화면</b><span>명부 올리기 · 진도·비밀번호 관리</span></div><span class="v">열기 ›</span></a>') +
       '<button class="setrow" data-act="leave"><div><b>이 기기에서 나가기</b><span>이 기기의 이름과 기록을 지우고 처음 화면으로 돌아갑니다</span></div><span class="v">나가기</span></button>' +
-      '<button class="setrow danger" data-act="reset-me"><div><b>내 기록 초기화</b><span>완료·묵상·아멘을 모두 지웁니다(서버 포함)</span></div><span class="v">' + doneDays() + '일</span></button>' +
+      '<button class="setrow danger" data-act="reset-me"><div><b>내 기록 초기화</b><span>완료·묵상·아멘을 모두 지웁니다(서버 포함) · 관리자가 안에서 되돌릴 수 있습니다</span></div><span class="v">' + doneDays() + '일</span></button>' +
       '</div>' +
       '<div class="sheet-note">' + (S.conn.state === 'live'
         ? '같은 방의 사람들과 실시간으로 연결되어 있습니다. 이 기기에서 남긴 기록은 바로 공동체에 반영됩니다.'
         : '지금은 기기 저장 모드입니다. 기록은 이 기기에 안전하게 남고, 연결되면 공동체에 함께 반영됩니다.') + '</div>' +
-      '<div class="sheet-note">' + (isChallenge()
+      '<div class="sheet-note">' + (isPublicRoom()
         ? '성경 일독 챌린지 · BTL 바이블 타임라인 · 2027년 1월 4일 시작 · 260일(주 5일) · 1,189장<br>초교파 누구나 함께하는 성경 읽기 챌린지입니다.'
-        : '성경 1년 1독 v1.0 · 2027년 1월 1일 시작 · 365일 · 1,189장<br>오늘의 한 절은 저작권 걱정 없는 요약 성구입니다.') + '</div>' +
+        : PLAN.name + ' · ' + PLAN.startText + ' 시작 · ' + PLAN.readDays + '일 · 1,189장<br>오늘의 한 절은 저작권 걱정 없는 요약 성구입니다.') + '</div>' +
       '</div>');
   }
 
   function sheetProfile() {
-    var ch = isChallenge();
+    var ch = isPublicRoom();
     var chFields = ch
       ? '<div class="ob-two"><div class="field"><label for="pfRole">직분</label><select class="inp" id="pfRole">' +
           CH_ROLES.map(function (r) { return '<option value="' + esc(r) + '"' + ((S.me.role || '성도') === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') +
@@ -2561,7 +2610,7 @@
   }
   /* 2026-12-25 목사님 지시 — 이름·직분·나이대·성별이 모두 같은 기록이 있으면 이 기기로 이어받는다 */
   function adoptSamePerson() {
-    if (!isChallenge() || !S.me.name) return false;
+    if (!isPublicRoom() || !S.me.name) return false;
     var nk = personKey(S.me), best = null;
     Object.keys(S.members).forEach(function (id) {
       var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
@@ -2632,9 +2681,10 @@
       el = document.createElement('div');
       el.className = 'onboard'; el.id = 'onboard';
       document.body.appendChild(el);
-      var ch = isChallenge();
-      var obTitle = ch ? '성경 일독 챌린지' : PLAN.name;
-      var obSub = ch
+      var ch = isChallenge();             /* 2026-12-26 — BTL 표제판·배지 디자인은 교회 방에도 */
+      var pub = isPublicRoom();          /* 자유 입장 네 칸은 공개 방(btl)만 */
+      var obTitle = ch ? roomBrandName() : PLAN.name;
+      var obSub = pub
         ? '성경을 사모하는 그리스도인들이 초교파로 함께 모여<br>' + PLAN.startText + '부터 ' + PLAN.readDays + '일(주 5일) · 1,189장<br>BTL 바이블 타임라인'
         : PLAN.startText + '부터 ' + PLAN.readDays + '일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.';
       el.innerHTML = '<div class="ob-card">' +
@@ -2643,16 +2693,16 @@
             '<img class="tp-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
             '<img class="tp-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
             '<img class="tp-tl" src="assets/bg/btl-lettering-timeline.png" alt="Bible Timeline" draggable="false">' +
-            '<em class="ch-pill">초교파</em></div><h1 class="ob-h1-sr">' + obTitle + '</h1>'
-          : mark().replace('class="mark"', 'class="mark ob-mark"') + '<h1>' + obTitle + '</h1>') +
+            '<em class="ch-pill">' + (pub ? '초교파' : esc(S.roomName)) + '</em></div><h1 class="ob-h1-sr">' + esc(obTitle) + '</h1>'
+          : mark().replace('class="mark"', 'class="mark ob-mark"') + '<h1>' + esc(obTitle) + '</h1>') +
         '<p class="ob-sub">' + obSub + '</p>' +
-        /* 2026-12-25 목사님 지시 — 제목 아래 유튜브(BTL 재생목록) 링크 */
-        (ch ? '<a class="ob-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>' : '') +
+        /* 2026-12-25 목사님 지시 — 제목 아래 유튜브(BTL 재생목록) 링크. 2026-12-26 교회 방은 숨김 */
+        (pub ? '<a class="ob-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>' : '') +
         '</div>' +
         '<div class="ob-fields">' +
-        '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (ch ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
+        '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (pub ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
-        (ch
+        (pub
           ? '<div class="ob-two">' +
             '<div class="field"><label for="obRole">직분</label><select class="inp" id="obRole">' +
               CH_ROLES.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') + '</select></div>' +
@@ -2670,10 +2720,10 @@
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
         '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
-        '<div class="ob-note">' + (ch
+        '<div class="ob-note">' + (pub
           ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 같은 방에 함께 공개됩니다.'
           : '회원가입 없이 바로 시작합니다. 이름·완료 여부·묵상은 같은 방에 함께 공개됩니다.') + '</div>' +
-        '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + (ch ? '<span>상위 3명</span>' : '<span>상위 10명</span>') + '</div>' +
+        '<section class="ob-board"><div class="ob-hd"><h3>' + '챌린지 리더보드' + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + '<span>상위 3명</span>' + '</div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
@@ -2997,7 +3047,7 @@
     if (act === 'save-med') { saveMeditation(day, S.draft.text, S.draft.pub !== false, S.draft.tags || []); return; }
     if (act === 'edit-med') {
       var mm = myMedForDay(day);
-      if (mm) { S.draft = { day: day, text: mm.text, open: true, pub: isChallenge() ? true : mm.public !== false, tags: mm.tags || [] }; }
+      if (mm) { S.draft = { day: day, text: mm.text, open: true, pub: isPublicRoom() ? true : mm.public !== false, tags: mm.tags || [] }; }
       render();
       var ta = $('[data-focus="med"]'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
       return;
@@ -3028,7 +3078,7 @@
     if (act === 'save-profile') {
       var nm = ($('#pfName').value || '').trim();
       if (!nm) { toast('이름을 적어 주세요'); return; }
-      if (isChallenge()) {
+      if (isPublicRoom()) {
         var rl = ($('#pfRole') ? $('#pfRole').value : '') || '성도';
         var sx = ($('#pfSex') ? $('#pfSex').value : '');
         var ag = ($('#pfAge') ? $('#pfAge').value : '');
@@ -3061,7 +3111,7 @@
     if (act === 'reset-me') {
       openSheet('<div class="sh-top"><div><h2>내 기록 초기화</h2><p>완료 표시, 묵상, 아멘, 댓글이 이 기기와 공동체에서 모두 지워집니다.</p></div>' +
         '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
-        '<div class="sh-body"><div class="sheet-note">되돌릴 수 없습니다. 시작 전 연습 기록을 지우거나, 처음부터 다시 시작할 때만 사용하세요.</div></div>' +
+        '<div class="sh-body"><div class="sheet-note">초기화하기 전 기록은 자동으로 한 벌 백업됩니다. 실수로 초기화했어도 관리자가 안에서(관리자 화면) 되돌릴 수 있습니다.</div></div>' +
         '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
         '<button class="btn" style="background:rgba(224,138,98,.16);border:1px solid rgba(224,138,98,.45);color:#F2B69A" data-act="reset-do">초기화</button></div>');
       return;
@@ -3081,25 +3131,61 @@
       return;
     }
     if (act === 'reset-do') {
-      S.done = {}; S.later = {}; S.amens = {}; S.comments = []; S.cheers = [];
-      S.rounds = {}; S.dayQuiz = {}; S.quizRun = null; S.talkDays = {}; S.cheerDays = {};
+      /* 2026-12-26 목사님 지시 — 지우기 직전에 그 사람의 member 문서(전부)와 meditations 문서들을 통째로
+         bible2027/{ROOM}/resetBackup/{uid} 에 백업한다. 백업 저장이 실패하면 초기화하지 않는다. */
+      if (RESET_BUSY) return;
+      if (!FB.ready || !FB.uid) { toast('지금은 연결되지 않아 초기화할 수 없습니다. 잠시 후 다시 시도해 주세요'); return; }
+      RESET_BUSY = true;
       var oldMeds = allMyMeds();
-      S.meds = []; S.myMeds = [];
-      saveLocal();
-      if (FB.ready) {
+      var uidNow = FB.uid;
+      var roomBase = 'bible2027/' + S.room;
+      var mref = FB.db.doc(roomBase + '/members/' + uidNow);
+      var mcol = FB.db.collection(roomBase + '/meditations');
+      mref.get().then(function (msnap) {
+        var memberData = (msnap && msnap.exists) ? (msnap.data() || {}) : {};
+        return mcol.where('owner', '==', uidNow).get().then(function (qs) {
+          var meds = {};
+          qs.forEach(function (doc) { meds[doc.id] = doc.data() || {}; });
+          var extra = oldMeds.filter(function (m) { return m && m.id && !meds[m.id]; });
+          return Promise.all(extra.map(function (m) {
+            return mcol.doc(m.id).get().then(function (s) { if (s && s.exists) meds[m.id] = s.data() || {}; }).catch(function () {});
+          })).then(function () {
+            extra.forEach(function (m) {
+              if (meds[m.id]) return;
+              meds[m.id] = { owner: uidNow, day: m.day, text: m.text, public: !!m.public, tags: m.tags || [], at: m.at || '' };
+            });
+            return FB.db.doc(roomBase + '/resetBackup/' + uidNow).set({
+              at: new Date().toISOString(), name: S.me.name || '', uid: uidNow, member: memberData, meds: meds
+            });
+          });
+        });
+      }).then(function () {
+        /* 백업 저장 완료 — 이제 지운다 */
+        S.done = {}; S.later = {}; S.amens = {}; S.comments = []; S.cheers = [];
+        S.rounds = {}; S.dayQuiz = {}; S.quizRun = null; S.talkDays = {}; S.cheerDays = {};
+        S.meds = []; S.myMeds = [];
+        saveLocal();
         var resetDoc = {
           name: S.me.name, done: {}, later: {}, amens: {}, comments: [], cheers: [],
-          scores: isChallenge() ? { read: 0, med: 0, talk: 0, cheer: 0, quiz: 0, total: 0 } : { read: 0, med: 0, quiz: 0, total: 0 },
+          scores: { read: 0, med: 0, talk: 0, cheer: 0, quiz: 0, total: 0 },
           rounds: 1, dayRounds: {}, quiz: {}, updatedAt: new Date().toISOString()
         };
-        if (isChallenge()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; resetDoc.talk = {}; resetDoc.cheer = {}; }
+        if (isPublicRoom()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; }
         else resetDoc.dept = S.me.dept;
-        FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid).set(resetDoc, { merge: false }).catch(function () {});
+        resetDoc.avatar = S.me.avatar ? +S.me.avatar : 0;
+        resetDoc.talk = {}; resetDoc.cheer = {};
+        mref.set(resetDoc, { merge: false }).catch(function () {});
         oldMeds.forEach(function (m) {
-          FB.db.doc('bible2027/' + S.room + '/meditations/' + m.id).delete().catch(function () {});
+          FB.db.doc(roomBase + '/meditations/' + m.id).delete().catch(function () {});
         });
-      }
-      closeSheet(); render(); toast('내 기록을 초기화했습니다'); return;
+        RESET_BUSY = false;
+        closeSheet(); render();
+        toast('내 기록을 초기화했습니다 · 관리자 화면에서 되돌릴 수 있습니다', true);
+      }).catch(function () {
+        RESET_BUSY = false;
+        toast('잠시 후 다시 시도해 주세요 (초기화 전 기록을 저장하지 못했습니다)');
+      });
+      return;
     }
   });
 
@@ -3172,6 +3258,7 @@
       var nm = String(q.get('name') || '').replace(/[<>]/g, '').trim().slice(0, 40);
       if (nm) { S.roomName = nm; roomNameGiven = true; }
       applyPlan(planKeyOfRoom(S.room));
+      applyRoomManifest();
       var d = parseInt(q.get('day'), 10);
       if (d >= 1 && d <= TOTAL_DAYS) { S.preview = d; }
       var tab = q.get('tab');
@@ -3220,7 +3307,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261225skin2').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261226church1').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
