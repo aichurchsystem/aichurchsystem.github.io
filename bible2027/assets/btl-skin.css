@@ -791,3 +791,9 @@ body.btl-skin .pod .av,body.btl-skin .pod .tot,body.btl-skin .pod .pod-sub{displ
 /* 2026-12-25 — 묵상 입력 칸 높이 줄임(300자) */
 body.btl-skin .write .w-body{min-height:0}
 body.btl-skin .write .w-body textarea{min-height:52px}
+
+/* 2026-12-25 — 입장 화면 제목 아래 유튜브(BTL 재생목록) 링크 */
+.ob-brand .ob-yt{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;border-radius:999px;
+  background:#C4302B;color:#fff;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:-.02em;
+  box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.ob-brand .ob-yt:active{opacity:.85}

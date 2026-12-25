@@ -2443,7 +2443,10 @@
             '<img class="tp-tl" src="assets/bg/btl-lettering-timeline.png" alt="Bible Timeline" draggable="false">' +
             '<em class="ch-pill">초교파</em></div><h1 class="ob-h1-sr">' + obTitle + '</h1>'
           : mark().replace('class="mark"', 'class="mark ob-mark"') + '<h1>' + obTitle + '</h1>') +
-        '<p class="ob-sub">' + obSub + '</p></div>' +
+        '<p class="ob-sub">' + obSub + '</p>' +
+        /* 2026-12-25 목사님 지시 — 제목 아래 유튜브(BTL 재생목록) 링크 */
+        (ch ? '<a class="ob-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>' : '') +
+        '</div>' +
         '<div class="ob-fields">' +
         '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (ch ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
