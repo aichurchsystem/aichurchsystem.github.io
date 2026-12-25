@@ -177,12 +177,20 @@
   var roomNameGiven = false;   /* 주소에 교회 이름이 붙어 왔는지 (?room=…&name=교회명) */
   /* 공개(초교파) 방 — 성경 일독 챌린지. 누구나 이름만 넣고 들어오고, 직분은 묻지 않습니다. */
   function isPublicRoom() { return !!PUBLIC_ROOMS[S.room]; }
+  /* 2026-12-26 목사님 지시 — 입장 범위. 방 문서 admin.entryScope 가 'open' 이면 누구나(공개), 'roster' 면 이 교회 성도만(명부 확인).
+     값이 없으면 지금까지처럼 공개 방(btl)은 누구나, 교회 방은 명부 확인 방식이다. */
+  function entryScopeOf() {
+    var es = S.admin && S.admin.entryScope;
+    if (es === 'open' || es === 'roster') return es;
+    return isPublicRoom() ? 'open' : 'roster';
+  }
+  function isOpenEntry() { return entryScopeOf() === 'open'; }
   /* 2026-12-26 목사님 지시 — BTL 방의 디자인·기능(스킨·금박 배지·아바타·이야기·댓글·공지·리더보드·후원 카드 등)을
      교회 방에도 똑같이 입힌다. 공개 방 고유 규칙(자유 입장 네 칸, 묵상 늘 공개, 이름으로 기록 잇기)만 isPublicRoom() 으로 가른다. */
   function isChallenge() { return true; }
   function planKeyOfRoom(code) { return PUBLIC_ROOMS[code] || 'canon'; }
   function deptLabel(m) {
-    if (isPublicRoom()) return (m && (m.role || m.dept)) ? (m.role || m.dept) : '성도';
+    if (isOpenEntry()) return (m && (m.role || m.dept)) ? (m.role || m.dept) : '성도';
     return (m && (m.dept || m.role)) ? (m.dept || m.role) : '공동체';
   }
   /* 2026-12-26 목사님 지시 — 맨 위 이름·부제는 방 문서의 brandName·brandSub 로 교회 관리자가 바꿀 수 있다. 비면 기본값 */
@@ -463,7 +471,7 @@
   }
   function memberList() {
     var out = [];
-    var myKey = isPublicRoom() ? personKey(S.me) : '';
+    var myKey = isOpenEntry() ? personKey(S.me) : '';
     if (S.me.name) {
       out.push({ id: S.me.id, name: S.me.name, dept: S.me.dept, role: S.me.role || '', sex: S.me.sex || '', ageBand: S.me.ageBand || '',
         rosterId: S.me.rosterId || '', avatar: S.me.avatar || '', done: S.done, later: S.later,
@@ -480,7 +488,7 @@
         cheers: Array.isArray(m.cheers) ? m.cheers : [], me: false,
         scores: m.scores || null, rounds: Math.max(1, Math.round(+m.rounds || 1)),
         roundsInfo: m.roundsInfo || null, quizDays: +m.quizDays || 0 };
-      if (isPublicRoom()) {
+      if (isOpenEntry()) {
         var same = null;
         for (var i = 0; i < out.length; i++) { if (!out[i].me && personKey(out[i]) === personKey(m)) { same = out[i]; break; } }
         if (same) { mergeMemberInto(same, ent); return; }
@@ -804,7 +812,7 @@
         quiz: S.dayQuiz, quizDays: sc.quizDays,
         lastSeen: new Date().toISOString(), updatedAt: new Date().toISOString()
       };
-      if (isPublicRoom()) {
+      if (isOpenEntry()) {
         delete payload.dept;
         payload.role = S.me.role || '성도';
         payload.sex = S.me.sex || '';
@@ -822,7 +830,7 @@
   /* 묵상 문서에 함께 남기는 내 표시 — 공개 방은 직분·성별·나이대, 교회 방은 직분 */
   function myAuthor() {
     var o = { name: S.me.name };
-    if (isPublicRoom()) { o.role = S.me.role || '성도'; o.sex = S.me.sex || ''; o.ageBand = S.me.ageBand || ''; }
+    if (isOpenEntry()) { o.role = S.me.role || '성도'; o.sex = S.me.sex || ''; o.ageBand = S.me.ageBand || ''; }
     else o.dept = S.me.dept;
     return o;
   }
@@ -1506,7 +1514,7 @@
             '<div class="state ok">' + fmtTime(m.done[curDay()]) + '</div></div>';
         }).join('') + '</div></section>';
     }
-    html += '<div class="foot-link"><span>' + PLAN.footText + '</span>' + (isPublicRoom() ? '' : '<a href="admin.html">관리자</a>') + '</div>';
+    html += '<div class="foot-link"><span>' + PLAN.footText + '</span>' + (isPublicRoom() ? '' : '<a href="admin.html?room=' + encodeURIComponent(S.room) + '">관리자</a>') + '</div>';
     return html;
   }
   function metaText(d) {
@@ -2444,8 +2452,8 @@
       '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
       '<div class="sh-body">' +
       '<div class="setlist">' +
-      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(isPublicRoom() ? whoMeta(S.me) : (S.me.dept || '직분 없음')) + '</span></div><span class="v">' + (isPublicRoom() ? '내 정보 변경' : '이름·직분 변경') + '</span></button>' +
-      (isPublicRoom()
+      '<button class="setrow" data-act="edit-profile"><div><b>' + esc(S.me.name) + '</b><span>' + esc(isOpenEntry() ? whoMeta(S.me) : (S.me.dept || '직분 없음')) + '</span></div><span class="v">' + (isOpenEntry() ? '내 정보 변경' : '이름·직분 변경') + '</span></button>' +
+      (isOpenEntry()
         ? '<div class="setrow"><div><b>공개 방 · ' + esc(S.roomName) + '</b><span>초교파 공개 방입니다. 주소 끝에 ?room=' + esc(S.room) + ' 를 붙인 링크를 받은 누구나 이름·직분·성별·나이대를 적고 함께 읽습니다.</span></div></div>'
         : '<div class="setrow"><div><b>방 코드 · ' + esc(S.room) + '</b><span>같은 방에 모일 때 쓰는 코드입니다. 다른 기기 주소 끝에 ?room=' + esc(S.room) + ' 를 붙이면 같은 방으로 들어옵니다.</span></div></div>') +
       '<div class="setrow" style="display:block"><b style="font-size:12.8px">미리보기 날짜</b><span style="display:block;margin:2px 0 8px">시작 전 점검용입니다. 실제 날짜와 다른 일차를 열어 볼 수 있습니다.</span>' +
@@ -2454,21 +2462,21 @@
         return '<option value="' + o[0] + '"' + sel + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<button class="setrow" data-act="export"><div><b>내 기록 백업</b><span>이 기기 기록을 파일로 내려받습니다</span></div><span class="v">JSON</span></button>' +
-      (isPublicRoom() ? '' : '<a class="setrow admin-entry" href="admin.html"><div><b>관리자 화면</b><span>명부 올리기 · 진도·비밀번호 관리</span></div><span class="v">열기 ›</span></a>') +
+      (isPublicRoom() ? '' : '<a class="setrow admin-entry" href="admin.html?room=' + encodeURIComponent(S.room) + '"><div><b>관리자 화면</b><span>명부 올리기 · 진도·비밀번호 관리</span></div><span class="v">열기 ›</span></a>') +
       '<button class="setrow" data-act="leave"><div><b>이 기기에서 나가기</b><span>이 기기의 이름과 기록을 지우고 처음 화면으로 돌아갑니다</span></div><span class="v">나가기</span></button>' +
       '<button class="setrow danger" data-act="reset-me"><div><b>내 기록 초기화</b><span>완료·묵상·아멘을 모두 지웁니다(서버 포함) · 관리자가 안에서 되돌릴 수 있습니다</span></div><span class="v">' + doneDays() + '일</span></button>' +
       '</div>' +
       '<div class="sheet-note">' + (S.conn.state === 'live'
         ? '같은 방의 사람들과 실시간으로 연결되어 있습니다. 이 기기에서 남긴 기록은 바로 공동체에 반영됩니다.'
         : '지금은 기기 저장 모드입니다. 기록은 이 기기에 안전하게 남고, 연결되면 공동체에 함께 반영됩니다.') + '</div>' +
-      '<div class="sheet-note">' + (isPublicRoom()
+      '<div class="sheet-note">' + (isOpenEntry()
         ? '성경 일독 챌린지 · BTL 바이블 타임라인 · 2027년 1월 4일 시작 · 260일(주 5일) · 1,189장<br>초교파 누구나 함께하는 성경 읽기 챌린지입니다.'
         : PLAN.name + ' · ' + PLAN.startText + ' 시작 · ' + PLAN.readDays + '일 · 1,189장<br>오늘의 한 절은 저작권 걱정 없는 요약 성구입니다.') + '</div>' +
       '</div>');
   }
 
   function sheetProfile() {
-    var ch = isPublicRoom();
+    var ch = isOpenEntry();
     var chFields = ch
       ? '<div class="ob-two"><div class="field"><label for="pfRole">직분</label><select class="inp" id="pfRole">' +
           CH_ROLES.map(function (r) { return '<option value="' + esc(r) + '"' + ((S.me.role || '성도') === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') +
@@ -2576,6 +2584,7 @@
     return S._rosterWait;
   }
   function obNeedPw() {
+    if (isOpenEntry()) return false;
     if (!S.obRoster || !S.obRoster.pwh) return false;
     if (S.admin && S.admin.requirePw === false) return false;
     return !verifiedOnDevice(S.obRoster.id);
@@ -2584,12 +2593,22 @@
     var box = $('#obMatch'); if (!box) return;
     var inp = $('#obName');
     var q = normName(inp ? inp.value : '');
-    if (!S.roster.length || q.length < 1 || (S.obRoster && normName(S.obRoster.name) === q && S.obRoster.role)) {
+    /* 누구나(공개) 입장 — 명부 목록을 보여 주지 않고 그냥 들어온다 */
+    if (isOpenEntry()) { box.innerHTML = ''; box.hidden = true; return; }
+    /* 이름을 바꾸면 앞서 고른 명부 항목은 지운다(다른 이름에 남의 비밀번호 칸이 남지 않게) */
+    if (S.obRoster && normName(S.obRoster.name) !== q) { S.obRoster = null; obRenderPw(); }
+    /* 2026-12-26 — 이 교회 성도만(명부 확인): 명부에 없는 이름은 들어올 수 없다.
+       다만 아직 명부를 올리지 않은 방(명부 0명)은 지금까지처럼 이름만으로 들어올 수 있게 둔다. */
+    if (!S.roster.length) {
+      box.innerHTML = '<div class="ob-none">아직 교인 명부가 올라오지 않았습니다. 지금은 이름만으로 들어올 수 있습니다.</div>';
+      box.hidden = false; return;
+    }
+    if (q.length < 1 || (S.obRoster && normName(S.obRoster.name) === q && S.obRoster.role)) {
       box.innerHTML = ''; box.hidden = true; return;
     }
     var hits = S.roster.filter(function (r) { return normName(r.name).indexOf(q) >= 0; }).slice(0, 5);
     if (!hits.length) {
-      box.innerHTML = '<div class="ob-none">명부에 없는 이름입니다. 그대로 시작할 수 있습니다.</div>';
+      box.innerHTML = '<div class="ob-none">명부에 없는 이름입니다. 이 방은 교인 명부에 있는 성도만 들어올 수 있습니다.</div>';
       box.hidden = false; return;
     }
     box.innerHTML = '<div class="ob-none">교인 명부에서 찾았습니다</div>' + hits.map(function (r) {
@@ -2610,7 +2629,7 @@
   }
   /* 2026-12-25 목사님 지시 — 이름·직분·나이대·성별이 모두 같은 기록이 있으면 이 기기로 이어받는다 */
   function adoptSamePerson() {
-    if (!isPublicRoom() || !S.me.name) return false;
+    if (!isOpenEntry() || !S.me.name) return false;
     var nk = personKey(S.me), best = null;
     Object.keys(S.members).forEach(function (id) {
       var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
@@ -2660,6 +2679,12 @@
       var cand = rosterOf(name);
       if (cand.length === 1) { S.obRoster = cand[0]; obRenderPw(); }
     }
+    /* 이 교회 성도만(명부 확인) — 명부가 있으면 명부에 없는 이름은 입장할 수 없다 */
+    if (!isOpenEntry() && !S.obRoster && S.roster.length) {
+      toast('교인 명부에 있는 성도만 들어올 수 있습니다');
+      obRenderMatch();
+      return;
+    }
     if (obNeedPw()) {
       if (Date.now() < S.obLockUntil) { toast('잠시 뒤에 다시 시도해 주세요'); return; }
       var pw = ($('#obPw') ? $('#obPw').value : '').trim();
@@ -2677,14 +2702,31 @@
   }
   function showOnboard() {
     var el = $('#onboard');
+    var ch = isChallenge();             /* 2026-12-26 — BTL 표제판·배지 디자인은 교회 방에도 */
+    var pub = isPublicRoom();          /* 공개 방 표시(초교파 배지·유튜브 링크) */
+    var open = isOpenEntry();          /* 2026-12-26 입장 범위 — 누구나(공개)면 네 칸 자유 입장, 성도만이면 명부 확인 */
+    var obTitle = ch ? roomBrandName() : PLAN.name;
     if (!el) {
       el = document.createElement('div');
       el.className = 'onboard'; el.id = 'onboard';
       document.body.appendChild(el);
-      var ch = isChallenge();             /* 2026-12-26 — BTL 표제판·배지 디자인은 교회 방에도 */
-      var pub = isPublicRoom();          /* 자유 입장 네 칸은 공개 방(btl)만 */
-      var obTitle = ch ? roomBrandName() : PLAN.name;
-      var obSub = pub
+      /* 명단에서 내 이름을 고르면 그 이름·직분으로 채워 준다 */
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ob-name]');
+        if (!b) return;
+        var nm = $('#obName'), dp = $('#obDept');
+        if (nm) nm.value = b.getAttribute('data-ob-name') || '';
+        if (dp) obSetDept(b.getAttribute('data-ob-dept') || '');
+        obRenderMatch(); obRenderPw();
+        if (nm) nm.focus();
+        toast('이 이름으로 시작합니다');
+      });
+    }
+    var obKey = (open ? 'open' : 'roster') + '|' + obTitle + '|' + S.roomName + '|' + (pub ? 'p' : 'c');
+    /* 2026-12-26 — 방 문서가 늦게 와 입장 범위(entryScope)나 이름이 바뀌면 입장 화면을 그 값에 맞게 다시 그린다 */
+    if (el._scope !== obKey) {
+      el._scope = obKey;
+      var obSub = open
         ? '성경을 사모하는 그리스도인들이 초교파로 함께 모여<br>' + PLAN.startText + '부터 ' + PLAN.readDays + '일(주 5일) · 1,189장<br>BTL 바이블 타임라인'
         : PLAN.startText + '부터 ' + PLAN.readDays + '일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.';
       el.innerHTML = '<div class="ob-card">' +
@@ -2693,16 +2735,16 @@
             '<img class="tp-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
             '<img class="tp-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
             '<img class="tp-tl" src="assets/bg/btl-lettering-timeline.png" alt="Bible Timeline" draggable="false">' +
-            '<em class="ch-pill">' + (pub ? '초교파' : esc(S.roomName)) + '</em></div><h1 class="ob-h1-sr">' + esc(obTitle) + '</h1>'
+            '<em class="ch-pill">' + (open ? '초교파' : esc(S.roomName)) + '</em></div><h1 class="ob-h1-sr">' + esc(obTitle) + '</h1>'
           : mark().replace('class="mark"', 'class="mark ob-mark"') + '<h1>' + esc(obTitle) + '</h1>') +
         '<p class="ob-sub">' + obSub + '</p>' +
         /* 2026-12-25 목사님 지시 — 제목 아래 유튜브(BTL 재생목록) 링크. 2026-12-26 교회 방은 숨김 */
         (pub ? '<a class="ob-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>' : '') +
         '</div>' +
         '<div class="ob-fields">' +
-        '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (pub ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
+        '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (open ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
-        (pub
+        (open
           ? '<div class="ob-two">' +
             '<div class="field"><label for="obRole">직분</label><select class="inp" id="obRole">' +
               CH_ROLES.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') + '</select></div>' +
@@ -2720,19 +2762,19 @@
         '<div id="obPwWrap" class="ob-pw-wrap" hidden></div></div>' +
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
         '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
-        '<div class="ob-note">' + (pub
+        '<div class="ob-note">' + (open
           ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 같은 방에 함께 공개됩니다.'
-          : '회원가입 없이 바로 시작합니다. 이름·완료 여부·묵상은 같은 방에 함께 공개됩니다.') + '</div>' +
+          : '회원가입 없이 바로 시작합니다. 이 방은 교인 명부에 있는 성도만 들어올 수 있습니다. 이름·완료 여부·묵상은 같은 방에 함께 공개됩니다.') + '</div>' +
         '<section class="ob-board"><div class="ob-hd"><h3>' + '챌린지 리더보드' + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + '<span>상위 3명</span>' + '</div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
-        (isPublicRoom() ? '' : '<a class="ob-admin" href="admin.html">관리자 화면</a>') + '</div>';
+        (isPublicRoom() ? '' : '<a class="ob-admin" href="admin.html?room=' + encodeURIComponent(S.room) + '">관리자 화면</a>') + '</div>';
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
         var dept = ($('#obDept') ? $('#obDept').value : '').trim();
         if (!name) { $('#obName').focus(); toast('이름을 적어 주세요'); return; }
-        if (isPublicRoom()) {
+        if (isOpenEntry()) {
           var role = ($('#obRole') ? $('#obRole').value : '') || '성도';
           var sex = ($('#obSex') ? $('#obSex').value : '');
           var age = ($('#obAge') ? $('#obAge').value : '');
@@ -2741,17 +2783,6 @@
           obSubmit(name, dept, { role: role, sex: sex, ageBand: age });
         }
         else waitRoster().then(function () { obSubmit(name, dept); });
-      });
-      // 명단에서 내 이름을 고르면 그 이름·직분으로 채워 준다
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-ob-name]');
-        if (!b) return;
-        var nm = $('#obName'), dp = $('#obDept');
-        if (nm) nm.value = b.getAttribute('data-ob-name') || '';
-        if (dp) obSetDept(b.getAttribute('data-ob-dept') || '');
-        obRenderMatch(); obRenderPw();
-        if (nm) nm.focus();
-        toast('이 이름으로 시작합니다');
       });
       $('#obName').addEventListener('input', obRenderMatch);
       if ($('#obDept')) $('#obDept').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#obStart').click(); });
@@ -3170,7 +3201,7 @@
           scores: { read: 0, med: 0, talk: 0, cheer: 0, quiz: 0, total: 0 },
           rounds: 1, dayRounds: {}, quiz: {}, updatedAt: new Date().toISOString()
         };
-        if (isPublicRoom()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; }
+        if (isOpenEntry()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; }
         else resetDoc.dept = S.me.dept;
         resetDoc.avatar = S.me.avatar ? +S.me.avatar : 0;
         resetDoc.talk = {}; resetDoc.cheer = {};
@@ -3254,6 +3285,9 @@
       var q = new URLSearchParams(location.search);
       var rm = q.get('room');
       if (rm) setRoom(rm);
+      /* 2026-12-26 — 시작 전 잠금 안내의 「관리자」 링크도 지금 방 코드를 붙인다(방 코드를 잃고 gvch 로 떨어지지 않게) */
+      var pla = document.querySelector('.prelock-admin');
+      if (pla) pla.setAttribute('href', 'admin.html?room=' + encodeURIComponent(S.room));
       /* 교회가 산 방 주소 — ?room=방코드&name=교회명. 이름이 오면 방 이름으로 씁니다. */
       var nm = String(q.get('name') || '').replace(/[<>]/g, '').trim().slice(0, 40);
       if (nm) { S.roomName = nm; roomNameGiven = true; }
@@ -3307,7 +3341,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261226church1').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261226roomlinks').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();

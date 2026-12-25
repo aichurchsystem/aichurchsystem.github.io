@@ -20,8 +20,14 @@
     return 'gvch';
   })();
   var IS_CHALLENGE = (ROOM === 'btl');     /* 성경 일독 챌린지 공개 방 — 직분·성별·나이대·이야기 관리 */
-  /* 2026-12-26 — 교회 방 관리자 화면에도 공지·초대(설치)·초기화 되돌리기를 연다. 공개 방(btl) 메뉴는 그대로 둔다. */
-  var ROUTES = IS_CHALLENGE ? ['board', 'upload', 'quiz', 'manage', 'notice'] : ['board', 'upload', 'quiz', 'manage', 'notice', 'invite'];
+  /* 2026-12-26 목사님 지시 — 챌린지 방(btl) 관리자 화면도 교회 방과 똑같이: 초대(설치)·브랜드·입장 범위·입장 비밀번호·초기화 되돌리기 */
+  var ROUTES = ['board', 'upload', 'quiz', 'manage', 'notice', 'invite'];
+  /* 2026-12-26 — 입장 범위: 'open' 누구나(공개) · 'roster' 이 교회 성도만(명부 확인). 값이 없으면 btl 은 공개, 교회 방은 명부 확인 */
+  function entryScope() {
+    var es = A.admin && A.admin.entryScope;
+    if (es === 'open' || es === 'roster') return es;
+    return IS_CHALLENGE ? 'open' : 'roster';
+  }
   var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   var TOTAL_CH = 1189;
@@ -129,13 +135,13 @@
     return 'a' + (h % 6 + 1);
   }
   function firstName(name) { return String(name || '?').trim().slice(0, 1); }
-  /* 사람 옆 한 줄 — 챌린지 방은 직분 · 성별 · 나이대, 교회 방은 직분만 */
+  /* 사람 옆 한 줄 — 직분(없으면 성도) · 성별 · 나이대. 자료가 있는 것만 보인다 */
   function personMeta(x) {
-    if (IS_CHALLENGE) return [x.role || '성도', x.sex, x.ageBand].filter(Boolean).join(' · ');
-    return x.role || '직분 없음';
+    var bits = [x.role || '성도', x.sex, x.ageBand].filter(Boolean);
+    return bits.join(' · ') || '직분 없음';
   }
   function personSub(x) {
-    return personMeta(x) + (IS_CHALLENGE || x.inRoster ? '' : ' · 명부 밖');
+    return personMeta(x) + ((x.inRoster || !A.roster.length) ? '' : ' · 명부 밖');
   }
 
   /* ---------------------------------------------------------------- 사람 */
@@ -342,7 +348,7 @@
     else if (A.route === 'quiz') $('#scroll').innerHTML = viewQuiz();
     else if (A.route === 'manage') $('#scroll').innerHTML = viewManage();
     else if (A.route === 'notice') $('#scroll').innerHTML = viewNotice();
-    else if (A.route === 'invite' && !IS_CHALLENGE) $('#scroll').innerHTML = viewInvite();
+    else if (A.route === 'invite') $('#scroll').innerHTML = viewInvite();
     else $('#scroll').innerHTML = viewBoard();
     renderChrome();
     if (A.dirty) { A.dirty = false; }
@@ -355,13 +361,13 @@
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
     $$('.anav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-route') === A.route); });
-    /* 공지 메뉴는 모든 방에, 초대·설치 메뉴는 교회 방에만 — 공개 방(btl)은 지금 메뉴 그대로 둔다 */
+    /* 2026-12-26 — 공지·초대·설치 메뉴는 모든 방에 똑같이 보인다 */
     var nv1 = $('#navNotice'), nv2 = $('#anavNotice');
     if (nv1) nv1.style.display = '';
     if (nv2) nv2.style.display = '';
     var iv1 = $('#navInvite'), iv2 = $('#anavInvite');
-    if (iv1) iv1.style.display = IS_CHALLENGE ? 'none' : '';
-    if (iv2) iv2.style.display = IS_CHALLENGE ? 'none' : '';
+    if (iv1) iv1.style.display = '';
+    if (iv2) iv2.style.display = '';
     var anav = document.querySelector('.anav');
     if (anav) {
       var vis = 0;
@@ -381,8 +387,8 @@
     var list = rows.filter(function (x) {
       if (A.missOnly && x.week > 0) return false;
       if (A.role && normName(x.role) !== normName(A.role)) return false;
-      if (IS_CHALLENGE && A.sex && x.sex !== A.sex) return false;
-      if (IS_CHALLENGE && A.age && x.ageBand !== A.age) return false;
+      if (A.sex && x.sex !== A.sex) return false;
+      if (A.age && x.ageBand !== A.age) return false;
       if (A.q && normName(x.name).indexOf(normName(A.q)) < 0) return false;
       return true;
     });
@@ -392,12 +398,10 @@
       '<div class="right"><button class="btn btn-line btn-sm" data-act="add-open">직접 추가</button>' +
       '<button class="btn btn-gold btn-sm" data-route="upload">엑셀 올리기</button></div></div>';
 
-    /* 2026-12-26 — 교회 방 관리자가 앱 설치 초대 칸을 쉽게 찾게 */
-    if (!IS_CHALLENGE) {
-      html += '<div class="invite-bar"><div><b>성도들에게 앱 설치 주소·QR 보내기</b>' +
-        '<span>「초대·설치」에서 이 방의 설치 주소와 QR 코드를 보고 복사할 수 있습니다.</span></div>' +
-        '<button class="btn btn-gold btn-sm" data-route="invite">초대·설치 열기</button></div>';
-    }
+    /* 2026-12-26 — 모든 방 관리자가 앱 설치 초대 칸을 쉽게 찾게 */
+    html += '<div class="invite-bar"><div><b>성도들에게 앱 설치 주소·QR 보내기</b>' +
+      '<span>「초대·설치」에서 이 방의 설치 주소와 QR 코드를 보고 복사할 수 있습니다.</span></div>' +
+      '<button class="btn btn-gold btn-sm" data-route="invite">초대·설치 열기</button></div>';
 
     html += '<div class="mini">' +
       '<div class="m"><span>등록 인원</span><b>' + (A.roster.length || st.total) + '<i>명</i></b></div>' +
@@ -407,7 +411,7 @@
       (st.top && st.top.streak ? '<em class="nm2">' + esc(st.top.name) + '</em>' : '') + '</div>' +
       '</div>';
 
-    if (!A.roster.length && !IS_CHALLENGE) {
+    if (!A.roster.length) {
       html += '<div class="adn info">' + ico('info', 14) + '<span>아직 올린 명부가 없습니다. <b>엑셀 올리기</b>에서 교인 명부(CSV)를 올리면 여기에 진도표가 만들어집니다. 앱에 직접 들어온 교인은 이름만으로 함께 집계됩니다.</span></div>';
     }
 
@@ -421,7 +425,7 @@
         html += '<div class="rk' + (i < 3 ? ' top' + (i + 1) : '') + '">' +
           '<div class="rk-top"><span class="rk-n">' + (i + 1) + '</span><b class="rk-nm">' + esc(x.name) + '</b>' +
           (x.role ? '<span class="rk-role">' + esc(x.role) + '</span>' : '') +
-          (IS_CHALLENGE && (x.sex || x.ageBand) ? '<span class="rk-role">' + esc([x.sex, x.ageBand].filter(Boolean).join(' · ')) + '</span>' : '') +
+          ((x.sex || x.ageBand) ? '<span class="rk-role">' + esc([x.sex, x.ageBand].filter(Boolean).join(' · ')) + '</span>' : '') +
           '<span class="rk-pct">' + x.pct.toFixed(1) + '%</span></div>' +
           '<div class="rk-bar"><i style="width:' + Math.max(x.pct, 0).toFixed(2) + '%"></i></div>' +
           '<div class="rk-meta"><span>점수 <b>' + fmt1(scoreOf(x)) + '점</b></span><span>시작 <b>' + fmtMD(x.start) + '</b></span><span>연속 <b>' + x.streak + '일</b></span><span>' + x.chapters.toLocaleString('ko-KR') + '장</span>' +
@@ -497,8 +501,9 @@
 
     /* 명부 */
     var extra = rows.length - A.roster.length;
-    html += '<section class="card"><div class="chd"><h3>' + (IS_CHALLENGE ? '참여자 명부' : '교인 명부') + '</h3><span class="right">' +
-      (IS_CHALLENGE ? '참여자 ' + rows.length + '명 · 직분·성별·나이대로 구분'
+    var openV = entryScope() === 'open';
+    html += '<section class="card"><div class="chd"><h3>' + (openV ? '참여자 명부' : '교인 명부') + '</h3><span class="right">' +
+      (openV ? '참여자 ' + rows.length + '명 · 직분·성별·나이대로 구분'
         : '명부 ' + A.roster.length + '명' + (extra > 0 ? ' · 앱에서만 온 ' + extra + '명' : '') + ' · 직분으로 구분') + '</span></div>' +
       '<div class="cbody"><div class="toolbar">' +
       '<input class="inp" data-act="q" placeholder="이름으로 찾기" value="' + esc(A.q) + '">' +
@@ -510,7 +515,7 @@
         var n = rows.filter(function (x) { return x.role === r; }).length;
         return '<button class="tabchip' + (A.role === r ? ' on' : '') + '" data-act="role" data-role="' + esc(r) + '">' + esc(r) + '<span class="n">' + n + '</span></button>';
       }).join('') + '</div>';
-    if (IS_CHALLENGE) {
+    if (rows.some(function (x) { return x.sex || x.ageBand; })) {
       html += '<div class="hscroll" style="margin-bottom:4px">' +
           '<button class="tabchip' + (!A.sex ? ' on' : '') + '" data-act="fsex" data-sex="">성별 전체<span class="n">' + rows.length + '</span></button>' +
           ['남', '여'].map(function (sv) {
@@ -540,9 +545,7 @@
               '<button class="btn btn-line" style="color:#A3351A;border-color:rgba(163,53,26,.45)" data-act="block" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">강퇴</button>') + '</div></div>';
       });
     }
-    html += '<div class="cfoot">' + (IS_CHALLENGE
-      ? '앱에서 직접 들어온 참여자입니다. 숨기기를 누르면 앱 목록에서 빠집니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.'
-      : '이름을 눌러 고칠 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.') + '</div>';
+    html += '<div class="cfoot">앱에서 직접 들어온 참여자는 숨기기·강퇴를 할 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.</div>';
     html += '</div></section>';
     return html;
   }
@@ -630,11 +633,21 @@
     QR_CACHE[url] = out;
     return out;
   }
+  function entryScopeOpts(scope) {
+    return '<div class="line" style="display:block"><b style="display:block;margin-bottom:5px">입장 범위</b>' +
+      '<div class="opt' + (scope === 'open' ? ' on' : '') + '" data-act="entry-scope" data-scope="open"><span class="rad"></span>' +
+      '<div class="ot"><b>누구나(공개)</b><span>초교파 누구나 이름·직분·성별·나이대를 적고 바로 들어옵니다.</span></div></div>' +
+      '<div class="opt' + (scope === 'roster' ? ' on' : '') + '" data-act="entry-scope" data-scope="roster"><span class="rad"></span>' +
+      '<div class="ot"><b>이 교회 성도만</b><span>교인 명부에 있는 성도만 이름을 고르고 비밀번호로 들어옵니다. 명부에 없는 이름은 들어올 수 없습니다.</span></div></div></div>';
+  }
   function viewInvite() {
     var url = inviteUrl();
     var qr = inviteQrDataUrl(url);
     var requirePw = A.admin.requirePw !== false;
-    var rname = (A.room && A.room.name) ? A.room.name : (ROOM === 'gvch' ? '글로벌비전교회' : ROOM + ' 방');
+    var scope = entryScope();
+    var rname = (A.room && A.room.name) ? A.room.name : (ROOM === 'gvch' ? '글로벌비전교회' : (IS_CHALLENGE ? '성경 일독 챌린지' : ROOM));
+    var defName = IS_CHALLENGE ? '성경 일독 챌린지' : '성경 1년 1독';
+    var defSub = IS_CHALLENGE ? '초교파 · BTL 바이블 타임라인 · 2027' : (rname + ' · 2027');
     var bn = (A.room && typeof A.room.brandName === 'string') ? A.room.brandName : '';
     var bs = (A.room && typeof A.room.brandSub === 'string') ? A.room.brandSub : '';
     var html = '<div class="page-hd"><div><h1>초대 · 앱 설치</h1>' +
@@ -653,22 +666,34 @@
       '<span>안드로이드 크롬 — 위 <b>⋮</b> 메뉴 → <b>앱 설치</b></span>' +
       '<span>아이폰 사파리 — 아래 <b>공유</b> → <b>홈 화면에 추가</b></span>' +
       '<span>PC 크롬 — 주소창 오른쪽 <b>설치</b> 아이콘</span></div>' +
-      '<div class="cfoot">이 주소로 들어온 성도는 이 방의 교인 명부에서 이름을 골라 함께 읽습니다. 주소를 바꾸지 말고 그대로 보여 주세요.</div>' +
+      '<div class="cfoot">' + (scope === 'open'
+        ? '이 주소로 들어온 사람은 이름·직분·성별·나이대를 적고 누구나 바로 함께 읽습니다.'
+        : '이 주소로 들어온 성도는 이 방의 교인 명부에서 이름을 고르고 본인 확인 뒤 함께 읽습니다.') + ' 주소를 바꾸지 말고 그대로 보여 주세요.</div>' +
       '</div></section>';
 
-    html += '<section class="card"><div class="chd"><h3>입장 방식</h3><span class="right">' + (requirePw ? '비밀번호로 본인 확인' : '이름만으로 입장') + '</span></div>' +
-      '<div class="cbody"><div class="pwset"><div class="line"><div style="min-width:0;flex:1"><b>입장 시 비밀번호 받기</b>' +
-      '<span>' + (requirePw ? '켜짐 — 성도가 명부에서 이름을 고른 뒤 본인 확인 비밀번호를 받습니다.' : '꺼짐 — 성도가 명부에서 이름을 고르면 비밀번호 없이 바로 들어옵니다.') + '</span></div>' +
-      '<span class="tgl' + (requirePw ? ' on' : '') + '" data-act="toggle-pw" role="switch" aria-checked="' + (requirePw ? 'true' : 'false') + '" aria-label="입장 시 비밀번호 받기" title="입장 시 비밀번호 받기"></span></div></div>' +
-      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">처음 비밀번호(전화번호 뒤 4자리 또는 일괄 0000)와 교인별 초기화는 「진도·비밀번호」 화면에서 다뤄니다. 이 스위치는 교회 방에만 있습니다.</div>' +
+    html += '<section class="card"><div class="chd"><h3>입장 범위 · 방식</h3><span class="right">' +
+      (scope === 'open' ? '누구나(공개)' : (requirePw ? '성도만 · 비밀번호로 본인 확인' : '성도만 · 이름만으로 입장')) + '</span></div>' +
+      '<div class="cbody"><div class="pwset">' + entryScopeOpts(scope) +
+      (scope === 'roster'
+        ? '<div class="line"><div style="min-width:0;flex:1"><b>입장 시 비밀번호 받기</b>' +
+          '<span>' + (requirePw ? '켜짐 — 성도가 명부에서 이름을 고른 뒤 본인 확인 비밀번호를 받습니다.' : '꺼짐 — 성도가 명부에서 이름을 고르면 비밀번호 없이 바로 들어옵니다.') + '</span></div>' +
+          '<span class="tgl' + (requirePw ? ' on' : '') + '" data-act="toggle-pw" role="switch" aria-checked="' + (requirePw ? 'true' : 'false') + '" aria-label="입장 시 비밀번호 받기" title="입장 시 비밀번호 받기"></span></div>'
+        : '<div class="line"><div style="min-width:0;flex:1"><b>입장 시 비밀번호 없음</b>' +
+          '<span>누구나(공개)에서는 이름·네 칸만 넣고 바로 들어옵니다. 비밀번호는 「이 교회 성도만」에서만 씁니다.</span></div></div>') +
+      '</div></div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">' + (scope === 'roster'
+        ? (A.roster.length
+            ? '처음 비밀번호(전화번호 뒤 4자리 또는 일괄 0000)와 교인별 초기화는 「진도·비밀번호」 화면에서 다뤄집니다. 「이 교회 성도만」에서는 교인 명부에 없는 이름이 들어올 수 없습니다.'
+            : '지금은 교인 명부가 비어 있어 누구나 이름만으로 들어올 수 있습니다. 「엑셀」에서 교인 명부를 올리면 명부에 있는 성도만 들어올 수 있고, 처음 비밀번호(전화번호 뒤 4자리 또는 일괄 0000)는 「진도·비밀번호」에서 다룹니다.')
+        : '「이 교회 성도만」으로 바꾸면 교인 명부에 있는 성도만 이름 선택 + 비밀번호로 들어올 수 있습니다. 교인 명부는 「엑셀」에서 올립니다.') +
       '</div></section>';
 
     html += '<section class="card"><div class="chd"><h3>앱 맨 위 이름 · 부제</h3><span class="right">비워 두면 기본값</span></div>' +
       '<div class="cbody">' +
-      '<div class="field"><label for="brandNameInp">이름</label><input class="inp" id="brandNameInp" maxlength="30" value="' + esc(bn) + '" placeholder="예: 성경 1년 1독"></div>' +
-      '<div class="field"><label for="brandSubInp">부제</label><input class="inp" id="brandSubInp" maxlength="50" value="' + esc(bs) + '" placeholder="예: ' + esc(rname) + ' · 2027"></div>' +
+      '<div class="field"><label for="brandNameInp">이름</label><input class="inp" id="brandNameInp" maxlength="30" value="' + esc(bn) + '" placeholder="예: ' + esc(defName) + '"></div>' +
+      '<div class="field"><label for="brandSubInp">부제</label><input class="inp" id="brandSubInp" maxlength="50" value="' + esc(bs) + '" placeholder="예: ' + esc(defSub) + '"></div>' +
       '<div class="actions" style="margin-top:9px"><button class="btn btn-gold" data-act="brand-save">저장</button></div>' +
-      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">앱 「오늘」 화면 맨 위의 이름·부제와 다른 탭 머리글 부제에 이 값이 보입니다. 두 칸을 모두 비우고 저장하면 기본값(이름 ‘성경 1년 1독’ · 부제 ‘' + esc(rname) + ' · 2027’)으로 돌아갑니다.</div>' +
+      '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">앱 「오늘」 화면 맨 위의 이름·부제와 다른 탭 머리글 부제에 이 값이 보입니다. 두 칸을 모두 비우고 저장하면 기본값(이름 ‘' + esc(defName) + '’ · 부제 ‘' + esc(defSub) + '’)으로 돌아갑니다.</div>' +
       '</div></section>';
     html += '</div>';
     return html;
@@ -699,7 +724,7 @@
         '<div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">' +
         '<span class="chip">이름 <b style="color:#8E4527">필수</b></span><span class="chip">전화번호</span><span class="chip">생년월일</span><span class="chip">직분</span>' +
         '</div>' +
-        '<div class="cfoot" style="margin:12px -14px -14px;padding-left:14px;padding-right:14px">올린 명부는 교인 앱과 같은 방(Firestore <b>bible2027/gvch</b>)에 저장됩니다. 이 화면 어디에도 명부를 파일로 내려받는 기능은 없습니다.</div>' +
+        '<div class="cfoot" style="margin:12px -14px -14px;padding-left:14px;padding-right:14px">올린 명부는 교인 앱과 같은 방(Firestore <b>bible2027/' + esc(ROOM) + '</b>)에 저장됩니다. 이 화면 어디에도 명부를 파일로 내려받는 기능은 없습니다.</div>' +
         '</div></section>';
       return html;
     }
@@ -867,9 +892,11 @@
     /* 본인 확인 · 비밀번호 */
     var requirePw = A.admin.requirePw !== false;
     var mode = isBatchPw() ? 'batch' : 'phone4';
-    html += '<section class="card"><div class="chd"><h3>본인 확인 · 비밀번호</h3></div><div class="cbody" style="padding-top:4px">' +
-      '<div class="pwset"><div class="line"><div style="min-width:0;flex:1"><b>본인 확인 켜기</b>' +
-      '<span>이름을 고른 뒤 비밀번호를 받습니다. 끄면 이름만으로 시작합니다.</span></div>' +
+    var scopeM = entryScope();
+    html += '<section class="card"><div class="chd"><h3>본인 확인 · 비밀번호</h3><span class="right">' + (scopeM === 'open' ? '누구나(공개)' : '이 교회 성도만') + '</span></div><div class="cbody" style="padding-top:4px">' +
+      '<div class="pwset">' + entryScopeOpts(scopeM) +
+      '<div class="line"><div style="min-width:0;flex:1"><b>본인 확인 켜기</b>' +
+      '<span>이름을 고른 뒤 비밀번호를 받습니다. 끄면 이름만으로 시작합니다. 「이 교회 성도만」에서만 씁니다.</span></div>' +
       '<span class="tgl' + (requirePw ? ' on' : '') + '" data-act="toggle-pw"></span></div>' +
       '<div class="line" style="display:block"><b style="display:block;margin-bottom:5px">처음 비밀번호</b>' +
       '<div class="opt' + (mode === 'phone4' ? ' on' : '') + '" data-act="pwmode" data-mode="phone4"><span class="rad"></span>' +
@@ -1551,6 +1578,17 @@
         .catch(function () { toast('저장하지 못했습니다'); });
       return;
     }
+    if (act === 'entry-scope') {
+      var sc2 = t.getAttribute('data-scope') === 'open' ? 'open' : 'roster';
+      if (entryScope() === sc2 || A.busy) return;
+      var adm3 = Object.assign({}, A.admin, { entryScope: sc2, updatedAt: nowISO() });
+      A.busy = true;
+      saveField('admin', adm3).then(function () {
+        A.busy = false; A.admin = adm3; render();
+        toast(sc2 === 'open' ? '입장 범위를 「누구나(공개)」로 바꿨습니다' : '입장 범위를 「이 교회 성도만」으로 바꿨습니다', true);
+      }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
+      return;
+    }
     if (act === 'pwmode') {
       var adm2 = Object.assign({}, A.admin, { pwMode: t.getAttribute('data-mode'), updatedAt: nowISO() });
       saveField('admin', adm2).then(function () { A.admin = adm2; render(); toast('처음 비밀번호 방식을 바꿨습니다', true); })
@@ -1754,7 +1792,14 @@
   });
 
   /* ---------------------------------------------------------------- 시작 */
+  /* 2026-12-26 — 「앱으로」·「교인 앱 열기」·「← 교인 앱으로」 링크가 방 코드를 잃지 않게 같은 방으로 보낸다 */
+  function syncAppLinks() {
+    $$('a[href^="index.html"]').forEach(function (a) {
+      a.setAttribute('href', 'index.html?room=' + encodeURIComponent(ROOM));
+    });
+  }
   function boot() {
+    syncAppLinks();
     fetch(IS_CHALLENGE ? 'assets/plan-btl.json' : 'assets/plan.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (p) { A.plan = p; if (Array.isArray(p) && p.length) TOTAL_DAYS = p.length; if (IS_CHALLENGE) START = '2027-01-04'; }).catch(function () { A.plan = []; })
       .then(function () {
