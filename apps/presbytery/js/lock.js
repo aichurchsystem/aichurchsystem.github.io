@@ -77,6 +77,27 @@
     return JSON.parse(decoder.decode(buffer));
   }
 
+  /* ── 마스터키(2026-12-26) ──────────────────────────────────────────
+     명단 암호문은 회원 비밀번호로 만든 열쇠(32바이트)로만 풀린다.
+     그 열쇠를 마스터키로 한 번 더 감싸 둔 값(#masterKey)을 함께 넣어 두어,
+     마스터키를 넣으면 그 열쇠를 풀어 같은 명단을 연다. 대소문자·공백은 가리지 않는다. */
+  const MASTER_KEY = 'church0515';
+
+  async function masterUnlock() {
+    const node = document.getElementById('masterKey');
+    if (!node) throw new Error('마스터 열쇠가 없습니다');
+    const m = JSON.parse(node.textContent);
+    if (!m || !m.ct) throw new Error('마스터 열쇠가 없습니다');
+    const mbits = await deriveKeyBits(MASTER_KEY, fromB64(m.salt), m.iterations);
+    const wrap = await crypto.subtle.importKey('raw', mbits, 'AES-GCM', false, ['decrypt']);
+    const raw = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: fromB64(m.iv) },
+      wrap,
+      fromB64(m.ct)
+    );
+    return new Uint8Array(raw);
+  }
+
   async function startApp(seed) {
     window.__SEED_BASE__ = seed;
     window.__DIRECTORY_SEED__ = seed;
@@ -196,7 +217,10 @@
       showError('');
       setBusy(true, '비밀번호를 확인하고 명단을 여는 중입니다…');
       try {
-        const bits = await deriveKeyBits(password, fromB64(sealed.salt), sealed.iterations);
+        /* 마스터키는 대소문자·공백을 가리지 않고 늘 통한다 */
+        const bits = String(password).trim().toLowerCase() === MASTER_KEY
+          ? await masterUnlock()
+          : await deriveKeyBits(password, fromB64(sealed.salt), sealed.iterations);
         await unlockWithBits(bits, sealed, true);
       } catch (err) {
         const box = lock;

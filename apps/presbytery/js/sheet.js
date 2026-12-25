@@ -31,6 +31,9 @@ export async function fetchSheet(timeout = 15000) {
     const res = await fetch(url, { cache: 'no-store', signal: controller ? controller.signal : undefined });
     const data = await res.json();
     if (!data || data.ok !== true) throw new Error((data && data.error) || '시트 응답이 올바르지 않습니다.');
+    /* 2026-12-26 — 서버가 열쇠를 요구하게 바뀜(ok:true, auth:'required').
+       명단이 없는 응답으로 덮어쓰지 않도록 시트 자료로 보지 않는다(내장 명단을 그대로 쓴다). */
+    if (data.auth === 'required' || !Array.isArray(data.members)) throw new Error('시트 응답에 명단이 없습니다.');
     return data;
   } finally {
     if (timer) clearTimeout(timer);
