@@ -2536,7 +2536,7 @@
         '<button class="btn btn-gold" id="obStart">함께 시작하기</button>' +
         '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
         '<div class="ob-note">' + (ch
-          ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 공개·비공개를 직접 고릅니다.'
+          ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 같은 방에 함께 공개됩니다.'
           : '회원가입 없이 바로 시작합니다. 이름·완료 여부·묵상은 같은 방에 함께 공개됩니다.') + '</div>' +
         '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + (ch ? '<span>상위 3명</span>' : '<span>상위 10명</span>') + '</div>' +
         '<div id="obBoard"></div></section>' +
