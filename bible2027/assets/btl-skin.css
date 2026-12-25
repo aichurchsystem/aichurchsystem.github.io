@@ -435,13 +435,13 @@ body.btl-skin .card.ch-board .ob-legend span{color:#6E6555}
 body.btl-skin .card.ch-board .ob-row .selfmark{color:#8C6C2E}
 
 /* ---------- 이야기 탭 — 공지 고정 · 댓글 ---------- */
-body.btl-skin .notice-card{background:linear-gradient(160deg,#FCF5E2 0%,#F3E7C9 100%);border:1px solid #D2B36A;
+body.btl-skin .notice-card{background:linear-gradient(160deg,#FFF3E0 0%,#FFE1BF 100%);border:1.5px solid #E8742A;
   box-shadow:0 16px 30px -20px rgba(2,8,18,.8), inset 0 1px 0 #FFFDF6}
-body.btl-skin .notice-badge{background:linear-gradient(160deg,#E7CC7E,#B98F2C);color:#2A1E06}
-body.btl-skin .notice-date{color:#7E6B33}
-body.btl-skin .notice-title{color:#14213D}
-body.btl-skin .notice-text{color:#2B2620}
-body.btl-skin .notice-more{color:#7A5B14}
+body.btl-skin .notice-badge{background:linear-gradient(160deg,#F79A34,#D95F0E);color:#FFFFFF}
+body.btl-skin .notice-date{color:#9A4A16}
+body.btl-skin .notice-title{color:#B8400A}
+body.btl-skin .notice-text{color:#5A2A0C;font-weight:600}
+body.btl-skin .notice-more{color:#B8400A}
 body.btl-skin .notice-old{border-top-color:rgba(20,33,61,.14)}
 body.btl-skin .notice-oi .notice-oh b{color:#14213D}
 body.btl-skin .notice-oi .notice-oh span{color:#827866}
