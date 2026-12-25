@@ -12,14 +12,14 @@
   /* quiz.js를 받지 못해도(서비스워커·캐시 문제) 읽기·체크 화면은 그대로 열린다.
      그때 퀴즈만 '문제를 불러오지 못했습니다'로 안내하고 점수는 0으로 둔다. */
   var BQ = window.BQ || {
-    P: { PER_DAY_QUIZ: 200 / 365, PER_DAY_TALK: 0 },
+    P: { PER_DAY_QUIZ: 200 / 365, PER_DAY_TALK: 0, PER_DAY_CHEER: 0 },
     load: function () { return Promise.resolve({ err: 'load' }); },
     count: function () { return 0; },
     randomPick: function () { return []; },
     setCustom: function () {},
     pick: function () { return []; },
     quizScore: function () { return 0; },
-    dayScore: function () { return { mult: 1, read: 0, med: 0, talk: 0, quiz: 0, total: 0 }; },
+    dayScore: function () { return { mult: 1, read: 0, med: 0, talk: 0, cheer: 0, quiz: 0, total: 0 }; },
     fmt: function (n, d) { return Number(n || 0).toFixed(d == null ? 1 : d); },
     fmtNum: function (n, d) { return Number(n || 0).toFixed(d == null ? 1 : d); },
     pct: function () { return 0; }
@@ -55,16 +55,16 @@
   /* 챌린지 공개 방 직분 목록 — 잘 모르면 「성도」가 기본값 */
   var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
-  /* 1독 만점 1,000점 배분. 챌린지 방은 묵상에서 나눔 50을 떼어 쓴다(나눔은 하루 첫 글 1건만).
+  /* 1독 만점 1,000점 배분. 챌린지 방은 묵상에서 나눔 50, 응원 50을 떼어 쓰고 퀴즈는 150이다.
      ※ 배분을 바꿀 때는 CHALLENGE_SCORE 한 곳만 고치면 계산·표기가 함께 바뀐다. */
-  var SCORE_DEFAULT = { read: 600, med: 200, talk: 0, quiz: 200 };
-  var CHALLENGE_SCORE = { read: 600, med: 150, talk: 50, quiz: 200 };
+  var SCORE_DEFAULT = { read: 600, med: 200, talk: 0, cheer: 0, quiz: 200 };
+  var CHALLENGE_SCORE = { read: 600, med: 150, talk: 50, cheer: 50, quiz: 150 };
   function scoreScheme() {
     var sc = isChallenge() ? CHALLENGE_SCORE : SCORE_DEFAULT;
-    var t = +sc.talk || 0;
-    return { read: sc.read, med: sc.med, talk: t, quiz: sc.quiz, total: sc.read + sc.med + t + sc.quiz };
+    var t = +sc.talk || 0, c = +sc.cheer || 0;
+    return { read: sc.read, med: sc.med, talk: t, cheer: c, quiz: sc.quiz, total: sc.read + sc.med + t + c + sc.quiz };
   }
-  var SCORE = { read: 600, med: 200, talk: 0, quiz: 200, total: 1000 };
+  var SCORE = { read: 600, med: 200, talk: 0, cheer: 0, quiz: 200, total: 1000 };
   var LS = { me: 'bible2027.me', data: 'bible2027.data', preview: 'bible2027.preview', draft: 'bible2027.draft', room: 'bible2027.room' };
 
   var S = {
@@ -74,6 +74,7 @@
     rounds: {},         // day -> 독수(2 이상만 저장). 없으면 1독
     dayQuiz: {},        // day -> {c,t,at} 그날 퀴즈 최고 기록
     talkDays: {},       // day -> 그날 첫 이야기(채팅) 글 시각. 하루 첫 글 1건만 점수
+    cheerDays: {},      // day -> 그날 첫 응원 시각. 하루 첫 응원 1건만 점수
     chat: [],           // 챌린지 방 이야기(채팅) 최근 글
     chatLoaded: false,
     talkDraft: '',      // 쓰다 만 이야기 글
@@ -183,10 +184,11 @@
     /* 하루 배점 — 1독 만점 1,000점(SCORE 배분)을 그 배치의 읽기일 수로 나눕니다. */
     SCORE = scoreScheme();
     BQ.P.DAYS = p.readDays;
-    BQ.P.READ_MAX = SCORE.read; BQ.P.MED_MAX = SCORE.med; BQ.P.TALK_MAX = SCORE.talk; BQ.P.QUIZ_MAX = SCORE.quiz;
+    BQ.P.READ_MAX = SCORE.read; BQ.P.MED_MAX = SCORE.med; BQ.P.TALK_MAX = SCORE.talk; BQ.P.CHEER_MAX = SCORE.cheer; BQ.P.QUIZ_MAX = SCORE.quiz;
     BQ.P.PER_DAY_READ = SCORE.read / p.readDays;
     BQ.P.PER_DAY_MED = SCORE.med / p.readDays;
     BQ.P.PER_DAY_TALK = SCORE.talk / p.readDays;
+    BQ.P.PER_DAY_CHEER = SCORE.cheer / p.readDays;
     BQ.P.PER_DAY_QUIZ = SCORE.quiz / p.readDays;
     BQ.P.PER_QUESTION = SCORE.quiz / p.readDays / 10;
     try {
@@ -261,6 +263,7 @@
       if (d.rounds && typeof d.rounds === 'object') S.rounds = d.rounds;
       if (d.dayQuiz && typeof d.dayQuiz === 'object') S.dayQuiz = d.dayQuiz;
       if (d.talkDays && typeof d.talkDays === 'object') S.talkDays = d.talkDays;
+      if (d.cheerDays && typeof d.cheerDays === 'object') S.cheerDays = d.cheerDays;
     } catch (e) {}
     try {
       var p = parseInt(localStorage.getItem(LS.preview) || '', 10);
@@ -272,7 +275,7 @@
     try {
       localStorage.setItem(LS.data, JSON.stringify({
         done: S.done, later: S.later, amens: S.amens, comments: S.comments, cheers: S.cheers, meds: S.meds,
-        rounds: S.rounds, dayQuiz: S.dayQuiz, talkDays: S.talkDays
+        rounds: S.rounds, dayQuiz: S.dayQuiz, talkDays: S.talkDays, cheerDays: S.cheerDays
       }));
     } catch (e) {}
     try {
@@ -349,24 +352,27 @@
     var q = S.dayQuiz[day];
     /* 토 복습·주일 묵상 같은 선택일은 체크해도 점수에 넣지 않습니다(1독 1,000점 = 정독 260일 기준). */
     var opt = (p.kind && p.kind !== 'read');
+    /* 2026-12-25 목사님 지시 — 묵상·나눔·응원은 그날 하루 한 번만. 지난날 것을 뒤에 채워 점수를 받지 못한다 */
+    var isToday = (day === realDay());
     return BQ.dayScore({
-      done: !opt && !!S.done[day], med: !opt && !!(medSet ? medSet[day] : myMedForDay(day)),
-      talk: !opt && !!S.talkDays[day],
+      done: !opt && !!S.done[day], med: !opt && isToday && !!(medSet ? medSet[day] : myMedForDay(day)),
+      talk: !opt && isToday && !!S.talkDays[day],
+      cheer: !opt && isToday && !!S.cheerDays[day],
       quizC: opt ? 0 : (q ? q.c : 0), quizT: opt ? 0 : (q ? q.t : 0), rounds: roundsOf(day)
     });
   }
   function myScores() {
-    var medSet = medDaySet(), read = 0, med = 0, talk = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0;
+    var medSet = medDaySet(), read = 0, med = 0, talk = 0, cheer = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0;
     /* 누적 점수는 실제 날짜가 지난 날까지만 센다(미리보기로 앞날을 표시해도 총점은 그대로). */
     var limit = clamp(dayOfDate(todayISO()), 1, TOTAL_DAYS);
     for (var n = 1; n <= limit; n++) {
       var s = dayScoreOf(n, medSet);
-      read += s.read; med += s.med; talk += (s.talk || 0); quiz += s.quiz;
+      read += s.read; med += s.med; talk += (s.talk || 0); cheer += (s.cheer || 0); quiz += s.quiz;
       if (S.dayQuiz[n] && S.dayQuiz[n].t) qzDays++;
       if (S.done[n] && roundsOf(n) > 1) { days2++; if (roundsOf(n) > 2) days3++; }
       if (roundsOf(n) > maxR) maxR = roundsOf(n);
     }
-    return { read: read, med: med, talk: talk, quiz: quiz, total: read + med + talk + quiz,
+    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, total: read + med + talk + cheer + quiz,
       rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit };
   }
   function scoreText(v) { return BQ.fmtNum(v, 1); }
@@ -396,8 +402,8 @@
   function scoresOfMember(m) {
     if (m && m.me) return myScores();
     var s = (m && m.scores) || {};
-    var read = +s.read || 0, med = +s.med || 0, talk = +s.talk || 0, quiz = +s.quiz || 0;
-    return { read: read, med: med, talk: talk, quiz: quiz, total: +s.total || (read + med + talk + quiz), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
+    var read = +s.read || 0, med = +s.med || 0, talk = +s.talk || 0, cheer = +s.cheer || 0, quiz = +s.quiz || 0;
+    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, total: (read + med + talk + cheer + quiz), rounds: Math.max(1, Math.round(+(m && m.rounds) || 1)) };
   }
   function doneCountOf(m) { var c = 0; for (var k in m.done) if (m.done[k] && isReadDay(+k)) c++; return c; }
   function chaptersOfMember(m) {
@@ -643,6 +649,8 @@
     if (d.rosterId) { if (S.me.rosterId !== d.rosterId) changed = true; S.me.rosterId = d.rosterId; }
     var tk = d.talk || {};
     Object.keys(tk).forEach(function (k) { if (tk[k] && !S.talkDays[k]) { S.talkDays[k] = tk[k]; changed = true; } });
+    var ck = d.cheer || {};
+    Object.keys(ck).forEach(function (k) { if (ck[k] && !S.cheerDays[k]) { S.cheerDays[k] = ck[k]; changed = true; } });
     var done = d.done || {};
     Object.keys(done).forEach(function (k) { if (done[k] && !S.done[k]) { S.done[k] = done[k]; changed = true; } });
     var later = d.later || {};
@@ -690,7 +698,7 @@
         name: S.me.name || '', dept: S.me.dept || '', rosterId: S.me.rosterId || '', joinedAt: S.me.joinedAt || new Date().toISOString(),
         done: S.done, later: S.later, amens: S.amens, comments: S.comments, cheers: S.cheers,
         scores: isChallenge()
-          ? { read: r1(sc.read), med: r1(sc.med), talk: r1(sc.talk), quiz: r1(sc.quiz), total: r1(sc.total) }
+          ? { read: r1(sc.read), med: r1(sc.med), talk: r1(sc.talk), cheer: r1(sc.cheer), quiz: r1(sc.quiz), total: r1(sc.total) }
           : { read: r1(sc.read), med: r1(sc.med), quiz: r1(sc.quiz), total: r1(sc.total) },
         rounds: sc.rounds, dayRounds: S.rounds, roundsInfo: { days2: sc.days2, days3: sc.days3, maxRound: sc.rounds },
         quiz: S.dayQuiz, quizDays: sc.quizDays,
@@ -702,6 +710,7 @@
         payload.sex = S.me.sex || '';
         payload.ageBand = S.me.ageBand || '';
         payload.talk = S.talkDays;
+        payload.cheer = S.cheerDays;
       }
       FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid).set(payload, { merge: true })
         .catch(function () { setConn('offline', '저장 대기'); });
@@ -786,10 +795,11 @@
     var now = new Date().toISOString();
     var day = curDay();
     S.cheers.push({ id: uid(), to: toId, emoji: emoji || '', at: now });
-    var firstTalk = isReadDay(day) && !S.talkDays[day];
-    if (firstTalk) S.talkDays[day] = now;
+    /* 2026-12-25 목사님 지시 — 응원은 따로 50점. 그날 첫 응원 한 번만 점수가 들어간다 */
+    var firstCheer = isReadDay(day) && !S.cheerDays[day];
+    if (firstCheer) S.cheerDays[day] = now;
     saveLocal(); pushMine();
-    if (firstTalk) toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다 · 오늘 첫 나눔 +' + scoreText(BQ.P.PER_DAY_TALK * roundsOf(day)) + '점', true);
+    if (firstCheer) toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다 · 오늘 첫 응원 +' + scoreText(BQ.P.PER_DAY_CHEER * roundsOf(day)) + '점', true);
     else toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다', true);
   }
   /* 받은 응원 — 이모지별 개수 */
@@ -1619,7 +1629,7 @@
       var sc = scoresOfMember(m);
       return { id: m.id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', me: !!m.me,
         days: doneCountOf(m), ch: chaptersOfMember(m),
-        read: +sc.read || 0, med: +sc.med || 0, talk: +sc.talk || 0, quiz: +sc.quiz || 0, total: +sc.total || 0 };
+        read: +sc.read || 0, med: +sc.med || 0, talk: +sc.talk || 0, cheer: +sc.cheer || 0, quiz: +sc.quiz || 0, total: +sc.total || 0 };
     });
     list.sort(function (a, b) {
       return b.total - a.total || b.days - a.days || b.ch - a.ch || String(a.name).localeCompare(String(b.name));
@@ -1647,7 +1657,7 @@
       '<span class="mchip bm">묵상 <b>' + obNum1(m.med) + '</b></span>' +
       '<span class="mchip bt">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
       '<span class="mchip bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span>' +
-      '<span class="mchip bc">응원 <b>' + got.total + '</b></span>' +
+      '<span class="mchip bc">응원 <b>' + obNum1(m.cheer) + '</b></span>' +
       '</div>' + cheerBarHTML(m) + '</li>';
   }
   function challengeMemberCardHTML() {
@@ -1669,6 +1679,7 @@
         '<div class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></div>' +
         '<div class="pod-sub"><span class="bm">묵상 <b>' + obNum1(m.med) + '</b></span>' +
         '<span class="bt">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
+        '<span class="bc">응원 <b>' + obNum1(m.cheer) + '</b></span>' +
         '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
     }).join('') + '</div>';
   }
@@ -1680,10 +1691,11 @@
       '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
       '<span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
       '<span class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></span></div>' +
-      '<div class="ob-bars four">' +
+      '<div class="ob-bars five">' +
       '<div class="bcol br"><span class="bl">읽기 <b>' + obNum1(m.read) + '</b></span><i><b style="width:' + obPct(m.read, SCORE.read) + '"></b></i></div>' +
       '<div class="bcol bm"><span class="bl">묵상 <b>' + obNum1(m.med) + '</b></span><i><b style="width:' + obPct(m.med, SCORE.med) + '"></b></i></div>' +
       '<div class="bcol bt"><span class="bl">나눔 <b>' + obNum1(m.talk) + '</b></span><i><b style="width:' + obPct(m.talk, SCORE.talk) + '"></b></i></div>' +
+      '<div class="bcol bc"><span class="bl">응원 <b>' + obNum1(m.cheer) + '</b></span><i><b style="width:' + obPct(m.cheer, SCORE.cheer) + '"></b></i></div>' +
       '<div class="bcol bq"><span class="bl">퀴즈 <b>' + obNum1(m.quiz) + '</b></span><i><b style="width:' + obPct(m.quiz, SCORE.quiz) + '"></b></i></div>' +
       '</div></li>';
   }
@@ -1699,7 +1711,7 @@
         ? '<span style="font-size:11px;color:#767F8E;font-weight:650">' + list.length + '명</span>'
         : '<span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span>') + '</div></div>' +
       '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기 ' + SCORE.read + '</span><span><i class="lg-med"></i>묵상 ' + SCORE.med + '</span>' +
-      '<span><i class="lg-talk"></i>나눔 ' + SCORE.talk + '</span><span><i class="lg-quiz"></i>퀴즈 ' + SCORE.quiz + '</span>' +
+      '<span><i class="lg-talk"></i>나눔 ' + SCORE.talk + '</span><span><i class="lg-cheer"></i>응원 ' + SCORE.cheer + '</span><span><i class="lg-quiz"></i>퀴즈 ' + SCORE.quiz + '</span>' +
       '<span style="margin-left:auto">' + SCORE.total.toLocaleString('ko-KR') + '점 만점</span></div>';
     if (!list.length) {
       html += '<div class="ob-empty">아직 리더보드가 비어 있습니다. 이름을 적고 첫 걸음을 내디뎌 보세요.</div>';
@@ -2032,7 +2044,7 @@
       '<div class="sc-main"><b>' + scoreText(sc.total) + '</b><small>/ ' + maxScoreText() + '점</small></div>' +
       '<div class="sc-bars">' +
       [['br', '성경 읽기', sc.read, SCORE.read], ['bm', '묵상 나눔', sc.med, SCORE.med]]
-        .concat(isChallenge() ? [['bt', '나눔', sc.talk, SCORE.talk]] : [])
+        .concat(isChallenge() ? [['bt', '나눔', sc.talk, SCORE.talk], ['bc', '응원', sc.cheer, SCORE.cheer]] : [])
         .concat([['bq', '성경 퀴즈', sc.quiz, SCORE.quiz]]).map(function (b) {
         return '<div class="sc-row ' + b[0] + '"><span class="sc-l">' + b[1] + '</span>' +
           '<i><b style="width:' + BQ.pct(b[2], b[3]).toFixed(1) + '%"></b></i>' +
@@ -2043,7 +2055,7 @@
       (sc.days3 ? '<span>3독 ' + sc.days3 + '일</span>' : '') +
       '<span>퀴즈 푼 날 ' + sc.quizDays + '일</span></div>' +
       '<div class="sc-note">' + (isChallenge()
-        ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭에 그날 첫 글 1건만 들어갑니다. '
+        ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 첫 응원 1건만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
       '2독은 그날 점수 2배로 2,000점 만점. 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div></section>';
 
@@ -2447,7 +2459,7 @@
           : '회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.') + '</div>' +
         '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3><span>상위 10명 · ' + SCORE.total.toLocaleString('ko-KR') + '점 만점</span></div>' +
         '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기</span><span><i class="lg-med"></i>묵상 나눔</span>' +
-          (ch ? '<span><i class="lg-talk"></i>나눔</span>' : '') +
+          (ch ? '<span><i class="lg-talk"></i>나눔</span><span><i class="lg-cheer"></i>응원</span>' : '') +
           '<span><i class="lg-quiz"></i>성경 퀴즈</span></div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
@@ -2532,16 +2544,17 @@
   function obNum(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function obScore(m) {
     var sc = (m && m.scores && typeof m.scores === 'object') ? m.scores : {};
-    var read = obNum(m.readScore), med = obNum(m.medScore), talk = obNum(m.talkScore), quiz = obNum(m.quizScore), total = obNum(m.score);
+    var read = obNum(m.readScore), med = obNum(m.medScore), talk = obNum(m.talkScore), cheer = obNum(m.cheerScore), quiz = obNum(m.quizScore), total = obNum(m.score);
     if (read == null) read = obNum(sc.read); if (read == null) read = obNum(sc.reading);
     if (med == null) med = obNum(sc.med); if (med == null) med = obNum(sc.meditation);
     if (talk == null) talk = obNum(sc.talk);
+    if (cheer == null) cheer = obNum(sc.cheer);
     if (quiz == null) quiz = obNum(sc.quiz);
     if (total == null) total = obNum(sc.total); if (total == null) total = obNum(m.points); if (total == null) total = obNum(m.totalScore);
-    var has = (read != null || med != null || talk != null || quiz != null || total != null);
-    if (read == null) read = 0; if (med == null) med = 0; if (talk == null) talk = 0; if (quiz == null) quiz = 0;
-    if (total == null) total = read + med + talk + quiz;
-    return { read: read, med: med, talk: talk, quiz: quiz, total: total, has: has };
+    var has = (read != null || med != null || talk != null || cheer != null || quiz != null || total != null);
+    if (read == null) read = 0; if (med == null) med = 0; if (talk == null) talk = 0; if (cheer == null) cheer = 0; if (quiz == null) quiz = 0;
+    if (total == null) total = read + med + talk + cheer + quiz;
+    return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, total: total, has: has };
   }
   function obMembers() {
     var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
@@ -2553,7 +2566,7 @@
       for (var k in d) { if (d[k]) { var pk = planOf(+k); if (pk) { if (isReadDay(+k)) days++; ch += pk.chapters; } } }
       var sc = obScore(m);
       out.push({ id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '',
-        days: days, ch: ch, read: sc.read, med: sc.med, talk: sc.talk, quiz: sc.quiz, total: sc.total, has: sc.has });
+        days: days, ch: ch, read: sc.read, med: sc.med, talk: sc.talk, cheer: sc.cheer, quiz: sc.quiz, total: sc.total, has: sc.has });
     });
     out.sort(function (a, b) {
       if (b.total !== a.total) return b.total - a.total;
@@ -2578,6 +2591,7 @@
         '<div class="pod-sub"><span class="bm">읽기 <b>' + obNum1(m.read) + '</b></span>' +
         '<span class="bt">묵상 <b>' + obNum1(m.med) + '</b></span>' +
         '<span class="bq">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
+        '<span class="bq">응원 <b>' + obNum1(m.cheer) + '</b></span>' +
         '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
     }).join('') + '</div>';
   }
@@ -2608,10 +2622,10 @@
         '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
         '<span class="nm"><b>' + esc(m.name) + (m.twice ? '<i class="dbl">2독</i>' : '') + '</b><span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
         '<span class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></span></div>' +
-        '<div class="ob-bars' + (isChallenge() ? ' four' : '') + '">' +
+        '<div class="ob-bars' + (isChallenge() ? ' five' : '') + '">' +
         '<div class="bcol br"><span class="bl">읽기 <b>' + obNum1(m.read) + '</b></span><i><b style="width:' + obPct(m.read, SCORE.read) + '"></b></i></div>' +
         '<div class="bcol bm"><span class="bl">묵상 <b>' + obNum1(m.med) + '</b></span><i><b style="width:' + obPct(m.med, SCORE.med) + '"></b></i></div>' +
-        (isChallenge() ? '<div class="bcol bt"><span class="bl">나눔 <b>' + obNum1(m.talk) + '</b></span><i><b style="width:' + obPct(m.talk, SCORE.talk) + '"></b></i></div>' : '') +
+        (isChallenge() ? '<div class="bcol bt"><span class="bl">나눔 <b>' + obNum1(m.talk) + '</b></span><i><b style="width:' + obPct(m.talk, SCORE.talk) + '"></b></i></div>' + '<div class="bcol bc"><span class="bl">응원 <b>' + obNum1(m.cheer) + '</b></span><i><b style="width:' + obPct(m.cheer, SCORE.cheer) + '"></b></i></div>' : '') +
         '<div class="bcol bq"><span class="bl">퀴즈 <b>' + obNum1(m.quiz) + '</b></span><i><b style="width:' + obPct(m.quiz, SCORE.quiz) + '"></b></i></div>' +
         '</div></li>';
     }).join('') + '</ol>';
@@ -2847,17 +2861,17 @@
     }
     if (act === 'reset-do') {
       S.done = {}; S.later = {}; S.amens = {}; S.comments = []; S.cheers = [];
-      S.rounds = {}; S.dayQuiz = {}; S.quizRun = null; S.talkDays = {};
+      S.rounds = {}; S.dayQuiz = {}; S.quizRun = null; S.talkDays = {}; S.cheerDays = {};
       var oldMeds = allMyMeds();
       S.meds = []; S.myMeds = [];
       saveLocal();
       if (FB.ready) {
         var resetDoc = {
           name: S.me.name, done: {}, later: {}, amens: {}, comments: [], cheers: [],
-          scores: isChallenge() ? { read: 0, med: 0, talk: 0, quiz: 0, total: 0 } : { read: 0, med: 0, quiz: 0, total: 0 },
+          scores: isChallenge() ? { read: 0, med: 0, talk: 0, cheer: 0, quiz: 0, total: 0 } : { read: 0, med: 0, quiz: 0, total: 0 },
           rounds: 1, dayRounds: {}, quiz: {}, updatedAt: new Date().toISOString()
         };
-        if (isChallenge()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; resetDoc.talk = {}; }
+        if (isChallenge()) { resetDoc.role = S.me.role || '성도'; resetDoc.sex = S.me.sex || ''; resetDoc.ageBand = S.me.ageBand || ''; resetDoc.talk = {}; resetDoc.cheer = {}; }
         else resetDoc.dept = S.me.dept;
         FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid).set(resetDoc, { merge: false }).catch(function () {});
         oldMeds.forEach(function (m) {

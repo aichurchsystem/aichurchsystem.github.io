@@ -1525,3 +1525,8 @@ body.ob-open .app{visibility:hidden}
 .prelock-msg{margin-top:14px;font-size:20px;font-weight:750;line-height:1.6;color:#F3DFAC}
 .prelock-sub{margin-top:8px;font-size:17px;font-weight:640;line-height:1.6;color:#A9B7C9}
 .prelock-admin{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid rgba(216,179,106,.4);font-size:15px;font-weight:700;color:#E6CC95;text-decoration:none}
+
+/* 2026-12-25 — 챌린지 응원 50점 칸 */
+.ob-bars.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ob-legend .lg-cheer{background:#D58BA4}
+.ob-bars .bc i b,.sc-row.bc i b{background:linear-gradient(90deg,#E9A8BE,#C4678A)}
