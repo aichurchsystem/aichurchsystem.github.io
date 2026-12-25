@@ -1306,7 +1306,7 @@
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
         '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
         '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div></div></div>' +
-        '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절과, 나에게 하시는 말씀을 적어 보세요." maxlength="1200">' + esc(v) + '</textarea>' +
+        '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절과, 나에게 하시는 말씀을 적어 보세요." maxlength="300">' + esc(v) + '</textarea>' +
         '<div class="w-count">' + v.length + '자</div></div>' +
         '<div class="tagrow">' + TAGS.map(function (t) {
           var on = (draft.tags || []).indexOf(t) >= 0;
