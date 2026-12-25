@@ -1557,3 +1557,10 @@ body.btl-skin .sc-table .st b{color:#14213D}
 .scorecard .sc-table .st{font-size:12.5px;padding:7px 2px;gap:4px}
 .scorecard .sc-table .st b{font-size:13.5px}
 .scorecard .sc-table .st i{width:7px;height:7px}
+
+/* 2026-12-25 — 「내 기록」 점수 카드: 완주 보너스 +1,000점 */
+.sc-row.bf i b{background:linear-gradient(90deg,#F2D98A,#D8A72E)}
+.sc-bonus{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px 10px;border-radius:10px;
+  background:rgba(214,170,70,.16);border:1px solid rgba(214,170,70,.4);font-size:12.5px;font-weight:750;color:#6E5A22}
+.sc-bonus b{font-size:14px;font-weight:860;color:#8A6714;font-variant-numeric:tabular-nums}
+.sc-bonus em{flex:1 1 100%;font-style:normal;font-size:11.5px;font-weight:600;color:#7C7052;opacity:.95}

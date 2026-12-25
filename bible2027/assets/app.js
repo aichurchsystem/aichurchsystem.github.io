@@ -2048,7 +2048,8 @@
       '<div class="sc-bars">' +
       [['br', '성경 읽기', sc.read, SCORE.read], ['bm', '묵상 나눔', sc.med, SCORE.med]]
         .concat(isChallenge() ? [['bt', '나눔', sc.talk, SCORE.talk], ['bc', '응원', sc.cheer, SCORE.cheer]] : [])
-        .concat([['bq', '성경 퀴즈', sc.quiz, SCORE.quiz]]).map(function (b) {
+        .concat([['bq', '성경 퀴즈', sc.quiz, SCORE.quiz]])
+        .concat(isChallenge() ? [['bf', '완주 보너스', sc.bonus, FINISH_BONUS]] : []).map(function (b) {
         return '<div class="sc-row ' + b[0] + '"><span class="sc-l">' + b[1] + '</span>' +
           '<i><b style="width:' + BQ.pct(b[2], b[3]).toFixed(1) + '%"></b></i>' +
           '<span class="sc-v">' + scoreText(b[2]) + '<em>/' + b[3] + '</em></span></div>';
@@ -2067,7 +2068,9 @@
         : [['br', '읽기', SCORE.read], ['bm', '묵상', SCORE.med], ['bq', '퀴즈', SCORE.quiz]]
       ).map(function (t) {
         return '<div class="st ' + t[0] + '"><i></i><span>' + t[1] + '</span><b>' + t[2] + '</b></div>';
-      }).join('') + '</div></section>';
+      }).join('') + '</div>' +
+      (isChallenge() ? '<div class="sc-bonus"><span>완주 보너스</span><b>+' + FINISH_BONUS.toLocaleString('ko-KR') + '점</b><em>1독을 끝까지 마치면 더해집니다 · 중간에 그치면 없음</em></div>' : '') +
+      '</section>';
 
     // 히트맵
     var first = monthList[0], pad0 = parseISO(first.date).getDay();
