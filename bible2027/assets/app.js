@@ -1159,15 +1159,61 @@
     }
   }
 
+  function normName(x) { return String(x || '').replace(/\s+/g, ''); }
+  var _blkSync = false;
+  /* 2026-12-25 목사님 지시 — 블랙리스트. 강퇴된 기기가 새 이름으로, 같은 이름이 새 기기로 들어오면 그것도 목록에 더해 다시 못 들어오게 한다 */
+  function blockAddSync(b, byUid) {
+    if (_blkSync || !FB.ready) return;
+    var cur = (S.admin && Array.isArray(S.admin.blocked)) ? S.admin.blocked.slice() : [];
+    var add = null;
+    if (byUid && S.me.name && !cur.some(function (x) { return x && normName(x.name) === normName(S.me.name); }))
+      add = { uid: FB.uid || S.me.id, name: S.me.name, at: new Date().toISOString(), auto: true };
+    else if (!byUid && FB.uid && !cur.some(function (x) { return x && x.uid === FB.uid; }))
+      add = { uid: FB.uid, name: S.me.name || (b && b.name) || '', at: new Date().toISOString(), auto: true };
+    if (!add) return;
+    _blkSync = true;
+    var adm = Object.assign({}, S.admin || {}, { blocked: cur.concat([add]), updatedAt: new Date().toISOString() });
+    FB.db.doc('bible2027/' + S.room).set({ admin: adm }, { mergeFields: ['admin'] })
+      .then(function () { S.admin = adm; })
+      .catch(function () { _blkSync = false; });
+  }
   function isBlockedHere() {
     var bl = (S.admin && Array.isArray(S.admin.blocked)) ? S.admin.blocked : [];
     if (!bl.length) return null;
     for (var i = 0; i < bl.length; i++) {
       var b = bl[i]; if (!b) continue;
-      if ((b.uid && (b.uid === FB.uid || b.uid === S.me.id)) ||
-          (b.name && S.me.name && String(b.name).replace(/\s+/g, '') === String(S.me.name).replace(/\s+/g, ''))) return b;
+      var byUid = !!(b.uid && (b.uid === FB.uid || b.uid === S.me.id));
+      var byName = !!(b.name && S.me.name && normName(b.name) === normName(S.me.name));
+      if (byUid || byName) { blockAddSync(b, byUid); return b; }
     }
     return null;
+  }
+  /* 2026-12-25 목사님 지시 — 누가 언제 들어오고 나갔는지 조용히 남겨 둔다(내 문서 visits 배열, 최근 80회) */
+  var VIS = { done: false, at: '' };
+  function logVisitIn() {
+    if (VIS.done || !FB.ready || !FB.uid || !S.me.name) return;
+    VIS.done = true;
+    var iso = new Date().toISOString(); VIS.at = iso;
+    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
+    ref.get().then(function (snap) {
+      var d = (snap && snap.data()) || {};
+      var v = Array.isArray(d.visits) ? d.visits.slice() : [];
+      v.push({ name: S.me.name, in: iso, out: '' });
+      if (v.length > 80) v = v.slice(-80);
+      return ref.set({ visits: v }, { merge: true });
+    }).catch(function () {});
+  }
+  function logVisitOut() {
+    if (!VIS.done || !FB.uid || !VIS.at) return;
+    var iso = new Date().toISOString();
+    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
+    ref.get().then(function (snap) {
+      var d = (snap && snap.data()) || {};
+      var v = Array.isArray(d.visits) ? d.visits.slice() : [];
+      if (!v.length) return;
+      var last = v[v.length - 1];
+      if (last && last.in === VIS.at && !last.out) { last.out = iso; return ref.set({ visits: v }, { merge: true }); }
+    }).catch(function () {});
   }
   /* 2026-12-25 목사님 지시 — 관리자가 강퇴한 참여자는 이 방에 들어올 수 없다 */
   function renderBlocked(b) {
@@ -1183,6 +1229,7 @@
     var blk = isBlockedHere();
     if (blk) { renderBlocked(blk); return; }
     var blEl = $('#blocked'); if (blEl) { blEl.hidden = true; document.body.classList.remove('blk-open'); }
+    if (S.me.name) logVisitIn();
     var pl = $('#prelock'); if (pl) pl.hidden = true;
     /* 2026-12-24 목사님 지시 — 시작일 전에도 정식 화면을 그대로 보여 주고, 안에서 누르면 잠금 안내가 뜬다 */
     var onboard = $('#onboard');
@@ -3173,7 +3220,9 @@
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
+        else logVisitOut();
       });
+      window.addEventListener('pagehide', logVisitOut);
       initFirebase();
     }).catch(function (err) {
       $('#view').innerHTML = '<div class="empty"><b>자료를 불러오지 못했습니다</b><span>인터넷 연결을 확인한 뒤 새로고침해 주세요.</span></div>';
