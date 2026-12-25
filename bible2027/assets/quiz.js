@@ -261,9 +261,9 @@
     var read = o.done ? P.PER_DAY_READ : 0;
     var med = o.med ? P.PER_DAY_MED : 0;
     var talk = o.talk ? P.PER_DAY_TALK : 0;
-    var cheer = o.cheer ? P.PER_DAY_CHEER : 0;
+    var cheer = o.cheer ? P.PER_DAY_CHEER : 0;   /* 2026-12-25 — 응원은 독수와 상관없이 하루 한 번, 1배 고정 */
     var quiz = quizScore(o.quizC || 0, o.quizT || 0);
-    return { mult: mult, read: read * mult, med: med * mult, talk: talk * mult, cheer: cheer * mult, quiz: quiz * mult, total: (read + med + talk + cheer + quiz) * mult };
+    return { mult: mult, read: read * mult, med: med * mult, talk: talk * mult, cheer: cheer, quiz: quiz * mult, total: (read + med + talk + quiz) * mult + cheer };
   }
   function fmt(n, d) {
     d = d == null ? 1 : d;

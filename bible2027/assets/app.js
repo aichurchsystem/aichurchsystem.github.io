@@ -376,7 +376,7 @@
       rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit };
   }
   function scoreText(v) { return BQ.fmtNum(v, 1); }
-  function maxScoreText() { var r = myScores().rounds; return r > 1 ? (SCORE.total * r).toLocaleString('ko-KR') : SCORE.total.toLocaleString('ko-KR'); }
+  function maxScoreText() { var r = myScores().rounds; return r > 1 ? (SCORE.total * r - SCORE.cheer * (r - 1)).toLocaleString('ko-KR') : SCORE.total.toLocaleString('ko-KR'); }
 
   /* ---------------------------------------------------------------- 공동체 계산 */
   function memberList() {
@@ -2057,7 +2057,7 @@
       '<div class="sc-note">' + (isChallenge()
         ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 첫 응원 1건만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
-      '2독은 그날 점수 2배로 2,000점 만점. 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div></section>';
+      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div></section>';
 
     // 히트맵
     var first = monthList[0], pad0 = parseISO(first.date).getDay();
