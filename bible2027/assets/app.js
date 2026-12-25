@@ -2318,7 +2318,8 @@
     openSheet(
       '<div class="sh-top"><div><h2>아바타 고르기</h2><p>함께하는 사람들에 이 그림이 보입니다</p></div>' +
       '<button class="sh-x" data-act="sheet-close" aria-label="닫기">' + ico('x', 18) + '</button></div>' +
-      '<div class="av-grid">' + cells + '</div>', { name: 'avatar' });
+      '<div class="av-grid">' + cells + '</div>' +
+      '<a class="setrow admin-entry" href="admin.html?room=' + encodeURIComponent(S.room) + '"><div><b>관리자 화면</b><span>명부 올리기 · 진도 관리</span></div><span class="v">열기 ›</span></a>', { name: 'avatar' });
   }
   function sheetSettings() {
     var n = curDay();
