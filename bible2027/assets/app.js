@@ -2804,6 +2804,18 @@
     var v = $('#view'); if (v) v.scrollTop = 0;
   }
 
+  /* 2026-12-25 목사님 지시 — 이미 들어온 뒤에도 관리자 화면으로 갈 수 있게, 내 기록의 이름을 여섯 번 누르면 들어간다 */
+  var pfN = 0, pfLast = 0;
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.profile .p-name') : null;
+    if (!t || !isChallenge()) return;
+    var now = Date.now();
+    if (now - pfLast > 2500) pfN = 0;
+    pfLast = now; pfN++;
+    if (pfN === 3) toast('관리자 화면까지 세 번 더');
+    if (pfN >= 6) { pfN = 0; location.href = 'admin.html?room=' + encodeURIComponent(S.room); }
+  }, true);
+
   /* 2026-12-24 목사님 지시 — 시작일 전에는 어느 것을 눌러도 잠금 안내가 먼저 뜬다(관리자 입구는 통과) */
   document.addEventListener('scroll', function (e) {
     if (e.target && e.target.id === 'memPager') memSetDot();
