@@ -2004,6 +2004,16 @@
       '<div style="flex:1"><div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--navy-ink);letter-spacing:-.02em">' + (isChallenge() ? '함께 응원합니다' : '순위를 매기지 않습니다') + '</div>' +
       '<div class="cheer-sub" style="font-size:11.2px;line-height:1.55;color:#D9D3C4;margin-top:2px">' + (isChallenge() ? '리더보드 위에서도, 아래에서도 같은 말씀 앞에 함께 서 있습니다. 서로 응원해 주세요.' : '앞선 사람과 뒤처진 사람이 아니라, 같은 말씀 앞에 함께 서 있는 사람들입니다.') + '</div></div>' +
       '<button class="btn btn-gold btn-sm" style="flex:0 0 auto" data-act="cheer-all">응원 보내기</button></div></section>';
+    /* 2026-12-25 목사님 지시 — 함께 탭 맨 위에 순위 기준 공지 */
+    if (isChallenge()) html += '<section class="card ch-notice">' +
+      '<div class="ntc-hd"><span class="ntc-tag">공지</span><span class="ntc-t">순위는 이렇게 정해집니다</span></div>' +
+      '<ol class="ntc-list">' +
+      '<li>1독을 끝까지 마친 분이 먼저</li>' +
+      '<li>점수가 높은 분이 먼저 (읽기 600 · 묵상 150 · 나눔 50 · 응원 25 · 퀴즈 175, 하루 1,000점)</li>' +
+      '<li>점수가 같으면 먼저 읽은 분이 먼저</li>' +
+      '</ol>' +
+      '<div class="ntc-ft">1독 완주에는 보너스 1,000점 · 묵상·나눔·응원은 하루 한 번만 점수가 쌓입니다</div>' +
+      '</section>';
     if (isChallenge()) html += cheerCard;
     /* 2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다 */
     if (isChallenge()) html += challengeMemberCardHTML();

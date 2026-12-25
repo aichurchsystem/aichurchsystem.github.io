@@ -811,3 +811,11 @@ body.btl-skin .write .w-body textarea{min-height:52px}
 .mem-dots{display:flex;gap:5px}
 .mem-dot{width:6px;height:6px;border-radius:50%;background:rgba(228,200,142,.35)}
 .mem-dot.on{background:#E4C88E;width:16px;border-radius:3px}
+
+/* 2026-12-25 — 함께 탭 순위 기준 공지 */
+body.btl-skin .card.ch-notice{padding:11px 13px 10px;background:linear-gradient(160deg,#FCF5E3 0%,#F1E6CB 100%);border-color:rgba(201,162,39,.6)}
+body.btl-skin .ch-notice .ntc-hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+body.btl-skin .ch-notice .ntc-tag{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#FBF1D6;background:linear-gradient(160deg,#A3351A,#7C2410);border-radius:4px;padding:2px 6px}
+body.btl-skin .ch-notice .ntc-t{font-family:var(--serif);font-size:14px;font-weight:700;color:#14213D;letter-spacing:-.02em}
+body.btl-skin .ch-notice .ntc-list{margin:0;padding-left:17px;font-size:12.2px;line-height:1.62;color:#3A3226;font-weight:600}
+body.btl-skin .ch-notice .ntc-ft{margin-top:6px;font-size:11px;line-height:1.5;color:#7A6A4A;font-weight:600}
