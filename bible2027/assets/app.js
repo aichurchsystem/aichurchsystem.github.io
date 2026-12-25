@@ -145,7 +145,7 @@
   }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function uid() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  /* 2026-12-25 목사님 지시 — 성경 상징 아바타 12종 중에서 고른다 */
+  /* 2026-12-25 목사님 지시 — 성령의 아홉 가지 열매(갈 5:22-23) 중에서 고른다 */
   var AV_N = 12;
   function avSrc(n) { var i = Math.max(1, Math.min(AV_N, Math.round(+n || 1))); return 'assets/av/av' + (i < 10 ? '0' : '') + i + '.png'; }
   function avBox(m) {
@@ -2135,7 +2135,7 @@
 
     var html = '<section class="hero profile" style="padding:13px 14px 12px"><div class="p-top">' +
       (isChallenge()
-        ? '<button type="button" class="p-av p-av-pick" data-act="av-pick" aria-label="아바타 고르기">' +
+        ? '<button type="button" class="p-av p-av-pick" data-act="av-pick" aria-label="성령의 아홉 가지 열매 고르기">' +
           (S.me.avatar ? '<img src="' + avSrc(S.me.avatar) + '" alt="" draggable="false">' : esc(firstName(S.me.name))) + '</button>'
         : '<div class="p-av" style="width:44px;height:44px;font-size:17px">' + esc(firstName(S.me.name)) + '</div>') +
       '<div class="p-name"><b>' + esc(S.me.name) + '</b><span>' + esc(whoMeta(S.me)) + ' · ' + PLAN.startText + ' 시작</span></div>' +
@@ -2242,6 +2242,15 @@
       }).join('') + '</div>';
     }
     html += '</section>';
+
+    // 후원 계좌 — 2026-12-25 목사님 지시로 목회지원센터 엔학고레 계좌를 내 기록 맨 아래에 둔다
+    if (isChallenge()) {
+      html += '<section class="card donate"><div class="card-hd" style="margin-bottom:6px"><h3 style="font-size:13.5px">후원</h3></div>' +
+        '<p class="dn-lead">이 사역은 목회지원센터 엔학고레와 함께 세워집니다. 누르면 계좌번호가 복사돼요.</p>' +
+        '<button type="button" class="dn-acc" data-act="copy-acc">' +
+        '<span class="dn-bank">카카오뱅크</span><b class="dn-num">3333-39-2548341</b><span class="dn-cp">복사</span></button>' +
+        '<p class="dn-owner">예금주 박재용(목회지원센터 엔학고레)</p></section>';
+    }
     return html;
   }
   function allMyMeds() {
@@ -2316,7 +2325,7 @@
         '<img src="' + avSrc(i) + '" alt="" draggable="false"></button>';
     }
     openSheet(
-      '<div class="sh-top"><div><h2>아바타 고르기</h2><p>함께하는 사람들에 이 그림이 보입니다</p></div>' +
+      '<div class="sh-top"><div><h2>성령의 아홉 가지 열매</h2><p>고른 열매가 함께하는 사람들에 보입니다</p></div>' +
       '<button class="sh-x" data-act="sheet-close" aria-label="닫기">' + ico('x', 18) + '</button></div>' +
       '<div class="av-grid">' + cells + '</div>' +
       '<a class="setrow admin-entry" href="admin.html?room=' + encodeURIComponent(S.room) + '"><div><b>관리자 화면</b><span>명부 올리기 · 진도 관리</span></div><span class="v">열기 ›</span></a>', { name: 'avatar' });
@@ -2880,6 +2889,14 @@
     if (act === 'roster-all') { S.sheet = null; sheetRoster(); return; }
     if (act === 'sheet-close') { closeSheet(); return; }
     if (act === 'mem-prev' || act === 'mem-next') { memPage(act === 'mem-next' ? 1 : -1); return; }
+    if (act === 'copy-acc') {
+      var acc = '3333-39-2548341';
+      var done = function () { toast('계좌번호를 복사했습니다', true); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(acc).then(done).catch(function () { toast(acc); });
+      } else { toast(acc); }
+      return;
+    }
     if (act === 'av-pick') { sheetAvatar(); return; }
     if (act === 'av-set') { S.me.avatar = +t.getAttribute('data-n') || 1; saveLocal(); closeSheet(); pushMine(); render(); return; }
     if (act === 'talk-send') { sendTalk(); return; }

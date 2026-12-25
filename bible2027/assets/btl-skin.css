@@ -853,3 +853,14 @@ body.btl-skin .av-cell{aspect-ratio:1/1;border-radius:50%;padding:0;overflow:hid
   background:#FBF6E9;cursor:pointer}
 body.btl-skin .av-cell img{width:100%;height:100%;object-fit:cover;display:block}
 body.btl-skin .av-cell.on{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+
+/* 2026-12-25 목사님 지시 — 내 기록 맨 아래 후원 계좌 */
+body.btl-skin .card.donate{padding:11px 13px 12px;text-align:left}
+body.btl-skin .card.donate .dn-lead{margin:0 0 8px;font-size:11.6px;line-height:1.55;color:#B9C4D4;font-weight:650}
+body.btl-skin .card.donate .dn-acc{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:12px;
+  border:1px solid rgba(201,162,39,.75);background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.06));
+  color:#F7EBC8;cursor:pointer;text-align:left;font-family:inherit}
+body.btl-skin .card.donate .dn-bank{font-size:11.5px;font-weight:750;color:#E9CE86}
+body.btl-skin .card.donate .dn-num{font-size:15px;font-weight:800;letter-spacing:.2px;color:#FFF6DC}
+body.btl-skin .card.donate .dn-cp{margin-left:auto;font-size:11px;font-weight:750;color:#14213D;background:#E9CE86;border-radius:999px;padding:3px 9px}
+body.btl-skin .card.donate .dn-owner{margin:7px 2px 0;font-size:11px;color:#8DA0B8;font-weight:650}
