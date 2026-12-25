@@ -1200,7 +1200,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#D8B36A 50%),l
   border-color:rgba(216,179,106,.42);
   backdrop-filter:blur(10px);
 }
-.previewbar span{color:#F0E2C2}
+.previewbar span{color:#F0E2C2;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ============================================================
    온보딩 — 직분 선택 시트 · 상위 10명 점수표 · 참석자 명단

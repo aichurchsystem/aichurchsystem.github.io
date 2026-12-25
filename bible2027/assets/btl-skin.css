@@ -313,7 +313,7 @@ body.btl-skin .mnav .arw button{background:#FFFCF4;border-color:rgba(20,33,61,.1
 body.btl-skin .previewbar{background:#F6E7C2;border-color:#DCC18A;color:#6E5216}
 body.btl-skin .previewbar b{color:#14213D}
 body.btl-skin .previewbar button{color:#6E5216}
-body.btl-skin .previewbar span{color:#6E5216}
+body.btl-skin .previewbar span{color:#6E5216;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- 점수 카드 · 날짜 시트 · 퀴즈 시트 (btl 에서도 열린다) ---------- */
 body.btl-skin .card.scorecard{background:linear-gradient(155deg,#FCF4E0 0%,#F2E7CC 100%)}

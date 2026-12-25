@@ -541,7 +541,7 @@
     html += '<div class="adn info">' + ico('info', 14) + '<span>공지는 <b>이야기 탭 맨 위</b>에 보입니다. 공지를 지우면 앱에서도 바로 사라집니다.</span></div>';
     html += '<section class="card"><div class="chd"><h3>메인 화면 종 모양 줄 문구</h3><span class="right">2027년 1월 4일 시작… 자리</span></div>' +
       '<div class="cbody" style="padding-top:6px">' +
-      '<div class="field"><input class="inp" id="topTextInp" maxlength="80" value="' + esc(A.topText || '') + '" placeholder="예: 2027년 1월 4일 시작 · 지금은 1일 차 미리보기입니다"></div>' +
+      '<div class="field"><input class="inp" id="topTextInp" maxlength="44" value="' + esc(A.topText || '') + '" placeholder="한 줄(44자까지) · 예: 2027년 1월 4일 시작합니다"></div>' +
       '<div style="display:flex;gap:7px;align-items:center;margin-top:8px"><button class="btn btn-gold btn-sm" data-act="toptext-save">문구 저장</button>' +
       '<span style="font-size:11px;font-weight:600;color:var(--muted)">비워 두면 ‘' + '2027년 1월 4일' + ' 시작 · 지금은 1일 차 미리보기입니다’ 기본 문구가 나옵니다.</span></div>' +
       '</div></section>';
@@ -1281,7 +1281,7 @@
       return;
     }
     if (act === 'toptext-save') {
-      var tv = (($('#topTextInp') || {}).value || '').trim().slice(0, 80);
+      var tv = (($('#topTextInp') || {}).value || '').trim().slice(0, 44);
       saveField('topText', tv).then(function () { A.topText = tv; render(); toast(tv ? '문구를 저장했습니다' : '문구를 지웠습니다', true); })
         .catch(function () { toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
       return;
