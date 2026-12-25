@@ -1,0 +1,645 @@
+/* ============================================================
+   BTL 공개 방 스킨 — 『BTL 바이블 타임라인 읽기북』 일독 배지 디자인 (2026-12-25)
+   · 남색 가죽 바탕(#14213D~#1B2A4A) · 금박(#C9A227~#D8B45A) 제목·강조
+     · 양피지 아이보리(#F6EFE0) 카드 · 먹색 본문
+   · room=btl 일 때만 body 에 btl-skin 클래스가 붙어 이 블록만 적용된다.
+     다른 교회 방(room=교회코드)은 원래 디자인 그대로 둔다.
+   · 기능·점수·입장 네 칸·이야기(공지·댓글)·상위 3명은 그대로, 겉모습만 바꾼다.
+   ============================================================ */
+
+body.btl-skin{
+  --navy:#14213D;
+  --navy-2:#1B2A4A;
+  --navy-3:#28406A;
+  --navy-ink:#14213D;
+
+  --gold:#C9A227;
+  --gold-lt:#D8B45A;
+  --gold-dp:#8C6C2E;
+  --gold-pale:#F2E4BE;
+
+  --ivory:#14213D;
+  --paper:#F6EFE0;
+  --paper-2:rgba(20,33,61,.06);
+
+  --ink:#2B2620;
+  --ink-2:#3A342A;
+  --muted:#6E6555;
+  --muted-2:#827866;
+
+  --line:rgba(20,33,61,.16);
+  --line-2:rgba(20,33,61,.09);
+
+  --clay:#B4572F;
+  --clay-pale:rgba(180,87,47,.12);
+
+  --shadow-1:0 1px 1px rgba(0,0,0,.25), 0 16px 30px -22px rgba(2,8,18,.85);
+
+  background:#14213D;
+  color:var(--ink);
+  background-image:none;
+}
+/* 남색 가죽 바탕 — 사진 배경 위에 덮는 판을 가죽 결의 짙은 남색으로 바꾼다 */
+body.btl-skin::after{
+  background-color:#14213D;
+  background-image:
+    radial-gradient(120% 68% at 50% 0%, #263D66 0%, #1B2A4A 34%, #14213D 62%, #0B1526 100%);
+  background-size:cover;
+  background-position:center top;
+}
+body.btl-skin::before{opacity:.22}
+
+/* ---------- 머리글 로고 — 일독 배지 ---------- */
+body.btl-skin .brand-badge{height:46px;width:auto;flex:0 0 auto;border-radius:3px;object-fit:contain;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+body.btl-skin .brand-badge.sm{height:32px}
+body.btl-skin .brand-badge.rail-badge{height:44px}
+body.btl-skin .ob-badge{display:block;width:auto;height:108px;margin:0 auto 6px;
+  filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+body.btl-skin .appbar-title.has-badge{display:flex;align-items:center;gap:8px}
+body.btl-skin .appbar-title .at-txt{min-width:0}
+body.btl-skin .appbar-title .at-txt small{display:block}
+
+/* ---------- 상단 앱바 · 하단 탭바 ---------- */
+body.btl-skin .appbar{background:rgba(10,18,34,.80);border-bottom:1px solid rgba(201,162,39,.45);
+  backdrop-filter:blur(12px) saturate(1.05)}
+body.btl-skin .appbar::after{background:linear-gradient(90deg,rgba(201,162,39,0),rgba(216,180,90,.85),rgba(201,162,39,0))}
+body.btl-skin .brand-name{color:#F6E7BE}
+body.btl-skin .brand-sub{color:#C9A227}
+body.btl-skin .appbar-title{color:#F6E7BE}
+body.btl-skin .appbar-title small{color:#B9A677}
+body.btl-skin .icon-btn{color:#EADCB2;background:rgba(255,255,255,.07);border-color:rgba(201,162,39,.42)}
+
+body.btl-skin .tabbar{background:rgba(9,16,30,.95);border-top:1px solid rgba(201,162,39,.38)}
+body.btl-skin .tab{color:#8A98AE}
+body.btl-skin .tab.on{color:#F6E7BE}
+body.btl-skin .tab.on svg{color:#D8B45A}
+body.btl-skin .tab.on::before{background:#D8B45A}
+body.btl-skin .tab .tab-badge{border-color:#0B1526}
+
+/* ---------- 카드 — 양피지 아이보리 ---------- */
+body.btl-skin .card{
+  background:linear-gradient(180deg,#FBF6E9 0%,#F4ECD8 100%);
+  border:1px solid rgba(201,162,39,.55);
+  box-shadow:0 16px 30px -20px rgba(2,8,18,.85), inset 0 1px 0 #FFFDF6;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:var(--ink);
+}
+body.btl-skin .card-hd h3{color:#14213D}
+body.btl-skin .kicker{color:#8C6C2E}
+
+/* 히어로(오늘·함께·내 기록 윗면) — 짙은 남색 가죽 판 + 금박 테두리 */
+body.btl-skin .hero{
+  background-color:#15233F;
+  background-image:linear-gradient(160deg,#253C64 0%,#15233F 48%,#0C1830 100%);
+  border:1px solid rgba(201,162,39,.55);
+  box-shadow:0 22px 44px -26px rgba(2,8,18,.9), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+body.btl-skin .hero.done-hero{border-color:rgba(216,180,90,.8)}
+body.btl-skin .hero .btn-ghost{background:rgba(255,255,255,.08);color:#F3EAD6;border-color:rgba(216,180,90,.45)}
+body.btl-skin .hero .btn-ghost.on{background:rgba(216,180,90,.22);border-color:rgba(216,180,90,.7);color:#F6E7C4}
+body.btl-skin .hero .btn-line{background:rgba(255,255,255,.08);border-color:rgba(216,180,90,.42);color:#EDE7DA}
+
+/* 오늘 화면 맨 위 — 두루마리 성경 사진 띠 + 금박 레터링 표제 (2026-12-25 2차) */
+body.btl-skin .cover{position:relative;height:auto;min-height:592px;margin:-10px -34px 3px;padding:34px 10px 18px;
+  flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+  background-color:#0A0F1A;
+  background-image:
+    linear-gradient(180deg, rgba(4,7,13,.74) 0%, rgba(4,7,13,.56) 24%, rgba(4,7,13,.24) 44%, rgba(4,7,13,.0) 60%, rgba(4,7,13,.32) 100%),
+    url('bg/btl-scroll-cover.jpg');
+  background-size:cover,cover;background-position:center top,center top;background-repeat:no-repeat,no-repeat}
+body.btl-skin .cover .cv-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;gap:0}
+body.btl-skin .cover .cv-ko{display:block;width:100%;max-width:332px;height:auto;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(201,162,39,.22))}
+body.btl-skin .cover .cv-btl{display:block;width:226px;height:auto;margin-top:-5px;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(201,162,39,.18))}
+body.btl-skin .cover .cv-tl{display:block;width:196px;height:auto;margin-top:-2px;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.9))}
+body.btl-skin .cover .cv-cap{display:flex;width:auto;align-items:center;justify-content:center;gap:14px;
+  font-size:10.5px;letter-spacing:.14em;color:#C9A227;text-shadow:none}
+body.btl-skin .cover .cv-cap span:last-child{letter-spacing:.14em;color:#C9A227}
+
+/* 함께 화면 맨 아래 응원 카드 — 인라인 짙은 배경을 양피지로 */
+body.btl-skin .card[style*="216,179,106"]{background:linear-gradient(110deg,#FBF1D8 0%,#F5E9CD 100%) !important}
+body.btl-skin .card[style*="216,179,106"] [style*="#D9D3C4"]{color:#5B5140 !important}
+
+/* ---------- 버튼·칩 ---------- */
+body.btl-skin .btn-gold{background:linear-gradient(160deg,#EED58F 0%,#CFA63A 45%,#A98422 100%);color:#241B05;
+  border:1px solid #8C6C2E;box-shadow:0 1px 0 #FFF6D8 inset,0 6px 14px -8px rgba(108,80,20,.8)}
+body.btl-skin .btn-line{background:#FFFCF4;border-color:rgba(20,33,61,.18);color:#3A342A}
+body.btl-skin .btn-ghost{background:rgba(20,33,61,.06);color:#2B2620;border-color:rgba(20,33,61,.2)}
+body.btl-skin .btn.is-done{background:#F5E8C4;border:1px solid #D2B36A;color:#6E5216;box-shadow:none}
+body.btl-skin .btn[style*="255,255,255"]{background:rgba(20,33,61,.05) !important;color:#3A342A}
+
+body.btl-skin .chip{background:rgba(20,33,61,.06);border-color:rgba(20,33,61,.16);color:#3A342A}
+body.btl-skin .chip.gold{background:#F6E7C2;border-color:#DCC18A;color:#6E5216}
+body.btl-skin .chip.navy{background:rgba(20,33,61,.08);border-color:rgba(20,33,61,.22);color:#14213D}
+body.btl-skin .chip.clay{background:var(--clay-pale);border-color:#DDBCA8;color:#964A26}
+body.btl-skin .tag{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.14);color:#3A342A}
+body.btl-skin .tag.on{background:#F6E7C2;border-color:#D9BE86;color:#6E5216}
+body.btl-skin .seg{background:rgba(20,33,61,.06);border-color:rgba(20,33,61,.14)}
+body.btl-skin .seg button{color:#6E6555}
+body.btl-skin .seg button.on{background:#FFFCF4;color:#14213D;box-shadow:0 1px 3px rgba(18,30,48,.14)}
+body.btl-skin .seg button.on.gold{background:#F6E7C2;color:#6E5216}
+
+/* ---------- 이번 주 ---------- */
+body.btl-skin .weekstrip{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5);
+  backdrop-filter:none}
+body.btl-skin .wd .wd-n{color:#6E6555}
+body.btl-skin .wd .wd-d{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.12);color:#28324A}
+body.btl-skin .wd.done .wd-d{background:linear-gradient(160deg,#FBF0D6,#EFDCB0);border-color:#D9BE86;color:#6E5216}
+body.btl-skin .wd.done .wd-d svg{background:#A8852C;border-color:#F6EFE0;color:#FFF6DE}
+body.btl-skin .wd.today .wd-d{background:linear-gradient(160deg,#21355B,#101D36);border-color:#C9A227;color:#FFF9EA;
+  box-shadow:0 0 0 2.5px rgba(201,162,39,.32)}
+body.btl-skin .wd.miss .wd-d{background:#FBEDE4;border:1px dashed #D0A58C;color:#A4563A}
+body.btl-skin .wd .wd-l{color:#827866}
+body.btl-skin .wd.done .wd-l{color:#8C6C2E}
+body.btl-skin .wd.today .wd-l{color:#14213D;font-weight:750}
+body.btl-skin .wd.out .wd-d{border-color:rgba(20,33,61,.1);color:#A5ABBA}
+body.btl-skin .wd.out .wd-n,body.btl-skin .wd.out .wd-l{color:#A5ABBA}
+
+/* ---------- 말씀 카드 — 양피지 위 먹색 ---------- */
+body.btl-skin .verse{background:linear-gradient(180deg,#FCF7EB 0%,#F5EDD9 100%)}
+body.btl-skin .verse p{color:#1B2A44}
+body.btl-skin .verse .ref{color:#8C6C2E}
+body.btl-skin .verse .amen{color:#8C6C2E}
+body.btl-skin .verse .v-note{color:#6E6555}
+body.btl-skin .verse .v-top .kicker{color:#8C6C2E}
+
+/* ---------- 묵상 작성 ---------- */
+body.btl-skin .write .w-body{background:#FFFCF4;border-color:rgba(20,33,61,.14)}
+body.btl-skin .write .w-body p{color:#3A342A}
+body.btl-skin .write .w-body textarea{color:#2B2620}
+body.btl-skin .write .w-body textarea::placeholder{color:#8C8371}
+body.btl-skin .write .w-count{color:#827866}
+body.btl-skin .write .w-meta{color:#6E6555}
+
+/* ---------- 공동체 스트립 ---------- */
+body.btl-skin .strip{background:linear-gradient(100deg,#FCF7EB 0%,#F4ECD8 100%);
+  border-color:rgba(201,162,39,.5);backdrop-filter:none}
+body.btl-skin .strip .st-txt b{color:#14213D}
+body.btl-skin .strip .st-txt span{color:#6E6555}
+body.btl-skin .strip .arrow{color:#8C6C2E}
+body.btl-skin .av{border-color:#F6EFE0}
+body.btl-skin .av.more{background:rgba(20,33,61,.07);color:#3A342A;border-color:#F6EFE0}
+
+/* ---------- 탭 칩·미니 통계 ---------- */
+body.btl-skin .tabchip{background:#FBF6EA;border-color:rgba(201,162,39,.45);color:#2E384A}
+body.btl-skin .tabchip .n{color:#827866}
+body.btl-skin .tabchip.on{background:linear-gradient(160deg,#253C64,#101D36);border-color:#C9A227;color:#FFF6E0;
+  box-shadow:0 6px 14px -8px rgba(11,23,40,.7)}
+body.btl-skin .tabchip.on .n{color:#EBDDBB}
+body.btl-skin .hscroll .tabchip.on .n{color:#EBDDBB}
+
+body.btl-skin .stat{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5);backdrop-filter:none}
+body.btl-skin .stat .s-l{color:#6E6555}
+body.btl-skin .stat .s-v{color:#14213D}
+body.btl-skin .stat .s-v small{color:#6E6555}
+
+/* ---------- 통독표 달력 ---------- */
+body.btl-skin .cal-head span{color:#6E6555}
+body.btl-skin .cal-head span:first-child{color:#A4563A}
+body.btl-skin .cal .c{color:#3C4658}
+body.btl-skin .cal .c.done{background:linear-gradient(165deg,#FBF0D6,#EFDCB0);border:1px solid #DCC18A;color:#6E5216}
+body.btl-skin .cal .c.done::after{background:#C9A227}
+body.btl-skin .cal .c.today{background:linear-gradient(165deg,#253C64,#101D36);color:#FFF9EA;
+  box-shadow:0 0 0 2px rgba(201,162,39,.45),0 8px 16px -10px rgba(11,23,40,.9);border:1px solid #C9A227}
+body.btl-skin .cal .c.miss{background:repeating-linear-gradient(135deg,#FBEDE4 0 3px,#F3DCCF 3px 6px);
+  border:1px dashed #D0A58C;color:#9C4E32}
+body.btl-skin .cal .c.later{background:rgba(20,33,61,.05);border:1px dashed rgba(20,33,61,.24);color:#8C6C2E}
+body.btl-skin .cal .c.sun{color:#A4563A}
+body.btl-skin .cal .c.done.sun{color:#8C5A2E}
+body.btl-skin .cal .c.fut{color:#9AA0AC}
+body.btl-skin .legend{border-top-color:rgba(20,33,61,.16)}
+body.btl-skin .legend span{color:#6E6555}
+body.btl-skin .legend i.g{background:#F3E6C4;border:1px solid #DCC18A}
+body.btl-skin .legend i.c{background:#FBEDE4;border:1px dashed #D0A58C}
+body.btl-skin .legend i.n{background:linear-gradient(160deg,#253C64,#101D36)}
+
+/* ---------- 목록 행 ---------- */
+body.btl-skin .row{border-bottom-color:rgba(20,33,61,.09)}
+body.btl-skin .row .dt{border-right-color:rgba(20,33,61,.10)}
+body.btl-skin .row .dt b{color:#14213D}
+body.btl-skin .row .dt span{color:#6E6555}
+body.btl-skin .row .rng b{color:#2B2620}
+body.btl-skin .row .rng span{color:#6E6555}
+body.btl-skin .row .rng.over b{color:#B4572F}
+body.btl-skin .row .state.ok{color:#8C6C2E}
+body.btl-skin .row .state.miss{color:#B4572F}
+body.btl-skin .row .state.now{color:#14213D}
+body.btl-skin .row:active{background:rgba(20,33,61,.05)}
+
+/* ---------- 묵상 피드 ---------- */
+body.btl-skin .feed-hd .who b{color:#14213D}
+body.btl-skin .feed-hd .who span{color:#6E6555}
+body.btl-skin .feed-hd .tm{color:#827866}
+body.btl-skin .feed .rngchip{background:#F6E7C2;border-color:#DCC18A;color:#6E5216}
+body.btl-skin .feed p{color:#2E2A24}
+body.btl-skin .feed p b{color:#14213D}
+body.btl-skin .feed .fp{border-top-color:rgba(20,33,61,.09)}
+body.btl-skin .feed .fp .act{color:#6E6555}
+body.btl-skin .feed .fp .act.on{color:#8C6C2E}
+body.btl-skin .cmts{border-top-color:rgba(20,33,61,.14)}
+body.btl-skin .cmt{color:#2E2A24}
+body.btl-skin .cmt b{color:#14213D}
+body.btl-skin .cmt span{color:#827866}
+
+/* ---------- 사람·분포·히트맵·배지 ---------- */
+body.btl-skin .person{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5);box-shadow:0 1px 1px rgba(18,30,48,.05)}
+body.btl-skin .person .p-t b{color:#14213D}
+body.btl-skin .person .p-t span{color:#6E6555}
+body.btl-skin .person .fire{color:#B4572F}
+body.btl-skin .person .fire.none{color:#A5ABBA}
+body.btl-skin .person.cheered{background:#FBF1D9;border-color:#D9BE86}
+body.btl-skin .person[style*="dashed"]{background:rgba(20,33,61,.05) !important;border-color:rgba(201,162,39,.5) !important}
+body.btl-skin .person[style*="dashed"] b{color:#8C6C2E !important}
+body.btl-skin .dist .d-l{color:#3A342A}
+body.btl-skin .dist .d-track{background:rgba(20,33,61,.10)}
+body.btl-skin .dist .d-n{color:#14213D}
+body.btl-skin .hm,body.btl-skin .heat .hm{background:#EDE5D2;border-color:rgba(20,33,61,.04)}
+body.btl-skin .hm.l1,body.btl-skin .heat .hm.l1{background:#EFE0BC}
+body.btl-skin .hm.l2,body.btl-skin .heat .hm.l2{background:#DDC389}
+body.btl-skin .hm.l3,body.btl-skin .heat .hm.l3{background:#C9A227}
+body.btl-skin .hm.l4,body.btl-skin .heat .hm.l4{background:#8C6C2E}
+body.btl-skin .hm.miss,body.btl-skin .heat .hm.miss{background:repeating-linear-gradient(135deg,#FBEDE4 0 4px,#F3DCCF 4px 8px);border-color:#D0A58C}
+body.btl-skin .heat .hm-lab b,body.btl-skin .heat .hm-col span{color:#827866}
+body.btl-skin .badge{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5)}
+body.btl-skin .badge .b-ic{background:#F6E7C2;border-color:#DCC18A;color:#8C6C2E}
+body.btl-skin .badge b{color:#14213D}
+body.btl-skin .badge span{color:#6E6555}
+body.btl-skin .badge .b-bar{background:rgba(20,33,61,.12)}
+body.btl-skin .badge.lock .b-ic{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.12);color:#A5ABBA}
+body.btl-skin .badge.lock b{color:#6E6555}
+
+/* ---------- 입력·시트 ---------- */
+body.btl-skin .field label{color:#3A342A}
+body.btl-skin .field .hint{color:#827866}
+body.btl-skin .inp{background-color:#FFFCF4;border-color:rgba(20,33,61,.2);color:#2B2620}
+body.btl-skin .inp::placeholder{color:#8C8371}
+body.btl-skin .inp:focus{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.2)}
+body.btl-skin select.inp{background-image:linear-gradient(45deg,transparent 50%,#8C6C2E 50%),linear-gradient(135deg,#8C6C2E 50%,transparent 50%)}
+body.btl-skin .sheet{background:linear-gradient(180deg,#FBF6E9 0%,#F3EAD4 100%);border-color:rgba(201,162,39,.6);
+  box-shadow:0 -20px 50px -18px rgba(0,0,0,.75);backdrop-filter:none}
+body.btl-skin .sheet .sh-top h2{color:#14213D}
+body.btl-skin .sheet .sh-top p{color:#6E6555}
+body.btl-skin .sheet .sh-top .x{background:rgba(20,33,61,.06);border-color:rgba(20,33,61,.16);color:#5B5140}
+body.btl-skin .sheet-note{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.16);color:#5B5140}
+body.btl-skin .sheet-dim{background:rgba(4,8,14,.6)}
+body.btl-skin .sheet .card.verse{background:linear-gradient(180deg,#FCF7EB 0%,#F5EDD9 100%) !important}
+body.btl-skin .sheet .btn[style*="224,138,98"]{background:#FBEDE4 !important;border-color:#DDB69E !important;color:#9A4520 !important}
+
+/* ---------- 설정·명부 ---------- */
+body.btl-skin .setlist{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5);backdrop-filter:none}
+body.btl-skin .setrow{border-bottom-color:rgba(20,33,61,.09)}
+body.btl-skin .setrow b{color:#14213D}
+body.btl-skin .setrow span{color:#6E6555}
+body.btl-skin .setrow .v{color:#8C6C2E}
+body.btl-skin .setrow.danger b{color:#A4471F}
+body.btl-skin .setrow:active{background:rgba(20,33,61,.05)}
+body.btl-skin .rstat.today{color:#3E6B38;background:#EAF1E6;border:1px solid #CFE0C6}
+body.btl-skin .rstat.week{color:#6E5216;background:#F6E7C2;border:1px solid #DCC18A}
+body.btl-skin .rstat.none{color:#6E6555}
+body.btl-skin .rstat.out{color:#827866}
+body.btl-skin .roster-foot{border-top-color:rgba(201,162,39,.32);color:#6E6555}
+body.btl-skin .roster-foot b{color:#14213D}
+body.btl-skin .roster-empty{color:#6E6555}
+body.btl-skin .empty{background:rgba(246,239,224,.94);border-color:rgba(201,162,39,.5);color:#6E6555}
+body.btl-skin .empty b{color:#14213D}
+body.btl-skin .mnav b{color:#14213D}
+body.btl-skin .mnav .arw button{background:#FFFCF4;border-color:rgba(20,33,61,.16);color:#3A342A}
+body.btl-skin .previewbar{background:#F6E7C2;border-color:#DCC18A;color:#6E5216}
+body.btl-skin .previewbar b{color:#14213D}
+body.btl-skin .previewbar button{color:#6E5216}
+body.btl-skin .previewbar span{color:#6E5216}
+
+/* ---------- 점수 카드 · 날짜 시트 · 퀴즈 시트 (btl 에서도 열린다) ---------- */
+body.btl-skin .card.scorecard{background:linear-gradient(155deg,#FCF4E0 0%,#F2E7CC 100%)}
+body.btl-skin .sc-k{color:#6E5216}
+body.btl-skin .sc-k .bar{background:#8C6C2E}
+body.btl-skin .sc-main b{color:#14213D}
+body.btl-skin .sc-main small{color:#6E6555}
+body.btl-skin .sc-row{color:#5B5140}
+body.btl-skin .sc-row i{background:rgba(20,33,61,.10)}
+body.btl-skin .sc-v{color:#14213D}
+body.btl-skin .sc-v em{color:#827866}
+body.btl-skin .sc-foot{color:#6E6555}
+body.btl-skin .sc-note{color:#827866}
+body.btl-skin .day-score{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.14)}
+body.btl-skin .day-score b{color:#14213D}
+body.btl-skin .day-score span{color:#6E6555}
+body.btl-skin .day-score .ds-v{color:#8C6C2E}
+body.btl-skin .day-score .ds-v small{color:#6E6555}
+
+body.btl-skin .qz-hd{color:#5B5140}
+body.btl-skin .qz-step b{color:#8C6C2E}
+body.btl-skin .qz-meta{color:#827866}
+body.btl-skin .qz-now{color:#8C6C2E}
+body.btl-skin .qz-prog{background:rgba(20,33,61,.12)}
+body.btl-skin .qz-prog i{background:linear-gradient(90deg,#C9A227,#8C6C2E)}
+body.btl-skin .qz-q .qz-ref{color:#827866}
+body.btl-skin .qtag.bk{color:#3A342A;background:rgba(20,33,61,.07);border:1px solid rgba(20,33,61,.14)}
+body.btl-skin .qz-q p{color:#14213D}
+body.btl-skin .qz-opt{background:#FFFCF4;border-color:rgba(20,33,61,.14);color:#2B2620}
+body.btl-skin .qz-opt b{background:rgba(20,33,61,.07)}
+body.btl-skin .qz-opt:active{background:#F6E7C2}
+body.btl-skin .qz-opt.right{background:#EAF3E4;border-color:#A9CCA0;color:#1E3A1A}
+body.btl-skin .qz-opt.right b{background:#C4DDB9;color:#1E3A1A}
+body.btl-skin .qz-opt.wrong{background:#FBEDE4;border-color:#DBB29B;color:#5E2A12}
+body.btl-skin .qz-opt.wrong b{background:#EBC3AC;color:#5E2A12}
+body.btl-skin .qz-opt.sel{background:#F6E7C2;border-color:#C9A227;color:#14213D}
+body.btl-skin .qz-opt.sel b{background:#DCC18A}
+body.btl-skin .qz-fb.ok{background:#EAF3E4;border-color:#B9D4AE}
+body.btl-skin .qz-fb.no{background:#FBEDE4;border-color:#DBB29B}
+body.btl-skin .qz-fb b{color:#14213D}
+body.btl-skin .qz-fb span{color:#3A342A}
+body.btl-skin .qz-fb em{color:#8C6C2E}
+body.btl-skin .qz-rlabel{color:#5B5140}
+body.btl-skin .qz-rtop b{color:#8C6C2E}
+body.btl-skin .qz-rtop small{color:#827866}
+body.btl-skin .qz-rpts{color:#8C6C2E}
+body.btl-skin .qz-rpts small{color:#6E6555}
+body.btl-skin .qz-rnote{color:#827866}
+body.btl-skin .qz-row{background:#FFFCF4;border-color:rgba(20,33,61,.10)}
+body.btl-skin .qz-row .n{background:rgba(20,33,61,.08);color:#3A342A}
+body.btl-skin .qz-row.ok .n{background:#C4DDB9;color:#1E3A1A}
+body.btl-skin .qz-row.no .n{background:#EBC3AC;color:#5E2A12}
+body.btl-skin .qz-row b{color:#2B2620}
+body.btl-skin .qz-row span{color:#6E6555}
+body.btl-skin .qz-mode b{color:#14213D}
+body.btl-skin .qz-mode span{color:#6E6555}
+/* 오늘 탭 「오늘의 성경 퀴즈」 카드 */
+body.btl-skin .qz-ico{background:#F6E7C2;border-color:#DCC18A;color:#8C6C2E}
+body.btl-skin .qz-tx b{color:#14213D}
+body.btl-skin .qz-tx span{color:#6E6555}
+body.btl-skin .qzn b{color:#8C6C2E}
+body.btl-skin .qzn small{color:#6E6555}
+body.btl-skin .qz-progl{background:rgba(20,33,61,.10)}
+
+/* ---------- 온보딩(입장 화면) — 양피지 카드 + 배지 ---------- */
+body.btl-skin .onboard{background-image:linear-gradient(180deg, rgba(8,14,26,.04) 0%, rgba(8,14,26,.30) 42%, rgba(8,14,26,.76) 100%)}
+body.btl-skin .onboard .ob-card{background:linear-gradient(180deg,#FBF6E9 0%,#F3EAD4 100%);border:1px solid rgba(201,162,39,.65);
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.85), inset 0 1px 0 #FFFDF6;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.btl-skin .onboard .ob-card::before{background:linear-gradient(90deg,rgba(201,162,39,0),rgba(216,180,90,.9),rgba(201,162,39,0))}
+body.btl-skin .onboard .ob-brand h1{color:#14213D;text-shadow:none}
+body.btl-skin .onboard .ob-sub{color:#5B5140}
+body.btl-skin .onboard .ob-note{color:#6E6555}
+body.btl-skin .onboard .btn-line{background:#FFFCF4;border-color:rgba(20,33,61,.18);color:#3A342A}
+body.btl-skin .onboard .ob-tags button{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.16);color:#3A342A}
+body.btl-skin .onboard .ob-tags button.on{background:#21355B;border-color:#C9A227;color:#F6E7BE}
+body.btl-skin .onboard .ob-dept{background:#FFFCF4;border-color:rgba(20,33,61,.18);color:#3A342A}
+body.btl-skin .onboard .ob-dept svg{color:#6E6555}
+body.btl-skin .onboard .ob-dept.has{color:#14213D;border-color:#C9A227;background:#F7ECD2}
+body.btl-skin .onboard .ob-dept.has svg{color:#8C6C2E}
+body.btl-skin .ob-opt{background:#FFFCF4;border-color:rgba(20,33,61,.18);color:#3A342A}
+body.btl-skin .ob-opt.on{background:linear-gradient(160deg,#243A62,#13203A);border-color:#C9A227;color:#F6E7BE}
+body.btl-skin .onboard .ob-match button{background:#FFFCF4;border-color:rgba(20,33,61,.14)}
+body.btl-skin .onboard .ob-match button b{color:#14213D}
+body.btl-skin .onboard .ob-match button .role{color:#8C6C2E}
+body.btl-skin .onboard .ob-match button:active{background:#F6E7C2;border-color:#DCC18A}
+body.btl-skin .ob-none{color:#6E6555}
+body.btl-skin .ob-pw{background:#FFFCF4;border-color:rgba(20,33,61,.2)}
+body.btl-skin .ob-pw .lbl{color:#6E5216}
+body.btl-skin .ob-pw p{color:#6E6555}
+body.btl-skin .ob-pw p b{color:#A4471F}
+body.btl-skin .ob-keep{color:#3A342A}
+body.btl-skin .ob-admin{color:#8C6C2E;border-color:rgba(201,162,39,.55);background:rgba(201,162,39,.10)}
+body.btl-skin .ob-admin:active{background:rgba(201,162,39,.2);color:#6E5216}
+body.btl-skin .ob-hd h3{color:#14213D}
+body.btl-skin .ob-hd span{color:#6E6555}
+body.btl-skin .ob-legend span{color:#6E6555}
+body.btl-skin .ob-row{background:#FFFCF4;border-color:rgba(20,33,61,.12)}
+body.btl-skin .ob-row.rk1{border-color:#D2B36A;background:linear-gradient(160deg,#FCF4DF,#F5E9CB)}
+body.btl-skin .ob-row.rk2{border-color:#C5C9D2;background:#FBF8F0}
+body.btl-skin .ob-row.rk3{border-color:#D8B29A;background:#FBF4EC}
+body.btl-skin .ob-row .rk-b{background:rgba(20,33,61,.08);color:#5B5140}
+body.btl-skin .ob-row .nm b{color:#14213D}
+body.btl-skin .ob-row .nm span{color:#6E6555}
+body.btl-skin .ob-row .tot b{color:#8C6C2E}
+body.btl-skin .ob-row .tot small{color:#6E6555}
+body.btl-skin .ob-bars .bl{color:#6E6555}
+body.btl-skin .ob-bars .bl b{color:#14213D}
+body.btl-skin .ob-bars i{background:rgba(20,33,61,.12)}
+body.btl-skin .ob-hint{color:#6E6555}
+body.btl-skin .ob-empty{border-color:rgba(20,33,61,.2);color:#6E6555}
+body.btl-skin .ob-person{background:#FFFCF4;border-color:rgba(20,33,61,.12)}
+body.btl-skin .ob-person .pt b{color:#14213D}
+body.btl-skin .ob-person .pt span{color:#6E6555}
+body.btl-skin .ob-person:active{background:#F6E7C2;border-color:#DCC18A}
+body.btl-skin .ob-demo-note{color:#6E5216;background:rgba(201,162,39,.12);border-color:rgba(201,162,39,.4)}
+body.btl-skin .ob-sheet .sheet{background:linear-gradient(180deg,#FBF6E9,#F3EAD4)}
+body.btl-skin .card.ch-board{background:linear-gradient(165deg,#FCF5E3 0%,#F2E8D0 100%);border-color:rgba(201,162,39,.6)}
+body.btl-skin .card.ch-board .ob-legend span{color:#6E6555}
+body.btl-skin .card.ch-board .ob-row .selfmark{color:#8C6C2E}
+
+/* ---------- 이야기 탭 — 공지 고정 · 댓글 ---------- */
+body.btl-skin .notice-card{background:linear-gradient(160deg,#FCF5E2 0%,#F3E7C9 100%);border:1px solid #D2B36A;
+  box-shadow:0 16px 30px -20px rgba(2,8,18,.8), inset 0 1px 0 #FFFDF6}
+body.btl-skin .notice-badge{background:linear-gradient(160deg,#E7CC7E,#B98F2C);color:#2A1E06}
+body.btl-skin .notice-date{color:#7E6B33}
+body.btl-skin .notice-title{color:#14213D}
+body.btl-skin .notice-text{color:#2B2620}
+body.btl-skin .notice-more{color:#7A5B14}
+body.btl-skin .notice-old{border-top-color:rgba(20,33,61,.14)}
+body.btl-skin .notice-oi .notice-oh b{color:#14213D}
+body.btl-skin .notice-oi .notice-oh span{color:#827866}
+body.btl-skin .notice-oi .notice-ot{color:#3A342A}
+
+body.btl-skin .talk-hero{background:linear-gradient(135deg,#253C64 0%,#101D36 100%);border:1px solid rgba(201,162,39,.55);
+  box-shadow:0 16px 30px -22px rgba(2,8,18,.8)}
+body.btl-skin .talk-hero .th-ico{background:rgba(201,162,39,.16);border-color:rgba(201,162,39,.45);color:#E6CC95}
+body.btl-skin .talk-hero h2{color:#F6E7BE}
+body.btl-skin .talk-hero p{color:#B7C2D4}
+body.btl-skin .talk-hero .th-n{color:#D8B45A}
+body.btl-skin .talk-empty{color:#827866}
+body.btl-skin .talk-msg .tm-b{background:#FFFCF4;border:1px solid rgba(20,33,61,.12)}
+body.btl-skin .talk-msg .tm-h b{color:#14213D}
+body.btl-skin .talk-msg .tm-t{color:#827866}
+body.btl-skin .talk-msg .tm-del{color:#827866}
+body.btl-skin .talk-msg .tm-x{color:#2B2620}
+body.btl-skin .talk-msg.mine .tm-b{background:linear-gradient(160deg,#F7E8C2,#EFDDAE);border-color:#D2B36A}
+body.btl-skin .talk-msg .selfmark{color:#6E5216}
+body.btl-skin .talk-form{border-top-color:rgba(20,33,61,.14)}
+body.btl-skin .talk-cnt{color:#827866}
+body.btl-skin .talk-tip{color:#827866}
+body.btl-skin .tm-cbtn{color:#5B5140}
+body.btl-skin .tm-cbtn b{color:#8C6C2E}
+body.btl-skin .tcmt-n{color:#8C6C2E}
+body.btl-skin .tcmt-empty{color:#827866}
+body.btl-skin .tcmt-parent b{color:#14213D}
+
+/* ---------- 시작일 전 잠금 안내 ---------- */
+body.btl-skin .prelock{background:radial-gradient(120% 80% at 50% 0%,#243A62 0%,#14213D 55%,#0B1526 100%)}
+body.btl-skin .prelock-card{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(201,162,39,.5)}
+body.btl-skin .prelock-mark{color:#D8B45A}
+
+/* ---------- 데스크톱(가운데 칼럼·좌우 기둥) ---------- */
+@media (min-width:1024px){
+  body.btl-skin{background-image:none}
+  body.btl-skin .col{
+    background:linear-gradient(180deg, rgba(8,14,26,0) 0px, rgba(8,14,26,.22) 190px, rgba(8,14,26,.5) 100%);
+    border-left:0;
+    border-right:0;
+    box-shadow:0 0 80px rgba(0,0,0,.5);
+  }
+  body.btl-skin .appbar{background:rgba(10,18,34,.80);border-bottom-color:rgba(201,162,39,.45)}
+  body.btl-skin .rail-l{background:linear-gradient(180deg,rgba(8,14,26,.72),rgba(8,14,26,.5));border-right:1px solid rgba(201,162,39,.22)}
+  body.btl-skin .rail-r{background:linear-gradient(180deg,rgba(8,14,26,.7),rgba(8,14,26,.5));border-left:1px solid rgba(201,162,39,.22)}
+  body.btl-skin .rail-r .rcard{background:linear-gradient(180deg,#FBF6E9,#F4ECD8);border-color:rgba(201,162,39,.5);backdrop-filter:none}
+  body.btl-skin .rail-r h4{color:#14213D}
+  body.btl-skin .rail-r .mini-row{border-bottom-color:rgba(20,33,61,.09)}
+  body.btl-skin .rail-r .mini-row b{color:#2B2620}
+  body.btl-skin .rail-r .mini-row span{color:#6E6555}
+  body.btl-skin .rail-r .rtext{color:#2E2A24}
+  body.btl-skin .rail-r .rref{color:#8C6C2E}
+  body.btl-skin .rl-brand b{color:#F6E7BE}
+  body.btl-skin .rl-brand span{color:#C9A227}
+  body.btl-skin .rl-nav a{color:#C8D3E2}
+  body.btl-skin .rl-nav a svg{color:#93A6BB}
+  body.btl-skin .rl-nav a.on{background:linear-gradient(100deg,#25406B,#101D36);color:#F6E7BE;
+    box-shadow:inset 0 0 0 1px rgba(201,162,39,.5)}
+  body.btl-skin .rl-nav a.on svg{color:#D8B45A}
+  body.btl-skin .rl-nav a .cnt{background:rgba(201,162,39,.2);color:#F2E4BE}
+  body.btl-skin .rl-note{color:#A9B6C7}
+  body.btl-skin .rl-user{background:rgba(8,14,26,.55);border-color:rgba(201,162,39,.26)}
+  body.btl-skin .rl-user b{color:#F6F1E2}
+  body.btl-skin .rl-user span{color:#A9B6C7}
+  body.btl-skin .rcard .dayline{border-bottom-color:rgba(20,33,61,.09);color:#3A342A}
+  body.btl-skin .rcard .dayline span{color:#6E6555}
+}
+
+/* ============================================================
+   2026-12-25 2차 — 금박 덩굴 문양 테두리 · 필사본 읽기 카드 · 입장 표제판
+   ============================================================ */
+
+/* ---------- 화면 둘레 — 금박 아칸서스 덩굴이 이어지는 문양 테두리 ---------- */
+body.btl-skin .btl-frame{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden}
+body.btl-skin .btl-frame .fr{position:absolute;display:block;background-repeat:repeat;opacity:.96}
+body.btl-skin .btl-frame .fr-t{top:0;left:0;right:0;height:26px;background-image:url('bg/btl-vine-h.png');
+  background-size:auto 100%;background-position:center top;background-repeat:repeat-x}
+body.btl-skin .btl-frame .fr-b{bottom:0;left:0;right:0;height:26px;background-image:url('bg/btl-vine-h.png');
+  background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x}
+body.btl-skin .btl-frame .fr-l{left:0;top:26px;bottom:26px;width:26px;background-image:url('bg/btl-vine-v.png');
+  background-size:100% auto;background-position:left center;background-repeat:repeat-y}
+body.btl-skin .btl-frame .fr-r{right:0;top:26px;bottom:26px;width:26px;background-image:url('bg/btl-vine-v.png');
+  background-size:100% auto;background-position:right center;background-repeat:repeat-y}
+body.btl-skin .btl-frame .cr{position:absolute;width:40px;height:40px;
+  background:url('bg/btl-corner.png') center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+body.btl-skin .btl-frame .cr-tl{top:0;left:0}
+body.btl-skin .btl-frame .cr-tr{top:0;right:0;transform:scaleX(-1)}
+body.btl-skin .btl-frame .cr-bl{bottom:0;left:0;transform:scaleY(-1)}
+body.btl-skin .btl-frame .cr-br{bottom:0;right:0;transform:scale(-1,-1)}
+
+/* 테두리 안쪽으로 내용 여백 — 글자·버튼이 덩굴과 겹치지 않게 */
+body.btl-skin .appbar{padding:28px 34px 0;height:auto;min-height:84px}
+body.btl-skin .appbar .live{white-space:nowrap;flex:0 0 auto}
+body.btl-skin .brand{flex:1 1 auto;min-width:0}
+body.btl-skin .brand-badge{height:41px}
+body.btl-skin .brand-name{font-size:15.5px}
+body.btl-skin .brand-sub{font-size:9.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.btl-skin .view{padding:10px 34px 8px}
+body.btl-skin .tabbar{padding-left:28px;padding-right:28px;padding-bottom:calc(37px + env(safe-area-inset-bottom,0px))}
+body.btl-skin .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body.btl-skin .sheet{padding-left:34px;padding-right:34px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+body.btl-skin .onboard{padding:34px 32px 34px}
+
+/* ---------- 오늘 읽기 카드 — 고대 성경 필사본 양피지 + 붉은 머리글자 ---------- */
+body.btl-skin .hero.btl-hero{
+  background-color:#EADFC6;
+  background-image:
+    linear-gradient(180deg, rgba(252,246,231,.30) 0%, rgba(246,236,214,.22) 45%, rgba(236,222,190,.30) 100%),
+    url('bg/btl-parchment-hero.jpg');
+  background-size:cover,cover;background-position:center top,center 42%;
+  border:1px solid #C9A227;
+  box-shadow:0 18px 36px -22px rgba(2,8,18,.9), inset 0 1px 0 rgba(255,252,242,.7), inset 0 0 26px rgba(120,90,40,.20);
+  color:#2B2620;
+  padding:15px 14px 13px;
+}
+body.btl-skin .hero.btl-hero .h-meta i{flex:0 0 3px}
+body.btl-skin .hero.btl-hero::before{
+  inset:7px;border:1px solid rgba(140,108,46,.55);border-radius:9px;opacity:1;mix-blend-mode:normal;background:none;
+  box-shadow:inset 0 0 0 2px rgba(255,250,235,.30), inset 0 0 0 3px rgba(140,108,46,.20);
+}
+body.btl-skin .hero.btl-hero::after{
+  right:4px;top:4px;width:86px;height:86px;border-radius:0;transform:scaleX(-1);
+  background:url('bg/btl-corner.png') center/contain no-repeat;opacity:.30;
+}
+body.btl-skin .hero.btl-hero.done-hero{border-color:#B98F2C}
+body.btl-skin .hero.btl-hero .day-tag{color:#7A5518;background:rgba(255,251,240,.62);border-color:rgba(140,108,46,.62)}
+body.btl-skin .hero.btl-hero .h-date{color:#6B5A3C}
+body.btl-skin .hero.btl-hero .reading{
+  font-family:var(--serif);font-weight:800;font-size:25.5px;line-height:1.08;letter-spacing:-.02em;
+  color:#2B1F12;margin:3px 0 7px;
+  text-shadow:0 1px 0 rgba(255,250,236,.75), 0 -1px 0 rgba(90,62,20,.22);
+}
+/* 머리글자(illuminated initial) — 첫 글자를 금박·붉은 판에 앉힌다 */
+body.btl-skin .hero.btl-hero .reading::first-letter{
+  float:left;font-size:1.28em;line-height:.94;margin:3px 7px 0 0;padding:5px 8px 6px;
+  color:#F8E6B4;
+  background:linear-gradient(160deg,#A3351A 0%,#7C2410 55%,#5A1808 100%);
+  border:1px solid #C9A227;border-radius:4px;
+  text-shadow:0 1px 1px rgba(0,0,0,.55);
+  box-shadow:inset 0 1px 0 rgba(255,224,150,.65), 0 2px 5px rgba(60,30,5,.45);
+}
+body.btl-skin .hero.btl-hero .reading em{
+  color:#9E2F14;font-weight:800;
+  text-shadow:0 1px 0 rgba(255,240,220,.55), 0 -1px 0 rgba(90,20,0,.2);
+}
+body.btl-skin .hero.btl-hero .h-meta{color:#6E5E42;font-size:10.5px;gap:4px;white-space:nowrap;overflow:hidden}
+body.btl-skin .hero.btl-hero .h-meta i{background:#9A8560}
+body.btl-skin .hero.btl-hero .h-stat{color:#6E5E42}
+body.btl-skin .hero.btl-hero .h-stat b{color:#8C2F14}
+body.btl-skin .hero.btl-hero .ring{width:76px;height:76px}
+body.btl-skin .hero.btl-hero .ring svg{width:76px;height:76px}
+body.btl-skin .hero.btl-hero .ring .r-bg{stroke:rgba(90,66,30,.20)}
+body.btl-skin .hero.btl-hero .ring .r-tick{stroke:rgba(120,90,40,.50)}
+body.btl-skin .hero.btl-hero .ring .r-fg{stroke:#B0862A;filter:drop-shadow(0 1px 1px rgba(60,40,10,.35))}
+body.btl-skin .hero.btl-hero .ring::after{background:radial-gradient(circle at 50% 30%,rgba(255,252,240,.45),rgba(255,252,240,0) 70%)}
+body.btl-skin .hero.btl-hero .ring .r-num{font-size:20px;color:#2A1F12}
+body.btl-skin .hero.btl-hero .ring .r-num small{color:#6E5E42}
+body.btl-skin .hero.btl-hero .ring .r-pct{font-size:9.5px;color:#8C6C2E}
+body.btl-skin .hero.btl-hero .btn-ghost{background:rgba(255,251,240,.66);color:#4A3A20;border-color:rgba(140,108,46,.55)}
+body.btl-skin .hero.btl-hero .btn-ghost.on{background:#F2E2B8;border-color:#B98F2C;color:#6E5216}
+body.btl-skin .hero.btl-hero .btn-line{background:rgba(255,251,240,.66);border-color:rgba(140,108,46,.45);color:#4A3A20}
+body.btl-skin .hero.btl-hero .rounds{border-top-color:rgba(120,90,40,.28)}
+body.btl-skin .hero.btl-hero .rounds .rl{color:#6E5E42}
+body.btl-skin .hero.btl-hero .rchip{color:#5B4A2E;background:rgba(255,251,240,.62);border-color:rgba(140,108,46,.45)}
+body.btl-skin .hero.btl-hero .rchip.on{color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052);border-color:#C6A052}
+body.btl-skin .hero.btl-hero .rounds .rn{color:#6E5E42}
+
+/* ---------- 입장(온보딩) 표제판 — 같은 금박 레터링로 ---------- */
+body.btl-skin .ob-titleplate{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;
+  margin:0 auto 8px;padding:14px 12px 10px;border-radius:12px;
+  background:radial-gradient(120% 130% at 50% 0%,#263D66 0%,#1B2A4A 42%,#101D36 100%);
+  border:1px solid rgba(201,162,39,.65);
+  box-shadow:0 14px 26px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 3px rgba(201,162,39,.12)}
+body.btl-skin .ob-titleplate .tp-ko{display:block;width:100%;max-width:300px;height:auto}
+body.btl-skin .ob-titleplate .tp-btl{display:block;width:140px;height:auto;margin-top:-2px}
+body.btl-skin .ob-titleplate .tp-tl{display:block;width:146px;height:auto;margin-top:-3px}
+body.btl-skin .ob-titleplate .ch-pill{display:inline-block;margin:5px 0 0;padding:2px 9px 1px;border-radius:999px;
+  font-family:var(--sans);font-style:normal;font-size:10px;font-weight:800;letter-spacing:.02em;
+  color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052)}
+body.btl-skin .ob-h1-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
+
+body.btl-skin .heat-head,body.btl-skin .heat-grid{grid-template-columns:repeat(7,25px);gap:3px}
+body.btl-skin .hm{height:22px}
+
+/* ---------- 데스크톱 — 화면 둘레는 그대로, 가운데 기둥 안쪽 여백만 조정 ---------- */
+@media (min-width:1024px){
+  body.btl-skin .app{padding:34px 40px 34px}
+  body.btl-skin .appbar{padding:0 18px;height:56px;min-height:56px}
+  body.btl-skin .view{padding:12px 18px 10px}
+  body.btl-skin .rail-l,body.btl-skin .rail-r{top:34px;height:calc(100vh - 68px)}
+  body.btl-skin .cover{min-height:600px;margin:-12px -18px 3px;padding:40px 10px 20px;
+    background-image:
+      linear-gradient(180deg, rgba(4,7,13,.90) 0%, rgba(4,7,13,.82) 30%, rgba(4,7,13,.60) 48%, rgba(4,7,13,.28) 62%, rgba(4,7,13,.04) 76%, rgba(4,7,13,.30) 100%),
+      url('bg/btl-scroll-cover-wide.jpg');
+    background-size:cover,cover;background-position:center top,center 38%}
+  body.btl-skin .cover .cv-ko{max-width:480px}
+  body.btl-skin .cover .cv-btl{width:280px}
+  body.btl-skin .cover .cv-tl{width:240px}
+  body.btl-skin .hero.btl-hero .reading{font-size:30px}
+  body.btl-skin .onboard{padding:48px 40px 44px}
+}
+

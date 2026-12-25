@@ -191,7 +191,21 @@
     BQ.P.PER_QUESTION = SCORE.quiz / p.readDays / 10;
     try {
       document.title = (isChallenge() ? '성경 일독 챌린지 · 초교파 성경 읽기' : p.name) + ' · ' + (isChallenge() ? 'BTL 바이블 타임라인' : S.roomName);
+      /* 2026-12-25 — BTL 공개 방 스킨: 읽기북 일독 배지 디자인(남색 가죽·금박·양피지). room=btl 일 때만 body 에 스킨 클래스를 붙인다. */
+      document.body.classList.toggle('btl-skin', isChallenge());
+      /* 2026-12-25 2차 — 금박 덩굴 문양 테두리(화면 고정) */
+      var btlFr = document.querySelector('.btl-frame');
+      if (isChallenge() && !btlFr) {
+        btlFr = document.createElement('div'); btlFr.className = 'btl-frame'; btlFr.setAttribute('aria-hidden', 'true');
+        btlFr.innerHTML = '<i class="fr fr-t"></i><i class="fr fr-b"></i><i class="fr fr-l"></i><i class="fr fr-r"></i>' +
+          '<i class="cr cr-tl"></i><i class="cr cr-tr"></i><i class="cr cr-bl"></i><i class="cr cr-br"></i>';
+        document.body.appendChild(btlFr);
+      } else if (!isChallenge() && btlFr && btlFr.parentNode) { btlFr.parentNode.removeChild(btlFr); }
     } catch (e) {}
+  }
+  /* BTL 일독 배지 그림 — 스킨이 켜진 방에서 화면 머리글 로고로 쓴다 */
+  function badgeLogo(cls) {
+    return '<img class="' + (cls || 'brand-badge') + '" src="assets/bg/btl-badge.png" alt="BTL 일독 배지" draggable="false">';
   }
   function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, '').trim(); }
   /* 비밀번호는 서버에 그대로 두지 않고 SHA-256 해시로만 저장·대조합니다. */
@@ -1113,10 +1127,12 @@
       '<button class="icon-btn" data-act="settings" aria-label="설정">' + ico('gear') + '</button>';
     var html;
     if (S.tab === 'today') {
-      html = '<div class="brand"><div class="brand-txt"><div class="brand-name">' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</div>' +
+      html = '<div class="brand">' + (isChallenge() ? badgeLogo('brand-badge') : '') + '<div class="brand-txt"><div class="brand-name">' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</div>' +
         '<div class="brand-sub">' + (isChallenge() ? '초교파 · BTL 바이블 타임라인 · 2027' : esc(S.roomName) + ' · 2027') + '</div></div></div><div class="spacer"></div>' + right;
     } else {
-      html = '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div><div class="spacer"></div>' + right;
+      html = (isChallenge()
+        ? '<div class="appbar-title has-badge">' + badgeLogo('brand-badge sm') + '<div class="at-txt">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div></div>'
+        : '<div class="appbar-title">' + titles[S.tab] + '<small>' + esc(subs[S.tab]) + '</small></div>') + '<div class="spacer"></div>' + right;
     }
     setHTML($('#appbar'), html);
   }
@@ -1143,7 +1159,7 @@
   function renderRails() {
     var d = planOf(curDay());
     var readers = todayReaders();
-    var l = '<div class="rl-brand">' + mark() + '<div><b>' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</b><span>' + esc(S.roomName) + '</span></div></div>' +
+    var l = '<div class="rl-brand">' + (isChallenge() ? badgeLogo('brand-badge rail-badge') : mark()) + '<div><b>' + (isChallenge() ? '성경 일독 챌린지' : PLAN.name) + '</b><span>' + esc(S.roomName) + '</span></div></div>' +
       '<div class="rl-nav">' + tabList().map(function (t) {
         var cnt = t[0] === 'feed' ? todayPublicMeds().length : (t[0] === 'together' ? memberList().length : (t[0] === 'talk' ? S.chat.length : 0));
         return '<a class="a' + (S.tab === t[0] ? ' on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' +
@@ -1193,7 +1209,14 @@
     var html = '';
 
     // 상단 사진 띠 — 헬라어 신약 사본 사진이 크게 보이는 자리
-    html += '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>' + PLAN.note + '</span><span>2027</span></div></section>';
+    // 2026-12-25 2차(room=btl) — 두루마리 성경 그림 위에 금박 레터링 표제를 가운데 크게
+    html += isChallenge()
+      ? '<section class="cover btl-cover" aria-hidden="true"><div class="cv-title">' +
+        '<img class="cv-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
+        '<img class="cv-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
+        '<img class="cv-tl" src="assets/bg/btl-lettering-timeline.png" alt="" draggable="false">' +
+        '</div></section>'
+      : '<section class="cover" aria-hidden="true"><div class="cv-cap"><span>' + PLAN.note + '</span><span>2027</span></div></section>';
 
     if (isPreviewing() || isBeforeStart()) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
@@ -1201,7 +1224,7 @@
         '</span><button data-act="preview-off">실제 오늘로</button></div>';
     }
 
-    html += '<section class="hero' + (done ? ' done-hero' : '') + '">' +
+    html += '<section class="hero' + (isChallenge() ? ' btl-hero' : '') + (done ? ' done-hero' : '') + '">' +
       '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
       '<div class="h-body"><div class="h-main"><div class="reading">' + heroReading(d) + '</div>' +
       '<div class="h-meta">' + metaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
@@ -2324,8 +2347,14 @@
         ? '성경을 사모하는 그리스도인들이 초교파로 함께 모여<br>' + PLAN.startText + '부터 ' + PLAN.readDays + '일(주 5일) · 1,189장<br>BTL 바이블 타임라인'
         : PLAN.startText + '부터 ' + PLAN.readDays + '일, 1,189장.<br>' + esc(S.roomName) + '가 같은 방에서 함께 읽습니다.';
       el.innerHTML = '<div class="ob-card">' +
-        '<div class="ob-brand">' + mark().replace('class="mark"', 'class="mark ob-mark"') +
-        '<h1>' + obTitle + (ch ? '<em class="ch-pill">초교파</em>' : '') + '</h1><p class="ob-sub">' + obSub + '</p></div>' +
+        '<div class="ob-brand">' + (ch
+          ? '<div class="ob-titleplate">' +
+            '<img class="tp-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
+            '<img class="tp-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
+            '<img class="tp-tl" src="assets/bg/btl-lettering-timeline.png" alt="Bible Timeline" draggable="false">' +
+            '<em class="ch-pill">초교파</em></div><h1 class="ob-h1-sr">' + obTitle + '</h1>'
+          : mark().replace('class="mark"', 'class="mark ob-mark"') + '<h1>' + obTitle + '</h1>') +
+        '<p class="ob-sub">' + obSub + '</p></div>' +
         '<div class="ob-fields">' +
         '<div class="field"><label for="obName">이름</label><input class="inp" id="obName" data-focus="obName" placeholder="' + (ch ? '예: 김은혜' : '예: 이서연') + '" autocomplete="name"></div>' +
         '<div id="obMatch" class="ob-match" hidden></div>' +
@@ -2851,7 +2880,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261225notice').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261225skin2').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
