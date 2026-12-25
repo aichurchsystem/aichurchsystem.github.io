@@ -1628,10 +1628,12 @@
     var list = memberList().map(function (m) {
       var sc = scoresOfMember(m);
       return { id: m.id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', me: !!m.me,
-        days: doneCountOf(m), ch: chaptersOfMember(m),
+        days: doneCountOf(m), ch: chaptersOfMember(m), done1: doneCountOf(m) >= readDaysTotal(),
         read: +sc.read || 0, med: +sc.med || 0, talk: +sc.talk || 0, cheer: +sc.cheer || 0, quiz: +sc.quiz || 0, total: +sc.total || 0 };
     });
+    /* 2026-12-25 목사님 지시 — 1독을 마친 사람이 맨 위. 중간에 그친 사람이 완주자보다 위에 오지 않는다 */
     list.sort(function (a, b) {
+      if (a.done1 !== b.done1) return a.done1 ? -1 : 1;
       return b.total - a.total || b.days - a.days || b.ch - a.ch || String(a.name).localeCompare(String(b.name));
     });
     return list.slice(0, limit || 10);
