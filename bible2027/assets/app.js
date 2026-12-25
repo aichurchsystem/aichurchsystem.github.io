@@ -2564,6 +2564,20 @@
     var n = Math.round((+v || 0) * 10) / 10;
     return n % 1 === 0 ? n.toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
+  function obPodiumHTML(list) {
+    return '<div class="pod-row">' + list.map(function (m, i) {
+      var rk = i + 1;
+      return '<div class="pod rk' + rk + '">' +
+        '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
+        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
+        '<div class="pod-nm"><b>' + esc(m.name) + (m.twice ? '<span class="selfmark">2독</span>' : '') + '</b></div>' +
+        '<div class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></div>' +
+        '<div class="pod-sub"><span class="bm">읽기 <b>' + obNum1(m.read) + '</b></span>' +
+        '<span class="bt">묵상 <b>' + obNum1(m.med) + '</b></span>' +
+        '<span class="bq">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
+        '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
+    }).join('') + '</div>';
+  }
   function obRenderBoard() {
     var box = $('#obBoard'); if (!box) return;
     var list = obMembers();
@@ -2572,6 +2586,17 @@
       return;
     }
     var anyScore = list.some(function (m) { return m.total > 0; });
+    /* 2026-12-25 목사님 지시 — 입장 화면 리더보드도 한 줄에 1·2·3 세 사람 나란히 */
+    if (isChallenge()) {
+      box.innerHTML = obPodiumHTML(list.slice(0, 3)) + (!anyScore ? '<div class="ob-hint">' + PLAN.startText + '부터 점수가 쌓입니다</div>' : '');
+      var ppl2 = $('#obPeople');
+      if (ppl2) {
+        var psec2 = ppl2.closest ? ppl2.closest('.ob-people') : null;
+        if (psec2) psec2.style.display = 'none';
+        ppl2.innerHTML = '';
+      }
+      return;
+    }
     var html =
       '<ol class="ob-rank">' + list.slice(0, isChallenge() ? 3 : 10).map(function (m, i) {
       var rk = i + 1, cls = rk <= 3 ? ' rk' + rk : '';
