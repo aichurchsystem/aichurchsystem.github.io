@@ -102,14 +102,15 @@ body.btl-skin .hero .btn-ghost.on{background:rgba(216,180,90,.22);border-color:r
 body.btl-skin .hero .btn-line{background:rgba(255,255,255,.08);border-color:rgba(216,180,90,.42);color:#EDE7DA}
 
 /* 오늘 화면 맨 위 — 두루마리 성경 사진 띠 + 금박 레터링 표제 (2026-12-25 2차) */
-body.btl-skin .cover{position:relative;height:auto;min-height:592px;margin:-10px -34px 3px;padding:34px 10px 18px;
+/* 2026-12-25 목사님 지시 — 표제 띠를 짧게(592→440) 줄이고 두루마리 사진을 위로 올려 BTL 글씨와 겹치게 */
+body.btl-skin .cover{position:relative;height:auto;min-height:400px;margin:-10px -34px 3px;padding:16px 10px 8px;
   flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
   background-color:#0A0F1A;
   background-image:
-    linear-gradient(180deg, rgba(4,7,13,.74) 0%, rgba(4,7,13,.56) 24%, rgba(4,7,13,.24) 44%, rgba(4,7,13,.0) 60%, rgba(4,7,13,.32) 100%),
+    linear-gradient(180deg, rgba(4,7,13,.82) 0%, rgba(4,7,13,.68) 24%, rgba(4,7,13,.50) 44%, rgba(4,7,13,.36) 58%, rgba(4,7,13,.14) 70%, rgba(4,7,13,.02) 80%, rgba(4,7,13,.30) 100%),
     url('bg/btl-scroll-cover.jpg');
-  background-size:cover,cover;background-position:center top,center top;background-repeat:no-repeat,no-repeat}
-body.btl-skin .cover .cv-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;gap:0}
+  background-size:cover,cover;background-position:center top,center -196px;background-repeat:no-repeat,no-repeat}
+body.btl-skin .cover .cv-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;gap:0;margin-top:-10px}
 body.btl-skin .cover .cv-ko{display:block;width:100%;max-width:332px;height:auto;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(201,162,39,.22))}
 body.btl-skin .cover .cv-btl{display:block;width:226px;height:auto;margin-top:-5px;
@@ -643,3 +644,75 @@ body.btl-skin .hm{height:22px}
   body.btl-skin .onboard{padding:48px 40px 44px}
 }
 
+/* ============================================================
+   2026-12-25 3차 — 태블릿·펼친 폴더폰: 폰과 같은 한 줄 구조 그대로,
+   테두리 안쪽 폭을 꽉 채우도록 화면을 비례 확대한다.
+   · 600~1023px — 태블릿 세로 · 갤럭시 Z 폴드 펼침 (세로·가로 모두)
+   · 1024px 이상 + 터치(pointer:coarse) — 태블릿 가로. 3열 레일 대신 같은 한 줄
+   · 접힌 폰(폭 430px 이하)과 마우스를 쓰는 데스크톱(1024px+)은 zoom 1 그대로.
+   zoom 은 배치 순서를 바꾸지 않고 글자·입력칸·버튼·리더보드 행을 함께 키운다.
+   ============================================================ */
+body.btl-skin{--btl-z:1}
+body.btl-skin .app,
+body.btl-skin .onboard .ob-card,
+body.btl-skin .sheet,
+body.btl-skin .prelock-card{zoom:var(--btl-z)}
+
+/* 화면 폭에 따른 배율 — zoom 에는 vw 를 쓸 수 없어 폭 구간마다 값을 둔다 */
+@media (min-width:600px) and (max-width:659px){body.btl-skin{--btl-z:1.32}}
+@media (min-width:660px) and (max-width:719px){body.btl-skin{--btl-z:1.45}}
+@media (min-width:720px) and (max-width:779px){body.btl-skin{--btl-z:1.55}}
+@media (min-width:780px) and (max-width:839px){body.btl-skin{--btl-z:1.65}}
+@media (min-width:840px) and (max-width:899px){body.btl-skin{--btl-z:1.70}}
+@media (min-width:900px) and (max-width:1023px){body.btl-skin{--btl-z:1.75}}
+@media (min-width:1024px) and (pointer:coarse){body.btl-skin{--btl-z:1.50}}
+@media (min-width:1180px) and (pointer:coarse){body.btl-skin{--btl-z:1.65}}
+@media (min-width:1400px) and (pointer:coarse){body.btl-skin{--btl-z:1.75}}
+
+/* 토스트도 키운 탭바 위로 — 글자와 아래 여백을 같은 배율로 */
+@media (min-width:600px) and (max-width:1023px), (min-width:1024px) and (pointer:coarse){
+  body.btl-skin .toast{bottom:calc(112px * var(--btl-z));font-size:calc(12.2px * var(--btl-z));
+    padding:calc(10px * var(--btl-z)) calc(16px * var(--btl-z));max-width:82vw}
+}
+
+/* 600~1023px — 입장 카드·시트·잠금 카드가 테두리 안쪽을 꽉 채우게 */
+@media (min-width:600px) and (max-width:1023px){
+  body.btl-skin .onboard .ob-card{max-width:none}
+  body.btl-skin .sheet{max-width:none;max-height:calc(88vh / var(--btl-z))}
+  body.btl-skin .prelock-card{max-width:none}
+  /* 세로 화면 비율에 맞춰 두루마리 표제 띠 높이를 화면 높이의 47%로 — 폰(400/844)과 같은 비율. 두루마리 사진은 폰과 같이 위로(-196px) 당겨 글씨 뒤로 겹친다 */
+  body.btl-skin .cover{min-height:calc(47vh / var(--btl-z))}
+}
+/* 600~1023px 가로 — 낮은 높이에 맞춰 표제 띠를 더 줄이고 넓은 두루마리 사진으로 */
+@media (min-width:600px) and (max-width:1023px) and (orientation:landscape){
+  body.btl-skin .cover{min-height:calc(40vh / var(--btl-z));padding:22px 10px 12px;
+    background-image:
+      linear-gradient(180deg, rgba(4,7,13,.82) 0%, rgba(4,7,13,.68) 24%, rgba(4,7,13,.50) 44%, rgba(4,7,13,.36) 58%, rgba(4,7,13,.14) 70%, rgba(4,7,13,.02) 80%, rgba(4,7,13,.30) 100%),
+      url('bg/btl-scroll-cover-wide.jpg');
+    background-size:cover,cover;background-position:center top,center 38%}
+}
+
+/* 1024px 이상 + 터치(태블릿 가로) — 데스크톱 3열 레일 규칙을 되돌려 폰과 같은 한 줄로 */
+@media (min-width:1024px) and (pointer:coarse){
+  body.btl-skin .app{display:flex;flex-direction:column;align-items:stretch;max-width:none;margin:0;padding:0}
+  body.btl-skin .rail-l,body.btl-skin .rail-r{display:none}
+  body.btl-skin .col{max-width:none;min-height:100vh;border-left:0;border-right:0;background:none;box-shadow:none}
+  body.btl-skin .tabbar{display:grid;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  body.btl-skin .appbar{padding:22px 34px 0;height:auto;min-height:72px}
+  body.btl-skin .view{padding:10px 34px 8px;gap:9px}
+  body.btl-skin .onboard{padding:34px 32px 34px}
+  body.btl-skin .onboard .ob-card{max-width:none}
+  body.btl-skin .sheet-wrap{align-items:flex-end}
+  body.btl-skin .sheet{max-width:none;max-height:calc(88vh / var(--btl-z));border-radius:20px 20px 0 0;
+    padding:16px 34px calc(40px + env(safe-area-inset-bottom,0px))}
+  body.btl-skin .prelock-card{max-width:none}
+  body.btl-skin .cover{min-height:calc(40vh / var(--btl-z));margin:-10px -34px 3px;padding:24px 10px 12px;
+    background-image:
+      linear-gradient(180deg, rgba(4,7,13,.82) 0%, rgba(4,7,13,.68) 24%, rgba(4,7,13,.50) 44%, rgba(4,7,13,.36) 58%, rgba(4,7,13,.14) 70%, rgba(4,7,13,.02) 80%, rgba(4,7,13,.30) 100%),
+      url('bg/btl-scroll-cover-wide.jpg');
+    background-size:cover,cover;background-position:center top,center 38%}
+  body.btl-skin .cover .cv-ko{max-width:430px}
+  body.btl-skin .cover .cv-btl{width:250px}
+  body.btl-skin .cover .cv-tl{width:216px}
+  body.btl-skin .hero.btl-hero .reading{font-size:25.5px}
+}

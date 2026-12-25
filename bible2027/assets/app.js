@@ -1259,11 +1259,7 @@
 
     /* 2026-12-24 목사님 지시 — 맨 위 「성경 문제 풀기」(문제은행 연습·시험) 카드는 없앴다 */
 
-    html += '<section class="card verse"><div class="v-top"><div class="kicker"><span class="bar"></span>' + PLAN.verseLabel + '</div>' +
-      '<div class="ref">' + esc(d.ref) + '</div></div><p>' + esc(d.verse) + '</p>' +
-      '<div class="v-foot"><button class="amen" data-act="amen" data-med="' + verseId + '" style="' + (S.amens[verseId] ? '' : 'opacity:.7') + '">' +
-      ico('amen', 13) + '아멘 ' + amenN + '</button>' +
-      '<span class="v-note">' + PLAN.verseNote + ' · 오늘 ' + readers.length + '명이 함께 읽는 중</span></div></section>';
+    /* 2026-12-25 목사님 지시 — 오늘 화면의 「오늘의 말씀 한 줄」 카드는 없앤다 */
 
     // 묵상 작성
     if (myMed && !draft.open) {
@@ -1616,9 +1612,9 @@
     return list.slice(0, limit || 10);
   }
   function challengeRowHTML(m, rk) {
-    var cls = rk <= 3 ? ' rk' + rk : '';
+    var cls = rk >= 1 && rk <= 3 ? ' rk' + rk : '';
     return '<li class="ob-row' + cls + '">' +
-      '<div class="rk-top"><span class="rk-b">' + rk + '</span>' +
+      '<div class="rk-top">' + (rk ? '<span class="rk-b">' + rk + '</span>' : '') +
       '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
       '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
       '<span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span>' +
@@ -1630,20 +1626,25 @@
       '<div class="bcol bq"><span class="bl">퀴즈 <b>' + obNum1(m.quiz) + '</b></span><i><b style="width:' + obPct(m.quiz, SCORE.quiz) + '"></b></i></div>' +
       '</div></li>';
   }
-  function challengeBoardCardHTML(limit) {
-    /* 2026-12-24 목사님 지시 — 챌린지 방은 상위 3명만 보여 준다 */
-    var lim = isChallenge() ? 3 : (limit || 10);
+  function challengeBoardCardHTML(limit, opts) {
+    /* 2026-12-24 목사님 지시 — 챌린지 방 리더보드는 상위 3명(1·2·3)만 보여 준다
+       2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다(opts.all) */
+    opts = opts || {};
+    var all = !!opts.all;
+    var lim = all ? Math.max(1, memberList().length) : (isChallenge() ? 3 : (limit || 10));
     var list = challengeBoard(lim);
-    var html = '<section class="card ch-board"><div class="card-hd"><h3>성경 일독 챌린지 리더보드</h3>' +
-      '<div class="right"><span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span></div></div>' +
+    var html = '<section class="card ch-board"><div class="card-hd"><h3>' + (opts.title || '성경 일독 챌린지 리더보드') + '</h3>' +
+      '<div class="right">' + (all
+        ? '<span style="font-size:11px;color:#767F8E;font-weight:650">' + list.length + '명</span>'
+        : '<span class="chip gold" style="height:22px;font-size:11px"><i class="d"></i>상위 ' + lim + '명</span>') + '</div></div>' +
       '<div class="ob-legend"><span><i class="lg-read"></i>성경 읽기 ' + SCORE.read + '</span><span><i class="lg-med"></i>묵상 ' + SCORE.med + '</span>' +
       '<span><i class="lg-talk"></i>나눔 ' + SCORE.talk + '</span><span><i class="lg-quiz"></i>퀴즈 ' + SCORE.quiz + '</span>' +
       '<span style="margin-left:auto">' + SCORE.total.toLocaleString('ko-KR') + '점 만점</span></div>';
     if (!list.length) {
       html += '<div class="ob-empty">아직 리더보드가 비어 있습니다. 이름을 적고 첫 걸음을 내디뎌 보세요.</div>';
     } else {
-      html += '<ol class="ob-rank">' + list.map(function (m, i) { return challengeRowHTML(m, i + 1); }).join('') + '</ol>';
-      html += '<div class="ob-hint">' + (list.length < 3 ? '초교파 누구나 함께합니다 · 참여할수록 리더보드가 채워집니다' : '초교파 누구나 함께합니다 · 매일 점수가 쌓입니다') + '</div>';
+      html += '<ol class="ob-rank">' + list.map(function (m, i) { return challengeRowHTML(m, all ? 0 : i + 1); }).join('') + '</ol>';
+      html += '<div class="ob-hint">' + (all ? '초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명' : (list.length < 3 ? '초교파 누구나 함께합니다 · 참여할수록 리더보드가 채워집니다' : '초교파 누구나 함께합니다 · 매일 점수가 쌓입니다')) + '</div>';
     }
     return html + '</section>';
   }
@@ -1889,7 +1890,8 @@
       '<span>최장 연속 <b style="color:#F3E5BE">' + maxStreakAll() + '일</b></span>' +
       '<span style="margin-left:auto">오늘 완료 <b style="color:#F3E5BE">' + readers.length + '명</b></span></div></section>';
 
-    if (isChallenge()) html += challengeBoardCardHTML(10);
+    /* 2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다 */
+    if (isChallenge()) html += challengeBoardCardHTML(0, { all: true, title: '함께하는 사람들' });
 
     html += '<section class="card" style="padding:11px 12px 10px"><div class="card-hd" style="margin-bottom:7px"><h3 style="font-size:13.5px">완료 일수 분포</h3>' +
       '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + members.length + '명 · 순위 아님</span></div></div><div class="dist">' +
@@ -2387,6 +2389,16 @@
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
         (isPublicRoom() ? '' : '<a class="ob-admin" href="admin.html">관리자 화면</a>') + '</div>';
+      /* 2026-12-25 목사님 지시 — 입장 화면 표제(성경 일독 챌린지)를 여섯 번 누르면 관리자 화면으로 들어간다 */
+      var tpN = 0, tpLast = 0;
+      var tpEl = el.querySelector('.ob-titleplate');
+      if (tpEl) tpEl.addEventListener('click', function () {
+        var now = Date.now();
+        if (now - tpLast > 2500) tpN = 0;
+        tpLast = now; tpN++;
+        if (tpN === 3) toast('관리자 화면까지 세 번 더');
+        if (tpN >= 6) { tpN = 0; location.href = 'admin.html?room=' + encodeURIComponent(S.room); }
+      });
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
         var dept = ($('#obDept') ? $('#obDept').value : '').trim();

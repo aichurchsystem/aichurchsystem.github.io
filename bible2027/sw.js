@@ -1,12 +1,12 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.5-btl-icon2';
+var VERSION = 'bible2027-v1.7.7-btl-tablet2';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
-  'assets/app.js',
-  'assets/btl-skin.css',
+  'assets/app.js?v=20261225together',
+  'assets/btl-skin.css?v=20261225tablet',
   'assets/bg/btl-badge.png',
   'assets/bg/btl-vine-h.png',
   'assets/bg/btl-vine-v.png',
