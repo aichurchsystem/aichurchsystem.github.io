@@ -388,6 +388,11 @@
   /* 2026-12-25 목사님 지시 — 같은 이름이면 한 사람으로 이어 붙인다.
      기기마다 익명 열쇠가 달라 같은 분이 두 줄로 뜨던 것을 이름으로 묶는다. */
   function nameKey(s) { return normName(s || ''); }
+  /* 동명이인이 있을 수 있어 이름·직분·나이대·성별이 모두 같을 때만 같은 사람으로 본다 */
+  function personKey(o) {
+    o = o || {};
+    return nameKey(o.name) + '|' + (o.role || o.dept || '') + '|' + (o.ageBand || '') + '|' + (o.sex || '');
+  }
   function mergeMemberInto(a, b) {
     /* b 를 a 에 합친다 — 읽음·나중에 표시는 합집합, 점수는 더 큰 쪽 */
     ['done', 'later'].forEach(function (f) {
@@ -402,7 +407,7 @@
   }
   function memberList() {
     var out = [];
-    var myKey = isChallenge() ? nameKey(S.me.name) : '';
+    var myKey = isChallenge() ? personKey(S.me) : '';
     if (S.me.name) {
       out.push({ id: S.me.id, name: S.me.name, dept: S.me.dept, role: S.me.role || '', sex: S.me.sex || '', ageBand: S.me.ageBand || '',
         rosterId: S.me.rosterId || '', done: S.done, later: S.later,
@@ -412,7 +417,7 @@
     Object.keys(S.members).forEach(function (id) {
       var m = S.members[id]; if (!m || !m.name) return;
       if (m.id === S.me.id || m.id === FB.uid || hid.indexOf(id) >= 0) return;
-      if (myKey && nameKey(m.name) === myKey) return;   /* 같은 이름 — 내 기록으로 이어져 있으므로 한 줄만 */
+      if (myKey && personKey(m) === myKey) return;   /* 이름·직분·나이대·성별이 모두 같은 한 사람 — 내 기록으로 이어져 있으므로 한 줄만 */
       var ent = { id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '',
         rosterId: m.rosterId || '', done: Object.assign({}, m.done || {}), later: Object.assign({}, m.later || {}),
         amens: m.amens || {}, comments: Array.isArray(m.comments) ? m.comments : [],
@@ -421,7 +426,7 @@
         roundsInfo: m.roundsInfo || null, quizDays: +m.quizDays || 0 };
       if (isChallenge()) {
         var same = null;
-        for (var i = 0; i < out.length; i++) { if (!out[i].me && nameKey(out[i].name) === nameKey(m.name)) { same = out[i]; break; } }
+        for (var i = 0; i < out.length; i++) { if (!out[i].me && personKey(out[i]) === personKey(m)) { same = out[i]; break; } }
         if (same) { mergeMemberInto(same, ent); return; }
       }
       out.push(ent);
@@ -2490,10 +2495,10 @@
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
     /* 2026-12-25 목사님 지시 — 같은 이름으로 이미 들어온 기록이 있으면 그 기록을 이어받는다 */
     if (isChallenge() && S.me.name) {
-      var nk = nameKey(S.me.name), best = null;
+      var nk = personKey(S.me), best = null;
       Object.keys(S.members).forEach(function (id) {
         var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
-        if (nameKey(mm.name) !== nk) return;
+        if (personKey(mm) !== nk) return;
         if (!best || ((mm.scores && +mm.scores.total) || 0) > ((best.scores && +best.scores.total) || 0)) best = mm;
       });
       if (best) {
@@ -2503,8 +2508,6 @@
         if (best.dayRounds) S.rounds = Object.assign({}, best.dayRounds);
         if (best.talk) S.talkDays = Object.assign({}, best.talk);
         if (best.cheer) S.cheerDays = Object.assign({}, best.cheer);
-        if (!S.me.sex && best.sex) S.me.sex = best.sex;
-        if (!S.me.ageBand && best.ageBand) S.me.ageBand = best.ageBand;
         S.me.linkedFrom = best.id || '';
       }
     }
