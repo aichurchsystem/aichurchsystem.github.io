@@ -797,3 +797,17 @@ body.btl-skin .write .w-body textarea{min-height:52px}
   background:#C4302B;color:#fff;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:-.02em;
   box-shadow:0 2px 6px rgba(0,0,0,.22)}
 .ob-brand .ob-yt:active{opacity:.85}
+
+/* 2026-12-25 — 함께하는 사람들 4명씩 옆으로 넘기기 (칸 높이는 그대로) */
+.mem-pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;gap:10px;padding-bottom:2px}
+.mem-pager::-webkit-scrollbar{display:none}
+.mem-page{flex:0 0 100%;min-width:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.mem-page .ob-rank{gap:8px}
+.mem-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.mem-arw{width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,162,39,.5);background:rgba(255,255,255,.06);
+  color:#E4C88E;font-size:17px;line-height:1;display:grid;place-items:center}
+.mem-arw:disabled{opacity:.3}
+.mem-dots{display:flex;gap:5px}
+.mem-dot{width:6px;height:6px;border-radius:50%;background:rgba(228,200,142,.35)}
+.mem-dot.on{background:#E4C88E;width:16px;border-radius:3px}

@@ -1674,8 +1674,18 @@
     var html = '<section class="card ch-board ch-people"><div class="card-hd"><h3>함께하는 사람들</h3>' +
       '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + list.length + '명</span></div></div>';
     if (!list.length) html += '<div class="ob-empty">아직 함께하는 사람이 없습니다.</div>';
-    else html += '<ol class="ob-rank">' + list.map(function (m) { return challengeMemberRowHTML(m); }).join('') + '</ol>' +
+    else {
+      /* 2026-12-25 목사님 지시 — 함께하는 사람들도 한 번에 4명씩, 옆으로 넘겨 본다 */
+      var pages = [];
+      for (var i = 0; i < list.length; i += 4) pages.push(list.slice(i, i + 4));
+      html += '<div class="mem-pager" id="memPager">' + pages.map(function (pg) {
+        return '<div class="mem-page"><ol class="ob-rank">' + pg.map(function (m) { return challengeMemberRowHTML(m); }).join('') + '</ol></div>';
+      }).join('') + '</div>' +
+      (pages.length > 1 ? '<div class="mem-nav"><button class="mem-arw" data-act="mem-prev" aria-label="이전">‹</button>' +
+        '<div class="mem-dots">' + pages.map(function (_, j) { return '<i class="mem-dot' + (j === 0 ? ' on' : '') + '"></i>'; }).join('') + '</div>' +
+        '<button class="mem-arw" data-act="mem-next" aria-label="다음">›</button></div>' : '') +
       '<div class="ob-hint">초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명</div>';
+    }
     return html + '</section>';
   }
   function challengePodiumHTML(list) {
@@ -1935,6 +1945,22 @@
   }
 
   /* ---------------------------------------------------------------- 함께 */
+  /* 2026-12-25 — 함께하는 사람들 4명씩 옆으로 넘기기 */
+  function memPager() { return document.getElementById('memPager'); }
+  function memSetDot() {
+    var w = memPager(); if (!w) return;
+    var i = Math.round(w.scrollLeft / Math.max(1, w.clientWidth));
+    var ds = w.parentNode.querySelectorAll('.mem-dot');
+    for (var k = 0; k < ds.length; k++) ds[k].classList.toggle('on', k === i);
+    var pv = w.parentNode.querySelector('.mem-arw[data-act="mem-prev"]'), nx = w.parentNode.querySelector('.mem-arw[data-act="mem-next"]');
+    if (pv) pv.disabled = i <= 0;
+    if (nx) nx.disabled = i >= ds.length - 1;
+  }
+  function memPage(dir) {
+    var w = memPager(); if (!w) return;
+    w.scrollBy({ left: dir * w.clientWidth, behavior: 'smooth' });
+    setTimeout(memSetDot, 260);
+  }
   function viewTogether() {
     var n = curDay();
     var members = memberList();
@@ -2663,6 +2689,9 @@
   }
 
   /* 2026-12-24 목사님 지시 — 시작일 전에는 어느 것을 눌러도 잠금 안내가 먼저 뜬다(관리자 입구는 통과) */
+  document.addEventListener('scroll', function (e) {
+    if (e.target && e.target.id === 'memPager') memSetDot();
+  }, true);
   document.addEventListener('click', function (e) {
     if (!isBeforeStart()) return;
     var c = e.target && e.target.closest ? e.target : null;
@@ -2721,6 +2750,7 @@
     }
     if (act === 'roster-all') { S.sheet = null; sheetRoster(); return; }
     if (act === 'sheet-close') { closeSheet(); return; }
+    if (act === 'mem-prev' || act === 'mem-next') { memPage(act === 'mem-next' ? 1 : -1); return; }
     if (act === 'talk-send') { sendTalk(); return; }
     if (act === 'talk-cmt') { sheetTalkComments(t.getAttribute('data-id')); return; }
     if (act === 'tcmt-send') { sendTalkComment(t.getAttribute('data-id')); return; }
