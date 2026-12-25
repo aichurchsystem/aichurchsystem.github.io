@@ -88,6 +88,7 @@
     commentSentAt: 0,   // 연속 댓글 전송 막기(2초)
     notices: [],        // 방 문서 notices — 최신 공지가 이야기 탭 맨 위에 고정
     noticesOpen: false, // 지난 공지 펼침
+    topText: '',        // 관리자가 정한 메인 화면 맨 위 문구(비어 있으면 기본 안내)
     quizRun: null,      // 지금 푸는 중인 퀴즈 {day,list,idx,ans,done}
     quizBank: [],       // 관리자가 올린 문제은행(방 문서)
     members: {},        // uid -> member doc (다른 사람)
@@ -627,6 +628,7 @@
       S.adminChecks = Array.isArray(d.adminChecks) ? d.adminChecks : [];
       /* 공지 — 관리자 화면(admin.html?room=btl)에서만 쓰고, 앱은 읽기만 한다 */
       S.notices = Array.isArray(d.notices) ? d.notices : [];
+      S.topText = typeof d.topText === 'string' ? d.topText : '';
       if (Array.isArray(d.quizBank)) { S.quizBank = d.quizBank; BQ.setCustom(d.quizBank); }
       S.roomDocLoaded = true;
       /* 방 문서의 plan 이 지금 배치와 다르면 그 배치로 바꿉니다(예: 방 문서 plan:'btl'). */
@@ -1370,10 +1372,12 @@
     if (isChallenge()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
     /* 2026-12-25 목사님 지시 — 공지는 이야기 탭이 아니라 메인(오늘) 화면 맨 위에 보여 준다 */
     if (isChallenge()) html += viewNotices();
-    if (isPreviewing() || isBeforeStart()) {
+    var _pre = isPreviewing() || isBeforeStart();
+    /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다 */
+    if (_pre || (isChallenge() && S.topText)) {
       html += '<div class="previewbar">' + ico('bell', 14) + '<span>' +
-        (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다') +
-        '</span><button data-act="preview-off">실제 오늘로</button></div>';
+        (S.topText ? esc(S.topText) : (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다')) +
+        '</span>' + (_pre ? '<button data-act="preview-off">실제 오늘로</button>' : '') + '</div>';
     }
 
     html += '<section class="hero' + (isChallenge() ? ' btl-hero' : '') + (done ? ' done-hero' : '') + '">' +

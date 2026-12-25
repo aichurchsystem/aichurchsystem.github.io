@@ -41,7 +41,7 @@
   var A = {
     plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
     quizBank: [], quizUpload: null,
-    notices: [], talkComments: [], noticePendingDel: null,
+    notices: [], topText: '', talkComments: [], noticePendingDel: null,
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     sex: '', age: '', chat: [],
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
@@ -263,6 +263,7 @@
       A.quizBank = Array.isArray(d.quizBank) ? d.quizBank : [];
       /* 공지 — 방 문서 notices 배열(관리자 화면에서만 쓴다) */
       A.notices = Array.isArray(d.notices) ? d.notices : [];
+      A.topText = typeof d.topText === 'string' ? d.topText : '';
       if (window.BQ) window.BQ.setCustom(A.quizBank);
       A.room = d;
       A.adminLoaded = true;
@@ -537,7 +538,13 @@
     var html = '<div class="page-hd"><div><h1>공지</h1>' +
       '<p>이야기 탭 맨 위에 고정되어 보이는 공지입니다. 가장 최근 공지가 늘 맨 위에 보이고, 지난 공지는 접혀 있습니다.</p></div>' +
       '<div class="right"><button class="btn btn-gold btn-sm" data-act="notice-new">새 공지 쓰기</button></div></div>';
-    html += '<div class="adn info">' + ico('info', 14) + '<span>공지는 <b>이 방의 이야기 탭</b>에만 보입니다. 공지를 지우면 앱에서도 바로 사라집니다.</span></div>';
+    html += '<div class="adn info">' + ico('info', 14) + '<span>공지는 <b>메인(오늘) 화면 맨 위</b>와 <b>이야기 탭 맨 위</b>에 보입니다. 공지를 지우면 앱에서도 바로 사라집니다.</span></div>';
+    html += '<section class="card"><div class="chd"><h3>메인 화면 맨 위 한 줄 문구</h3><span class="right">종 모양 줄</span></div>' +
+      '<div class="cbody" style="padding-top:6px">' +
+      '<div class="field"><input class="inp" id="topTextInp" maxlength="80" value="' + esc(A.topText || '') + '" placeholder="예: 성탄 감사합니다 · 1월 4일 함께 시작합니다"></div>' +
+      '<div style="display:flex;gap:7px;align-items:center;margin-top:8px"><button class="btn btn-gold btn-sm" data-act="toptext-save">문구 저장</button>' +
+      '<span style="font-size:11px;font-weight:600;color:var(--muted)">비워 두면 ‘' + '2027년 1월 4일' + ' 시작 · 지금은 1일 차 미리보기입니다’ 기본 문구가 나옵니다.</span></div>' +
+      '</div></section>';
     if (!list.length) {
       html += '<section class="card"><div class="cbody" style="padding:26px 14px;text-align:center;font-size:11.5px;font-weight:650;color:var(--muted);line-height:1.7">' +
         '아직 공지가 없습니다.<br>‘새 공지 쓰기’로 첫 공지를 남겨 보세요. 공지가 없는 동안에는 앱의 이야기 탭에 공지 영역이 보이지 않습니다.</div></section>';
@@ -1271,6 +1278,12 @@
       var outN = noticeList().filter(function (x) { return x.id !== ndid; });
       saveField('notices', outN).then(function () { A.notices = outN; closeSheet(); render(); toast('공지를 지웠습니다'); })
         .catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
+    if (act === 'toptext-save') {
+      var tv = (($('#topTextInp') || {}).value || '').trim().slice(0, 80);
+      saveField('topText', tv).then(function () { A.topText = tv; render(); toast(tv ? '문구를 저장했습니다' : '문구를 지웠습니다', true); })
+        .catch(function () { toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
       return;
     }
     if (act === 'notice-save') {
