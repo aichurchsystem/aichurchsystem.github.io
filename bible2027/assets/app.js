@@ -589,7 +589,7 @@
          내가 바꾼 내용은 저장 동작 쪽에서 이미 pushMine 을 직접 부른다.
          다만 첫 연결이 늦어 입장 직후 FB.ready 가 아직 false 이던 경우를 위해,
          첫 스냅샷 때 이름이 이미 있으면 그 한 번만 올린다. */
-      if (!wasReady && S.me.name) pushMine();
+      if (!wasReady && S.me.name) { if (adoptSamePerson()) scheduleRender(); pushMine(); }
       flushMeds();
       /* 돌아온 스냅샷이 새로 더한 내용이 없으면 화면을 다시 그리지 않는다. */
       if (changed || !wasReady) scheduleRender();
@@ -2476,6 +2476,26 @@
       '<input class="inp" id="obPw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="비밀번호 4자리">' +
       '<label class="ob-keep"><input type="checkbox" id="obKeep" checked> 이 기기에서 30일 동안 기억</label></div>';
   }
+  /* 2026-12-25 목사님 지시 — 이름·직분·나이대·성별이 모두 같은 기록이 있으면 이 기기로 이어받는다 */
+  function adoptSamePerson() {
+    if (!isChallenge() || !S.me.name) return false;
+    var nk = personKey(S.me), best = null;
+    Object.keys(S.members).forEach(function (id) {
+      var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
+      if (personKey(mm) !== nk) return;
+      if (!best || ((mm.scores && +mm.scores.total) || 0) > ((best.scores && +best.scores.total) || 0)) best = mm;
+    });
+    if (!best) return false;
+    if (best.done) S.done = Object.assign({}, best.done);
+    if (best.later) S.later = Object.assign({}, best.later);
+    if (best.quiz) S.dayQuiz = Object.assign({}, best.quiz);
+    if (best.dayRounds) S.rounds = Object.assign({}, best.dayRounds);
+    if (best.talk) S.talkDays = Object.assign({}, best.talk);
+    if (best.cheer) S.cheerDays = Object.assign({}, best.cheer);
+    S.me.linkedFrom = best.id || '';
+    saveLocal();
+    return true;
+  }
   function obJoin(name, dept, verified, extra) {
     S.me.name = name.slice(0, 20); S.me.dept = dept.slice(0, 24);
     if (extra) {
@@ -2493,24 +2513,7 @@
     }
     S.me.id = S.me.id || uid();
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
-    /* 2026-12-25 목사님 지시 — 같은 이름으로 이미 들어온 기록이 있으면 그 기록을 이어받는다 */
-    if (isChallenge() && S.me.name) {
-      var nk = personKey(S.me), best = null;
-      Object.keys(S.members).forEach(function (id) {
-        var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
-        if (personKey(mm) !== nk) return;
-        if (!best || ((mm.scores && +mm.scores.total) || 0) > ((best.scores && +best.scores.total) || 0)) best = mm;
-      });
-      if (best) {
-        if (best.done) S.done = Object.assign({}, best.done);
-        if (best.later) S.later = Object.assign({}, best.later);
-        if (best.quiz) S.dayQuiz = Object.assign({}, best.quiz);
-        if (best.dayRounds) S.rounds = Object.assign({}, best.dayRounds);
-        if (best.talk) S.talkDays = Object.assign({}, best.talk);
-        if (best.cheer) S.cheerDays = Object.assign({}, best.cheer);
-        S.me.linkedFrom = best.id || '';
-      }
-    }
+    adoptSamePerson();
     saveLocal();
     var el = $('#onboard'); if (el) el.hidden = true;
     document.body.classList.remove('ob-open');
