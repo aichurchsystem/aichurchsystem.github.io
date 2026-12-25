@@ -1121,8 +1121,30 @@
     }
   }
 
+  function isBlockedHere() {
+    var bl = (S.admin && Array.isArray(S.admin.blocked)) ? S.admin.blocked : [];
+    if (!bl.length) return null;
+    for (var i = 0; i < bl.length; i++) {
+      var b = bl[i]; if (!b) continue;
+      if ((b.uid && (b.uid === FB.uid || b.uid === S.me.id)) ||
+          (b.name && S.me.name && String(b.name).replace(/\s+/g, '') === String(S.me.name).replace(/\s+/g, ''))) return b;
+    }
+    return null;
+  }
+  /* 2026-12-25 목사님 지시 — 관리자가 강퇴한 참여자는 이 방에 들어올 수 없다 */
+  function renderBlocked(b) {
+    var el = $('#blocked'); if (!el) { el = document.createElement('div'); el.id = 'blocked'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="blk-card"><h2>참여가 제한되었습니다</h2>' +
+      '<p>이 방의 운영자에 의해 참여가 제한된 이름입니다.<br>문의가 있으시면 방 운영자에게 연락해 주세요.</p></div>';
+    el.hidden = false;
+    document.body.classList.add('blk-open');
+    var ob = $('#onboard'); if (ob) ob.hidden = true;
+  }
   function render() {
     if (!S.ready) return;
+    var blk = isBlockedHere();
+    if (blk) { renderBlocked(blk); return; }
+    var blEl = $('#blocked'); if (blEl) { blEl.hidden = true; document.body.classList.remove('blk-open'); }
     var pl = $('#prelock'); if (pl) pl.hidden = true;
     /* 2026-12-24 목사님 지시 — 시작일 전에도 정식 화면을 그대로 보여 주고, 안에서 누르면 잠금 안내가 뜬다 */
     var onboard = $('#onboard');

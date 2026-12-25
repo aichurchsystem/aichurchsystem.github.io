@@ -508,7 +508,8 @@
           '<div class="wk">' + (x.today ? '오늘 읽음' : '이번 주 ' + x.week + '일') + '<span>' + x.chapters.toLocaleString('ko-KR') + '장</span></div>' +
           '<div class="last">' + (x.lastDay ? fmtMD(dateOfDay(x.lastDay)) : '—') + '</div>' +
           '<div class="go">' + (x.inRoster ? '<button class="btn btn-line" data-act="edit" data-id="' + esc(x.roster.id) + '">수정</button>'
-            : '<button class="btn btn-line" data-act="hide" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">숨기기</button>') + '</div></div>';
+            : '<button class="btn btn-line" data-act="hide" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">숨기기</button>' +
+              (IS_CHALLENGE ? '<button class="btn btn-line" style="color:#A3351A;border-color:rgba(163,53,26,.45)" data-act="block" data-uid="' + esc(x.uid) + '" data-name="' + esc(x.name) + '">강퇴</button>' : '')) + '</div></div>';
       });
     }
     html += '<div class="cfoot">' + (IS_CHALLENGE
@@ -684,6 +685,15 @@
     var html = '<div class="page-hd"><div><h1>진도 · 비밀번호 관리</h1>' +
       '<p>누가 언제 무엇을 읽었는지 확인하고, 비밀번호를 풀어 드립니다.</p></div>' +
       '<div class="right"><button class="btn btn-line btn-sm" data-act="admin-pw">관리자 암호 변경</button></div></div>';
+    /* 2026-12-25 — 강퇴한 사람 목록과 풀기 */
+    var blkList = Array.isArray(A.admin.blocked) ? A.admin.blocked : [];
+    if (blkList.length) {
+      html += '<section class="card"><div class="chd"><h3>강퇴한 사람</h3><span class="right">' + blkList.length + '명</span></div>' +
+        blkList.map(function (b) {
+          return '<div class="roster-row2"><div class="nm"><b>' + esc(b.name || '(이름 없음)') + '</b><span>' + esc(String(b.at || '').slice(0, 10)) + ' 강퇴</span></div>' +
+            '<div class="go"><button class="btn btn-line" data-act="unblock" data-uid="' + esc(b.uid || '') + '">강퇴 풀기</button></div></div>';
+        }).join('') + '</section>';
+    }
 
     html += '<div class="mini">' +
       '<div class="m"><span>이번 주 참여</span><b>' + st.week + '<i>명</i></b></div>' +
@@ -1398,6 +1408,25 @@
       var hu = t.getAttribute('data-uid'), hn = t.getAttribute('data-name') || '';
       var adm4 = Object.assign({}, A.admin, { hidden: hiddenIds().concat([hu]), updatedAt: nowISO() });
       saveField('admin', adm4).then(function () { A.admin = adm4; render(); toast(hn + ' 님을 목록에서 숨겼습니다'); })
+        .catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
+    if (act === 'block') {
+      var bu = t.getAttribute('data-uid'), bn = t.getAttribute('data-name') || '';
+      if (!window.confirm('"' + bn + '" 님을 강퇴할까요?\n이 이름으로는 방에 들어올 수 없고, 목록에서도 빠집니다.')) return;
+      var cur = Array.isArray(A.admin.blocked) ? A.admin.blocked.slice() : [];
+      if (!cur.some(function (b) { return b && (b.uid === bu || (bn && b.name === bn)); })) cur.push({ uid: bu, name: bn, at: nowISO() });
+      var hidNow = hiddenIds().indexOf(bu) < 0 ? hiddenIds().concat([bu]) : hiddenIds();
+      var adm5 = Object.assign({}, A.admin, { blocked: cur, hidden: hidNow, updatedAt: nowISO() });
+      saveField('admin', adm5).then(function () { A.admin = adm5; render(); toast(bn + ' 님을 강퇴했습니다'); })
+        .catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
+    if (act === 'unblock') {
+      var uu = t.getAttribute('data-uid');
+      var cur2 = (Array.isArray(A.admin.blocked) ? A.admin.blocked : []).filter(function (b) { return b && b.uid !== uu; });
+      var adm6 = Object.assign({}, A.admin, { blocked: cur2, updatedAt: nowISO() });
+      saveField('admin', adm6).then(function () { A.admin = adm6; render(); toast('강퇴를 풀었습니다'); })
         .catch(function () { toast('저장하지 못했습니다'); });
       return;
     }

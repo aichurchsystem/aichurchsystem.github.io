@@ -819,3 +819,17 @@ body.btl-skin .ch-notice .ntc-tag{font-size:10.5px;font-weight:800;letter-spacin
 body.btl-skin .ch-notice .ntc-t{font-family:var(--serif);font-size:14px;font-weight:700;color:#14213D;letter-spacing:-.02em}
 body.btl-skin .ch-notice .ntc-list{margin:0;padding-left:17px;font-size:12.2px;line-height:1.62;color:#3A3226;font-weight:600}
 body.btl-skin .ch-notice .ntc-ft{margin-top:6px;font-size:11px;line-height:1.5;color:#7A6A4A;font-weight:600}
+
+/* 2026-12-25 — 강퇴된 참여자 화면 */
+#blocked{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#0B1424,#050A12)}
+#blocked[hidden]{display:none}
+#blocked .blk-card{max-width:360px;text-align:center;padding:26px 22px;border-radius:18px;background:linear-gradient(160deg,#FCF5E3,#F1E6CB);border:1px solid #C9A227}
+#blocked .blk-card h2{font-family:var(--serif);font-size:18px;color:#14213D;margin-bottom:8px}
+#blocked .blk-card p{font-size:12.5px;line-height:1.65;color:#5B5140;font-weight:600}
+
+/* 2026-12-25 — 태블릿에서 입장 화면이 화면보다 길어 위아래가 잘리고 스크롤이 안 되던 문제.
+   .onboard 를 위에서부터 쌓고 세로 스크롤을 허용한다 (ob-card 는 배율 zoom 때문에 길어진다). */
+@media (min-width:600px) and (pointer:coarse), (min-width:1024px) and (pointer:coarse){
+  body.btl-skin .onboard{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:18px 24px 40px}
+  body.btl-skin .onboard .ob-card{margin:0 auto}
+}
