@@ -2057,7 +2057,14 @@
       '<div class="sc-note">' + (isChallenge()
         ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 첫 응원 1건만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
-      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div></section>';
+      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.</div>' +
+      /* 2026-12-25 목사님 지시 — 1,000점 배점표를 점수 카드 아래에 한눈에 */
+      '<div class="sc-table">' + (isChallenge()
+        ? [['br', '읽기', SCORE.read], ['bm', '묵상', SCORE.med], ['bt', '나눔', SCORE.talk], ['bc', '응원', SCORE.cheer], ['bq', '퀴즈', SCORE.quiz]]
+        : [['br', '읽기', SCORE.read], ['bm', '묵상', SCORE.med], ['bq', '퀴즈', SCORE.quiz]]
+      ).map(function (t) {
+        return '<div class="st ' + t[0] + '"><i></i><span>' + t[1] + '</span><b>' + t[2] + '</b></div>';
+      }).join('') + '</div></section>';
 
     // 히트맵
     var first = monthList[0], pad0 = parseISO(first.date).getDay();

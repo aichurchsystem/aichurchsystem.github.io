@@ -1530,3 +1530,14 @@ body.ob-open .app{visibility:hidden}
 .ob-bars.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .ob-legend .lg-cheer{background:#D58BA4}
 .ob-bars .bc i b,.sc-row.bc i b{background:linear-gradient(90deg,#E9A8BE,#C4678A)}
+
+/* 2026-12-25 — 점수 카드 아래 1,000점 배점표 */
+.sc-table{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:9px}
+.sc-table .st{display:flex;align-items:baseline;justify-content:center;gap:3px;padding:6px 2px;border-radius:8px;
+  background:rgba(20,33,61,.045);font-size:11px;font-weight:700;color:#5F6877}
+.sc-table .st i{width:6px;height:6px;border-radius:50%;flex:0 0 auto;align-self:center;background:#999}
+.sc-table .st b{font-size:12px;font-weight:820;color:#14213D;font-variant-numeric:tabular-nums}
+.sc-table .br i{background:#C6A052}.sc-table .bm i{background:#5C9E93}.sc-table .bt i{background:#7189CC}
+.sc-table .bc i{background:#C4678A}.sc-table .bq i{background:#B86A44}
+body.btl-skin .sc-table .st{background:rgba(216,179,106,.13);color:#6E6555}
+body.btl-skin .sc-table .st b{color:#14213D}
