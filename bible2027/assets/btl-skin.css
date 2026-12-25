@@ -50,10 +50,11 @@ body.btl-skin::after{
 body.btl-skin::before{opacity:.22}
 
 /* ---------- 머리글 로고 — 일독 배지 ---------- */
-body.btl-skin .brand-badge{height:46px;width:auto;flex:0 0 auto;border-radius:3px;object-fit:contain;
+/* 2026-12-25 목사님 지시 — 머리글 로고를 BTL 동그란 금박 심볼로 */
+body.btl-skin .brand-badge{height:46px;width:auto;flex:0 0 auto;border-radius:50%;object-fit:cover;aspect-ratio:1/1;
   filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
-body.btl-skin .brand-badge.sm{height:32px}
-body.btl-skin .brand-badge.rail-badge{height:44px}
+body.btl-skin .brand-badge.sm{height:32px;width:32px}
+body.btl-skin .brand-badge.rail-badge{height:44px;width:44px}
 body.btl-skin .ob-badge{display:block;width:auto;height:108px;margin:0 auto 6px;
   filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
 body.btl-skin .appbar-title.has-badge{display:flex;align-items:center;gap:8px}
@@ -536,7 +537,7 @@ body.btl-skin .btl-frame .cr-br{bottom:0;right:0;transform:scale(-1,-1)}
 body.btl-skin .appbar{padding:28px 34px 0;height:auto;min-height:84px}
 body.btl-skin .appbar .live{white-space:nowrap;flex:0 0 auto}
 body.btl-skin .brand{flex:1 1 auto;min-width:0}
-body.btl-skin .brand-badge{height:41px}
+body.btl-skin .brand-badge{height:41px;width:41px}
 body.btl-skin .brand-name{font-size:15.5px}
 body.btl-skin .brand-sub{font-size:9.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.btl-skin .view{padding:10px 34px 8px}
@@ -716,3 +717,41 @@ body.btl-skin .prelock-card{zoom:var(--btl-z)}
   body.btl-skin .cover .cv-tl{width:216px}
   body.btl-skin .hero.btl-hero .reading{font-size:25.5px}
 }
+
+/* ---------- 2026-12-25 4차 목사님 지시 ---------- */
+/* ① 오늘 화면 리더보드 상위 3명 — 세 명을 한 줄에 나란히 */
+body.btl-skin .pod-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.btl-skin .pod{border:1px solid rgba(20,33,61,.12);border-radius:10px;background:#FFFCF4;padding:8px 5px 7px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+body.btl-skin .pod.rk1{border-color:#D2B36A;background:linear-gradient(160deg,#FCF4DF,#F5E9CB)}
+body.btl-skin .pod.rk2{border-color:#C5C9D2;background:#FBF8F0}
+body.btl-skin .pod.rk3{border-color:#D8B29A;background:#FBF4EC}
+body.btl-skin .pod-top{display:flex;align-items:center;gap:4px}
+body.btl-skin .pod .rk-b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;
+  font-size:9.5px;font-weight:800;background:rgba(20,33,61,.08);color:#5B5140}
+body.btl-skin .pod.rk1 .rk-b{background:linear-gradient(160deg,#F3DFAC,#C6A052);color:#2A1E06}
+body.btl-skin .pod.rk2 .rk-b{background:linear-gradient(160deg,#E3E7EC,#A9B4C2);color:#232B36}
+body.btl-skin .pod.rk3 .rk-b{background:linear-gradient(160deg,#E3B69C,#B0704C);color:#2A1608}
+body.btl-skin .pod .av{width:26px;height:26px;font-size:10.5px;margin:0;border-width:1px;border-color:rgba(9,15,24,.8)}
+body.btl-skin .pod-nm{width:100%;margin-top:4px;line-height:1.15}
+body.btl-skin .pod-nm b{display:block;font-size:11.5px;font-weight:760;color:#14213D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.btl-skin .pod-nm .selfmark{font-size:9px;color:#8C6C2E;margin-left:1px}
+body.btl-skin .pod .tot{margin-top:2px;line-height:1}
+body.btl-skin .pod .tot b{font-family:var(--serif);font-size:15px;font-weight:700;color:#8C6C2E;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+body.btl-skin .pod .tot small{font-size:9px;font-weight:700;color:#6E6555;margin-left:1px}
+body.btl-skin .pod-sub{margin-top:5px;display:flex;flex-direction:column;gap:1px;font-size:9px;font-weight:650;color:#6E6555;line-height:1.3}
+body.btl-skin .pod-sub b{color:#14213D;font-weight:760}
+/* ② 함께 탭 — 사람 소개 카드 (순위·총점 없음) */
+body.btl-skin .card.ch-people .ob-row.mem{padding-bottom:7px}
+body.btl-skin .mem-chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+body.btl-skin .mem-chips .mchip{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;border-radius:10px;
+  font-size:10px;font-weight:650;color:#6E6555;background:rgba(20,33,61,.07)}
+body.btl-skin .mem-chips .mchip b{color:#14213D;font-weight:780}
+/* 함께 탭 — 읽기·응원 칩과 이모지 응원 버튼 */
+body.btl-skin .mem-chips .mchip.br{background:rgba(216,179,106,.20);color:#6B5426}
+body.btl-skin .mem-chips .mchip.bc{background:rgba(196,96,112,.13);color:#8A3C4C}
+body.btl-skin .cheer-bar{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
+body.btl-skin .cheer-btn{width:30px;height:26px;border-radius:8px;border:1px solid rgba(20,33,61,.12);
+  background:#FFFCF4;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+body.btl-skin .cheer-btn:active{transform:scale(.94);background:#F5E9CB}
+body.btl-skin .cheer-got{margin-left:auto;font-size:10px;font-weight:680;color:#6E6555}

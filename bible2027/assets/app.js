@@ -205,7 +205,7 @@
   }
   /* BTL 일독 배지 그림 — 스킨이 켜진 방에서 화면 머리글 로고로 쓴다 */
   function badgeLogo(cls) {
-    return '<img class="' + (cls || 'brand-badge') + '" src="assets/bg/btl-badge.png" alt="BTL 일독 배지" draggable="false">';
+    return '<img class="' + (cls || 'brand-badge') + '" src="assets/bg/btl-seal.png" alt="BTL 금박 원형 배지" draggable="false">';
   }
   function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, '').trim(); }
   /* 비밀번호는 서버에 그대로 두지 않고 SHA-256 해시로만 저장·대조합니다. */
@@ -780,10 +780,25 @@
     saveLocal(); pushMine(); render();
     toast('댓글을 남겼습니다');
   }
-  function sendCheer(toId) {
-    S.cheers.push({ id: uid(), to: toId, at: new Date().toISOString() });
+  /* 2026-12-25 목사님 지시 — 응원에 이모지를 붙이고, 하루 첫 응원도 나눔 점수(50점 배분)에 들어간다 */
+  var CHEER_EMOJI = ['🙏', '❤️', '🔥', '👏', '🌱'];
+  function sendCheer(toId, emoji) {
+    var now = new Date().toISOString();
+    var day = curDay();
+    S.cheers.push({ id: uid(), to: toId, emoji: emoji || '', at: now });
+    var firstTalk = isReadDay(day) && !S.talkDays[day];
+    if (firstTalk) S.talkDays[day] = now;
     saveLocal(); pushMine();
-    toast('응원을 보냈습니다', true);
+    if (firstTalk) toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다 · 오늘 첫 나눔 +' + scoreText(BQ.P.PER_DAY_TALK * roundsOf(day)) + '점', true);
+    else toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다', true);
+  }
+  /* 받은 응원 — 이모지별 개수 */
+  function cheersGot(id) {
+    var out = {}, total = 0;
+    memberList().forEach(function (m) { (m.cheers || []).forEach(function (c) {
+      if (c && c.to === id && c.emoji) { out[c.emoji] = (out[c.emoji] || 0) + 1; total++; }
+    }); });
+    return { byEmoji: out, total: total };
   }
 
   /* ---------------------------------------------------------------- 성경 퀴즈 */
@@ -1611,6 +1626,52 @@
     });
     return list.slice(0, limit || 10);
   }
+  /* 2026-12-25 목사님 지시 — 함께 탭은 리더보드가 아니라 함께 걷는 사람들 소개.
+     순위 번호·총점 없이 이름과 소개, 읽기·묵상·나눔·퀴즈·응원, 이모지 응원 버튼만 보여 준다. */
+  function cheerBarHTML(m) {
+    var got = cheersGot(m.id);
+    if (m.me) return '';
+    return '<div class="cheer-bar">' + CHEER_EMOJI.map(function (e) {
+      return '<button class="cheer-btn" data-act="cheer-emoji" data-who="' + esc(m.id) + '" data-emoji="' + e + '" aria-label="응원 보내기">' + e + '</button>';
+    }).join('') + (got.total ? '<span class="cheer-got">받은 ' + got.total + '</span>' : '') + '</div>';
+  }
+  function challengeMemberRowHTML(m) {
+    var got = cheersGot(m.id);
+    return '<li class="ob-row mem">' +
+      '<div class="rk-top">' +
+      '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span>' +
+      '<span class="nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
+      '<span>' + esc(whoMeta(m)) + ' · ' + m.days + '일 · ' + m.ch + '장</span></span></div>' +
+      '<div class="mem-chips">' +
+      '<span class="mchip br">읽기 <b>' + obNum1(m.read) + '</b></span>' +
+      '<span class="mchip bm">묵상 <b>' + obNum1(m.med) + '</b></span>' +
+      '<span class="mchip bt">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
+      '<span class="mchip bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span>' +
+      '<span class="mchip bc">응원 <b>' + got.total + '</b></span>' +
+      '</div>' + cheerBarHTML(m) + '</li>';
+  }
+  function challengeMemberCardHTML() {
+    var list = challengeBoard(Math.max(1, memberList().length));
+    var html = '<section class="card ch-board ch-people"><div class="card-hd"><h3>함께하는 사람들</h3>' +
+      '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + list.length + '명</span></div></div>';
+    if (!list.length) html += '<div class="ob-empty">아직 함께하는 사람이 없습니다.</div>';
+    else html += '<ol class="ob-rank">' + list.map(function (m) { return challengeMemberRowHTML(m); }).join('') + '</ol>' +
+      '<div class="ob-hint">초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명</div>';
+    return html + '</section>';
+  }
+  function challengePodiumHTML(list) {
+    return '<div class="pod-row">' + list.map(function (m, i) {
+      var rk = i + 1;
+      return '<div class="pod rk' + rk + '">' +
+        '<div class="pod-top"><span class="rk-b">' + rk + '</span>' +
+        '<span class="av ' + avClass(m.id) + '">' + esc(firstName(m.name)) + '</span></div>' +
+        '<div class="pod-nm"><b>' + esc(m.name) + (m.me ? '<span class="selfmark">(나)</span>' : '') + '</b></div>' +
+        '<div class="tot"><b>' + obNum1(m.total) + '</b><small>점</small></div>' +
+        '<div class="pod-sub"><span class="bm">묵상 <b>' + obNum1(m.med) + '</b></span>' +
+        '<span class="bt">나눔 <b>' + obNum1(m.talk) + '</b></span>' +
+        '<span class="bq">퀴즈 <b>' + obNum1(m.quiz) + '</b></span></div></div>';
+    }).join('') + '</div>';
+  }
   function challengeRowHTML(m, rk) {
     var cls = rk >= 1 && rk <= 3 ? ' rk' + rk : '';
     return '<li class="ob-row' + cls + '">' +
@@ -1643,7 +1704,7 @@
     if (!list.length) {
       html += '<div class="ob-empty">아직 리더보드가 비어 있습니다. 이름을 적고 첫 걸음을 내디뎌 보세요.</div>';
     } else {
-      html += '<ol class="ob-rank">' + list.map(function (m, i) { return challengeRowHTML(m, all ? 0 : i + 1); }).join('') + '</ol>';
+      html += all ? '<ol class="ob-rank">' + list.map(function (m) { return challengeRowHTML(m, 0); }).join('') + '</ol>' : challengePodiumHTML(list);
       html += '<div class="ob-hint">' + (all ? '초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명' : (list.length < 3 ? '초교파 누구나 함께합니다 · 참여할수록 리더보드가 채워집니다' : '초교파 누구나 함께합니다 · 매일 점수가 쌓입니다')) + '</div>';
     }
     return html + '</section>';
@@ -1891,7 +1952,7 @@
       '<span style="margin-left:auto">오늘 완료 <b style="color:#F3E5BE">' + readers.length + '명</b></span></div></section>';
 
     /* 2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다 */
-    if (isChallenge()) html += challengeBoardCardHTML(0, { all: true, title: '함께하는 사람들' });
+    if (isChallenge()) html += challengeMemberCardHTML();
 
     html += '<section class="card" style="padding:11px 12px 10px"><div class="card-hd" style="margin-bottom:7px"><h3 style="font-size:13.5px">완료 일수 분포</h3>' +
       '<div class="right"><span style="font-size:11px;color:#767F8E;font-weight:650">' + members.length + '명 · 순위 아님</span></div></div><div class="dist">' +
@@ -2690,6 +2751,10 @@
     if (act === 'cheer-send') {
       var who = t.getAttribute('data-who');
       sendCheer(who); closeSheet(); render(); return;
+    }
+    if (act === 'cheer-emoji') {
+      sendCheer(t.getAttribute('data-who'), t.getAttribute('data-emoji'));
+      return;
     }
     if (act === 'dept-pick') {
       var v = t.getAttribute('data-dept');
