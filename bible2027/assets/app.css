@@ -1482,6 +1482,35 @@ body.ob-open .app{visibility:hidden}
 .talk-tip{font-size:10px;color:#8FA0B4;font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .talk-foot .btn{flex:0 0 auto;height:34px;padding:0 14px;font-size:12px;border-radius:10px}
 
+/* 2026-12-25 이야기 탭 맨 위 고정 공지 */
+.notice-card{padding:11px 13px 10px;margin-bottom:9px;border-radius:16px;
+  border:1px solid rgba(216,179,106,.42);background:linear-gradient(150deg,rgba(216,179,106,.17),rgba(12,20,31,.62))}
+.notice-hd{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.notice-badge{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.04em;
+  background:linear-gradient(160deg,#F3DFAC,#C6A052);color:#2A1E06}
+.notice-date{margin-left:auto;font-size:10px;font-weight:700;color:#B8A77F;font-variant-numeric:tabular-nums}
+.notice-title{font-family:var(--serif);font-size:15px;font-weight:700;color:#FFF6E0;letter-spacing:-.02em;line-height:1.35}
+.notice-text{margin-top:3px;font-size:12.4px;line-height:1.68;color:#EDE7DA;white-space:pre-wrap;word-break:break-word}
+.notice-more{margin-top:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 0;border:0;background:transparent;color:#E6CC95;font-size:10.8px;font-weight:750;cursor:pointer}
+.notice-old{margin-top:9px;padding-top:8px;border-top:1px solid rgba(216,179,106,.18);display:flex;flex-direction:column;gap:9px}
+.notice-oi .notice-oh{display:flex;align-items:baseline;gap:6px}
+.notice-oi .notice-oh b{font-size:12px;font-weight:750;color:#F3EDE0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice-oi .notice-oh span{margin-left:auto;font-size:9.8px;font-weight:650;color:#8FA0B4;white-space:nowrap}
+.notice-oi .notice-ot{margin-top:2px;font-size:11.6px;line-height:1.62;color:#D6DCE4;white-space:pre-wrap;word-break:break-word}
+
+/* 이야기 글 댓글 버튼 · 댓글 시트 */
+.talk-msg .tm-cf{display:flex;align-items:center;margin-top:4px}
+.tm-cbtn{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;margin-left:-3px;border:0;background:transparent;color:#A9B7C9;font-size:10.6px;font-weight:700;cursor:pointer}
+.tm-cbtn svg{width:12px;height:12px;opacity:.85}
+.tm-cbtn b{color:#E6CC95;font-weight:800}
+.tm-cbtn:active{opacity:.7}
+.tcmt-n{margin-left:3px;font-family:var(--sans);font-size:12.5px;font-weight:800;color:#E6CC95}
+.tcmt-parent{white-space:pre-wrap;word-break:break-word}
+.tcmt-parent b{color:#EDE7DA;font-weight:750}
+.tcmt-list{display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow-y:auto;padding:2px 1px 4px}
+.tcmt-empty{padding:16px 8px;text-align:center;font-size:11px;line-height:1.6;color:#8FA0B4;font-weight:640}
+.tcmt-form{margin-top:0}
+
 /* 시작일 전 잠금 — 2026-12-24 목사님 지시. 앱을 열어도 이 화면만 뜨고 아무것도 되지 않는다 */
 .prelock{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:26px;
   background:radial-gradient(120% 80% at 50% 0%,#16294A 0%,#0B1728 58%,#081220 100%);cursor:pointer}

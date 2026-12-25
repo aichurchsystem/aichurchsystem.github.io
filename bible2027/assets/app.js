@@ -78,6 +78,13 @@
     chatLoaded: false,
     talkDraft: '',      // 쓰다 만 이야기 글
     talkSentAt: 0,      // 연속 전송 막기(2초)
+    talkComments: [],   // 이야기 글 댓글(bible2027/{room}/talkcomments) — 실시간
+    talkCommentsLoaded: false,
+    commentOn: null,    // 댓글 시트를 연 이야기 글 id
+    commentDraft: '',   // 쓰다 만 댓글
+    commentSentAt: 0,   // 연속 댓글 전송 막기(2초)
+    notices: [],        // 방 문서 notices — 최신 공지가 이야기 탭 맨 위에 고정
+    noticesOpen: false, // 지난 공지 펼침
     quizRun: null,      // 지금 푸는 중인 퀴즈 {day,list,idx,ans,done}
     quizBank: [],       // 관리자가 올린 문제은행(방 문서)
     members: {},        // uid -> member doc (다른 사람)
@@ -547,6 +554,8 @@
       S.roster = Array.isArray(d.roster) ? d.roster : [];
       S.admin = (d.admin && typeof d.admin === 'object') ? d.admin : {};
       S.adminChecks = Array.isArray(d.adminChecks) ? d.adminChecks : [];
+      /* 공지 — 관리자 화면(admin.html?room=btl)에서만 쓰고, 앱은 읽기만 한다 */
+      S.notices = Array.isArray(d.notices) ? d.notices : [];
       if (Array.isArray(d.quizBank)) { S.quizBank = d.quizBank; BQ.setCustom(d.quizBank); }
       S.roomDocLoaded = true;
       /* 방 문서의 plan 이 지금 배치와 다르면 그 배치로 바꿉니다(예: 방 문서 plan:'btl'). */
@@ -592,6 +601,17 @@
           S.chat = out; S.chatLoaded = true;
           scheduleRender();
         }, function () { S.chatLoaded = true; scheduleRender(); }));
+
+      /* 챌린지 공개 방 — 이야기 글 댓글 실시간 구독 (방 컬렉션 talkcomments, chatId 로 글에 연결) */
+      FB.unsub.push(FB.db.collection('bible2027/' + S.room + '/talkcomments').orderBy('createdAt').limitToLast(1000)
+        .onSnapshot(function (snap) {
+          var out = [];
+          snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; out.push(d); });
+          out.sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1; });
+          S.talkComments = out; S.talkCommentsLoaded = true;
+          scheduleRender();
+          if (S.sheet === 'talk-comments') refreshCommentSheet();
+        }, function () { S.talkCommentsLoaded = true; scheduleRender(); }));
     }
 
     /* lastSeen 하트비트 — 60초마다 깨어나 보이는 동안 5분에 한 번만 쓴다 */
@@ -1606,10 +1626,132 @@
   }
 
   /* ---------------------------------------------------------------- 이야기(채팅) — 챌린지 방 전용 */
+  /* 공지 — 최신순. 방 문서 notices 배열(관리자 화면에서만 씀) */
+  function noticeList() {
+    return (S.notices || []).filter(function (n) { return n && (n.text || n.title); }).slice()
+      .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1; });
+  }
+  function fmtNoticeDate(t) {
+    var d = new Date(t); if (isNaN(d)) return '';
+    return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+  }
+  /* 이야기 탭 맨 위에 고정되는 공지 영역 — 공지가 없으면 영역 자체를 숨긴다 */
+  function viewNotices() {
+    var list = noticeList();
+    if (!list.length) return '';
+    var lat = list[0], rest = list.slice(1);
+    var html = '<section class="notice-card" id="noticeCard" aria-label="공지">' +
+      '<div class="notice-hd"><span class="notice-badge">공지</span><span class="notice-date">' + esc(fmtNoticeDate(lat.createdAt)) + '</span></div>' +
+      (lat.title ? '<div class="notice-title">' + esc(lat.title) + '</div>' : '') +
+      '<div class="notice-text">' + esc(lat.text || '') + '</div>';
+    if (rest.length) {
+      if (S.noticesOpen) {
+        html += '<div class="notice-old">' + rest.map(function (n) {
+          return '<div class="notice-oi"><div class="notice-oh"><b>' + esc(n.title || '공지') + '</b><span>' + esc(fmtNoticeDate(n.createdAt)) + '</span></div>' +
+            '<div class="notice-ot">' + esc(n.text || '') + '</div></div>';
+        }).join('') + '</div>';
+      }
+      html += '<button class="notice-more" data-act="notice-more" aria-expanded="' + (S.noticesOpen ? 'true' : 'false') + '">' +
+        (S.noticesOpen ? '지난 공지 접기 ▴' : '지난 공지 ' + rest.length + '개 보기 ▾') + '</button>';
+    }
+    return html + '</section>';
+  }
+  function talkCommentsOf(chatId) {
+    return (S.talkComments || []).filter(function (c) { return c && c.chatId === chatId; })
+      .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1; });
+  }
+  function talkCommentItem(c) {
+    var mine = !!(FB.uid && c.uid === FB.uid);
+    return '<div class="talk-msg' + (mine ? ' mine' : '') + '">' +
+      '<div class="av ' + avClass(c.uid || c.name) + '">' + esc(firstName(c.name)) + '</div>' +
+      '<div class="tm-b"><div class="tm-h"><b>' + esc(c.name || '성도') + (mine ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
+      '<span class="tm-t">' + esc(fmtTime(c.createdAt)) + '</span>' +
+      (mine ? '<button class="tm-del" data-act="tcmt-del" data-id="' + esc(c.id) + '" aria-label="내 댓글 지우기">' + ico('close', 11) + '</button>' : '') +
+      '</div><div class="tm-x">' + esc(c.text || '') + '</div></div></div>';
+  }
+  function talkCommentsSheetHTML(chatId) {
+    var m = (S.chat || []).filter(function (x) { return x.id === chatId; })[0];
+    if (!m) {
+      return '<div class="sh-top"><div><h2>댓글</h2><p>이야기를 찾을 수 없습니다.</p></div>' +
+        '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>';
+    }
+    var list = talkCommentsOf(chatId);
+    return '<div class="sh-top"><div><h2>댓글 <span class="tcmt-n">' + list.length + '</span></h2>' +
+      '<p>‘' + esc(m.name || '성도') + '’ 님의 이야기에 남긴 댓글입니다. 서로 존중하며 나눠 주세요.</p></div>' +
+      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
+      '<div class="sh-body">' +
+      '<div class="sheet-note tcmt-parent"><b>' + esc(m.name || '성도') + '</b> · ' + esc(fmtTime(m.createdAt)) + '<br>' + esc(m.text || '') + '</div>' +
+      '<div class="tcmt-list" id="tcmtList">' +
+      (list.length ? list.map(talkCommentItem).join('') : '<div class="tcmt-empty">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</div>') +
+      '</div>' +
+      '<div class="talk-form tcmt-form">' +
+      '<textarea class="inp talk-inp" id="tcmtText" data-act="tcmt-input" data-chat="' + esc(chatId) + '" maxlength="300" rows="2" placeholder="이 이야기에 짧은 댓글을 남겨 주세요">' + esc(S.commentDraft || '') + '</textarea>' +
+      '<div class="talk-foot"><span class="talk-cnt" id="tcmtCnt">' + String(S.commentDraft || '').length + '/300</span>' +
+      '<span class="talk-tip">댓글은 나눔 점수에 들어가지 않습니다</span>' +
+      '<button class="btn btn-gold btn-sm" data-act="tcmt-send" data-id="' + esc(chatId) + '">댓글 남기기</button></div>' +
+      '</div></div>';
+  }
+  /* 댓글 시트가 열려 있을 때 실시간 스냅샷을 반영한다(쓰던 글은 S.commentDraft 로 유지) */
+  function refreshCommentSheet() {
+    if (S.sheet !== 'talk-comments' || !S.commentOn) return;
+    var s = $('#sheet'); if (!s) return;
+    var ae = document.activeElement, typing = !!(ae && ae.id === 'tcmtText');
+    var pos = typing ? ae.selectionStart : null;
+    var listEl = $('#tcmtList');
+    var wasBottom = listEl ? (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 30) : true;
+    s.innerHTML = talkCommentsSheetHTML(S.commentOn);
+    var l2 = $('#tcmtList'); if (l2 && (wasBottom || !typing)) l2.scrollTop = l2.scrollHeight;
+    if (typing) { var inp = $('#tcmtText'); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
+  }
+  function sheetTalkComments(chatId) {
+    if (!isChallenge() || !chatId) return;
+    var m = (S.chat || []).filter(function (x) { return x.id === chatId; })[0];
+    if (!m) { toast('이야기를 찾을 수 없습니다'); return; }
+    S.commentOn = chatId; S.commentDraft = '';
+    openSheet(talkCommentsSheetHTML(chatId), { name: 'talk-comments' });
+    var l = $('#tcmtList'); if (l) l.scrollTop = l.scrollHeight;
+  }
+  function sendTalkComment(chatId) {
+    if (!isChallenge()) return;
+    var el = $('#tcmtText');
+    var text = String(el ? el.value : (S.commentDraft || '')).replace(/\s+$/, '').trim();
+    if (!text) { toast('댓글을 적어 주세요'); if (el) el.focus(); return; }
+    if (text.length > 300) { toast('댓글은 300자까지 적을 수 있습니다'); return; }
+    if (Date.now() - (S.commentSentAt || 0) < 2000) { toast('잠시 뒤에 다시 보내 주세요'); return; }
+    if (!FB.ready || !FB.uid) { toast('지금은 연결되지 않아 보내지 못했습니다'); return; }
+    var parent = (S.chat || []).filter(function (x) { return x.id === chatId; })[0];
+    if (!parent) { toast('원래 이야기를 찾을 수 없습니다'); return; }
+    S.commentSentAt = Date.now();
+    var now = new Date().toISOString();
+    FB.db.collection('bible2027/' + S.room + '/talkcomments').add({
+      chatId: chatId, name: S.me.name || '', text: text, createdAt: now, uid: FB.uid
+    }).then(function () {
+      S.commentDraft = '';
+      var e2 = $('#tcmtText'); if (e2) e2.value = '';
+      var c2 = $('#tcmtCnt'); if (c2) c2.textContent = '0/300';
+      toast('댓글을 남겼습니다', true);
+      scheduleRender();
+    }).catch(function (err) {
+      S.commentSentAt = 0;
+      var code = String((err && (err.code || err.message)) || '');
+      toast('댓글을 올리지 못했습니다' + (/permission|insufficient/i.test(code) ? ' · 권한을 확인해 주세요' : ''));
+    });
+  }
+  function deleteTalkComment(id) {
+    if (!FB.ready || !FB.uid || !isChallenge() || !id) return;
+    FB.db.doc('bible2027/' + S.room + '/talkcomments/' + id).delete().then(function () {
+      toast('댓글을 지웠습니다'); scheduleRender();
+    }).catch(function () { toast('댓글을 지우지 못했습니다'); });
+  }
+
   function viewTalk() {
     if (!isChallenge()) return '';
     var list = S.chat || [];
-    var html = '<section class="talk-hero"><div class="th-ico">' + ico('talk', 20) + '</div>' +
+    /* 글마다 댓글 수 — talkcomments 를 chatId 로 묶어 센다 */
+    var cByChat = {};
+    (S.talkComments || []).forEach(function (c) { if (c && c.chatId) (cByChat[c.chatId] = cByChat[c.chatId] || []).push(c); });
+    var html = viewNotices();
+    html += '<section class="talk-hero"><div class="th-ico">' + ico('talk', 20) + '</div>' +
       '<div><h2>함께 나누는 이야기</h2><p>서로 존중하며 나눠 주세요.</p></div>' +
       '<span class="th-n">' + list.length + '개</span></section>';
     html += '<section class="card talk-card"><div class="talk-list" id="talkList">';
@@ -1620,12 +1762,16 @@
     } else {
       html += list.map(function (m) {
         var mine = !!(FB.uid && m.uid === FB.uid);
+        var cnum = (cByChat[m.id] || []).length;
         return '<div class="talk-msg' + (mine ? ' mine' : '') + '">' +
           '<div class="av ' + avClass(m.uid || m.name) + '">' + esc(firstName(m.name)) + '</div>' +
           '<div class="tm-b"><div class="tm-h"><b>' + esc(m.name || '성도') + (mine ? '<span class="selfmark">(나)</span>' : '') + '</b>' +
           '<span class="tm-t">' + esc(fmtTime(m.createdAt)) + '</span>' +
           (mine ? '<button class="tm-del" data-act="talk-del" data-id="' + esc(m.id) + '" aria-label="내 이야기 지우기">' + ico('close', 11) + '</button>' : '') +
-          '</div><div class="tm-x">' + esc(m.text || '') + '</div></div></div>';
+          '</div><div class="tm-x">' + esc(m.text || '') + '</div>' +
+          '<div class="tm-cf"><button class="tm-cbtn" data-act="talk-cmt" data-id="' + esc(m.id) + '" aria-label="댓글">' + ico('cmt', 12) +
+          '<span>댓글' + (cnum ? ' <b>' + cnum + '</b>' : '') + '</span></button></div>' +
+          '</div></div>';
       }).join('');
     }
     html += '</div>' +
@@ -1649,6 +1795,11 @@
   function deleteTalk(id) {
     if (!FB.ready || !FB.uid || !isChallenge()) return;
     FB.db.doc('bible2027/' + S.room + '/chat/' + id).delete().then(function () {
+      /* 이 이야기에 달린 댓글도 함께 지운다(남을 댓글이 고아로 남지 않게) */
+      talkCommentsOf(id).forEach(function (c) {
+        FB.db.doc('bible2027/' + S.room + '/talkcomments/' + c.id).delete().catch(function () {});
+      });
+      if (S.commentOn === id) closeSheet();
       toast('이야기를 지웠습니다'); scheduleRender();
     }).catch(function () { toast('이야기를 지우지 못했습니다'); });
   }
@@ -1934,6 +2085,7 @@
     var ob = $('#onboard');
     document.body.style.overflow = (ob && !ob.hidden) ? 'hidden' : '';
     S.sheet = null;
+    S.commentOn = null; S.commentDraft = ''; S.commentSentAt = 0;
   }
 
   function sheetSettings() {
@@ -2422,6 +2574,10 @@
     if (act === 'roster-all') { S.sheet = null; sheetRoster(); return; }
     if (act === 'sheet-close') { closeSheet(); return; }
     if (act === 'talk-send') { sendTalk(); return; }
+    if (act === 'talk-cmt') { sheetTalkComments(t.getAttribute('data-id')); return; }
+    if (act === 'tcmt-send') { sendTalkComment(t.getAttribute('data-id')); return; }
+    if (act === 'tcmt-del') { deleteTalkComment(t.getAttribute('data-id')); return; }
+    if (act === 'notice-more') { S.noticesOpen = !S.noticesOpen; render(); return; }
     if (act === 'talk-del') { sheetTalkDel(t.getAttribute('data-id')); return; }
     if (act === 'talk-del-ok') { var tid = t.getAttribute('data-id'); closeSheet(); deleteTalk(tid); return; }
     if (act === 'edit-profile') { sheetProfile(); return; }
@@ -2586,6 +2742,11 @@
       var tc = $('#talkCnt'); if (tc) tc.textContent = t.value.length + '/300';
       return;
     }
+    if (t.getAttribute && t.getAttribute('data-act') === 'tcmt-input') {
+      S.commentDraft = t.value;
+      var tc2 = $('#tcmtCnt'); if (tc2) tc2.textContent = t.value.length + '/300';
+      return;
+    }
     if (t.getAttribute && t.getAttribute('data-act') === 'draft-input') {
       S.draft.text = t.value;
       S.draft.day = curDay();
@@ -2616,6 +2777,9 @@
     if (e.key === 'Escape') closeSheet();
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'talk-input') {
       e.preventDefault(); sendTalk(); return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'tcmt-input') {
+      e.preventDefault(); sendTalkComment(e.target.getAttribute('data-chat')); return;
     }
     if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'cmt-input') {
       var mid = e.target.getAttribute('data-med');
@@ -2687,7 +2851,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261224shell').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261225notice').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();

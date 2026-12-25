@@ -20,6 +20,8 @@
     return 'gvch';
   })();
   var IS_CHALLENGE = (ROOM === 'btl');     /* 성경 일독 챌린지 공개 방 — 직분·성별·나이대·이야기 관리 */
+  /* 공지 화면은 챌린지 공개 방(btl)에만 있다 */
+  var ROUTES = IS_CHALLENGE ? ['board', 'upload', 'quiz', 'manage', 'notice'] : ['board', 'upload', 'quiz', 'manage'];
   var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   var TOTAL_CH = 1189;
@@ -39,6 +41,7 @@
   var A = {
     plan: [], roster: [], admin: {}, adminChecks: [], members: {}, me: null,
     quizBank: [], quizUpload: null,
+    notices: [], talkComments: [], noticePendingDel: null,
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     sex: '', age: '', chat: [],
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
@@ -258,6 +261,8 @@
       A.admin = (d.admin && typeof d.admin === 'object') ? d.admin : {};
       A.adminChecks = Array.isArray(d.adminChecks) ? d.adminChecks : [];
       A.quizBank = Array.isArray(d.quizBank) ? d.quizBank : [];
+      /* 공지 — 방 문서 notices 배열(관리자 화면에서만 쓴다) */
+      A.notices = Array.isArray(d.notices) ? d.notices : [];
       if (window.BQ) window.BQ.setCustom(A.quizBank);
       A.room = d;
       A.adminLoaded = true;
@@ -278,6 +283,13 @@
         var c = [];
         snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; c.push(d); });
         A.chat = c;
+        scheduleRender();
+      }, function () { scheduleRender(); });
+      /* 이야기 글 댓글 — 신고 대응으로 아무 댓글이나 지울 수 있게 함께 본다 */
+      A.db.collection('bible2027/' + ROOM + '/talkcomments').orderBy('createdAt').limitToLast(1000).onSnapshot(function (snap) {
+        var cc = [];
+        snap.forEach(function (doc) { var d = doc.data() || {}; d.id = doc.id; cc.push(d); });
+        A.talkComments = cc;
         scheduleRender();
       }, function () { scheduleRender(); });
     }
@@ -317,6 +329,7 @@
     } else if (A.route === 'upload') $('#scroll').innerHTML = viewUpload();
     else if (A.route === 'quiz') $('#scroll').innerHTML = viewQuiz();
     else if (A.route === 'manage') $('#scroll').innerHTML = viewManage();
+    else if (A.route === 'notice' && IS_CHALLENGE) $('#scroll').innerHTML = viewNotice();
     else $('#scroll').innerHTML = viewBoard();
     renderChrome();
     if (A.dirty) { A.dirty = false; }
@@ -324,11 +337,17 @@
   function renderChrome() {
     var rows = people();
     var st = stats(rows);
-    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>' }[A.route];
+    var crumb = { board: '교인 명부 <b>› 진도표</b>', upload: '교인 명부 <b>› 엑셀 올리기</b>', quiz: '통독 <b>› 성경 퀴즈 문제은행</b>', manage: '통독 <b>› 진도·비밀번호</b>', notice: '통독 <b>› 공지</b>' }[A.route];
     var tb = $('#crumb'); if (tb) tb.innerHTML = crumb;
     var pill = $('#connPill'); if (pill) pill.textContent = A.connText + ' · 명부 ' + A.roster.length + '명';
     $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-route') === A.route); });
     $$('.anav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-route') === A.route); });
+    /* 공지 메뉴는 챌린지 방(btl)에만 — 다른 방 관리자 화면에서는 숨긴다 */
+    var nv1 = $('#navNotice'), nv2 = $('#anavNotice');
+    if (nv1) nv1.style.display = IS_CHALLENGE ? '' : 'none';
+    if (nv2) nv2.style.display = IS_CHALLENGE ? '' : 'none';
+    var anav = document.querySelector('.anav');
+    if (anav) anav.style.gridTemplateColumns = 'repeat(' + (IS_CHALLENGE ? 5 : 4) + ',1fr)';
     var cnt = $('#navCount'); if (cnt) cnt.textContent = st.total ? String(st.total) : '';
     var who = $('#whoName'); if (who) who.textContent = '박재용 목사';
   }
@@ -432,13 +451,20 @@
 
     if (IS_CHALLENGE) {
       var chats = (A.chat || []).slice().sort(function (a, b) { return String(a.createdAt || '') > String(b.createdAt || '') ? -1 : 1; }).slice(0, 30);
-      html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>이야기 나눔</h3><span class="right">최근 ' + chats.length + '개</span></div>' +
+      var cmtAll = A.talkComments || [];
+      html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>이야기 나눔</h3><span class="right">최근 ' + chats.length + '개 · 댓글 ' + cmtAll.length + '개</span></div>' +
         '<div class="cbody" style="padding-top:4px">' +
         (chats.length ? '<div class="rlist" style="max-height:300px;overflow:auto">' + chats.map(function (c) {
-          return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 58px"><div class="rr-nm"><b>' + esc(c.name || '성도') + ' <span style="font-weight:650;color:#98A0AC">' + esc(fmtTime(c.createdAt)) + '</span></b><span>' + esc(c.text || '') + '</span></div>' +
+          var cc = chatComments(c.id);
+          return '<div class="rrow2" style="grid-template-columns:minmax(0,1fr) 58px;align-items:start"><div class="rr-nm"><b>' + esc(c.name || '성도') + ' <span style="font-weight:650;color:#98A0AC">' + esc(fmtTime(c.createdAt)) + '</span></b><span>' + esc(c.text || '') + '</span>' +
+            (cc.length ? '<div class="adm-cmts">' + cc.map(function (x) {
+              return '<div class="adm-cmt"><div class="ac-t"><b>' + esc(x.name || '성도') + '</b><em class="ac-d">' + esc(fmtTime(x.createdAt)) + '</em><div class="ac-x">' + esc(x.text || '') + '</div></div>' +
+                '<button class="btn btn-line" data-act="tcmt-del-admin" data-id="' + esc(x.id) + '">지우기</button></div>';
+            }).join('') + '</div>' : '') +
+            '</div>' +
             '<div class="rr-s"><button class="btn btn-line" data-act="chat-del" data-id="' + esc(c.id) + '">지우기</button></div></div>';
         }).join('') + '</div>' : '<div style="padding:10px 2px;font-size:11px;color:var(--muted);font-weight:650">아직 이야기가 없습니다.</div>') +
-        '<div class="cfoot">참여자가 남긴 이야기입니다. 지우기를 누르면 앱에서도 바로 사라집니다.</div></div></section>';
+        '<div class="cfoot">참여자가 남긴 이야기와 댓글입니다. 지우기를 누르면 앱에서도 바로 사라지고, 이야기를 지우면 그 글의 댓글도 함께 지워집니다.</div></div></section>';
     }
 
     /* 명부 */
@@ -490,6 +516,56 @@
       : '이름을 눌러 고칠 수 있습니다. 진도표는 화면에만 보이고 파일로 내려받지 않습니다.') + '</div>';
     html += '</div></section>';
     return html;
+  }
+
+  /* ---------- 공지 (챌린지 방 · 이야기 탭 맨 위 고정) ---------- */
+  function noticeList() {
+    return (A.notices || []).filter(function (n) { return n && (n.text || n.title); }).slice()
+      .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1; });
+  }
+  function fmtNoticeDate(t) {
+    var d = new Date(t); if (isNaN(d)) return '';
+    return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+  }
+  function chatComments(cid) {
+    return (A.talkComments || []).filter(function (c) { return c && c.chatId === cid; })
+      .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1; });
+  }
+  function viewNotice() {
+    var list = noticeList();
+    var html = '<div class="page-hd"><div><h1>공지</h1>' +
+      '<p>이야기 탭 맨 위에 고정되어 보이는 공지입니다. 가장 최근 공지가 늘 맨 위에 보이고, 지난 공지는 접혀 있습니다.</p></div>' +
+      '<div class="right"><button class="btn btn-gold btn-sm" data-act="notice-new">새 공지 쓰기</button></div></div>';
+    html += '<div class="adn info">' + ico('info', 14) + '<span>공지는 <b>이 방의 이야기 탭</b>에만 보입니다. 공지를 지우면 앱에서도 바로 사라집니다.</span></div>';
+    if (!list.length) {
+      html += '<section class="card"><div class="cbody" style="padding:26px 14px;text-align:center;font-size:11.5px;font-weight:650;color:var(--muted);line-height:1.7">' +
+        '아직 공지가 없습니다.<br>‘새 공지 쓰기’로 첫 공지를 남겨 보세요. 공지가 없는 동안에는 앱의 이야기 탭에 공지 영역이 보이지 않습니다.</div></section>';
+      return html;
+    }
+    html += '<section class="card"><div class="chd"><h3>공지 목록</h3><span class="right">' + list.length + '개 · 최신순</span></div>' +
+      '<div class="cbody" style="padding-top:4px">' + list.map(function (n, i) {
+        return '<div class="notice-row">' +
+          '<div class="nr-hd"><span class="chip gold">' + (i === 0 ? '최신 · 맨 위 고정' : '지난 공지') + '</span>' +
+          '<span class="nr-dt">' + esc(fmtNoticeDate(n.createdAt)) + '</span></div>' +
+          (n.title ? '<b class="nr-tt">' + esc(n.title) + '</b>' : '') +
+          '<div class="nr-tx">' + esc(n.text || '') + '</div>' +
+          '<div class="nr-act"><button class="btn btn-line btn-sm" data-act="notice-edit" data-id="' + esc(n.id) + '">수정</button>' +
+          '<button class="btn btn-line btn-sm" data-act="notice-del" data-id="' + esc(n.id) + '" style="color:#8E4527;border-color:#EBCDBD;background:#FDF3EE">삭제</button></div>' +
+          '</div>';
+      }).join('') + '</div>' +
+      '<div class="cfoot">가장 최근 공지 1개가 앱 이야기 탭 맨 위에 늘 보입니다. 나머지는 ‘지난 공지 N개 보기’로 펼쳐집니다. 최근 20개까지 저장합니다.</div></section>';
+    return html;
+  }
+  function sheetNotice(id) {
+    var n = id ? (A.notices || []).filter(function (x) { return x.id === id; })[0] : null;
+    openSheet('<div class="sh-top"><div><h2>' + (n ? '공지 수정' : '새 공지') + '</h2><p>이야기 탭 맨 위에 고정되어 보입니다. 제목은 비워도 됩니다.</p></div>' +
+      '<button class="x" data-act="sheet-close">' + ico('close', 14) + '</button></div>' +
+      '<div class="sh-body">' +
+      '<div class="field"><label for="ntTitle">제목</label><input class="inp" id="ntTitle" maxlength="60" value="' + esc(n ? (n.title || '') : '') + '" placeholder="예: 1월 4일 함께 시작합니다"></div>' +
+      '<div class="field"><label for="ntText">본문</label><textarea class="inp" id="ntText" maxlength="1000" rows="6" style="height:auto;min-height:120px;line-height:1.6;padding:9px 11px" placeholder="공지 내용을 적어 주세요">' + esc(n ? (n.text || '') : '') + '</textarea></div>' +
+      '<div class="sheet-note">공지 작성·수정·삭제는 관리자 화면에서만 할 수 있습니다. 앱 참여자는 공지를 읽기만 합니다.</div>' +
+      '</div><div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">취소</button>' +
+      '<button class="btn btn-gold" data-act="notice-save" data-id="' + (n ? esc(n.id) : '') + '">' + (n ? '고치기' : '공지 올리기') + '</button></div>');
   }
 
   /* ---------- 엑셀 올리기 ---------- */
@@ -1085,7 +1161,7 @@
     $('#gate').hidden = true;
     $('#adminRoot').hidden = false;
     var h = (location.hash || '').replace('#', '');
-    if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0) A.route = h;
+    if (ROUTES.indexOf(h) >= 0) A.route = h;
     render();
   }
   /* 관리자 암호는 Firestore에서 먼저 읽어야 대조할 수 있습니다.
@@ -1155,8 +1231,59 @@
     if (act === 'chat-del') {
       var cid = t.getAttribute('data-id');
       if (!A.db || !cid) return;
-      A.db.doc('bible2027/' + ROOM + '/chat/' + cid).delete().then(function () { toast('이야기를 지웠습니다'); })
-        .catch(function () { toast('이야기를 지우지 못했습니다'); });
+      A.db.doc('bible2027/' + ROOM + '/chat/' + cid).delete().then(function () {
+        /* 이 이야기에 달린 댓글도 함께 지운다(고아 댓글이 남지 않게) */
+        chatComments(cid).forEach(function (x) {
+          A.db.doc('bible2027/' + ROOM + '/talkcomments/' + x.id).delete().catch(function () {});
+        });
+        toast('이야기를 지웠습니다');
+      }).catch(function () { toast('이야기를 지우지 못했습니다'); });
+      return;
+    }
+    if (act === 'tcmt-del-admin') {
+      if (!A.db || !id) return;
+      A.db.doc('bible2027/' + ROOM + '/talkcomments/' + id).delete().then(function () { toast('댓글을 지웠습니다'); })
+        .catch(function () { toast('댓글을 지우지 못했습니다'); });
+      return;
+    }
+    if (act === 'notice-new') { sheetNotice(''); return; }
+    if (act === 'notice-edit') { sheetNotice(id); return; }
+    if (act === 'notice-del') {
+      var nn = (A.notices || []).filter(function (x) { return x.id === id; })[0];
+      if (!nn) return;
+      A.noticePendingDel = id;
+      confirmSheet('공지를 지울까요?', '‘' + esc(nn.title || nn.text || '공지') + '’ 공지를 지웁니다. 앱의 이야기 탭에서도 바로 사라집니다.', '공지 지우기', 'notice-del-do', true);
+      return;
+    }
+    if (act === 'notice-del-do') {
+      var ndid = A.noticePendingDel; A.noticePendingDel = null;
+      if (!ndid) return;
+      var outN = noticeList().filter(function (x) { return x.id !== ndid; });
+      saveField('notices', outN).then(function () { A.notices = outN; closeSheet(); render(); toast('공지를 지웠습니다'); })
+        .catch(function () { toast('저장하지 못했습니다'); });
+      return;
+    }
+    if (act === 'notice-save') {
+      var nid = t.getAttribute('data-id') || '';
+      var ttl = (($('#ntTitle') || {}).value || '').trim().slice(0, 60);
+      var ntx = (($('#ntText') || {}).value || '').trim();
+      if (!ntx) { toast('공지 내용을 적어 주세요'); var nt = $('#ntText'); if (nt) nt.focus(); return; }
+      if (ntx.length > 1000) { toast('공지는 1000자까지 적을 수 있습니다'); return; }
+      if (A.busy) return;
+      var nnow = nowISO();
+      var narr = noticeList();
+      var nex = nid ? narr.filter(function (x) { return x.id === nid; })[0] : null;
+      if (nex) {
+        narr = narr.map(function (x) { return x.id === nid ? Object.assign({}, x, { title: ttl, text: ntx, updatedAt: nnow }) : x; });
+      } else {
+        narr.unshift({ id: uid('n'), title: ttl, text: ntx, createdAt: nnow, updatedAt: nnow });
+      }
+      narr = narr.slice(0, 20);
+      A.busy = true;
+      saveField('notices', narr).then(function () {
+        A.busy = false; A.notices = narr; closeSheet(); render();
+        toast(nex ? '공지를 고쳤습니다' : '공지를 올렸습니다', true);
+      }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
       return;
     }
     if (act === 'mode') { if (A.upload) { A.upload.mode = t.getAttribute('data-mode'); render(); } return; }
@@ -1379,7 +1506,7 @@
   });
   window.addEventListener('hashchange', function () {
     var h = (location.hash || '').replace('#', '');
-    if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0 && h !== A.route) {
+    if (ROUTES.indexOf(h) >= 0 && h !== A.route) {
       A.route = h; closeSheet(); render();
     }
   });
@@ -1414,7 +1541,7 @@
         initFirebase();
         if (window.BQ) window.BQ.load().then(function () { if (A.ready) render(); });
         var h = (location.hash || '').replace('#', '');
-        if (['board', 'upload', 'quiz', 'manage'].indexOf(h) >= 0) A.route = h;
+        if (ROUTES.indexOf(h) >= 0) A.route = h;
         try { if (sessionStorage.getItem(SESSION_KEY) === '1') openAdmin(); } catch (e) {}
         $('#gateForm').addEventListener('submit', function (e) {
           e.preventDefault();
