@@ -755,3 +755,17 @@ body.btl-skin .cheer-btn{width:30px;height:26px;border-radius:8px;border:1px sol
   background:#FFFCF4;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 body.btl-skin .cheer-btn:active{transform:scale(.94);background:#F5E9CB}
 body.btl-skin .cheer-got{margin-left:auto;font-size:10px;font-weight:680;color:#6E6555}
+
+/* ---------- 2026-12-25 5차 — 입장 화면을 위로 올겨 스크롤을 줄인다 ---------- */
+body.btl-skin .onboard{padding:20px 24px 26px}
+body.btl-skin .onboard .ob-card{padding:12px 14px 14px}
+body.btl-skin .ob-titleplate{margin:0 auto 5px;padding:8px 10px 6px}
+body.btl-skin .ob-titleplate .tp-ko{max-width:210px}
+body.btl-skin .ob-titleplate .tp-btl{width:104px}
+body.btl-skin .ob-titleplate .tp-tl{width:108px}
+body.btl-skin .ob-titleplate .ch-pill{margin-top:3px}
+body.btl-skin .onboard .ob-sub{margin:2px 0 8px;font-size:10.2px;line-height:1.45}
+body.btl-skin .onboard .ob-fields{gap:6px}
+body.btl-skin .onboard .ob-card .btn{margin-top:9px}
+body.btl-skin .onboard .ob-note{margin-top:5px;font-size:9.6px;line-height:1.4}
+body.btl-skin .onboard .field label{font-size:10.5px}
