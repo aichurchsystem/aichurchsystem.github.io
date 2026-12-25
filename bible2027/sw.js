@@ -1,11 +1,11 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.40-btl-avadmin';
+var VERSION = 'bible2027-v1.7.41-btl-avoff';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
-  'assets/app.js?v=20261225avadmin',
+  'assets/app.js?v=20261225avoff',
   'assets/btl-skin.css?v=20261225avatar',
   'assets/bg/btl-badge.png',
   'assets/bg/btl-vine-h.png',
@@ -34,6 +34,18 @@ var SHELL = [
   'assets/vendor/firebase-auth-compat.js',
   'assets/vendor/firebase-firestore-compat.js',
   'manifest.webmanifest?v=20261225icon',
+  'assets/av/av01.png',
+  'assets/av/av02.png',
+  'assets/av/av03.png',
+  'assets/av/av04.png',
+  'assets/av/av05.png',
+  'assets/av/av06.png',
+  'assets/av/av07.png',
+  'assets/av/av08.png',
+  'assets/av/av09.png',
+  'assets/av/av10.png',
+  'assets/av/av11.png',
+  'assets/av/av12.png',
   'icons/icon-192.png?v=20261225icon',
   'icons/icon-512.png?v=20261225icon',
   'icons/apple-touch-icon.png?v=20261225icon',
