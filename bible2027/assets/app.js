@@ -262,6 +262,7 @@
       if (Array.isArray(d.comments)) S.comments = d.comments;
       if (Array.isArray(d.cheers)) S.cheers = d.cheers;
       if (Array.isArray(d.meds)) S.meds = d.meds;
+      if (isChallenge()) S.meds.forEach(function (m) { if (m && m.public === false) { m.public = true; m.synced = false; } });
       if (d.rounds && typeof d.rounds === 'object') S.rounds = d.rounds;
       if (d.dayQuiz && typeof d.dayQuiz === 'object') S.dayQuiz = d.dayQuiz;
       if (d.talkDays && typeof d.talkDays === 'object') S.talkDays = d.talkDays;
@@ -776,6 +777,8 @@
   function saveMeditation(day, text, isPublic, tags) {
     text = String(text || '').trim();
     if (!text) { toast('묵상 내용을 먼저 적어 주세요'); return; }
+    /* 2026-12-25 목사님 지시 — 챌린지(공개) 방 묵상은 고르지 않고 늘 공개로 저장 */
+    if (isChallenge()) isPublic = true;
     var existing = myMedForDay(day);
     var id = existing ? existing.id : (FB.uid ? FB.uid.slice(0, 8) + '-' + day : uid());
     var rec = { id: id, day: day, text: text, public: !!isPublic, tags: tags || [], at: new Date().toISOString() };
@@ -1302,7 +1305,7 @@
     // 묵상 작성
     if (myMed && !draft.open) {
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        '<span class="chip ' + (myMed.public ? 'gold' : '') + '">' + (myMed.public ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
+        '<span class="chip ' + ((myMed.public || isChallenge()) ? 'gold' : '') + '">' + ((myMed.public || isChallenge()) ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
         '<div class="w-body" style="padding:10px 11px"><p style="font-size:12.8px;line-height:1.66;color:#E6DFD0;white-space:pre-wrap">' + esc(myMed.text) + '</p></div>' +
         '<div class="w-tools">' + (myMed.tags || []).map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') +
         '<span class="w-meta">' + fmtTime(myMed.at) + ' 저장됨</span></div></section>';
@@ -1310,15 +1313,15 @@
     } else {
       var v = draft.text || '';
       html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
-        '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div></div></div>' +
+        (isChallenge() ? '' : '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
+        '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div>') + '</div></div>' +
         '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절과, 나에게 하시는 말씀을 적어 보세요." maxlength="300">' + esc(v) + '</textarea>' +
         '<div class="w-count">' + v.length + '자</div></div>' +
         '<div class="tagrow">' + TAGS.map(function (t) {
           var on = (draft.tags || []).indexOf(t) >= 0;
           return '<button class="tag' + (on ? ' on' : '') + '" data-act="draft-tag" data-tag="' + esc(t) + '"># ' + esc(t) + '</button>';
         }).join('') + '</div>' +
-        '<div class="w-tools"><span class="w-meta" style="margin-left:0">' + (draft.pub === false ? '나만 보기로 저장됩니다' : '공동체 피드에 올라갑니다') + '</span>' +
+        '<div class="w-tools"><span class="w-meta" style="margin-left:0">' + (isChallenge() || draft.pub !== false ? '공동체 피드에 올라갑니다' : '나만 보기로 저장됩니다') + '</span>' +
         '<button class="btn btn-gold btn-sm" style="margin-left:auto" data-act="save-med" data-day="' + n + '">묵상 저장</button></div></section>';
     }
 
@@ -1518,7 +1521,7 @@
 
     if (!list.length) {
       html += '<div class="empty">' + ico('feed', 22) + '<b>' + (today.length ? '조건에 맞는 묵상이 없습니다' : '아직 오늘 올라온 묵상이 없습니다') + '</b>' +
-        '<span>첫 번째 묵상을 남겨 보세요. 공개로 저장하면 이 방의 모든 사람이 함께 읽습니다.</span>' +
+        '<span>첫 번째 묵상을 남겨 보세요. 저장하면 이 방의 모든 사람이 함께 읽습니다.</span>' +
         '<button class="btn btn-gold btn-sm" style="margin-top:4px" data-act="tab" data-tab="today">오늘 묵상 쓰기</button></div>';
     }
 
@@ -2512,7 +2515,7 @@
         '<button class="btn btn-line" data-act="qmode" style="width:100%;margin-top:8px">이름 없이 문제부터 풀기</button>' +
         '<div class="ob-note">' + (ch
           ? '이름·직분·성별·나이대는 같은 방 참여자에게 보여집니다.<br>회원가입 없이 바로 시작하고, 초교파 누구나 함께 읽습니다. 매일 점수가 쌓여 최상위권은 리더보드에 노출됩니다. 묵상은 공개·비공개를 직접 고릅니다.'
-          : '회원가입 없이 바로 시작합니다. 이름과 완료 여부는 같은 방에 함께 공개되고, 묵상은 공개·비공개를 직접 고릅니다.') + '</div>' +
+          : '회원가입 없이 바로 시작합니다. 이름·완료 여부·묵상은 같은 방에 함께 공개됩니다.') + '</div>' +
         '<section class="ob-board"><div class="ob-hd"><h3>' + (ch ? '챌린지 리더보드' : '진도·점수 순위') + ' <i class="ob-demo" id="obDemoTag" hidden>데모</i></h3>' + (ch ? '<span>상위 3명</span>' : '<span>상위 10명</span>') + '</div>' +
         '<div id="obBoard"></div></section>' +
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
@@ -2826,7 +2829,7 @@
     if (act === 'save-med') { saveMeditation(day, S.draft.text, S.draft.pub !== false, S.draft.tags || []); return; }
     if (act === 'edit-med') {
       var mm = myMedForDay(day);
-      if (mm) { S.draft = { day: day, text: mm.text, open: true, pub: mm.public !== false, tags: mm.tags || [] }; }
+      if (mm) { S.draft = { day: day, text: mm.text, open: true, pub: isChallenge() ? true : mm.public !== false, tags: mm.tags || [] }; }
       render();
       var ta = $('[data-focus="med"]'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
       return;
