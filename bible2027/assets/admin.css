@@ -90,8 +90,8 @@ body.ad-body{
 .crumb b{color:#FFFDF6;font-weight:750}
 .topbar .grow{flex:1}
 .topbar .pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:750;background:rgba(230,204,149,.14);border:1px solid rgba(230,204,149,.32);color:#EBDDBB;white-space:nowrap}
-.topbar button.icon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(230,204,149,.22);display:grid;place-items:center;color:#F1E7D2}
-.topbar button.icon svg{width:15px;height:15px}
+.topbar button.icon,.topbar a.icon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(230,204,149,.22);display:grid;place-items:center;color:#F1E7D2}
+.topbar button.icon svg,.topbar a.icon svg{width:15px;height:15px}
 
 .scroll{flex:1;min-height:0;overflow:auto;padding:14px 20px 20px;-webkit-overflow-scrolling:touch}
 .page-hd{display:flex;align-items:flex-end;gap:10px;margin-bottom:9px}
