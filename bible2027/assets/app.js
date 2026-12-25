@@ -2803,6 +2803,17 @@
     var v = $('#view'); if (v) v.scrollTop = 0;
   }
 
+  /* 2026-12-25 목사님 지시 — 내 기록 화면 왼쪽 위 BTL 금박 심벌을 세 번 누르면 관리자 화면으로. 화면에는 아무 표시도 두지 않는다 */
+  var sealN = 0, sealLast = 0;
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.appbar-title.has-badge .brand-badge') : null;
+    if (!t || !isChallenge() || S.tab !== 'me') return;
+    var now = Date.now();
+    if (now - sealLast > 1400) sealN = 0;
+    sealLast = now; sealN++;
+    if (sealN >= 3) { sealN = 0; location.href = 'admin.html?room=' + encodeURIComponent(S.room); }
+  }, true);
+
   /* 2026-12-24 목사님 지시 — 시작일 전에는 어느 것을 눌러도 잠금 안내가 먼저 뜬다(관리자 입구는 통과) */
   document.addEventListener('scroll', function (e) {
     if (e.target && e.target.id === 'memPager') memSetDot();
