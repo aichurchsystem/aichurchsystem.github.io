@@ -319,9 +319,9 @@ body.ad-body{
     padding:6px 6px calc(7px + env(safe-area-inset-bottom,0px));
     background:rgba(8,15,25,.9);border-top:1px solid rgba(230,204,149,.22);backdrop-filter:blur(16px);
   }
-  .anav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8FA0B4;padding:3px 0 1px;position:relative}
-  .anav button svg{width:20px;height:20px}
-  .anav button span{font-size:10.5px;font-weight:680;letter-spacing:-.01em}
+  .anav button,.anav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8FA0B4;padding:3px 0 1px;position:relative;text-decoration:none}
+  .anav button svg,.anav a svg{width:20px;height:20px}
+  .anav button span,.anav a span{font-size:10.5px;font-weight:680;letter-spacing:-.01em}
   .anav button.on{color:#FFF6E0}
   .anav button.on svg{color:#E6CC95}
   .anav button.on::before{content:'';position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:20px;height:2.5px;border-radius:2px;background:var(--gold)}
@@ -373,6 +373,7 @@ body.ad-body{
   --shadow-1:0 1px 1px rgba(18,30,48,.04),0 10px 24px -16px rgba(18,30,48,.30);
 }
 body.ad-body .btn{white-space:nowrap;flex:0 0 auto}
+body.ad-body .btn svg{flex:0 0 auto}
 body.ad-body .inp{background:#fff;border-color:var(--line);color:var(--ink)}
 body.ad-body .inp::placeholder{color:#98A0AC}
 body.ad-body .inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,160,82,.16)}
@@ -396,8 +397,8 @@ body.ad-body .btn-line{background:var(--paper);border-color:var(--line);color:va
 #quizDrop{margin-top:2px}
 
 @media (max-width:1023px){
-  .anav{grid-template-columns:repeat(4,1fr)}
-  .anav button span{font-size:9.5px;white-space:nowrap}
+  .anav{grid-template-columns:repeat(6,1fr)}
+  .anav button span,.anav a span{font-size:9.5px;white-space:nowrap}
 }
 
 /* 2026-12-25 · 공지 관리 · 이야기 댓글 */
