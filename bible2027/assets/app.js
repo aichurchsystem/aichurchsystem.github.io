@@ -2327,8 +2327,7 @@
     openSheet(
       '<div class="sh-top"><div><h2>성령의 아홉 가지 열매</h2><p>고른 열매가 함께하는 사람들에 보입니다</p></div>' +
       '<button class="sh-x" data-act="sheet-close" aria-label="닫기">' + ico('x', 18) + '</button></div>' +
-      '<div class="av-grid">' + cells + '</div>' +
-      '<a class="setrow admin-entry" href="admin.html?room=' + encodeURIComponent(S.room) + '"><div><b>관리자 화면</b><span>명부 올리기 · 진도 관리</span></div><span class="v">열기 ›</span></a>', { name: 'avatar' });
+      '<div class="av-grid">' + cells + '</div>', { name: 'avatar' });
   }
   function sheetSettings() {
     var n = curDay();
@@ -2628,16 +2627,6 @@
         '<section class="ob-people"><div class="ob-hd"><h3>함께하는 사람</h3><span id="obPeopleN"></span></div>' +
         '<div id="obPeople"></div></section>' +
         (isPublicRoom() ? '' : '<a class="ob-admin" href="admin.html">관리자 화면</a>') + '</div>';
-      /* 2026-12-25 목사님 지시 — 입장 화면 표제(성경 일독 챌린지)를 여섯 번 누르면 관리자 화면으로 들어간다 */
-      var tpN = 0, tpLast = 0;
-      var tpEl = el.querySelector('.ob-titleplate');
-      if (tpEl) tpEl.addEventListener('click', function () {
-        var now = Date.now();
-        if (now - tpLast > 2500) tpN = 0;
-        tpLast = now; tpN++;
-        if (tpN === 3) toast('관리자 화면까지 세 번 더');
-        if (tpN >= 6) { tpN = 0; location.href = 'admin.html?room=' + encodeURIComponent(S.room); }
-      });
       $('#obStart').addEventListener('click', function () {
         var name = ($('#obName').value || '').trim();
         var dept = ($('#obDept') ? $('#obDept').value : '').trim();
@@ -2813,18 +2802,6 @@
     window.scrollTo(0, 0);
     var v = $('#view'); if (v) v.scrollTop = 0;
   }
-
-  /* 2026-12-25 목사님 지시 — 이미 들어온 뒤에도 관리자 화면으로 갈 수 있게, 내 기록의 이름을 여섯 번 누르면 들어간다 */
-  var pfN = 0, pfLast = 0;
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('.profile .p-name') : null;
-    if (!t || !isChallenge()) return;
-    var now = Date.now();
-    if (now - pfLast > 2500) pfN = 0;
-    pfLast = now; pfN++;
-    if (pfN === 3) toast('관리자 화면까지 세 번 더');
-    if (pfN >= 6) { pfN = 0; location.href = 'admin.html?room=' + encodeURIComponent(S.room); }
-  }, true);
 
   /* 2026-12-24 목사님 지시 — 시작일 전에는 어느 것을 눌러도 잠금 안내가 먼저 뜬다(관리자 입구는 통과) */
   document.addEventListener('scroll', function (e) {
