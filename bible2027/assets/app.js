@@ -1690,7 +1690,6 @@
       (pages.length > 1 ? '<div class="mem-nav"><button class="mem-arw" data-act="mem-prev" aria-label="이전">‹</button>' +
         '<div class="mem-dots">' + pages.map(function (_, j) { return '<i class="mem-dot' + (j === 0 ? ' on' : '') + '"></i>'; }).join('') + '</div>' +
         '<button class="mem-arw" data-act="mem-next" aria-label="다음">›</button></div>' : '') +
-      '<div class="ob-hint">순서 · 점수 높은 순, 같으면 먼저 읽은 사람</div>' +
       '<div class="ob-hint">초교파 누구나 함께합니다 · 지금 함께 걷는 ' + list.length + '명</div>';
     }
     return html + '</section>';
@@ -2015,6 +2014,11 @@
       '<div class="ntc-ft">1독 완주에는 보너스 1,000점 · 묵상·나눔·응원은 하루 한 번만 점수가 쌓입니다</div>' +
       '</section>';
     if (isChallenge()) html += cheerCard;
+    /* 2026-12-25 목사님 지시 — 순위 기준을 공지로 안내 */
+    if (isChallenge()) html += '<section class="card ch-notice" style="padding:10px 12px 10px">' +
+      '<div class="card-hd" style="margin-bottom:5px"><h3 style="font-size:13.5px">공지</h3></div>' +
+      '<div class="nt-body" style="font-size:11.8px;line-height:1.62;color:#5B5140">순위는 ① 1독을 끝까지 마친 사람 먼저, ② 점수가 높은 순, ' +
+      '③ 점수가 같으면 먼저 읽은 사람 순입니다.<br>1독을 마치면 완주 보너스 1,000점이 더해집니다.</div></section>';
     /* 2026-12-25 목사님 지시 — 함께 탭은 모든 참여자를 순위 번호 없이 다 보여 준다 */
     if (isChallenge()) html += challengeMemberCardHTML();
 
