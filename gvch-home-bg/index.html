@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>글로벌비전교회 — 새 홈페이지 시안 (아름다운은혜교회 스타일)</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap">
+<style>
+  :root{
+    --green:#0aa653;
+    --green-2:#2e9e57;
+    --teal:#26a8ae;
+    --blue:#2b86b9;
+    --navy:#333f5c;
+    --purple:#5d4b9c;
+    --ink:#222;
+    --ink-2:#444;
+    --ink-3:#666;
+    --grey-bg:#dddddd;
+    --soft:#f4f6f5;
+    --line:#e3e5e6;
+    --orange:#e8735a;
+    --red:#f00;
+    --font:'NanumSquare','Nanum Square','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:#fff;line-height:1.5;word-break:keep-all;overflow-x:hidden;font-size:16px;}
+  a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:rgba(10,166,83,.18);}
+  img{max-width:100%;display:block;}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:rgba(10,166,83,.18);}
+  ul,ol,li{margin:0;padding:0;list-style:none;}
+  h1,h2,h3,h4,p{margin:0;}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .wrap{width:min(1290px,calc(100% - 40px));margin:0 auto;}
+  section{scroll-margin-top:16px;}
+
+  /* ============================================================ HEADER ============================================================ */
+  #tnb{background:#fff;border-bottom:1px solid #ddd;position:relative;z-index:50;}
+  .hd-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:110px;padding:0 30px;width:100%;}
+  .hd-left{flex:0 0 auto;display:flex;align-items:center;min-width:0;}
+  .notice{display:flex;align-items:center;gap:8px;border:1px solid #c9c9c9;border-radius:24px;height:44px;padding:0 12px 0 12px;max-width:448px;background:#fff;}
+  .notice .ic{width:19px;height:19px;flex:0 0 19px;color:#3d3d3d;}
+  .notice .ic svg{width:100%;height:100%;display:block;}
+  .nt-text{font-size:13px;color:#333;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:292px;display:block;transition:opacity .25s;}
+  .nt-text.fade{opacity:0;}
+  .nt-date{font-size:12px;color:#888;flex:0 0 auto;letter-spacing:0;}
+  .nt-prev,.nt-next{width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:#555;flex:0 0 20px;border-radius:50%;}
+  .nt-prev svg,.nt-next svg{width:14px;height:14px;}
+  .nt-prev:hover,.nt-next:hover{color:var(--green);}
+  .hd-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;height:68px;}
+  .hd-logo img{height:100%;width:auto;}
+  .hd-right{flex:0 0 auto;display:flex;align-items:center;gap:12px;}
+  .hd-sns{display:flex;gap:6px;}
+  .rnd{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;}
+  .rnd svg{width:17px;height:17px;}
+  .rnd.ig{background:radial-gradient(circle at 25% 105%,#feda75 0%,#fa7e1e 28%,#d62976 58%,#962fbf 80%,#4f5bd5 100%);}
+  .rnd.yt{background:#ee2d2d;}
+  .hd-btns{display:flex;align-items:center;border:1px solid #ccc;border-radius:22px;height:40px;padding:0 4px;margin-left:4px;}
+  .hd-btn{display:flex;align-items:center;gap:5px;padding:0 13px;font-size:12.5px;color:#333;letter-spacing:-.3px;white-space:nowrap;height:100%;}
+  .hd-btn svg{width:15px;height:15px;color:#444;}
+  .hd-btn:hover{color:var(--green);}
+  .hd-btn + .hd-btn{border-left:1px solid #ddd;}
+  .burger{width:40px;height:34px;display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;margin-left:14px;}
+  .burger span{display:block;width:27px;height:3px;border-radius:2px;background:var(--orange);transition:transform .2s;}
+  .burger:hover span{background:var(--green);}
+
+  #hdnav{border-top:1px solid #eee;}
+  #hdnav ul{display:flex;justify-content:center;align-items:center;height:53px;gap:54px;}
+  #hdnav a{font-size:15.5px;font-weight:700;color:#2b2b2b;letter-spacing:-.4px;display:flex;align-items:center;gap:6px;height:53px;position:relative;}
+  #hdnav a:hover,#hdnav a.on{color:var(--green);}
+  #hdnav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--green);opacity:0;transition:opacity .2s;}
+  #hdnav a:hover::after,#hdnav a.on::after{opacity:1;}
+  #hdnav .allmenu{color:var(--green);}
+  #hdnav .allmenu svg{width:16px;height:16px;}
+
+  /* ============================================================ HERO ============================================================ */
+  .hero{position:relative;height:600px;background:#fff;overflow:hidden;border-bottom:0;}
+  .hero-brush{position:absolute;inset:0;pointer-events:none;z-index:1;}
+  .b-tl{position:absolute;left:0;top:0;width:420px;height:270px;}
+  .b-br{position:absolute;right:0;bottom:0;width:640px;height:330px;}
+  .hero-callig{position:absolute;right:66px;top:18px;font-family:'Nanum Brush Script','Segoe Script','Brush Script MT',cursive;font-size:41px;line-height:1.08;color:rgba(43,36,64,.78);transform:rotate(-8deg);text-align:center;letter-spacing:-1px;opacity:.92;}
+  .hero-callig small{display:block;font-family:var(--font);font-size:11px;letter-spacing:2px;color:#777;transform:rotate(0);margin-top:6px;text-align:right;padding-right:12px;}
+  .hero-slides{position:absolute;inset:0;z-index:2;}
+  .hero-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s;padding:0 20px 70px;}
+  .hero-slide.active{opacity:1;visibility:visible;}
+  .hero-small{font-size:15px;letter-spacing:5px;color:var(--green);font-weight:700;margin-bottom:14px;}
+  .hero-title{font-size:60px;font-weight:800;color:#07ab53;letter-spacing:-2px;line-height:1.2;}
+  .hero-verse{margin-top:30px;font-size:26px;font-weight:700;color:var(--navy);letter-spacing:-.6px;}
+  .hero-ref{margin-top:10px;font-size:34px;font-weight:700;color:var(--navy);letter-spacing:-.5px;}
+  .hero-sig{margin-top:26px;font-size:34px;font-weight:400;color:var(--purple);letter-spacing:1px;}
+  .hero-note{margin-top:12px;font-size:12px;color:#999;}
+  .hero-ctrl{position:absolute;left:120px;bottom:96px;z-index:5;display:flex;align-items:center;gap:0;}
+  .hc{width:54px;height:48px;display:flex;align-items:center;justify-content:center;color:#fff;}
+  .hc svg{width:20px;height:20px;}
+  .hc.prev{background:#7a7a7a;}
+  .hc.next{background:#a9a9a9;margin-left:3px;}
+  .hc:hover{background:var(--green);}
+  .hero-line{display:block;width:78px;height:2px;background:var(--teal);margin-left:44px;}
+  .hero-dots{position:absolute;right:26px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .hero-dots li{width:9px;height:9px;border-radius:50%;background:#c8c8c8;cursor:pointer;transition:all .25s;}
+  .hero-dots li.on{height:30px;border-radius:5px;background:var(--orange);}
+
+  /* ============================================================ TEAL CARDS ============================================================ */
+  .intro{position:relative;padding:64px 0 60px;color:#fff;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,rgba(255,255,255,0) 1px 3px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.045) 0 1px,rgba(0,0,0,0) 1px 3px),
+      linear-gradient(100deg,#2ab5a9 0%,#27a9b2 34%,#2695b8 68%,#2a86b9 100%);
+    background-blend-mode:overlay,overlay,normal;
+  }
+  .intro-head{text-align:center;margin-bottom:46px;}
+  .intro-head h2{font-size:38px;font-weight:400;letter-spacing:-1px;}
+  .intro-head h2 b{font-weight:800;}
+  .intro-head .rule{display:block;width:150px;height:1px;background:rgba(255,255,255,.75);margin:22px auto 0;}
+  .cards-viewport{overflow:hidden;}
+  .cards-track{display:flex;gap:18px;}
+  .card{flex:1 1 0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;flex-direction:column;text-align:center;color:#222;transition:transform .25s,box-shadow .25s;}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.2);}
+  .card-img{aspect-ratio:4/3;overflow:hidden;background:#dfe7e6;}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+  .card:hover .card-img img{transform:scale(1.06);}
+  .card-body{padding:20px 14px 24px;display:flex;flex-direction:column;align-items:center;flex:1 1 auto;}
+  .card-body h3{font-size:18px;font-weight:700;letter-spacing:-.5px;line-height:1.35;}
+  .card-body .cl{width:38px;height:1px;background:#666;margin:16px 0 16px;}
+  .view{display:inline-block;background:#333;color:#fff;font-size:11.5px;letter-spacing:1.5px;padding:5px 18px 4px;border-radius:15px;font-weight:400;}
+  .card:hover .view{background:var(--green);}
+  .cards-dots{display:none;justify-content:center;align-items:center;gap:6px;margin-top:22px;}
+  .cards-dots li{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.95;cursor:pointer;}
+  .cards-dots li.on{width:32px;border-radius:5px;background:#f3000a;}
+
+  /* ============================================================ GREY : YOUTUBE + WORSHIP ============================================================ */
+  .worship{background:var(--grey-bg);padding:74px 0 78px;}
+  .worship-grid{width:min(1200px,calc(100% - 40px));margin:0 auto;display:grid;grid-template-columns:720px 1fr;gap:26px;align-items:start;}
+  .video-card{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#111a3d;color:#fff;cursor:pointer;display:block;}
+  .video-cover{position:absolute;inset:0;background:
+      radial-gradient(120% 90% at 82% 100%,rgba(84,150,255,.55) 0%,rgba(84,150,255,0) 55%),
+      radial-gradient(90% 70% at 10% 0%,rgba(40,80,160,.55) 0%,rgba(40,80,160,0) 60%),
+      linear-gradient(160deg,#0a1030 0%,#142250 48%,#1d3a78 100%);}
+  .video-cover::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-32%;height:70%;background:radial-gradient(60% 100% at 50% 100%,rgba(120,190,255,.5),rgba(120,190,255,0) 70%);transform:rotate(-6deg);}
+  .vc-top{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;z-index:2;}
+  .vc-top img{height:34px;width:auto;border-radius:50%;background:#fff;padding:2px;}
+  .vc-top span{font-size:13.5px;color:#e5ecff;letter-spacing:-.3px;}
+  .vc-title{position:absolute;left:24px;top:72px;z-index:2;text-align:left;}
+  .vc-title .big{font-size:40px;font-weight:800;line-height:1.22;letter-spacing:-1px;}
+  .vc-title .sub{margin-top:12px;font-size:20px;font-weight:700;color:#ffe45e;}
+  .vc-tag{position:absolute;left:24px;bottom:20px;z-index:2;font-size:12.5px;color:#c9d6ff;background:rgba(0,0,0,.3);padding:3px 10px;border-radius:12px;}
+  .vc-play{position:absolute;left:auto;right:56px;top:50%;transform:translateY(-50%);width:70px;height:48px;border-radius:13px;background:#f3000a;display:flex;align-items:center;justify-content:center;z-index:3;transition:transform .2s;}
+  .vc-play svg{width:22px;height:22px;color:#fff;}
+  .video-card:hover .vc-play{transform:translateY(-50%) scale(1.08);}
+
+  .worship-card{background:#fff;border-radius:8px;padding:22px 24px 26px;}
+  .wc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .wc-head h3{font-size:19px;font-weight:800;letter-spacing:-.5px;}
+  .wc-nav{display:flex;align-items:center;gap:14px;color:#333;}
+  .wc-nav button{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#444;}
+  .wc-nav button svg{width:14px;height:14px;}
+  .wc-nav button:hover{color:var(--green);}
+  .wc-dots{display:flex;gap:5px;align-items:center;margin-right:auto;padding-left:14px;}
+  .wc-dots i{width:8px;height:8px;border-radius:50%;background:#d5d5d5;display:block;}
+  .wc-dots i.on{width:22px;border-radius:4px;background:var(--orange);}
+  .wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;}
+  .wc-item .thumb{aspect-ratio:16/10;border-radius:4px;background:linear-gradient(140deg,#e9edf3,#f6f8fa 60%,#e3e9f0);display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-size:12px;letter-spacing:-.2px;}
+  .wc-item .thumb span{display:flex;align-items:center;gap:6px;}
+  .wc-item .thumb svg{width:16px;height:16px;}
+  .wc-item .date{font-size:13px;color:#444;text-align:center;margin-top:8px;letter-spacing:-.3px;}
+  .wc-item .who{font-size:13px;color:#444;text-align:center;letter-spacing:-.3px;}
+  .wc-item .ph{color:#8b95a3;}
+  .wc-more{display:block;text-align:center;font-size:11px;color:#999;margin-top:14px;}
+
+  /* ============================================================ SOFT : 목양 나눔 + TABS ============================================================ */
+  .share{position:relative;padding:64px 0 70px;
+    background:
+      repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,rgba(0,0,0,0) 1px 3px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 1px,rgba(0,0,0,0) 1px 3px),
+      #f3f5f5;
+  }
+  .share-grid{display:grid;grid-template-columns:488px 1fr;gap:44px;align-items:start;}
+  .share-card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:18px 20px 22px;}
+  .sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .sc-head h3{font-size:23px;font-weight:800;letter-spacing:-.8px;}
+  .sc-dots{display:flex;gap:5px;align-items:center;margin-left:14px;margin-right:auto;}
+  .sc-dots i{width:8px;height:8px;border-radius:50%;background:#cfcfcf;display:block;cursor:pointer;}
+  .sc-dots i.on{width:22px;border-radius:4px;background:var(--orange);}
+  .sc-stage{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:4/3;background:#e5e8e8;}
+  .sc-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;}
+  .sc-stage img.on{opacity:1;}
+  .sc-cap{text-align:center;font-size:13.5px;color:#333;margin-top:12px;letter-spacing:-.3px;min-height:20px;}
+
+  .tabwrap{position:relative;}
+  .tabs{display:flex;align-items:stretch;border-bottom:1px solid #d8d8d8;position:relative;}
+  .tab{padding:14px 26px 13px;font-size:18px;font-weight:700;color:#333;letter-spacing:-.5px;border:1px solid transparent;border-bottom:0;position:relative;top:1px;}
+  .tab.on{color:var(--orange);background:#fff;border-color:#d8d8d8;border-bottom:1px solid #fff;}
+  .tab:not(.on):hover{color:var(--green);}
+  .tabplus{position:absolute;right:0;top:2px;width:28px;height:28px;border:1.5px solid var(--orange);border-radius:50%;color:var(--orange);display:flex;align-items:center;justify-content:center;}
+  .tabplus svg{width:15px;height:15px;}
+  .tabplus:hover{background:var(--orange);color:#fff;}
+  .tabpanels{padding-top:20px;}
+  .tabpanel{display:none;}
+  .tabpanel.on{display:block;}
+  .post{padding:16px 2px 15px;border-bottom:1px solid #dedede;}
+  .post:first-child{padding-top:8px;}
+  .post h4{font-size:16.5px;font-weight:700;letter-spacing:-.5px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .post h4 span{font-weight:400;color:#555;font-size:14.5px;margin-left:8px;}
+  .post p{font-size:13px;color:#777;margin-top:5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .post .date{font-size:12.5px;color:#888;margin-left:6px;letter-spacing:0;}
+
+  /* ============================================================ DAWN ============================================================ */
+  .dawn{padding:70px 0 76px;background:#fff;}
+  .sec-title{text-align:center;font-size:44px;letter-spacing:-1.5px;font-weight:300;}
+  .sec-title b{font-weight:800;}
+  .more-btn{display:block;width:max-content;margin:16px auto 0;border:1px solid #333;border-radius:22px;padding:7px 22px 6px;font-size:12px;letter-spacing:1px;color:#222;}
+  .more-btn:hover{background:#222;color:#fff;}
+  .dawn-grid{display:grid;grid-template-columns:590px 1fr;gap:44px 48px;align-items:start;margin-top:44px;}
+  .dawn-big{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:590/490;display:block;color:#fff;}
+  .dawn-big img{width:100%;height:100%;object-fit:cover;}
+  .dawn-big .ov{position:absolute;inset:auto 0 0 0;padding:46px 26px 22px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(10,20,40,.72) 100%);}
+  .dawn-big .ov .t{font-size:22px;font-weight:800;letter-spacing:-.6px;}
+  .dawn-big .ov .s{font-size:13.5px;color:#dbe6f5;margin-top:6px;}
+  .dawn-big .pl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.9);color:#0a1030;display:flex;align-items:center;justify-content:center;}
+  .dawn-big .pl svg{width:24px;height:24px;}
+  .dawn-list{display:grid;grid-template-columns:1fr 1fr;gap:26px 22px;}
+  .qt{display:block;background:#e7f1fb;color:#333;text-align:center;padding:16px 10px 14px;min-height:142px;transition:transform .2s,box-shadow .2s;}
+  .qt:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(40,80,140,.16);}
+  .qt .church{font-size:11.5px;font-weight:800;color:#7a3fb3;letter-spacing:-.2px;}
+  .qt .day{font-size:13.5px;font-weight:700;color:#3d3d3d;margin-top:4px;letter-spacing:-.3px;}
+  .qt .ref{display:inline-block;font-size:24px;font-weight:700;color:#272727;border-bottom:2px solid #555;margin-top:8px;padding-bottom:1px;letter-spacing:-.5px;}
+  .qt .series{font-size:10.5px;color:#c0392b;margin-top:10px;letter-spacing:-.2px;}
+  .dawn-note{text-align:center;font-size:12px;color:#999;margin-top:26px;}
+
+  /* ============================================================ MAP ============================================================ */
+  .mapsec{padding:70px 0 80px;background:#fff;border-top:1px solid #ececec;}
+  .map-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;margin-top:40px;}
+  .map-img{border-radius:8px;overflow:hidden;box-shadow:0 3px 16px rgba(0,0,0,.12);border:1px solid #e6e6e6;}
+  .map-img img{width:100%;height:auto;}
+  .map-info dl{margin:0;}
+  .map-info .row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #ececec;font-size:15px;letter-spacing:-.3px;}
+  .map-info .row:first-child{border-top:1px solid #ececec;}
+  .map-info dt{flex:0 0 96px;color:#0b8a54;font-weight:800;font-size:14px;}
+  .map-info dd{margin:0;color:#333;}
+  .map-info .ph{color:#9a9a9a;}
+  .map-info .wtimes{display:grid;grid-template-columns:1fr;gap:2px;}
+  .map-note{font-size:12px;color:#999;margin-top:12px;}
+
+  /* ============================================================ PARTNER STRIP ============================================================ */
+  .partners{border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;background:#fff;padding:24px 0;overflow:hidden;}
+  .pmask{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+  .ptrack{display:flex;align-items:center;gap:74px;width:max-content;animation:pmarq 38s linear infinite;}
+  .pmask:hover .ptrack{animation-play-state:paused;}
+  @keyframes pmarq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .plogo{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#5a5a5a;font-weight:800;font-size:19px;letter-spacing:-.8px;}
+  .plogo i{display:flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:#f0f0f0;color:#7a7a7a;}
+  .plogo i svg{width:20px;height:20px;}
+  .plogo small{font-size:11px;font-weight:400;color:#999;letter-spacing:0;display:block;}
+  .partners-note{text-align:center;font-size:11.5px;color:#aaa;margin-top:16px;letter-spacing:-.2px;}
+
+  /* ============================================================ FOOTER ============================================================ */
+  .legal{border-top:1px solid #e6e6e6;background:#fff;}
+  .legal ul{display:flex;justify-content:center;gap:28px;padding:15px 20px;font-size:13.5px;color:#555;letter-spacing:-.3px;}
+  .legal a:hover{color:var(--green);}
+  footer{background:#eee;}
+  .ft-grid{display:grid;grid-template-columns:1fr 1.35fr .85fr;gap:40px;padding:44px 0 46px;}
+  .ft-h{font-size:18px;font-weight:800;letter-spacing:-.5px;color:#222;margin-bottom:18px;}
+  .ft-tel{font-size:33px;font-weight:300;letter-spacing:-.5px;color:#333;line-height:1.15;}
+  .ft-small{font-size:12.5px;color:#666;margin-top:12px;line-height:1.6;}
+  .ft-info{font-size:13px;color:#555;line-height:1.95;letter-spacing:-.2px;}
+  .ft-info b{color:#333;font-weight:700;}
+  .ft-right{display:flex;flex-direction:column;align-items:flex-end;gap:18px;}
+  .ft-sns{display:flex;gap:8px;}
+  .ft-sns a{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;}
+  .ft-sns a svg{width:16px;height:16px;}
+  .ft-sns .gray{background:#8a8a8a;font-size:10px;font-weight:800;letter-spacing:0;}
+  .ft-sns .fb{background:#3b5998;}
+  .ft-sns .ig{background:radial-gradient(circle at 25% 105%,#feda75 0%,#fa7e1e 28%,#d62976 58%,#962fbf 80%,#4f5bd5 100%);}
+  .ft-sns .yt{background:#ee2d2d;}
+  .ft-sns .kk{background:#fee500;color:#381e1f;}
+  .fam{position:relative;width:220px;}
+  .fam select{width:100%;appearance:none;-webkit-appearance:none;background:#4a4a4a;color:#fff;border:0;height:42px;padding:0 40px 0 16px;font-size:14px;letter-spacing:-.3px;border-radius:2px;font-family:var(--font);}
+  .fam::after{content:"";position:absolute;right:16px;top:17px;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);pointer-events:none;}
+  .copy{background:#e3e3e3;text-align:center;padding:20px 16px;font-size:12.5px;color:#666;letter-spacing:0;}
+  .copy .line2{font-size:11.5px;color:#8c8c8c;margin-top:6px;letter-spacing:-.2px;}
+
+  /* ============================================================ FLOATING EDGE TOOLS ============================================================ */
+  .edge{position:fixed;right:0;top:166px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;}
+  .edge .emenu{width:44px;height:52px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;}
+  .edge .emenu svg{width:20px;height:20px;}
+  .edge .emenu:hover{background:var(--green);}
+  .edge .eud{display:flex;flex-direction:column;border:1px solid #e0e0e0;border-top:0;background:#fff;}
+  .edge .eud button{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#555;}
+  .edge .eud button+button{border-top:1px solid #e0e0e0;}
+  .edge .eud button:hover{color:var(--green);background:#f7f8f8;}
+  .edge .eud svg{width:14px;height:14px;}
+  .edge-dots{position:fixed;right:20px;top:420px;z-index:59;display:flex;flex-direction:column;gap:9px;align-items:center;}
+  .edge-dots button{width:9px;height:9px;border-radius:50%;background:#c9c9c9;display:block;padding:0;}
+  .edge-dots button.on{height:28px;border-radius:5px;background:var(--orange);}
+  .quick{position:fixed;right:14px;bottom:22px;z-index:61;display:flex;flex-direction:column;gap:8px;}
+  .quick a{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.22);}
+  .quick a svg{width:26px;height:26px;}
+  .quick .kk{background:#fee500;color:#3a1d1f;}
+  .quick .yt{background:#f97a45;color:#fff;}
+  .quick .hm{background:#111;color:#fff;}
+  .quick a:hover{transform:scale(1.06);}
+
+  /* ============================================================ DRAWER ============================================================ */
+  .dr-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;z-index:90;}
+  .dr-ov.on{opacity:1;visibility:visible;}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);background:#fff;z-index:91;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.22);}
+  .drawer.on{transform:none;}
+  .dr-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid #e5e5e5;background:#f7faf8;}
+  .dr-head b{font-size:17px;letter-spacing:-.4px;color:#111;}
+  .dr-head span{display:block;font-size:11px;color:#888;letter-spacing:1px;font-weight:400;margin-top:2px;}
+  .dr-close{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#333;border-radius:50%;}
+  .dr-close:hover{background:#e8e8e8;}
+  .dr-close svg{width:18px;height:18px;}
+  .dr-nav{padding:12px 10px;overflow-y:auto;flex:1 1 auto;}
+  .dr-nav a{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-radius:8px;font-size:16px;font-weight:700;letter-spacing:-.5px;color:#222;}
+  .dr-nav a:hover{background:#effaf3;color:var(--green);}
+  .dr-nav a svg{width:13px;height:13px;color:#bbb;}
+  .dr-nav .sub{padding-left:28px;font-size:14px;font-weight:400;color:#555;padding-top:8px;padding-bottom:8px;}
+  .dr-foot{padding:16px 20px 22px;border-top:1px solid #e5e5e5;display:flex;gap:8px;}
+  .dr-foot a{flex:1;text-align:center;border:1px solid #ccc;border-radius:20px;padding:9px 0;font-size:12.5px;color:#333;}
+  .dr-foot a:hover{border-color:var(--green);color:var(--green);}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:rgba(25,25,30,.9);color:#fff;font-size:13.5px;padding:11px 20px;border-radius:24px;opacity:0;visibility:hidden;transition:all .28s;z-index:100;max-width:90vw;text-align:center;letter-spacing:-.2px;}
+  #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);}
+
+  /* ============================================================ RESPONSIVE ============================================================ */
+  @media (max-width:1280px){
+    #hdnav ul{gap:30px;}
+    .hero-ctrl{left:30px;}
+    .cards-track{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 20px 8px;margin:0 -20px;}
+    .cards-track::-webkit-scrollbar{display:none;}
+    .card{flex:0 0 calc((100% - 40px - 36px)/3);scroll-snap-align:start;}
+    .cards-dots{display:flex;}
+    .worship-grid{grid-template-columns:1.45fr 1fr;}
+    .share-grid{grid-template-columns:400px 1fr;gap:30px;}
+    .dawn-grid{grid-template-columns:1fr 1.15fr;gap:30px;}
+  }
+  @media (max-width:1080px){
+    #hdnav{display:none;}
+    .hd-top{height:84px;padding:0 16px;}
+    .hd-logo{height:46px;}
+    .notice,.hd-btns,.hd-sns{display:none;}
+    .burger{margin-left:0;}
+    .hero{height:470px;}
+    .hero-title{font-size:44px;}
+    .hero-verse{font-size:20px;margin-top:22px;}
+    .hero-ref{font-size:26px;}
+    .hero-sig{font-size:26px;margin-top:18px;}
+    .hero-callig{font-size:30px;right:20px;top:4px;}
+    .b-br{width:420px;height:230px;}
+    .b-tl{width:270px;height:180px;}
+    .hero-ctrl{left:20px;bottom:30px;}
+    .hc{width:42px;height:38px;}
+    .hero-line{display:none;}
+    .worship-grid{grid-template-columns:1fr;gap:18px;}
+    .share-grid{grid-template-columns:1fr;gap:22px;}
+    .dawn-grid{grid-template-columns:1fr;gap:22px;}
+    .dawn-big{aspect-ratio:16/10;}
+    .dawn-big img{object-position:50% 60%;}
+    .map-grid{grid-template-columns:1fr;gap:22px;}
+    .ft-grid{grid-template-columns:1fr 1fr;gap:28px;}
+    .ft-right{grid-column:1/-1;align-items:flex-start;}
+  }
+  @media (max-width:1080px){
+    .edge{top:150px;}
+    .edge-dots{top:380px;}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 32px);}
+    .hero{height:400px;}
+    .hero-slide{padding:0 14px 46px;}
+    .hero-small{font-size:11px;letter-spacing:3px;margin-bottom:8px;}
+    .hero-title{font-size:30px;letter-spacing:-1px;}
+    .hero-verse{font-size:14px;margin-top:14px;line-height:1.45;}
+    .hero-ref{font-size:18px;margin-top:6px;}
+    .hero-sig{font-size:19px;margin-top:12px;}
+    .hero-note{font-size:10.5px;margin-top:8px;}
+    .hero-callig{font-size:20px;right:8px;top:2px;opacity:.7;}
+    .hero-callig small{display:none;}
+    .b-tl{width:170px;height:110px;}
+    .b-br{width:250px;height:140px;}
+    .hero-ctrl{left:12px;bottom:16px;}
+    .hc{width:34px;height:30px;}
+    .hc svg{width:14px;height:14px;}
+    .hero-dots{right:10px;}
+    .hero-dots li{width:7px;height:7px;}
+    .hero-dots li.on{height:20px;}
+    .intro{padding:44px 0 44px;}
+    .intro-head h2{font-size:25px;}
+    .intro-head{margin-bottom:28px;}
+    .intro-head .rule{width:100px;margin-top:14px;}
+    .cards-track{gap:12px;padding:2px 16px 8px;margin:0 -16px;}
+    .card{flex:0 0 78%;}
+    .card-body{padding:16px 10px 18px;}
+    .card-body h3{font-size:16px;}
+    .card-body .cl{margin:12px 0;}
+    .worship{padding:44px 0 50px;}
+    .worship-grid{width:calc(100% - 32px);}
+    .vc-title{left:16px;top:54px;}
+    .vc-title .big{font-size:23px;}
+    .vc-title .sub{font-size:14px;margin-top:6px;}
+    .vc-top{left:14px;top:12px;}
+    .vc-top img{height:26px;}
+    .vc-top span{font-size:11px;}
+    .vc-tag{left:14px;bottom:12px;font-size:10.5px;}
+    .vc-play{width:52px;height:36px;right:14px;}
+    .worship-card{padding:16px 14px 18px;}
+    .wc-grid{gap:12px 10px;}
+    .wc-item .who,.wc-item .date{font-size:11.5px;}
+    .share{padding:42px 0 46px;}
+    .share-card{padding:14px 14px 18px;}
+    .sc-head h3{font-size:19px;}
+    .tab{padding:11px 13px 10px;font-size:14.5px;}
+    .tabplus{top:6px;width:24px;height:24px;}
+    .post h4{font-size:14.5px;}
+    .post p{font-size:12px;}
+    .dawn{padding:44px 0 48px;}
+    .sec-title{font-size:28px;}
+    .dawn-grid{margin-top:26px;}
+    .dawn-list{gap:10px;}
+    .qt{min-height:104px;padding:11px 6px 10px;}
+    .qt .church{font-size:9.5px;}
+    .qt .day{font-size:10.5px;}
+    .qt .ref{font-size:16px;border-bottom-width:1px;margin-top:5px;}
+    .qt .series{font-size:8.5px;margin-top:7px;}
+    .dawn-big .ov .t{font-size:17px;}
+    .mapsec{padding:44px 0 50px;}
+    .map-info .row{font-size:13.5px;gap:10px;}
+    .map-info dt{flex-basis:66px;font-size:12.5px;}
+    .map-info .wtimes{grid-template-columns:1fr;gap:2px;}
+    .plogo{font-size:15px;gap:7px;}
+    .plogo i{width:30px;height:30px;}
+    .ptrack{gap:40px;}
+    .ft-grid{grid-template-columns:1fr;gap:24px;padding:30px 0 30px;}
+    .ft-tel{font-size:26px;}
+    .ft-h{margin-bottom:10px;font-size:16px;}
+    .legal ul{gap:14px;font-size:11.5px;flex-wrap:wrap;}
+    .edge,.edge-dots{display:none;}
+    .quick{right:8px;bottom:12px;gap:6px;}
+    .quick a{width:40px;height:40px;}
+    .quick a svg{width:21px;height:21px;}
+    .copy{font-size:11px;padding:16px 12px;}
+  }
+</style>
+</head>
+<body id="top">
+
+<!-- 아이콘 sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M7 3h7l5 5v13H7z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 3v5h5M10 13h5M10 17h5"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M3 11.2L12 3l9 8.2V21h-6.2v-6.2H9.2V21H3z"/></symbol>
+  <symbol id="i-kakao" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4C6.9 4 3 7.1 3 10.9c0 2.4 1.6 4.6 4 5.9l-.8 2.8c0 .2.2.4.5.2l3.4-2.1c.6.1 1.3.1 1.9.1 5.1 0 9-3.1 9-6.9S17.1 4 12 4z"/><path fill="#fee500" d="M7.6 9.2h4.8v.8h-1.9v4h-1v-4H7.6zM13.4 9.2h.9l1.8 4.8h-1l-.35-1-.0.0h-1.8l-.35 1h-1z"/></symbol>
+  <symbol id="i-youtube" viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2c-.2-1-1-1.8-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4c-1 .2-1.8 1-2 2C2 9 2 12 2 12s0 3 .4 4.8c.2 1 1 1.8 2 2 1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4c1-.2 1.8-1 2-2 .4-1.8.4-4.8.4-4.8s0-3-.4-4.8zM10 15.5v-7l6 3.5z"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.7V21z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M11 12l8-8M16 7l3 3M14 9l2.5 2.5"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="currentColor" d="M10 8.6l5 3.4-5 3.4z"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M8.5 21h7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></symbol>
+  <symbol id="i-org" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 20V9l8-5 8 5v11M9 20v-6h6v6M4 20h16"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 5c3-1 6-1 8 .5C14 4 17 4 20 5v14c-3-1-6-1-8 .5C10 18 7 18 4 19zM12 5.5v14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/></symbol>
+</svg>
+
+<!-- ============================================================ HEADER ============================================================ -->
+<header id="tnb">
+  <div class="hd-top">
+    <div class="hd-left">
+      <div class="notice" aria-label="교회 공지">
+        <span class="ic"><svg><use href="#i-doc"/></svg></span>
+        <a href="#news" class="nt-text" id="ntText">[공지] 2027년 신년 감사예배 안내 — 시안 자리표</a>
+        <span class="nt-date" id="ntDate">12-26</span>
+        <button class="nt-prev" id="ntPrev" aria-label="이전 공지"><svg><use href="#i-chev-l"/></svg></button>
+        <button class="nt-next" id="ntNext" aria-label="다음 공지"><svg><use href="#i-chev-r"/></svg></button>
+      </div>
+    </div>
+
+    <a class="hd-logo" href="#top" aria-label="글로벌비전교회 처음으로">
+      <img src="assets/logo.png" alt="대한예수교장로회 글로벌비전교회 Global Vision Presbyterian Church">
+    </a>
+
+    <div class="hd-right">
+      <div class="hd-sns">
+        <a class="rnd ig" href="#" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
+        <a class="rnd yt" href="#" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
+      </div>
+      <div class="hd-btns">
+        <a class="hd-btn" href="#"><svg><use href="#i-key"/></svg>관리자로그인</a>
+        <a class="hd-btn" href="#"><svg><use href="#i-tv"/></svg>온라인예배</a>
+      </div>
+      <button class="burger" id="burger" aria-label="전체메뉴 열기" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <nav id="hdnav" aria-label="주메뉴">
+    <ul>
+      <li><a href="#intro">교회소개/안내</a></li>
+      <li><a href="#worship">예배/목양나눔</a></li>
+      <li><a href="#dawn">새벽예배</a></li>
+      <li><a href="#news" data-tab="jubo">교회 주보</a></li>
+      <li><a href="#news" data-tab="news">교회 소식</a></li>
+      <li><a href="#map">오시는 길</a></li>
+      <li><a href="#" class="allmenu" id="allMenu"><svg><use href="#i-list"/></svg>전체메뉴</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ============================================================ HERO ============================================================ -->
+<section class="hero" aria-label="교회 표어 배너">
+  <div class="hero-brush" aria-hidden="true">
+    <svg class="b-tl" viewBox="0 0 420 270" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g-tl" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0a6fc2"/><stop offset=".45" stop-color="#1e9fdb"/><stop offset="1" stop-color="#8fd7f0" stop-opacity=".15"/>
+        </linearGradient>
+        <linearGradient id="g-tl2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2aa9e6"/><stop offset="1" stop-color="#b9e8f7" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L292,0 C250,30 196,66 128,106 C80,134 30,162 0,178 Z" fill="url(#g-tl)" opacity=".92"/>
+      <path d="M0,182 C44,164 98,140 152,114 C120,142 58,180 0,208 Z" fill="url(#g-tl2)" opacity=".55"/>
+      <path d="M300,0 L372,0 C330,22 286,48 240,74 C262,46 282,22 300,0 Z" fill="#55c3ec" opacity=".35"/>
+    </svg>
+    <svg class="b-br" viewBox="0 0 640 330" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g-br" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#0a72c4"/><stop offset=".5" stop-color="#1fa3de"/><stop offset="1" stop-color="#8ad5f0" stop-opacity=".35"/>
+        </linearGradient>
+        <linearGradient id="g-br2" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#48bdea"/><stop offset="1" stop-color="#c5ecf8" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M298,330 C388,252 484,168 640,68 L640,330 Z" fill="url(#g-br)" opacity=".92"/>
+      <path d="M246,330 C350,246 470,152 640,36 L640,78 C486,180 392,258 312,330 Z" fill="url(#g-br2)" opacity=".6"/>
+    </svg>
+    <div class="hero-callig">주의 말씀은<br>내 발에 등이요<br>내 길에 빛이니이다<small>시편 119:105</small></div>
+  </div>
+
+  <div class="hero-slides" id="heroSlides">
+    <article class="hero-slide active">
+      <div class="hero-small">2027 표어</div>
+      <h1 class="hero-title">한 영혼을 향해<br>전력하는 교회!</h1>
+      <p class="hero-verse">인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라</p>
+      <p class="hero-ref">누가복음 19:10</p>
+      <p class="hero-sig">－박재용 목사－</p>
+    </article>
+    <article class="hero-slide">
+      <div class="hero-small">다음 세대 · 교회 소식</div>
+      <h1 class="hero-title">다음 세대를 세우는 교회</h1>
+      <p class="hero-verse">주일학교 · 청소년부의 다음 세대 사역과 교회 행사·소식을<br>이곳에서 전해 드립니다</p>
+      <p class="hero-ref">교회 행사 · 소식</p>
+      <p class="hero-sig">－박재용 목사－</p>
+      <p class="hero-note">※ 두 번째 배너 문구는 시안 자리표입니다</p>
+    </article>
+  </div>
+
+  <div class="hero-ctrl">
+    <button class="hc prev" id="heroPrev" aria-label="이전 배너"><svg><use href="#i-chev-l"/></svg></button>
+    <button class="hc next" id="heroNext" aria-label="다음 배너"><svg><use href="#i-chev-r"/></svg></button>
+    <span class="hero-line" aria-hidden="true"></span>
+  </div>
+  <ol class="hero-dots" id="heroDots" aria-label="배너 선택">
+    <li class="on" tabindex="0" role="button" aria-label="1번째 배너"></li>
+    <li tabindex="0" role="button" aria-label="2번째 배너"></li>
+  </ol>
+</section>
+
+<!-- ============================================================ TEAL CARDS ============================================================ -->
+<section class="intro" id="intro">
+  <div class="wrap">
+    <div class="intro-head">
+      <h2><b>글로벌비전교회</b> 소개 / 안내</h2>
+      <span class="rule"></span>
+    </div>
+    <div class="cards-viewport">
+      <div class="cards-track" id="cardsTrack">
+        <article class="card">
+          <div class="card-img"><img src="assets/card-intro.jpg" alt="교회 소개 예시 이미지"></div>
+          <div class="card-body">
+            <h3>교회소개</h3><span class="cl"></span>
+            <button class="view" data-toast="‘교회소개’ 상세 페이지는 픽스 후 연결됩니다 (시안 자리표)">VIEW</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="assets/card-worship.jpg" alt="예배 안내 예시 이미지"></div>
+          <div class="card-body">
+            <h3>예배 안내</h3><span class="cl"></span>
+            <button class="view" data-toast="‘예배 안내’ 상세 페이지는 픽스 후 연결됩니다 (시안 자리표)">VIEW</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="assets/card-jubo.jpg" alt="교회 주보 예시 이미지"></div>
+          <div class="card-body">
+            <h3>교회 주보</h3><span class="cl"></span>
+            <button class="view" data-toast="‘교회 주보’ 상세 페이지는 픽스 후 연결됩니다 (시안 자리표)">VIEW</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="assets/card-news.jpg" alt="교회 소식 예시 이미지"></div>
+          <div class="card-body">
+            <h3>교회 소식</h3><span class="cl"></span>
+            <button class="view" data-toast="‘교회 소식’ 상세 페이지는 픽스 후 연결됩니다 (시안 자리표)">VIEW</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="assets/card-welcome.jpg" alt="새가족 안내 예시 이미지"></div>
+          <div class="card-body">
+            <h3>새가족 안내</h3><span class="cl"></span>
+            <button class="view" data-toast="‘새가족 안내’ 상세 페이지는 픽스 후 연결됩니다 (시안 자리표)">VIEW</button>
+          </div>
+        </article>
+      </div>
+    </div>
+    <ul class="cards-dots" id="cardsDots" aria-label="카드 선택">
+      <li class="on"></li><li></li><li></li><li></li><li></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ GREY : YOUTUBE + WORSHIP ============================================================ -->
+<section class="worship" id="worship">
+  <div class="worship-grid">
+    <a class="video-card" href="#" data-toast="주일예배 영상은 픽스 시 유튜브 링크로 연결됩니다 (시안 자리표)">
+      <div class="video-cover"></div>
+      <div class="vc-top"><img src="assets/symbol.png" alt=""><span>글로벌비전교회 주일낮예배</span></div>
+      <div class="vc-title">
+        <div class="big">주일낮예배<br>말씀 다시보기</div>
+        <div class="sub">영상 자리표 · 유튜브 링크 준비 중</div>
+      </div>
+      <div class="vc-tag">※ 영상·제목은 시안 자리표입니다</div>
+      <div class="vc-play"><svg><use href="#i-play"/></svg></div>
+    </a>
+
+    <div class="worship-card">
+      <div class="wc-head">
+        <h3>예배</h3>
+        <div class="wc-dots"><i class="on"></i><i></i></div>
+        <div class="wc-nav">
+          <button aria-label="이전 주일"><svg><use href="#i-chev-l"/></svg></button>
+          <button aria-label="일시정지"><svg><use href="#i-pause"/></svg></button>
+          <button aria-label="다음 주일"><svg><use href="#i-chev-r"/></svg></button>
+        </div>
+      </div>
+      <div class="wc-grid">
+        <div class="wc-item">
+          <div class="thumb"><span><svg><use href="#i-mute"/></svg>설교 영상 자리표</span></div>
+          <div class="date">26년 12월 21일 <span class="ph">(예시)</span></div>
+        </div>
+        <div class="wc-item">
+          <div class="thumb"><span><svg><use href="#i-mute"/></svg>설교 영상 자리표</span></div>
+          <div class="who">말씀－박재용 목사</div>
+        </div>
+        <div class="wc-item">
+          <div class="thumb"><span><svg><use href="#i-mute"/></svg>설교 영상 자리표</span></div>
+          <div class="who">말씀－박재용 목사</div>
+        </div>
+        <div class="wc-item">
+          <div class="thumb"><span><svg><use href="#i-mute"/></svg>설교 영상 자리표</span></div>
+          <div class="who">말씀－박재용 목사</div>
+        </div>
+      </div>
+      <span class="wc-more">※ 설교 썸네일·날짜는 시안 자리표입니다</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SOFT : 목양 나눔 + TABS ============================================================ -->
+<section class="share" id="news">
+  <div class="wrap share-grid">
+    <div class="share-card">
+      <div class="sc-head">
+        <h3>목양 나눔</h3>
+        <div class="sc-dots" id="scDots"><i class="on"></i><i></i><i></i></div>
+        <div class="wc-nav">
+          <button id="scPrev" aria-label="이전 묵상"><svg><use href="#i-chev-l"/></svg></button>
+          <button id="scPause" aria-label="일시정지"><svg><use href="#i-pause"/></svg></button>
+          <button id="scNext" aria-label="다음 묵상"><svg><use href="#i-chev-r"/></svg></button>
+        </div>
+      </div>
+      <div class="sc-stage" id="scStage">
+        <img src="assets/flower.jpg" alt="묵상 예시 이미지" class="on">
+        <img src="assets/dawn.jpg" alt="새벽 묵상 예시 이미지">
+        <img src="assets/card-welcome.jpg" alt="큐티 예시 이미지">
+      </div>
+      <div class="sc-cap" id="scCap">묵상 · 말씀을 곱씹는 시간 (시안 자리표)</div>
+    </div>
+
+    <div class="tabwrap">
+      <div class="tabs" role="tablist" aria-label="교회 소식 분류">
+        <button class="tab on" role="tab" aria-selected="true" data-tab="news">교회 소식</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="jubo">교회 주보</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="photo">포토앨범</button>
+        <button class="tabplus" data-toast="더보기 페이지는 픽스 후 연결됩니다 (시안 자리표)" aria-label="더보기"><svg><use href="#i-plus"/></svg></button>
+      </div>
+
+      <div class="tabpanels">
+        <div class="tabpanel on" data-panel="news" role="tabpanel">
+          <article class="post">
+            <h4>2027년 신년 감사예배 안내<span class="date">2026.12.26</span></h4>
+            <p>새해 첫 예배로 드리는 신년 감사예배 안내입니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>겨울 청소년부 수련회 소식<span class="date">2026.12.20</span></h4>
+            <p>다음 세대와 함께한 겨울 수련회 소식을 전해 드립니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>선교사 기도편지 — 일본 · 캄보디아<span class="date">2026.12.18</span></h4>
+            <p>선교지에서 전해 온 기도편지 소식입니다. (시안 자리표)</p>
+          </article>
+        </div>
+
+        <div class="tabpanel" data-panel="jubo" role="tabpanel">
+          <article class="post">
+            <h4>제52주 주보 (2026.12.27)<span class="date">2026.12.27</span></h4>
+            <p>이번 주 주보 표지와 말씀, 광고를 모았습니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>제51주 주보 (2026.12.20)<span class="date">2026.12.20</span></h4>
+            <p>지난주 주보입니다. 파일은 픽스 시 실제 주보로 연결됩니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>제50주 주보 (2026.12.13)<span class="date">2026.12.13</span></h4>
+            <p>지난주 주보입니다. 파일은 픽스 시 실제 주보로 연결됩니다. (시안 자리표)</p>
+          </article>
+        </div>
+
+        <div class="tabpanel" data-panel="photo" role="tabpanel">
+          <article class="post">
+            <h4>주일예배 사진<span class="date">2026.12.21</span></h4>
+            <p>함께 드린 주일예배 사진이 이 자리에 올라옵니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>성탄 감사예배<span class="date">2026.12.25</span></h4>
+            <p>성탄 감사예배의 감사와 기쁨을 담은 사진입니다. (시안 자리표)</p>
+          </article>
+          <article class="post">
+            <h4>청소년부 겨울 행사<span class="date">2026.12.20</span></h4>
+            <p>청소년부 겨울 행사 사진입니다. (시안 자리표)</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ DAWN ============================================================ -->
+<section class="dawn" id="dawn">
+  <div class="wrap">
+    <h2 class="sec-title">글로벌비전 <b>새벽</b></h2>
+    <a class="more-btn" href="#" data-toast="새벽예배 다시보기 페이지는 픽스 후 연결됩니다 (시안 자리표)">MORE +</a>
+
+    <div class="dawn-grid">
+      <a class="dawn-big" href="#" data-toast="새벽예배 영상은 픽스 시 유튜브 링크로 연결됩니다 (시안 자리표)" aria-label="오늘의 새벽기도회 다시보기">
+        <img src="assets/dawn.jpg" alt="새벽 풍경 예시 이미지">
+        <span class="pl"><svg><use href="#i-play"/></svg></span>
+        <span class="ov">
+          <span class="t" style="display:block">오늘의 새벽기도회</span>
+          <span class="s" style="display:block">매일 아침, 말씀으로 하루를 여는 글로벌비전 새벽 — 영상 자리표</span>
+        </span>
+      </a>
+
+      <div class="dawn-list">
+        <a class="qt" href="#" data-toast="새벽예배 다시보기는 픽스 후 연결됩니다 (시안 자리표)">
+          <span class="church" style="display:block">글로벌비전교회</span>
+          <span class="day" style="display:block">12월 26일 오늘의 새벽기도회</span>
+          <span class="ref">마태복음 2:13~23</span>
+          <span class="series" style="display:block">새벽묵상 · 2026년 12월</span>
+        </a>
+        <a class="qt" href="#" data-toast="새벽예배 다시보기는 픽스 후 연결됩니다 (시안 자리표)">
+          <span class="church" style="display:block">글로벌비전교회</span>
+          <span class="day" style="display:block">12월 25일 오늘의 새벽기도회</span>
+          <span class="ref">마태복음 2:1~12</span>
+          <span class="series" style="display:block">새벽묵상 · 2026년 12월</span>
+        </a>
+        <a class="qt" href="#" data-toast="새벽예배 다시보기는 픽스 후 연결됩니다 (시안 자리표)">
+          <span class="church" style="display:block">글로벌비전교회</span>
+          <span class="day" style="display:block">12월 24일 오늘의 새벽기도회</span>
+          <span class="ref">누가복음 2:1~14</span>
+          <span class="series" style="display:block">새벽묵상 · 2026년 12월</span>
+        </a>
+        <a class="qt" href="#" data-toast="새벽예배 다시보기는 픽스 후 연결됩니다 (시안 자리표)">
+          <span class="church" style="display:block">글로벌비전교회</span>
+          <span class="day" style="display:block">12월 23일 오늘의 새벽기도회</span>
+          <span class="ref">누가복음 1:39~56</span>
+          <span class="series" style="display:block">새벽묵상 · 2026년 12월</span>
+        </a>
+      </div>
+    </div>
+    <p class="dawn-note">※ 날짜 · 본문은 시안 예시이며, 픽스 시 실제 새벽예배 제목과 본문으로 바뀝니다.</p>
+  </div>
+</section>
+
+<!-- ============================================================ MAP ============================================================ -->
+<section class="mapsec" id="map">
+  <div class="wrap">
+    <h2 class="sec-title">오시는 <b>길</b></h2>
+    <div class="map-grid">
+      <div class="map-img">
+        <img src="assets/map.jpg" alt="글로벌비전교회 약도 — 구의역 3번 출구, 강변역 4번 출구">
+      </div>
+      <div class="map-info">
+        <dl>
+          <div class="row"><dt>주소</dt><dd>서울 광진구 구의강변로3가길 33, 2층</dd></div>
+          <div class="row"><dt>대표전화</dt><dd class="ph">02-0000-0000 (자리표)</dd></div>
+          <div class="row"><dt>이메일</dt><dd class="ph">이메일 자리표</dd></div>
+          <div class="row"><dt>찾아오시는 길</dt><dd>지하철 2호선 <b>구의역 3번 출구</b> → 도보 8분 (약 500m)<br>지하철 2호선 <b>강변역 4번 출구</b> → 도보 11분 (약 600m)</dd></div>
+          <div class="row"><dt>예배 시간</dt><dd>
+            <div class="wtimes">
+              <span>주일예배 · 1부 09:00 · 2부 11:00</span>
+              <span>새벽예배 · 매일 05:30</span>
+              <span>수요예배 · 수요일 19:30</span>
+              <span>금요기도회 · 금요일 21:00</span>
+            </div>
+          </dd></div>
+        </dl>
+        <p class="map-note">※ 예배 시간은 시안 예시이며 픽스 시 실제 시간으로 반영됩니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PARTNERS ============================================================ -->
+<section class="partners" aria-label="함께하는 사역">
+  <div class="pmask">
+    <div class="ptrack" id="ptrack">
+      <div class="plogo"><i><svg><use href="#i-cross"/></svg></i>대한예수교장로회 백석총회</div>
+      <div class="plogo"><i><svg><use href="#i-org"/></svg></i>서울강동노회</div>
+      <div class="plogo"><i><svg><use href="#i-globe"/></svg></i>GV청소년선교회</div>
+      <div class="plogo"><i><svg><use href="#i-org"/></svg></i>목회지원센터 엔학고레</div>
+      <div class="plogo"><i><svg><use href="#i-book"/></svg></i>백석대학교 기독교전문대학원</div>
+      <div class="plogo"><i><svg><use href="#i-globe"/></svg></i>한국성시화운동협의회</div>
+    </div>
+  </div>
+  <p class="partners-note">※ 협력 기관 표기는 시안 자리표입니다.</p>
+</section>
+
+<!-- ============================================================ FOOTER ============================================================ -->
+<div class="legal">
+  <ul>
+    <li><a href="#">개인정보처리방침</a></li>
+    <li><a href="#">홈페이지이용약관</a></li>
+    <li><a href="#">이메일무단수집거부</a></li>
+  </ul>
+</div>
+
+<footer>
+  <div class="wrap ft-grid">
+    <div>
+      <h3 class="ft-h">대표전화</h3>
+      <div class="ft-tel">02-0000-0000</div>
+      <p class="ft-small">업무시간 : AM 10:00 ~ PM 05:00<br>점심시간 : PM 12:00 ~ PM 01:00<br>※ 전화번호·업무시간은 시안 자리표입니다.</p>
+    </div>
+
+    <div>
+      <h3 class="ft-h">교회정보</h3>
+      <p class="ft-info">
+        <b>글로벌비전교회</b>　주소 : 서울 광진구 구의강변로3가길 33, 2층<br>
+        담임목사 : 박재용　대표전화 : <span class="ph">02-0000-0000 (자리표)</span><br>
+        이메일 : <span class="ph">이메일 자리표</span><br>
+        개인정보보호책임자 : <span class="ph">자리표</span>
+      </p>
+    </div>
+
+    <div class="ft-right">
+      <div class="ft-sns">
+        <a class="gray" href="#" aria-label="홈페이지 주소 복사">URL</a>
+        <a class="fb" href="#" aria-label="페이스북"><svg><use href="#i-fb"/></svg></a>
+        <a class="ig" href="#" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
+        <a class="yt" href="#" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
+        <a class="kk" href="#" aria-label="카카오톡"><svg><use href="#i-kakao"/></svg></a>
+      </div>
+      <div class="fam">
+        <label class="sr" for="famSel">패밀리 사이트</label>
+        <select id="famSel">
+          <option>패밀리 사이트</option>
+          <option>GV청소년선교회</option>
+          <option>목회지원센터 엔학고레</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    COPYRIGHT © 글로벌비전교회 ALL RIGHTS RESERVED.
+    <div class="line2">새 홈페이지 시안 · 아름다운은혜교회 스타일 재제작 · 2026-12-26 · 예배 시간·전화·이메일은 자리표입니다</div>
+  </div>
+</footer>
+
+<!-- ============================================================ FLOATING ============================================================ -->
+<div class="edge" aria-hidden="false">
+  <button class="emenu" id="edgeMenu" aria-label="전체메뉴 열기"><svg><use href="#i-menu"/></svg></button>
+  <div class="eud">
+    <button id="edgeUp" aria-label="위로 스크롤"><svg><use href="#i-up"/></svg></button>
+    <button id="edgeDown" aria-label="아래로 스크롤"><svg><use href="#i-down"/></svg></button>
+  </div>
+</div>
+
+<div class="edge-dots" id="edgeDots" aria-label="구역 이동">
+  <button data-sec="top" class="on" aria-label="처음"></button>
+  <button data-sec="intro" aria-label="교회소개/안내"></button>
+  <button data-sec="worship" aria-label="예배/목양나눔"></button>
+  <button data-sec="news" aria-label="교회 소식"></button>
+  <button data-sec="dawn" aria-label="새벽예배"></button>
+  <button data-sec="map" aria-label="오시는 길"></button>
+</div>
+
+<div class="quick">
+  <a class="kk" href="#" aria-label="카카오톡"><svg><use href="#i-kakao"/></svg></a>
+  <a class="yt" href="#" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
+  <a class="hm" href="#top" aria-label="맨 위로"><svg><use href="#i-home"/></svg></a>
+</div>
+
+<!-- ============================================================ DRAWER ============================================================ -->
+<div class="dr-ov" id="drOv"></div>
+<aside class="drawer" id="drawer" aria-label="전체메뉴" aria-hidden="true">
+  <div class="dr-head">
+    <b>전체메뉴<span>GLOBAL VISION CHURCH</span></b>
+    <button class="dr-close" id="drClose" aria-label="메뉴 닫기"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <nav class="dr-nav">
+    <a href="#intro">교회소개/안내 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#worship">예배/목양나눔 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#dawn">새벽예배 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#news" data-tab="jubo">교회 주보 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#news" data-tab="news">교회 소식 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#news" data-tab="photo" class="sub">포토앨범</a>
+    <a href="#map">오시는 길 <svg><use href="#i-chev-r"/></svg></a>
+  </nav>
+  <div class="dr-foot">
+    <a href="#">관리자로그인</a>
+    <a href="#">온라인예배</a>
+  </div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s,c){ return (c||document).querySelector(s); };
+  var $$ = function(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); };
+
+  /* ---------- toast ---------- */
+  var toastEl = $('#toast'), toastT = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+  }
+  $$('[data-toast]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); toast(el.getAttribute('data-toast')); });
+  });
+  $$('a[href="#"]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); }); });
+
+  /* ---------- notice rotator ---------- */
+  var notices = [
+    ['[공지] 2027년 신년 감사예배 안내 — 시안 자리표','12-26'],
+    ['[소식] 겨울 청소년부 수련회 소식 — 시안 자리표','12-20'],
+    ['[주보] 이번 주 주보가 올라왔습니다 — 시안 자리표','12-25'],
+    ['[선교] 선교사 기도편지 소식 — 시안 자리표','12-18']
+  ];
+  var ni = 0, ntText = $('#ntText'), ntDate = $('#ntDate');
+  function showNotice(i){
+    ni = (i + notices.length) % notices.length;
+    ntText.classList.add('fade');
+    setTimeout(function(){
+      ntText.textContent = notices[ni][0];
+      ntDate.textContent = notices[ni][1];
+      ntText.classList.remove('fade');
+    }, 220);
+  }
+  $('#ntNext').addEventListener('click', function(){ showNotice(ni + 1); });
+  $('#ntPrev').addEventListener('click', function(){ showNotice(ni - 1); });
+  setInterval(function(){ showNotice(ni + 1); }, 4500);
+
+  /* ---------- hero slider ---------- */
+  var slides = $$('.hero-slide'), dots = $$('#heroDots li'), hi = 0, heroTimer = null;
+  function goHero(i){
+    hi = (i + slides.length) % slides.length;
+    slides.forEach(function(s,k){ s.classList.toggle('active', k === hi); });
+    dots.forEach(function(d,k){ d.classList.toggle('on', k === hi); });
+  }
+  function heroNext(){ goHero(hi + 1); }
+  function heroStart(){ clearInterval(heroTimer); heroTimer = setInterval(heroNext, 4000); }
+  $('#heroNext').addEventListener('click', function(){ goHero(hi + 1); heroStart(); });
+  $('#heroPrev').addEventListener('click', function(){ goHero(hi - 1); heroStart(); });
+  dots.forEach(function(d,k){
+    d.addEventListener('click', function(){ goHero(k); heroStart(); });
+    d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
+  });
+  heroStart();
+
+  /* ---------- cards carousel (<=1280) ---------- */
+  var track = $('#cardsTrack'), cards = $$('.card', track), cardDots = $$('#cardsDots li');
+  var cardI = 0, cardTimer = null;
+  function isCarousel(){ return window.matchMedia('(max-width:1280px)').matches; }
+  function cardStep(){ return cards.length ? (cards[1].offsetLeft - cards[0].offsetLeft) : 0; }
+  function goCard(i, smooth){
+    if(!cards.length) return;
+    cardI = (i + cards.length) % cards.length;
+    if(isCarousel()){
+      track.scrollTo({ left: cards[cardI].offsetLeft - cards[0].offsetLeft, behavior: smooth === false ? 'auto' : 'smooth' });
+    }
+    cardDots.forEach(function(d,k){ d.classList.toggle('on', k === cardI); });
+  }
+  cardDots.forEach(function(d,k){ d.addEventListener('click', function(){ goCard(k); restartCard(); }); });
+  var scrollT = null;
+  track.addEventListener('scroll', function(){
+    if(!isCarousel()) return;
+    clearTimeout(scrollT);
+    scrollT = setTimeout(function(){
+      var step = cardStep() || 1;
+      var idx = Math.round(track.scrollLeft / step);
+      cardI = Math.max(0, Math.min(cards.length - 1, idx));
+      cardDots.forEach(function(d,k){ d.classList.toggle('on', k === cardI); });
+    }, 120);
+  }, {passive:true});
+  function cardTick(){ if(isCarousel()) goCard(cardI + 1); }
+  function restartCard(){ clearInterval(cardTimer); cardTimer = setInterval(cardTick, 4500); }
+  restartCard();
+  window.addEventListener('resize', function(){ if(!isCarousel()){ track.scrollLeft = 0; cardI = 0; cardDots.forEach(function(d,k){ d.classList.toggle('on', k === 0); }); } });
+
+  /* ---------- tabs ---------- */
+  var tabs = $$('.tab'), panels = $$('.tabpanel');
+  function setTab(name){
+    tabs.forEach(function(t){ var on = t.getAttribute('data-tab') === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    panels.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel') === name); });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ setTab(t.getAttribute('data-tab')); }); });
+  $$('a[data-tab]').forEach(function(a){
+    a.addEventListener('click', function(){ setTab(a.getAttribute('data-tab')); closeDrawer(); });
+  });
+
+  /* ---------- 목양 나눔 stage ---------- */
+  var scImgs = $$('#scStage img'), scDots = $$('#scDots i'), scCap = $('#scCap');
+  var caps = ['묵상 · 말씀을 곱씹는 시간 (시안 자리표)','새벽 묵상 · 하루를 여는 말씀 (시안 자리표)','오늘의 큐티 · 말씀 안에서 (시안 자리표)'];
+  var si = 0, scTimer = null, scPaused = false;
+  function goSc(i){
+    si = (i + scImgs.length) % scImgs.length;
+    scImgs.forEach(function(im,k){ im.classList.toggle('on', k === si); });
+    scDots.forEach(function(d,k){ d.classList.toggle('on', k === si); });
+    scCap.textContent = caps[si];
+  }
+  $('#scNext').addEventListener('click', function(){ goSc(si + 1); });
+  $('#scPrev').addEventListener('click', function(){ goSc(si - 1); });
+  scDots.forEach(function(d,k){ d.addEventListener('click', function(){ goSc(k); }); });
+  $('#scPause').addEventListener('click', function(){ scPaused = !scPaused; this.innerHTML = scPaused ? '<svg><use href="#i-play"/></svg>' : '<svg><use href="#i-pause"/></svg>'; });
+  scTimer = setInterval(function(){ if(!scPaused) goSc(si + 1); }, 4000);
+
+  /* ---------- drawer ---------- */
+  var drawer = $('#drawer'), drOv = $('#drOv'), burger = $('#burger');
+  function openDrawer(){ drawer.classList.add('on'); drOv.classList.add('on'); drawer.setAttribute('aria-hidden','false'); burger.setAttribute('aria-expanded','true'); document.body.style.overflow = 'hidden'; }
+  function closeDrawer(){ drawer.classList.remove('on'); drOv.classList.remove('on'); drawer.setAttribute('aria-hidden','true'); burger.setAttribute('aria-expanded','false'); document.body.style.overflow = ''; }
+  burger.addEventListener('click', openDrawer);
+  $('#allMenu').addEventListener('click', function(e){ e.preventDefault(); openDrawer(); });
+  $('#edgeMenu').addEventListener('click', openDrawer);
+  $('#drClose').addEventListener('click', closeDrawer);
+  drOv.addEventListener('click', closeDrawer);
+  $$('#drawer a[href^="#"]').forEach(function(a){ a.addEventListener('click', function(){ if(a.getAttribute('href') !== '#') closeDrawer(); }); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && drawer.classList.contains('on')) closeDrawer(); });
+
+  /* ---------- edge scroll ---------- */
+  $('#edgeUp').addEventListener('click', function(){ window.scrollBy({ top: -Math.round(window.innerHeight * 0.85), behavior: 'smooth' }); });
+  $('#edgeDown').addEventListener('click', function(){ window.scrollBy({ top: Math.round(window.innerHeight * 0.85), behavior: 'smooth' }); });
+  window.addEventListener('scroll', function(){ /* noop - keeps listeners registered consistently */ }, {passive:true});
+
+  /* ---------- scroll spy ---------- */
+  var secIds = ['top','intro','worship','news','dawn','map'];
+  var spyBtns = $$('#edgeDots button');
+  var navLinks = $$('#hdnav a[href^="#"]');
+  var tick = false;
+  function spy(){
+    tick = false;
+    var y = window.scrollY + window.innerHeight * 0.35;
+    var cur = 'top';
+    secIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.offsetTop <= y) cur = id;
+    });
+    if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'map';
+    spyBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-sec') === cur); });
+    navLinks.forEach(function(a){
+      var href = a.getAttribute('href').slice(1);
+      var on = href === cur;
+      a.classList.toggle('on', on);
+    });
+  }
+  window.addEventListener('scroll', function(){ if(!tick){ tick = true; requestAnimationFrame(spy); } }, {passive:true});
+  spyBtns.forEach(function(b){ b.addEventListener('click', function(){ var el = document.getElementById(b.getAttribute('data-sec')); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }); });
+  spy();
+
+  /* ---------- marquee duplication for seamless loop ---------- */
+  var pt = $('#ptrack');
+  if(pt){ pt.innerHTML += pt.innerHTML; }
+})();
+</script>
+</body>
+</html>
