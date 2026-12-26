@@ -59,14 +59,15 @@ var SVC = {
   sunday: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach'] },
   sunday_last: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'communion', 'cup', 'bread'] },
   dream: { name: '꿈이있는 예배', time: '오후 2:00', kind: '', fields: ['preach', 'prayer', 'title', 'scripture'] },
-  hc: { name: '현천식품 준비 예배', time: '오후 2:00', kind: '', fields: ['edu', 'mgmt', 'care'] },
+  hc: { name: '현천식품 준비 예배', time: '오후 2:00', kind: '', fields: [] },
+  site: { name: '현천식품 사업장 예배', time: '오후 5:00', kind: '', fields: [] },
   wed: { name: '수요 예배', time: '오후 7:00', kind: '강해', fields: ['series', 'scripture', 'title', 'preach'] },
   fri: { name: '금요 심야 예배', time: '오후 8:00', kind: '강해', fields: ['series', 'scripture', 'title', 'preach', 'prayer'] }
 };
 var FLABEL = {
   lead: '예배 인도', prayer: '기도', uupg: 'UUPG', offering: '헌금 위원', preach: '설교',
   communion: '성찬 담당자', cup: '분잔 담당자', bread: '분병 담당자',
-  edu: '교육', mgmt: '관리', care: '살림',
+  water: '강단 물', kitchen: '주방 담당', dishes: '설거지 담당',
   title: '설교 제목', scripture: '설교 본문', series: '강해 시리즈'
 };
 var VTYPE = { call: '전화', face: '대면', msg: '문자·카톡' };
@@ -144,6 +145,13 @@ function addMonths(ym, n) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 
 function daysInMonth(ym) { return new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(); }
 function lastSundayOfMonth(ym) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0); d.setDate(d.getDate() - d.getDay()); return isoOf(d); }
 function isLastSunday(s) { return wdOf(s) === 0 && s === lastSundayOfMonth(s.slice(0, 7)); }
+function firstFridayOfMonth(ym) {
+  var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1);
+  d.setDate(1 + ((5 - d.getDay() + 7) % 7));
+  return isoOf(d);
+}
+function isFirstFriday(s) { return wdOf(s) === 5 && s === firstFridayOfMonth(s.slice(0, 7)); }
+function siteDateOfWeek(w) { var f = addDays(w, 5); return isFirstFriday(f) ? f : ''; }
 function dateLabelKr(s) { var d = parseISO(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 function mdLabel(s) { var d = parseISO(s); return (d.getMonth() + 1) + '. ' + d.getDate(); }
 function mdnLabel(s) { var d = parseISO(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
@@ -187,6 +195,9 @@ var state = {
   deptId: 'kids',
   exportPhone: false,
   planMonth: '2027-01',
+  boardMonth: '',
+  boardWeek: '',
+  reportOpen: '',
   plan2027Month: '2027-01',
   plan2027Filter: 'all',
   plan2027Scope: 'month',
@@ -328,6 +339,7 @@ function makeDefaultDB(isBase) {
     createdAt: Store.nowISO(),
     educators: EDUCATORS.map(function (e) { return { id: e.id, name: e.name, role: e.role, code: e.code, initCode: e.code }; }),
     roster: {},        /* 예배 담당: { 'W:2026-12-27:sunday': { lead:'', ... } } */
+    rosterMeta: {},    /* 예배 담당 수정 기록: { 'W:2026-12-27:sunday|uupg': { by, at } } */
     visits: [],        /* 심방 보고 */
     regular: {},       /* 정기 심방 (주간 키 = 그 주일 날짜) */
     checklist: {},     /* 날짜별 체크: { '2026-12-27': { m1:{by,at} } } */
@@ -352,7 +364,7 @@ function seedSamples(db) {
   /* 예시 항목 — 지우거나 고쳐서 쓰세요 (화면에 「예시」로 표시됨) */
   db.diary = [
     { id: 'd_s1', date: '2026-12-27', cat: '설교', title: '주일 예배 「남아 있는 숯불을 끄고」', note: '사무엘하 14:1-10 · 성찬 예배', sample: true },
-    { id: 'd_s2', date: '2026-12-27', cat: '행사', title: '현천식품 준비 예배 · 정기 심방', note: '매월 마지막 주일 · 현천식품', sample: true },
+    { id: 'd_s2', date: '2026-12-27', cat: '행사', title: '현천식품 준비 예배', note: '매월 마지막 주일 · 현천식품', sample: true },
     { id: 'd_s3', date: '2026-12-25', cat: '설교', title: '새벽 예배 「아름다운 소식을 전하십시오」', note: '이사야 61:1-11', sample: true },
     { id: 'd_s4', date: '2026-12-18', cat: '전도', title: '금요 노방 전도', note: '오후 2시~4시', sample: true },
     { id: 'd_s5', date: '2026-12-15', cat: '심방', title: '전화 심방 2가정 · 대면 심방 1가정', note: '', sample: true },
@@ -384,6 +396,12 @@ var loginView, appView, main, sheetWrap, sheetTitle, sheetBody, toastEl;
 function session() { return Store.session(); }
 function isAdmin() { var s = session(); return !!(s && s.kind === 'admin'); }
 function myId() { var s = session(); return (s && s.kind === 'edu') ? s.id : null; }
+/* 예배 준비 체크리스트 — 박재용 목사(관리자 · 마스터키 포함) · 신창목 전도사만 체크 (2026-12-27 07:47 지시) */
+function canCheck() { return isAdmin() || myId() === 'shin' || myId() === 'park'; }
+/* 예배 설교자 다이어리 — 입력·수정은 전자옥 전도사만 (관리자 · 마스터키 포함), 나머지는 보기만 (2026-12-27 07:48~07:59 지시) */
+function canBoardEdit() { return isAdmin() || myId() === 'jeonok'; }
+/* 방문 카드 · 새신자 등록 — 입력·수정·삭제는 전자옥 전도사만 (관리자 · 마스터키 포함, 2026-12-27 08:27 지시) */
+function canNewcomer() { return isAdmin() || myId() === 'jeonok'; }
 function displayName() { var s = session(); if (!s) return '손님'; return s.kind === 'admin' ? '관리자' : s.name; }
 function eduById(id) {
   var db = Store.get();
@@ -454,6 +472,7 @@ function routeFromHash() {
 function logout() {
   Store.clearSession();
   state.ready = false; state.route = 'cover'; state.visitWho = null;
+  state.reportOpen = '';
   if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
   showLogin();
 }
@@ -530,6 +549,10 @@ function rosterVal(key, field) {
   return (r && r[field]) ? r[field] : '';
 }
 function rosterDefault(code, field, week) {
+  /* 1) 2027 설교 계획 574건에서 날짜로 자동 채움 (편성된 예배만 — 설교 계획에 없거나 휴무·미정이면 지어내지 않음) */
+  var pv = planAutoValue(code, field, week);
+  if (pv) return pv;
+  /* 2) 주일은 주보(이번 주 웹주보)로 보탬 — 설교 계획이 없는 2026년 날짜 등 */
   if (code === 'sunday') {
     var iss = issueForWeek(week);
     if (iss) {
@@ -537,6 +560,30 @@ function rosterDefault(code, field, week) {
       if (field === 'title') return iss.sermon;
       if (field === 'scripture') return iss.scripture;
     }
+  }
+  /* 3) 2027 설교 계획 이전(2026년) 수요 강해 번호 — 2026-12-23 23강에서 이어진다 */
+  if ((code === 'wed' || code === 'fri') && field === 'series' && planDateFor(code, week) < '2027-01-01') {
+    if (code === 'wed') return '여호수아 강해 ' + sermonNoWed(addDays(week, 3)) + '강';
+    return prevSeries(code, week);
+  }
+  /* 4) 새벽 설교자는 매일 박재용 목사 (본문이 있는 날이면) */
+  if (code === 'dawn' && field === 'preach') {
+    for (var i = 0; i < 7; i++) if (dawnInfo(addDays(week, i))) return '박재용 목사';
+  }
+  return '';
+}
+/* 강해 시리즈 칸의 안내 글 (설교 계획에 없을 때만 2026년 이어 번호) */
+function seriesPlaceholder(code, week) {
+  var svc = planSvcFor(code); if (!svc) return '';
+  var date = planDateFor(code, week);
+  var e = planEntryFor(svc, date);
+  if (e) {
+    if (planIsPinned(e)) return e['강해'] || '';
+    return e['상태'] === '휴무' ? '휴무' : '다음 책 — 목사님 미정';
+  }
+  if (date < '2027-01-01') {
+    if (code === 'wed') return '여호수아 강해 ' + sermonNoWed(addDays(week, 3)) + '강';
+    return prevSeries(code, week) || '책 이름 (예: 여호수아)';
   }
   return '';
 }
@@ -553,7 +600,15 @@ function prevSeries(code, week) {
 function setRosterVal(key, field, val) {
   var db = Store.get();
   db.roster[key] = db.roster[key] || {};
-  if (val) db.roster[key][field] = val; else delete db.roster[key][field];
+  db.rosterMeta = db.rosterMeta || {};
+  var mk = key + '|' + field;
+  if (val) {
+    db.roster[key][field] = val;
+    db.rosterMeta[mk] = { by: isAdmin() ? '박재용 목사' : displayName(), at: Store.nowISO() };
+  } else {
+    delete db.roster[key][field];
+    delete db.rosterMeta[mk];
+  }
   Store.save();
 }
 
@@ -562,26 +617,31 @@ function setRosterVal(key, field, val) {
    ===================================================================== */
 function servicesOn(date) {
   var w = weekStart(date), d = wdOf(date), out = [];
-  var v = verseFor(date);
+  var v = dawnInfo(date);
   out.push({
     time: '05:30', name: '새벽 예배',
     detail: v ? (v.passage + (v.title ? ' 「' + v.title + '」' : '') + ' · 설교 박재용 목사') : '본문 준비 중 · 설교 박재용 목사',
     tags: []
   });
   if (d === 0) {
-    var iss = issueForWeek(w);
-    var preach = rosterVal('W:' + w + ':sunday', 'preach') || (iss ? iss.preacher : '');
-    var det = iss ? ('「' + iss.sermon + '」 ' + iss.scripture + (preach ? ' · ' + preach : '')) : (preach || '설교 미정');
+    var sunPreach = rosterVal('W:' + w + ':sunday', 'preach') || rosterDefault('sunday', 'preach', w);
+    var sunTitle = rosterVal('W:' + w + ':sunday', 'title') || rosterDefault('sunday', 'title', w);
+    var sunScr = rosterVal('W:' + w + ':sunday', 'scripture') || rosterDefault('sunday', 'scripture', w);
+    var det = sunTitle ? ('「' + sunTitle + '」 ' + sunScr + (sunPreach ? ' · ' + sunPreach : '')) : (sunPreach || '설교 미정');
     out.push({ time: '11:00', name: '주일 예배', detail: det, tags: isLastSunday(w) ? ['성찬 예배'] : [] });
-    if (isLastSunday(w)) out.push({ time: '14:00', name: '현천식품 준비 예배', detail: '꿈이있는 예배 대신 · 현천식품 교육 · 관리 · 살림', tags: [] });
+    if (isLastSunday(w)) out.push({ time: '14:00', name: '현천식품 준비 예배', detail: '꿈이있는 예배 대신', tags: [] });
     else {
-      var dp = rosterVal('W:' + w + ':dream', 'preach');
+      var dp = rosterVal('W:' + w + ':dream', 'preach') || rosterDefault('dream', 'preach', w);
       out.push({ time: '14:00', name: '꿈이있는 예배', detail: dp ? ('설교 ' + dp) : '설교 · 기도 (예배 담당자에서 적습니다)', tags: [] });
     }
   } else if (d === 3) {
-    out.push({ time: '19:00', name: '수요 예배', detail: rosterVal('D:' + date + ':wed', 'preach') ? ('설교 ' + rosterVal('D:' + date + ':wed', 'preach')) : '설교', tags: [] });
+    var wp = rosterVal('D:' + date + ':wed', 'preach') || rosterDefault('wed', 'preach', w);
+    var wt = planEntryFor('수요', date);
+    out.push({ time: '19:00', name: '수요 예배', detail: (wt && planIsPinned(wt) && wt['제목']) ? ('「' + wt['제목'] + '」 ' + (wt['본문'] || '') + (wp ? ' · ' + wp : '')) : (wp ? ('설교 ' + wp) : '설교'), tags: [] });
   } else if (d === 5) {
-    out.push({ time: '20:00', name: '금요 심야 예배', detail: rosterVal('D:' + date + ':fri', 'preach') ? ('설교 ' + rosterVal('D:' + date + ':fri', 'preach')) : '설교 · 기도 · 항목 확인 중', tags: [] });
+    if (isFirstFriday(date)) out.push({ time: '17:00', name: '현천식품 사업장 예배', detail: '현천식품 (포천)', tags: [] });
+    var fp = rosterVal('D:' + date + ':fri', 'preach') || rosterDefault('fri', 'preach', w);
+    out.push({ time: '20:00', name: '금요 심야 예배', detail: fp ? ('설교 ' + fp) : '설교 · 기도 · 항목 확인 중', tags: [] });
   }
   return out;
 }
@@ -606,7 +666,7 @@ function vCover() {
     + '<p class="cm-row"><b class="cm-tag">2027 표어</b><span class="cm-tx">' + esc(GV_MOTTO_2027) + '</span><small class="cm-ref">눅 19:10</small></p>'
     + '<p class="cm-row"><b class="cm-tag">지표</b><span class="cm-tx">' + esc(GV_GOAL_2027) + '</span><small class="cm-ref">행 6:4</small></p>'
     + '</div>';
-  html += '<p class="cover-song">2027 주제 찬양: <b>' + esc(GV_SONG_2027) + '</b> <small>올네이션스 경배와찬양</small></p>';
+  html += '<p class="cover-song">주제 찬양: <b>' + esc(GV_SONG_2027) + '</b></p>';
   html += '<div class="cover-tiles">' + tiles.map(function (x) {
     return '<button type="button" class="ctile th-' + x.th + '" data-go="' + x.go + '">'
       + '<span class="ctile-top"><span class="ctile-ic">' + ic(x.ic) + '</span>'
@@ -623,6 +683,75 @@ function vCover() {
 var PLAN2027_SVC_ORDER = { '새벽': 0, '주일': 1, '꿈이있는예배': 2, '수요': 3, '철야': 4 };
 var PLAN2027_SVCS = ['새벽', '주일', '꿈이있는예배', '수요', '철야'];
 var PLAN2027_SVC_CLASS = { '새벽': 'svc-dawn', '주일': 'svc-sun', '꿈이있는예배': 'svc-dream', '수요': 'svc-wed', '철야': 'svc-fri' };
+
+/* ---------- 2027 설교 계획 574건 — 날짜별 자동 채움 (2026-12-27 목사님 지시) ----------
+   · 예배 담당자(수요·금요 심야·주일·꿈이있는예배·새벽)와 예배 설교자 다이어리에
+     설교자 · 시리즈 강해 편수 · 제목 · 본문을 날짜로 맞춰 채웁니다.
+   · 설교 계획에 없는 날짜 · 휴무 · 미정은 지어내지 않고 빈칸으로 둡니다. */
+var PLAN_IDX = null;
+function planIndex() {
+  if (PLAN_IDX && PLAN_IDX.src === PLAN2027) return PLAN_IDX;
+  var by = {};
+  ((PLAN2027 || {}).entries || []).forEach(function (e) {
+    var d = String(e['날짜'] || ''), s = e['예배종류'] || '';
+    if (d && s) by[d + '|' + s] = e;
+  });
+  PLAN_IDX = { src: PLAN2027, by: by };
+  return PLAN_IDX;
+}
+function planEntryFor(svc, date) { if (!svc || !date) return null; return planIndex().by[date + '|' + svc] || null; }
+function planIsPinned(e) { return !!e && (e['상태'] || '편성') === '편성'; }
+function planSvcFor(code) {
+  return code === 'sunday' ? '주일' : code === 'dream' ? '꿈이있는예배' : code === 'wed' ? '수요'
+    : code === 'fri' ? '철야' : code === 'dawn' ? '새벽' : '';
+}
+function planDateFor(code, week) {
+  return code === 'wed' ? addDays(week, 3) : code === 'fri' ? addDays(week, 5) : week;
+}
+function planAutoValue(code, field, week) {
+  var svc = planSvcFor(code); if (!svc) return '';
+  var e = planEntryFor(svc, planDateFor(code, week));
+  if (!planIsPinned(e)) return '';
+  if (field === 'preach') return svc === '꿈이있는예배' ? (e['담당'] || '') : '박재용 목사';
+  if (field === 'title') return e['제목'] || '';
+  if (field === 'scripture') return e['본문'] || '';
+  if (field === 'series') return e['강해'] || '';
+  return '';
+}
+function planPinnedEntry(code, week) {
+  var svc = planSvcFor(code); if (!svc) return null;
+  var e = planEntryFor(svc, planDateFor(code, week));
+  return planIsPinned(e) ? e : null;
+}
+/* 그 주 예배 카드에 붙는 설교 계획 자동 안내 한 줄 */
+function planAutoNote(code, week) {
+  var svc = planSvcFor(code); if (!svc || svc === '새벽') return '';
+  var e = planEntryFor(svc, planDateFor(code, week));
+  if (!e) return '';
+  if (!planIsPinned(e)) {
+    if (e['상태'] === '휴무') return '<p class="note plan-auto"><b>2027 설교 계획</b> — 이 주는 <b>휴무</b>' + (e['비고'] ? ' (' + esc(e['비고']) + ')' : '') + '</p>';
+    return '<p class="note plan-auto"><b>2027 설교 계획</b> — <b>' + esc(e['제목'] || '미정') + '</b>' + (e['비고'] ? ' · ' + esc(e['비고']) : '') + '</p>';
+  }
+  var bits = [];
+  if (svc === '주일' && e['절기']) bits.push(e['절기']);
+  if (svc === '수요' || svc === '철야') { if (e['강해']) bits.push(e['강해']); if (e['단락제목']) bits.push(e['단락제목']); }
+  if (e['제목']) bits.push('「' + e['제목'] + '」');
+  if (e['본문']) bits.push(e['본문']);
+  bits.push(svc === '꿈이있는예배' ? ('담당 ' + (e['담당'] || '미정')) : '설교 박재용 목사');
+  if (e['성찬여부']) bits.push('성찬' + (e['성찬의미'] ? ' · ' + e['성찬의미'] : ''));
+  if ((e['기념일'] || []).length) bits.push((e['기념일'] || []).join(' · '));
+  if (e['비고'] && svc === '수요') { /* 비고는 길어서 접음 */ }
+  return '<p class="note plan-auto"><b>2027 설교 계획 자동</b> — ' + esc(bits.join(' · ')) + '</p>';
+}
+/* 새벽 예배 본문 — 설교 계획(2027) 우선, 없으면 기존 seed(2026) */
+function dawnInfo(date) {
+  var e = planEntryFor('새벽', date);
+  if (e) return { passage: e['본문'] || '', title: e['제목'] || '', status: e['상태'] || '편성', source: 'plan' };
+  var v = verseFor(date);
+  if (v) return { passage: v.passage || '', title: v.title || '', status: '편성', source: 'seed' };
+  return null;
+}
+
 function plan2027SvcLabel(t) {
   return t === '새벽' ? '새벽 05:30' : t === '주일' ? '주일 11:00' : t === '꿈이있는예배' ? '꿈이있는예배'
     : t === '수요' ? '수요 19:00' : t === '철야' ? '철야 20:00' : t;
@@ -719,17 +848,20 @@ function fieldRow(rk, code, field, week) {
   var can = isAdmin();
   var v = rosterVal(rk, field);
   var dflt = rosterDefault(code, field, week);
+  var pinned = !!planPinnedEntry(code, week);
+  var srcTag = dflt ? (pinned ? ' (설교 계획)' : (code === 'sunday' && issueForWeek(week) ? ' (주보)' : '')) : '';
   var label = FLABEL[field] || field;
   var ph = '이름';
-  if (field === 'preach') ph = dflt ? (dflt + ' (주보)') : '설교자';
-  else if (field === 'title') ph = dflt ? ('「' + dflt + '」 (주보)') : '설교 제목';
-  else if (field === 'scripture') ph = dflt ? (dflt + ' (주보)') : ((code === 'wed' || code === 'fri') ? '책·장 (10~15절 이내)' : '본문');
-  else if (field === 'series') ph = (code === 'wed') ? ('여호수아 강해 ' + sermonNoWed(addDays(week, 3)) + '강') : (prevSeries(code, week) || '책 이름 (예: 여호수아)');
+  if (field === 'preach') ph = dflt ? (dflt + srcTag) : '설교자';
+  else if (field === 'title') ph = dflt ? ('「' + dflt + '」' + srcTag) : '설교 제목';
+  else if (field === 'scripture') ph = dflt ? (dflt + srcTag) : ((code === 'wed' || code === 'fri') ? '책·장 (10~15절 이내)' : '본문');
+  else if (field === 'series') ph = dflt || seriesPlaceholder(code, week);
   if (can) {
     return '<div class="roster-item"><span class="rl">' + esc(label) + '</span><span class="rv">'
       + '<input type="text" data-rk="' + esc(rk) + '" data-rf="' + field + '" value="' + esc(v || '') + '" placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '"></span></div>';
   }
-  var shown = v || ((field === 'preach' || field === 'title' || field === 'scripture') ? dflt : '');
+  var showField = (field === 'preach' || field === 'title' || field === 'scripture' || field === 'series');
+  var shown = v || (showField ? dflt : '');
   return '<div class="roster-item"><span class="rl">' + esc(label) + '</span><span class="rv"><div class="rtext ' + (shown ? '' : 'none') + '">' + esc(shown || '—') + '</div></span></div>';
 }
 
@@ -739,80 +871,258 @@ function svcCard(code, date, w) {
   var rk = rosterKey(code, date);
   var chips = '';
   var note = '';
+  var pe = planEntryFor(planSvcFor(code), planDateFor(code, w));
   if (code === 'sunday' && last) chips += '<span class="chip gold">성찬 예배</span>';
+  if (planPinnedEntry(code, w)) chips += '<span class="chip teal">설교 계획 자동</span>';
+  else if (pe && pe['상태'] === '휴무') chips += '<span class="chip line">휴무</span>';
+  else if (pe && pe['상태'] === '미정') chips += '<span class="chip orange">다음 책 미정</span>';
   if (def.kind === '주제') { chips += '<span class="chip teal">주제 설교</span>'; note = '<p class="note" style="margin-top:8px">주일 예배는 <b>절기 따라 주제 설교</b>입니다 — 절기에 맞춘 주제 · 제목 · 본문을 적어 주세요.</p>'; }
   if (def.kind === '강해') { chips += '<span class="chip navy">강해 설교</span>'; note = (note ? note : '') + '<p class="note" style="margin-top:8px"><b>강해(강의) 설교</b> — 한 책을 이어 갑니다. 본문은 한 번에 한 단락(대략 10~15절 이내).' + (code === 'wed' ? ' 수요 강해는 지금 <b>여호수아 강해</b>를 이어 가고 있습니다.' : '') + '</p>'; }
-  if (code === 'hc') { chips += '<span class="chip gold">매월 마지막 주일</span>'; note = '<p class="note" style="margin-top:8px">꿈이있는 예배 대신 드리는 현천식품 준비 예배입니다 — 현천식품 <b>교육 · 관리 · 살림</b>.</p>'; }
-  if (code === 'fri') { chips += '<span class="chip orange">항목 확인 중</span>'; note += '<p class="note" style="margin-top:8px">금요 심야 예배의 담당 항목은 아직 정해지지 않아 <b>설교 · 기도</b>로 열어 두었습니다.</p>'; }
+  if (code === 'hc') { chips += '<span class="chip gold">매월 마지막 주일</span>'; note = '<p class="note" style="margin-top:8px">꿈이있는 예배 대신 드리는 현천식품 준비 예배입니다 — 일정만 표시합니다.</p>'; }
+  if (code === 'site') { chips += '<span class="chip gold">매월 첫째 주 금요일</span>'; note = '<p class="note" style="margin-top:8px">현천식품 사업장 예배 — 현천식품 (포천) · 오후 5:00–6:30.</p>'; }
+  if (code === 'fri') { chips += '<span class="chip orange">항목 확인 중</span>'; note += '<p class="note" style="margin-top:8px">금요 심야 예배는 <b>기도</b> 담당만 열어 두었습니다.</p>'; }
   var head = '<div class="svc-date">' + mdnLabel(date) + ' ' + WD_KO[wdOf(date)] + ' · ' + def.time + '</div>'
     + '<div class="svc-h"><b>' + esc(def.name) + '</b>' + chips + '</div>';
   var rows = def.fields.map(function (f) { return fieldRow(rk, code, f, w); }).join('');
-  return '<div class="card">' + head + rows + note + '</div>';
+  return '<div class="card" data-svc-card="' + esc(code) + '">' + head + rows + planAutoNote(code, w) + note + '</div>';
 }
 
+/* 성경 책 이름 단축 표기 — 새벽 예배 두 줄 표시에 같은 이름을 줄여 넣습니다 (2026-12-27 08:04~08:06 지시) */
+var BOOK_SHORT = {
+  '창세기': '창', '출애굽기': '출', '레위기': '레', '민수기': '민', '신명기': '신', '여호수아': '수', '사사기': '삿', '룻기': '룻',
+  '사무엘상': '삼상', '사무엘하': '삼하', '열왕기상': '왕상', '열왕기하': '왕하', '역대상': '대상', '역대하': '대하', '에스라': '스', '느헤미야': '느', '에스더': '에',
+  '욥기': '욥', '시편': '시', '잠언': '잠', '전도서': '전', '아가': '아', '이사야': '사', '예레미야': '렘', '예레미야애가': '애', '에스겔': '겔', '다니엘': '단',
+  '호세아': '호', '요엘': '욜', '아모스': '암', '오바댜': '옵', '요나': '욘', '미가': '미', '나훔': '나', '하박국': '합', '스바냐': '습', '학개': '학', '스가랴': '슥', '말라기': '말',
+  '마태복음': '마', '마가복음': '막', '누가복음': '눅', '요한복음': '요', '사도행전': '행', '로마서': '롬', '고린도전서': '고전', '고린도후서': '고후', '갈라디아서': '갈',
+  '에베소서': '엡', '빌립보서': '빌', '골로새서': '골', '데살로니가전서': '살전', '데살로니가후서': '살후', '디모데전서': '딤전', '디모데후서': '딤후', '디도서': '딛',
+  '빌레몬서': '몬', '히브리서': '히', '야고보서': '약', '베드로전서': '벧전', '베드로후서': '벧후', '요한일서': '요일', '요한이서': '요이', '요한삼서': '요삼', '유다서': '유', '요한계시록': '계'
+};
+function shortPassage(p) {
+  var s = String(p || '').trim();
+  if (!s) return '';
+  var sp = s.indexOf(' ');
+  var book = sp < 0 ? s : s.slice(0, sp);
+  var rest = sp < 0 ? '' : s.slice(sp + 1).trim();
+  var ab = BOOK_SHORT[book] || book;
+  if (rest) {
+    rest = rest.replace(/^(\d+):(\d+)\s*[-~]\s*(\d+):(\d+)$/, function (m, c1, v1, c2, v2) {
+      return String(c1) === String(c2) ? (c1 + ':' + v1 + '-' + v2) : (c1 + ':' + v1 + '-' + c2 + ':' + v2);
+    });
+  }
+  return ab + (rest ? ' ' + rest : '');
+}
 function dawnCard(w) {
-  var rows = '';
-  for (var i = 0; i < 7; i++) {
-    var d = addDays(w, i); var v = verseFor(d); var sun = wdOf(d) === 0;
-    rows += '<div class="dawn-row"><div class="da-date' + (sun ? ' sun' : '') + '"><b>' + mdLabel(d) + '</b><span>' + WD_S[wdOf(d)] + '</span></div><div class="da-main">'
-      + (v ? '<div class="da-pass">' + esc(v.passage) + '</div>' + (v.title ? '<div class="da-title">「' + esc(v.title) + '」</div>' : '')
+  /* 2026-12-27 08:04~08:06 목사님 지시 — 두 줄(2단)로, 주일~금(토요일은 예배 없음 — 표시에서만 뺌, 자료는 그대로) */
+  var days = [addDays(w, 1), addDays(w, 2), addDays(w, 3), addDays(w, 4), addDays(w, 5), w];
+  var cells = days.map(function (d) {
+    var v = dawnInfo(d); var sun = wdOf(d) === 0;
+    return '<div class="dawn-row" data-dawn-date="' + d + '"><div class="da-date' + (sun ? ' sun' : '') + '"><b>' + mdLabel(d) + '</b><span>' + WD_S[wdOf(d)] + '</span></div><div class="da-main">'
+      + (v ? '<div class="da-pass">' + esc(shortPassage(v.passage)) + '</div>' + (v.title ? '<div class="da-title">「' + esc(v.title) + '」</div>' : '')
               : '<div class="da-pass none">본문 미등록</div>')
       + '<div class="da-pre">설교 박재용 목사 · 고정</div></div></div>';
-  }
-  return '<div class="card"><div class="svc-date">' + mdnLabel(w) + ' ' + WD_KO[wdOf(w)] + ' ~ ' + mdnLabel(addDays(w, 6)) + ' ' + WD_KO[wdOf(addDays(w, 6))] + '</div>'
+  }).join('');
+  return '<div class="card" data-svc-card="dawn"><div class="svc-date">' + mdnLabel(w) + ' ' + WD_KO[wdOf(w)] + ' ~ ' + mdnLabel(addDays(w, 6)) + ' ' + WD_KO[wdOf(addDays(w, 6))] + '</div>'
     + '<div class="svc-h"><b>새벽 예배</b><span class="svc-time">매일 새벽 5:30</span><span class="chip teal">본문 자동 채움</span></div>'
-    + rows + '</div>';
+    + '<div class="dawn-grid">' + cells + '</div>'
+    + '<p class="note" style="margin-top:8px">토요일 새벽은 예배가 없어 화면 표시에서만 뺐습니다 (본문 자료 · 유튜브 업로드분은 그대로). 책 이름은 단축 표기.</p>'
+    + '</div>';
 }
 
 function worshipBody() {
   var w = state.week;
   var html = '';
   html += wkbar(isLastSunday(w) ? '매월 마지막 주일 — 성찬 예배 · 현천식품 준비 예배' : '일요일부터 토요일까지 한 주');
-  if (!isAdmin()) html += '<p class="note">담당자는 <b>관리자(목사님)</b>가 적습니다. 지금은 보기만 됩니다.</p>';
+  if (!isAdmin()) html += '<p class="note">담당자는 <b>관리자(목사님)</b>가 적습니다. 지금은 보기만 됩니다. 설교는 2027 설교 계획에서 날짜로 자동으로 채워집니다.</p>';
   html += svcCard('sunday', w, w);
   html += isLastSunday(w) ? svcCard('hc', w, w) : svcCard('dream', w, w);
   html += svcCard('wed', addDays(w, 3), w);
+  var siteD = siteDateOfWeek(w);
+  if (siteD) html += svcCard('site', siteD, w);
   html += svcCard('fri', addDays(w, 5), w);
   html += dawnCard(w);
   return html;
 }
 
 /* =====================================================================
-   예배 담당 배정표
+   예배 설교자 — 월별 다이어리 (2026-12-27 목사님 지시 · 이름 확정 「예배 설교자」)
+   · 주일마다 주일 오전 · 꿈이있는 예배 · 수요 · 금요 심야 · 새벽의 설교자를 적습니다.
+   · 2027 설교 계획(574건)에서 설교자 · 시리즈 편수 · 제목 · 본문을 날짜로 자동으로 채웁니다.
+   · 입력·수정은 전자옥 전도사만(관리자 · 마스터키 포함), 다른 교역자는 보기만.
+   · 그 달에 실제 있는 주일 수만큼(1주~5주) 칸이 생깁니다.
    ===================================================================== */
 function kvRow(label, val) {
   return '<div class="kv"><dt>' + esc(label) + '</dt><dd' + (val ? '' : ' style="color:#b3b7c3"') + '>' + esc(val || '—') + '</dd></div>';
 }
-function assignBody() {
-  var w = state.week; var last = isLastSunday(w);
-  var html = '';
-  html += wkbar(last ? '매월 마지막 주일 — 성찬 예배 · 현천식품 준비 예배' : '일요일부터 토요일까지 한 주');
-  html += '<div class="card"><div class="svc-date">' + mdnLabel(w) + ' ' + WD_KO[wdOf(w)] + ' · ' + SVC.sunday.time + '</div><div class="svc-h"><b>주일 예배</b>' + (last ? '<span class="chip gold">성찬 예배</span>' : '') + '</div>'
-    + SVC.sunday.fields.map(function (f) { var v = rosterVal('W:' + w + ':sunday', f) || rosterDefault('sunday', f, w); return kvRow(FLABEL[f], v); }).join('')
-    + (last ? ['communion', 'cup', 'bread'].map(function (f) { return kvRow(FLABEL[f], rosterVal('W:' + w + ':sunday', f)); }).join('') : '')
+/* ---------- 예배 설교자 다이어리 — 칸 정의 (2026-12-27 08:00~08:03 목사님 확정 지시) ----------
+   · 주일 예배(오전): 설교 제목 · 설교 본문 · 설교자 (574건 설교 계획에서 자동)
+   · 꿈이있는 예배(주일 오후): 설교 제목 · 설교 본문 · 설교자 · 찬양 — 교육자 다섯 명 모두 입력 가능
+   · 현천식품 예배: 설교 제목 · 설교 본문 (자동 채움 없음 — 목사님 직접 입력, 설교자 박재용 목사)
+   · 수요 예배 · 금요 심야 예배: 설교 제목 · 설교 본문 · 설교자 (자동) — 금요 기도 칸 없음
+   · 입력·수정: 주일 · 수요 · 금요 · 현천식품은 전자옥 전도사(관리자 · 마스터키 포함), 꿈이있는 예배만 교육자 다섯 명 모두. */
+var BOARD_FIELDS = {
+  sunday: [['title', '설교 제목'], ['scripture', '설교 본문'], ['preach', '설교자']],
+  dream: [['title', '설교 제목'], ['scripture', '설교 본문'], ['preach', '설교자'], ['praise', '찬양']],
+  hc: [['title', '설교 제목'], ['scripture', '설교 본문']],
+  site: [['title', '설교 제목'], ['scripture', '설교 본문']],
+  wed: [['title', '설교 제목'], ['scripture', '설교 본문'], ['preach', '설교자']],
+  fri: [['title', '설교 제목'], ['scripture', '설교 본문'], ['preach', '설교자']]
+};
+function boardMonths() {
+  return ['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08', '2027-09', '2027-10', '2027-11', '2027-12'];
+}
+function boardMonthCur() {
+  return boardMonths().indexOf(state.boardMonth) >= 0 ? state.boardMonth : '2027-01';
+}
+function boardSundays(ym) {
+  var out = [], n = daysInMonth(ym);
+  for (var d = 1; d <= n; d++) { var ds = ym + '-' + pad2(d); if (wdOf(ds) === 0) out.push(ds); }
+  return out;
+}
+function boardAllSundays() {
+  return boardMonths().reduce(function (a, ym) { return a.concat(boardSundays(ym)); }, []);
+}
+function boardWeekDefault() {
+  var s = weekStart(todayISO());
+  return s.slice(0, 4) === '2027' ? s : '2027-01-03';
+}
+function boardWeekClamp(s) {
+  var all = boardAllSundays();
+  if (s < all[0]) return all[0];
+  if (s > all[all.length - 1]) return all[all.length - 1];
+  return s;
+}
+function boardSvcKey(code, w) {
+  if (code === 'sunday') return 'W:' + w + ':sunday';
+  if (code === 'dream') return 'W:' + w + ':dream';
+  if (code === 'hc') return 'W:' + w + ':hc';
+  if (code === 'wed') return 'D:' + addDays(w, 3) + ':wed';
+  if (code === 'fri') return 'D:' + addDays(w, 5) + ':fri';
+  if (code === 'site') return 'D:' + addDays(w, 5) + ':site';
+  return '';
+}
+/* 이 칸을 고칠 수 있는가 — 꿈이있는 예배는 교육자 다섯 명 모두, 나머지는 전자옥 전도사 · 관리자 */
+function boardCanEditSvc(code) {
+  if (code === 'dream') return isAdmin() || !!myId();
+  return canBoardEdit();
+}
+function boardAuto(code, field, w) {
+  if (code === 'hc' || code === 'site' || field === 'praise') return '';
+  return rosterDefault(code, field, w);
+}
+function boardPlanNote(code, w) {
+  var e = planEntryFor(planSvcFor(code), planDateFor(code, w));
+  if (!e) return '';
+  if (!planIsPinned(e)) {
+    if (e['상태'] === '휴무') return '<div class="bd-note off">이 주는 휴무' + (e['비고'] ? ' — ' + esc(e['비고']) : '') + '</div>';
+    return '<div class="bd-note warn">' + esc(e['제목'] || '미정') + (e['비고'] ? ' · ' + esc(e['비고']) : '') + '</div>';
+  }
+  var bits = [];
+  if (e['절기']) bits.push(esc(e['절기']));
+  if (e['단락제목']) bits.push(esc(e['단락제목']));
+  if (e['성찬여부']) bits.push('성찬' + (e['성찬의미'] ? ' · ' + esc(e['성찬의미']) : ''));
+  (e['기념일'] || []).forEach(function (x) { if (x) bits.push(esc(x)); });
+  if (e['비고']) bits.push(esc(e['비고']));
+  return bits.length ? '<div class="bd-note">' + bits.join(' · ') + '</div>' : '';
+}
+function boardSeriesTag(code, w) {
+  if (code !== 'wed' && code !== 'fri') return '';
+  var e = planEntryFor(planSvcFor(code), planDateFor(code, w));
+  if (e && planIsPinned(e) && e['강해']) return '<span class="chip navy bd-series">' + esc(e['강해']) + '</span>';
+  return '';
+}
+function boardFieldHTML(code, w, key, field, label) {
+  var can = boardCanEditSvc(code);
+  var v = rosterVal(key, field);
+  var d = boardAuto(code, field, w);
+  if (can) {
+    var ph = d ? d : (field === 'praise' ? '찬양 담당' : (code === 'hc' || code === 'site' ? '' : (field === 'preach' ? '설교자' : '')));
+    return '<label class="bd-f"><span>' + esc(label) + '</span>'
+      + '<input type="text" data-bd-field="' + field + '" data-bd-svc="' + code + '" data-week="' + w + '" value="' + esc(v) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(mdnLabel(w) + ' ' + label) + '"></label>';
+  }
+  var shown = v || d;
+  return '<div class="bd-f ro"><span>' + esc(label) + '</span><div class="bd-val' + (shown ? '' : ' none') + '">' + esc(shown || '—') + '</div></div>';
+}
+function boardBlockMeta(code, w) {
+  var key = boardSvcKey(code, w);
+  var metas = Store.get().rosterMeta || {};
+  var latest = null;
+  (BOARD_FIELDS[code] || []).forEach(function (f) { var m = metas[key + '|' + f[0]]; if (m && (!latest || (m.at || '') > (latest.at || ''))) latest = m; });
+  return latest;
+}
+function boardSvcBlock(w, code, title, timeTxt, tagHtml, noteHtml) {
+  var key = boardSvcKey(code, w);
+  var fields = BOARD_FIELDS[code].map(function (f) { return boardFieldHTML(code, w, key, f[0], f[1]); }).join('');
+  var meta = boardBlockMeta(code, w);
+  return '<div class="bd-svc" data-bd-svc="' + code + '">'
+    + '<div class="bd-svc-h"><b>' + esc(title) + '</b><small>' + esc(timeTxt) + '</small>' + (tagHtml || '') + '</div>'
+    + '<div class="bd-fields n' + BOARD_FIELDS[code].length + '">' + fields + '</div>'
+    + (noteHtml || '')
+    + (meta ? '<div class="bd-meta">입력 — ' + esc(meta.by || '') + ' · ' + esc(fmtWhen(meta.at)) + '</div>' : '')
     + '</div>';
+}
+function boardWeekLastMeta(w) {
+  var latest = null;
+  ['sunday', 'dream', 'hc', 'wed', 'fri', 'site'].forEach(function (code) {
+    var m = boardBlockMeta(code, w);
+    if (m && (!latest || (m.at || '') > (latest.at || ''))) latest = m;
+  });
+  return latest;
+}
+var BOARD_ORD = ['첫째 주', '둘째 주', '셋째 주', '넷째 주', '다섯째 주'];
+function boardWeekHTML(w, idx, cur) {
+  var last = isLastSunday(w);
+  var html = '<div class="bd-week' + (cur ? ' cur' : '') + '" data-week="' + w + '">';
+  html += '<div class="bd-wkhead"><span class="bd-no">' + (+w.slice(5, 7)) + '월 ' + BOARD_ORD[idx] + '</span>'
+    + '<b class="bd-date">' + esc((+w.slice(5, 7)) + '/' + (+w.slice(8, 10))) + ' 주일</b>'
+    + '<span class="bd-range">' + esc(mdnLabel(w) + ' ~ ' + mdnLabel(addDays(w, 6))) + '</span>'
+    + (last ? '<span class="chip gold">성찬 예배 · 현천식품 준비 예배</span>' : '')
+    + (cur ? '<span class="chip teal">이 주</span>' : '') + '</div>';
+  /* 주일 예배 — 설교 제목 · 설교 본문 · 설교자 (자동) */
+  var sunTag = planPinnedEntry('sunday', w) ? '<span class="bd-tag auto">설교 계획 자동</span>' : '';
+  html += boardSvcBlock(w, 'sunday', '주일 예배', '주일 오전 11:00', sunTag, boardPlanNote('sunday', w));
+  /* 주일 오후 — 꿈이있는 예배 / 마지막 주일은 현천식품 준비 예배 */
   if (last) {
-    html += '<div class="card"><div class="svc-date">' + mdnLabel(w) + ' 주일 · ' + SVC.hc.time + '</div><div class="svc-h"><b>현천식품 준비 예배</b><span class="chip gold">꿈이있는 예배 대신</span></div>'
-      + ['edu', 'mgmt', 'care'].map(function (f) { return kvRow('현천식품 ' + FLABEL[f], rosterVal('W:' + w + ':hc', f)); }).join('') + '</div>';
+    html += boardSvcBlock(w, 'hc', '현천식품 준비 예배', '주일 오후 2:00', '<span class="bd-tag gold">전자옥 전도사 · 관리자 입력</span>',
+      '<div class="bd-note">설교자 박재용 목사 · 꿈이있는 예배 없음 (매월 마지막 주일)</div>');
   } else {
-    html += '<div class="card"><div class="svc-date">' + mdnLabel(w) + ' 주일 · ' + SVC.dream.time + '</div><div class="svc-h"><b>꿈이있는 예배</b></div>'
-      + ['preach', 'prayer'].map(function (f) { return kvRow(FLABEL[f], rosterVal('W:' + w + ':dream', f)); }).join('') + '</div>';
+    html += boardSvcBlock(w, 'dream', '꿈이있는 예배', '주일 오후 2:00', '<span class="bd-tag free">교육자 모두 입력</span>', boardPlanNote('dream', w));
   }
-  var wed = addDays(w, 3), fri = addDays(w, 5);
-  html += '<div class="card"><div class="svc-date">' + mdnLabel(wed) + ' ' + WD_KO[3] + ' · ' + SVC.wed.time + '</div><div class="svc-h"><b>수요 예배</b><span class="chip navy">강해 설교</span></div>'
-    + ['series', 'scripture', 'title', 'preach'].map(function (f) { return kvRow(FLABEL[f], rosterVal('D:' + wed + ':wed', f)); }).join('') + '</div>';
-  html += '<div class="card"><div class="svc-date">' + mdnLabel(fri) + ' ' + WD_KO[5] + ' · ' + SVC.fri.time + '</div><div class="svc-h"><b>금요 심야 예배</b><span class="chip navy">강해 설교</span><span class="chip orange">항목 확인 중</span></div>'
-    + ['series', 'scripture', 'title', 'preach', 'prayer'].map(function (f) { return kvRow(FLABEL[f], rosterVal('D:' + fri + ':fri', f)); }).join('') + '</div>';
-  /* 새벽 예배 */
-  var rows = '';
-  for (var i = 0; i < 7; i++) {
-    var d = addDays(w, i); var v = verseFor(d);
-    rows += '<div class="dawn-row"><div class="da-date' + (wdOf(d) === 0 ? ' sun' : '') + '"><b>' + mdLabel(d) + '</b><span>' + WD_S[wdOf(d)] + '</span></div><div class="da-main">'
-      + (v ? '<div class="da-pass">' + esc(v.passage) + '</div>' : '<div class="da-pass none">본문 미등록</div>')
-      + '<div class="da-pre">설교 박재용 목사</div></div></div>';
+  /* 수요 예배 */
+  var wedD = addDays(w, 3);
+  html += boardSvcBlock(w, 'wed', '수요 예배', mdnLabel(wedD) + ' ' + WD_KO[3] + ' 오후 7:00', boardSeriesTag('wed', w), boardPlanNote('wed', w));
+  /* 현천식품 사업장 예배 — 매월 첫째 주 금요일 17:00 */
+  var friD = addDays(w, 5);
+  if (isFirstFriday(friD)) {
+    html += boardSvcBlock(w, 'site', '현천식품 사업장 예배', mdnLabel(friD) + ' ' + WD_KO[5] + ' 오후 5:00 · 현천식품 (포천)', '<span class="bd-tag gold">매월 첫째 주 금요일</span>',
+      '<div class="bd-note">설교자 박재용 목사</div>');
   }
-  html += '<div class="card"><div class="svc-date">' + mdnLabel(w) + ' ~ ' + mdnLabel(addDays(w, 6)) + '</div><div class="svc-h"><b>새벽 예배</b><span class="svc-time">매일 새벽 5:30</span></div>' + rows + '</div>';
-  html += '<button type="button" class="btn line block" data-go="worship">예배 담당자에서 보기</button>';
+  /* 금요 심야 예배 — 기도 칸 없음 */
+  html += boardSvcBlock(w, 'fri', '금요 심야 예배', mdnLabel(friD) + ' ' + WD_KO[5] + ' 오후 8:00', boardSeriesTag('fri', w), boardPlanNote('fri', w));
+  var meta = boardWeekLastMeta(w);
+  if (meta) html += '<div class="bd-meta week">최근 수정 — ' + esc(meta.by || '') + ' · ' + esc(fmtWhen(meta.at)) + '</div>';
+  html += '</div>';
+  return html;
+}
+function assignBody() {
+  var bm = boardMonthCur();
+  var cur = state.boardWeek || '';
+  var suns = boardSundays(bm);
+  var html = '';
+  html += '<div class="who-tabs wrap bd-months" role="tablist" aria-label="월">' + boardMonths().map(function (ym) {
+    var on = ym === bm;
+    return '<button type="button" class="who-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-act="board-mo" data-id="' + ym + '">' + (+ym.slice(5, 7)) + '월</button>';
+  }).join('') + '</div>';
+  html += '<div class="wkbar"><button type="button" class="wk-btn" data-act="board-step" data-id="-1" aria-label="이전 달">◀</button>'
+    + '<div class="wk-mid"><b>' + bm.slice(0, 4) + '년 ' + (+bm.slice(5, 7)) + '월</b><span>' + suns.length + '주 · ' + esc(mdnLabel(suns[0])) + ' ~ ' + esc(mdnLabel(suns[suns.length - 1])) + '</span></div>'
+    + '<button type="button" class="wk-btn" data-act="board-step" data-id="1" aria-label="다음 달">▶</button>'
+    + '<button type="button" class="wk-today" data-act="board-today">이번 주</button></div>';
+  html += '<div class="bd-weeknav"><button type="button" class="btn line sm" data-act="board-wk" data-id="-1">◀ 지난 주</button>'
+    + '<b>' + (cur ? esc(mdnLabel(cur) + ' ' + WD_KO[0]) : '지난 주 · 다음 주로 이동') + '</b>'
+    + '<button type="button" class="btn line sm" data-act="board-wk" data-id="1">다음 주 ▶</button></div>';
+  if (!canBoardEdit()) html += '<p class="note bd-locknote">지금은 <b>보기만</b> 됩니다 — 주일 · 수요 · 금요 · 현천식품은 <b>전자옥 전도사만 수정할 수 있습니다.</b> (꿈이있는 예배는 교육자 모두 입력할 수 있습니다.)</p>';
+  else html += '<p class="note">주일 · 꿈이있는 예배 · 수요 · 금요 심야 예배의 설교 제목 · 본문 · 설교자를 2027 설교 계획(574건)에서 날짜로 자동으로 채웁니다. 현천식품 예배는 직접 적습니다.</p>';
+  html += '<div class="bd-list">' + suns.map(function (w, i) { return boardWeekHTML(w, i, w === cur); }).join('') + '</div>';
+  html += '<p class="note">월별 다이어리 — 그 달에 실제 있는 주일 수만큼(1주~5주) 칸이 생깁니다. 빈칸은 그 자리에서 눌러 적을 수 있습니다.</p>';
   return html;
 }
 
@@ -822,6 +1132,12 @@ function assignBody() {
 function vtypeChip(type) {
   var cls = type === 'call' ? 'teal' : (type === 'face' ? 'gold' : 'orange');
   return '<span class="chip ' + cls + '">' + esc(VTYPE[type] || type) + '</span>';
+}
+/* 기록한 사역자 이름 — who의 교역자 이름 (없으면 byName) */
+function visitWhoName(r) {
+  if (!r) return '';
+  var e = r.who ? eduById(r.who) : null;
+  return (e && e.name) || r.byName || '';
 }
 
 function visitBody() {
@@ -840,7 +1156,7 @@ function visitBody() {
   var last = isLastSunday(w);
 
   var html = '';
-  html += wkbar(last ? '매월 마지막 주일 — 정기 심방(현천식품) 주간' : '일요일부터 토요일까지 한 주');
+  html += wkbar(last ? '매월 마지막 주일' : '일요일부터 토요일까지 한 주');
 
   html += '<div class="who-tabs" role="tablist" aria-label="교역자">' + db.educators.map(function (e) {
     var n = db.visits.filter(function (r) { return r.week === w && r.who === e.id; }).length;
@@ -878,21 +1194,7 @@ function visitBody() {
   }
   html += '</div>';
 
-  /* 정기 심방 (매월 마지막 주일) */
-  if (last) {
-    var reg = db.regular[w] || {};
-    html += '<div class="reg-card"><div class="sec-h"><h2 style="color:#7a5314">정기 심방 · 현천식품</h2><span class="chip gold">매월 마지막 주일</span></div>'
-      + '<div class="svc-date" style="color:#8a5a10">' + mdnLabel(w) + ' ' + WD_KO[0] + ' · 현천식품 준비 예배와 함께</div>'
-      + '<div class="reg-grid">'
-      + ['edu', 'mgmt', 'care'].map(function (f) {
-          return '<div class="reg-cell"><b>' + FLABEL[f] + '</b><div class="rc-text' + (reg[f] ? '' : ' none') + '">' + esc(reg[f] || '—') + '</div></div>';
-        }).join('')
-      + '</div>'
-      + (reg.content ? '<div class="reg-foot"><b>내용</b> · ' + esc(reg.content) + '</div>' : '')
-      + (reg.prayer ? '<div class="reg-foot"><b>기도제목</b> · ' + esc(reg.prayer) + '</div>' : '')
-      + '<div class="btnrow" style="margin-top:10px"><button type="button" class="btn gold sm" data-act="edit-regular">' + (reg.at ? '정기 심방 기록 고치기' : '정기 심방 기록하기') + '</button></div>'
-      + '</div>';
-  }
+  /* 2026-12-27 08:18 목사님 지시 — 정기 심방 · 현천식품 카드와 기록 버튼은 뺐습니다. */
 
   /* 이번 주 심방 보고 */
   html += '<div class="sec"><div class="sec-h"><h2>이번 주 심방 보고</h2><span class="sec-sub">' + recs.length + '건</span></div>';
@@ -902,6 +1204,7 @@ function visitBody() {
     recs.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).forEach(function (r) {
       var canRec = isAdmin() || r.who === myId();
       html += '<div class="visit-rec"><div class="vr-top">' + vtypeChip(r.type) + '<span class="vr-name">' + esc(r.name) + '</span><span class="vr-date">' + esc(mdLabel(r.date)) + ' (' + WD_S[wdOf(r.date)] + ')</span></div>'
+        + '<div class="vr-by">기록한 사역자 · <b>' + esc(visitWhoName(r)) + '</b></div>'
         + (r.content ? '<div class="vr-content">' + esc(r.content) + '</div>' : '')
         + (r.prayer ? '<div class="vr-prayer"><b>기도제목</b>' + esc(r.prayer) + '</div>' : '')
         + (canRec ? '<div class="vr-act"><button type="button" data-act="edit-visit" data-id="' + r.id + '">고치기</button><button type="button" data-act="del-visit" data-id="' + r.id + '">삭제</button></div>' : '')
@@ -911,7 +1214,7 @@ function visitBody() {
   html += '</div>';
 
   if (canEditForWho) html += '<button type="button" class="btn teal block" data-act="new-visit">+ 심방 기록 추가</button>';
-  html += '<p class="note">심방 종류는 <b>전화 · 대면 · 문자·카톡</b> 세 가지입니다. 배정된 성도는 그 주 안에 기록하면 <b>완료</b>로 바뀝니다.</p>';
+  html += '<p class="note">심방 종류는 <b>전화 · 대면 · 문자·카톡</b> 세 가지입니다. 배정된 성도는 그 주 안에 기록하면 <b>완료</b>로 바뀝니다. 주간 심방 배정은 <b>관리자(목사님)만</b> 정하고, 심방 기록은 로그인한 사역자 이름으로 자동 저장됩니다.</p>';
   return html;
 }
 
@@ -922,7 +1225,7 @@ function checkBody() {
   var d = state.checkDate;
   var rec = Store.get().checklist[d] || {};
   var mainDone = CHECK_MAIN.filter(function (i) { return rec[i.id]; }).length;
-  var can = isAdmin();
+  var can = canCheck();
   var pct = Math.round(mainDone / CHECK_MAIN.length * 100);
   var html = '';
   html += daybar('날짜별로 따로 저장됩니다');
@@ -930,7 +1233,7 @@ function checkBody() {
   html += '<div class="chiprow" style="padding:0 2px">' + svcsDay.map(function (x) { return '<span class="chip navy">' + x.time + ' ' + esc(x.name) + (x.tags && x.tags.length ? ' · ' + esc(x.tags[0]) : '') + '</span>'; }).join('') + '</div>';
   html += '<div class="progress"><div class="progress-num">' + mainDone + '<small> / ' + CHECK_MAIN.length + '</small></div>'
     + '<div style="flex:1"><div class="progress-bar"><i style="width:' + pct + '%"></i></div><div class="progress-label" style="margin-top:5px">' + (mainDone === CHECK_MAIN.length ? '모두 확인했습니다' : (CHECK_MAIN.length - mainDone) + '개 남았습니다') + '</div></div></div>';
-  if (!can) html += '<p class="note">체크는 <b>관리자(목사님)</b>만 할 수 있습니다. 지금은 보기만 됩니다.</p>';
+  html += '<p class="note chk-permit">예배 준비 체크는 <b>박재용 목사 · 신창목 전도사</b>만 할 수 있습니다.' + (can ? ' 누가 언제 확인했는지 남습니다.' : ' 지금은 보기만 됩니다.') + '</p>';
 
   function group(title, list, extraCls) {
     var out = '<div class="chk-group"><h3>' + title + '</h3>';
@@ -956,6 +1259,11 @@ var CAT_COLORS = ['#2a8f9c', '#d99a3e', '#e2714f', '#2a5872', '#4f8f5b', '#8b6bb
 function catColor(cats, cat) { var i = cats.indexOf(cat); return CAT_COLORS[(i < 0 ? 0 : i) % CAT_COLORS.length]; }
 
 function vDiary() {
+  /* 2026-12-27 09:05~09:06 목사님 지시 — 사역 다이어리는 관리자(목사님 · 마스터키)만 봅니다. 데이터는 그대로 보관. */
+  if (!isAdmin()) {
+    return '<section class="page">' + pageHead('MINISTRY DIARY · 사역 다이어리', '사역 다이어리', '')
+      + '<div class="page-body"><div class="empty"><b>관리자(담임 목사님)만 보는 화면입니다</b>사역 다이어리는 관리자 계정(Church / 0000 또는 마스터키)으로 들어왔을 때만 보입니다.</div></div></section>';
+  }
   var db = Store.get(); var ym = state.month;
   var items = db.diary.filter(function (e) { return e.date.slice(0, 7) === ym; }).sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   var cats = db.diaryCats.slice();
@@ -1182,78 +1490,128 @@ function monthSchedule(ym) {
       else if (bpE && typeof bpE.u === 'number') { var bu = bpUnit(bpE.u); if (bu) items.push({ tm: '스터디', t: '주간 바이블 스터디 — ' + bu.no + ' ' + bu.title, tag: 'teal' }); }
       if (isLastSunday(ds)) {
         items.push({ t: '성찬 예배', tag: 'gold' });
-        items.push({ tm: '14:00', t: '현천식품 준비 예배 · 정기 심방', tag: 'gold' });
+        items.push({ tm: '14:00', t: '현천식품 준비 예배', tag: 'gold' });
       } else items.push({ tm: '14:00', t: '꿈이있는 예배' });
     }
     if (wd === 3) items.push({ tm: '19:00', t: '수요 예배' });
-    if (wd === 5) { items.push({ tm: '14:00–16:00', t: '금요 노방 전도' }); items.push({ tm: '20:00', t: '금요 심야 예배' }); }
+    if (wd === 5) {
+      if (isFirstFriday(ds)) items.push({ tm: '17:00–18:30', t: '현천식품 사업장 예배', tag: 'gold', note: '현천식품 (포천) · 매월 첫째 주 금요일' });
+      items.push({ tm: '14:00–16:00', t: '금요 노방 전도' }); items.push({ tm: '20:00', t: '금요 심야 예배' });
+    }
     db.events.filter(function (e) { return e.date === ds; }).forEach(function (e) { items.push({ tm: e.time ? time12(e.time) : '', t: e.title, tag: 'orange', note: e.note, id: e.id }); });
     if (items.length) out.push({ ds: ds, items: items });
   }
   return out;
 }
 
+/* 교회 일정 — 「특별 일정」만 보이는 한 달 달력 격자 (2026-12-27 08:47~08:57 지시)
+   · 반복 예배·자동 생성 예배·정기 콘텐츠 업로드 일은 달력에 넣지 않습니다.
+   · 달력에는 db.events(목사님이 넣고 고치는 특별 일정)만 보입니다. */
+function calEventsFor(date) {
+  return (Store.get().events || []).filter(function (e) { return e.date === date; })
+    .sort(function (a, b) { return String(a.time || '') < String(b.time || '') ? -1 : 1; });
+}
 function calendarBody() {
   var ym = state.month;
-  var days = monthSchedule(ym);
   var html = '';
-  html += mobar('날짜별 일정');
-  html += '<div class="card"><div class="pray-cat">매주 · 매월 반복</div>'
-    + kvRow('매일 05:30', '새벽 예배')
-    + kvRow('주일 11:00', '주일 예배' + (isLastSunday(lastSundayOfMonth(ym)) ? ' (마지막 주일은 성찬 예배)' : ''))
-    + kvRow('주일 14:00', '꿈이있는 예배 (마지막 주일은 현천식품 준비 예배)')
-    + kvRow('수요일 19:00', '수요 예배')
-    + kvRow('금요일 20:00', '금요 심야 예배')
-    + kvRow('금요일 14:00–16:00', '금요 노방 전도')
-    + kvRow('매월 마지막 주일', '성찬 예배 · 현천식품 준비 예배 · 정기 심방(현천식품)')
-    + '</div>';
+  html += mobar('특별 일정 달력 · 일~토');
+  if (isAdmin()) html += '<button type="button" class="btn teal block" data-act="add-event">+ 특별 일정 추가</button>';
+  else html += '<p class="note">달력에는 <b>특별 일정</b>만 보입니다 — 특별 일정은 <b>관리자(목사님)만</b> 넣고 고칩니다. 지금은 보기만 됩니다.</p>';
+  html += '<div class="cal-head" aria-hidden="true">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<span' + (i === 0 ? ' class="sun"' : '') + '>' + w + '</span>'; }).join('') + '</div>';
+  html += '<div class="cal-grid" role="grid" aria-label="' + ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월 특별 일정 달력">';
+  var startDow = wdOf(ym + '-01');
+  var n = daysInMonth(ym);
+  for (var i = 0; i < startDow; i++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
+  for (var d = 1; d <= n; d++) {
+    var ds = ym + '-' + pad2(d); var wd = wdOf(ds); var evs = calEventsFor(ds);
+    var inner = '<span class="cal-d">' + d + '</span>';
+    if (evs.length) {
+      var show = evs.slice(0, 2);
+      inner += '<span class="cal-evs">' + show.map(function (e) { return '<span class="cal-ev">' + esc(e.title) + '</span>'; }).join('')
+        + (evs.length > 2 ? '<span class="cal-more">+' + (evs.length - 2) + '</span>' : '') + '</span>';
+    }
+    html += '<button type="button" class="cal-cell' + (wd === 0 ? ' sun' : '') + (evs.length ? ' has' : '') + '" role="gridcell" data-act="cal-day" data-date="' + ds + '" aria-label="' + esc(mdLabel(ds)) + ' ' + (evs.length ? esc(evs.map(function (e) { return e.title; }).join(', ')) : '특별 일정 없음') + '">' + inner + '</button>';
+  }
+  var tail = (7 - ((startDow + n) % 7)) % 7;
+  for (var t = 0; t < tail; t++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
+  html += '</div>';
+  html += '<p class="note">달력에는 <b>특별 일정</b>만 보입니다 — 예배·정기 콘텐츠 업로드 일은 달력에 넣지 않습니다. 날짜 칸을 누르면 그날 특별 일정을 보고(관리자는 추가·고치기·삭제) 할 수 있습니다.</p>';
   html += '<div class="card"><div class="pray-cat">정기 일정</div>'
     + kvRow('매주 화 · 목 00:00', '웹툰 『빛을 삼킨 소년』')
     + kvRow('2027-01-04부터 매일 05:00', 'BTL 바이블 타임라인')
     + kvRow('매주 월요일 07:30', '청소년 나라')
-    + kvRow('매월 첫째 주 월~토 05:30', '줌 새벽 예배 (1일이 금·토요일이면 다음 주 월~토)')
-    + kvRow('매주 주일', '웨스트민스터 107문 영상 1편 (「박재용 목사 설교」 채널 · 14~15분 3D)')
+    + kvRow('매월 첫째 주 05:30', 'ZOOM 새벽 예배')
+    + kvRow('매주 토요일', '웨스트민스터 107문 영상 업로드')
+    + kvRow('매월 첫째 주 금요일 17:00–18:30', '현천식품 사업장 예배 — 현천식품 (포천)')
     + '</div>';
-  html += '<div class="sec"><div class="sec-h"><h2>' + ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월</h2><span class="sec-sub">' + days.length + '일</span></div><div class="card">';
-  days.forEach(function (d, idx) {
-    var wd = wdOf(d.ds);
-    html += '<div class="sch-day"' + (idx === days.length - 1 ? ' style="border-bottom:0"' : '') + '><div class="sch-date' + (wd === 0 ? ' sun' : '') + '"><b>' + (+d.ds.slice(5, 7)) + '.' + (+d.ds.slice(8, 10)) + '</b><span>' + WD_S[wd] + '</span></div><div class="sch-items">';
-    d.items.forEach(function (it) {
-      html += '<div class="sch-item"><span class="si-time">' + esc(it.tm || '') + '</span><span class="si-t">' + esc(it.t)
-        + (it.tag === 'gold' && (it.t === '성찬 예배' || it.t.indexOf('현천식품') === 0) ? ' <span class="chip gold">성찬·정기</span>' : '') + (it.tag === 'orange' ? ' <span class="chip orange">추가 일정</span>' : '') + (it.tag === 'teal' ? ' <span class="chip teal">스터디</span>' : '')
-        + (it.note ? ' <span class="s-sub" style="font-size:12.5px;color:var(--ink-3);font-weight:700">' + esc(it.note) + '</span>' : '')
-        + (it.id && isAdmin() ? ' <button type="button" data-act="del-event" data-id="' + it.id + '" style="border:0;background:transparent;color:#b23a24;font-size:12px;font-weight:800">삭제</button>' : '')
-        + '</span></div>';
-    });
-    html += '</div></div>';
-  });
-  html += '</div></div>';
-  if (isAdmin()) html += '<button type="button" class="btn teal block" data-act="add-event">+ 일정 추가</button>';
   html += '<button type="button" class="btn line block" data-go="search">지난 일정 · 기록 찾기 →</button>';
   return html;
 }
+/* 날짜 칸을 누르면 그날 특별 일정 시트 — 관리자는 이 날 추가·고치기·삭제 */
+function openCalDaySheet(ds) {
+  var evs = calEventsFor(ds);
+  var can = isAdmin();
+  var html = '';
+  if (!evs.length) html += '<p class="note">이 날은 특별 일정이 없습니다.</p>';
+  evs.forEach(function (e) {
+    html += '<div class="cal-sheet-ev"><div class="cse-top"><b>' + esc(e.title) + '</b>' + (e.time ? '<span>' + esc(time12(e.time)) + '</span>' : '') + '</div>'
+      + (e.note ? '<div class="cse-note">' + esc(e.note) + '</div>' : '')
+      + (can ? '<div class="di-act"><button type="button" data-act="edit-event" data-id="' + e.id + '">고치기</button><button type="button" data-act="del-event" data-id="' + e.id + '">삭제</button></div>' : '')
+      + '</div>';
+  });
+  if (can) html += '<button type="button" class="btn teal block" style="margin-top:10px" data-act="add-event" data-date="' + ds + '">+ 이 날 특별 일정 추가</button>';
+  openSheet((+ds.slice(5, 7)) + '월 ' + (+ds.slice(8, 10)) + '일 (' + WD_KO[wdOf(ds)] + ')', html);
+}
 
 /* =====================================================================
-   새신자 · 전도 기록
+   방문 카드 (옛 새신자 · 전도 기록 — 2026-12-27 08:24 지시로 메뉴 이름 변경)
    ===================================================================== */
-function newcomerBody() {
+/* 방문 경로 선택 칩 — 가안 (2026-12-27 08:29 지시 · 목사님이 이어 조정하실 수 있게 한 곳에 모음) */
+var VISIT_ROUTES = ['지인 초청', '전도', '인터넷/온라인', '지나가다', '기타'];
+function visitorCounterCard(can, kindAttr, cls, lbl, n, unit, sub) {
+  var inner = '<span class="cc-lbl">' + esc(lbl) + '</span><div class="cc-val"><b>' + n + '</b><span>' + esc(unit) + '</span></div><small>' + esc(sub) + '</small>';
+  return can
+    ? '<button type="button" class="counter-card ' + cls + '" data-act="add-newcomer" data-kind="' + esc(kindAttr) + '">' + inner + '</button>'
+    : '<div class="counter-card ' + cls + ' ro">' + inner + '</div>';
+}
+/* 방문 카드(mode 'visit') · 새신자 등록(mode 'new') — 맨 위 큰 카운터를 누르면 기록 시트가 열립니다 */
+function visitorBody(mode) {
   var db = Store.get();
-  var items = db.newcomers.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var can = canNewcomer();
+  var isNew = mode === 'new';
+  var items = (db.newcomers || []).filter(function (n) { return (n.kind === '새신자') === isNew; })
+    .sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  var ym = thisMonth();
+  var monthN = items.filter(function (n) { return String(n.date || '').slice(0, 7) === ym; }).length;
+  var lbl = isNew ? '새신자' : '방문 카드';
+  var unit = isNew ? '명' : '건';
+  var kindAttr = isNew ? '새신자' : '방문';
+  var subClick = can ? '눌러서 기록하기' : '전자옥 전도사만 기록';
   var html = '';
-  if (isAdmin()) html += '<button type="button" class="btn teal block" data-act="add-newcomer">+ 기록 추가</button>';
+  if (!can) html += '<p class="note bd-locknote">지금은 <b>보기만</b> 됩니다 — ' + esc(lbl) + (isNew ? ' 등록' : '') + '은 <b>전자옥 전도사만</b> 할 수 있습니다.</p>';
+  html += '<div class="counter-row">'
+    + visitorCounterCard(can, kindAttr, 'gold big', '이번 달 ' + lbl, monthN, unit, subClick)
+    + visitorCounterCard(can, kindAttr, 'plain', '전체 ' + lbl, items.length, unit, isNew ? '지금까지 등록된 새신자' : '지금까지 쌓인 방문 카드')
+    + '</div>';
   if (!items.length) {
-    html += '<div class="empty"><b>아직 기록이 없습니다</b>「+ 기록 추가」로 새신자 · 전도 기록을 남겨 주세요.</div>';
+    html += '<div class="empty"><b>아직 기록이 없습니다</b>' + (isNew ? '「이번 달 새신자」 카운터를 눌러 새신자를 등록해 주세요.' : '「이번 달 방문 카드」 카운터를 눌러 누가 어떻게 오셨는지 적어 주세요.') + '</div>';
   } else {
     items.forEach(function (n) {
-      html += '<div class="visit-rec"><div class="vr-top"><span class="chip ' + (n.kind === '전도' ? 'teal' : 'gold') + '">' + esc(n.kind) + '</span><span class="vr-name">' + esc(n.name || '(이름 없음)') + '</span><span class="vr-date">' + esc(mdLabel(n.date)) + ' (' + WD_S[wdOf(n.date)] + ')</span></div>'
+      var routeChip = n.route ? '<span class="chip line">' + esc(n.route) + '</span>' : '';
+      var kindChip = isNew ? '<span class="chip gold">새신자</span>' : (routeChip ? '' : '<span class="chip teal">' + esc(n.kind || '방문') + '</span>');
+      html += '<div class="visit-rec"><div class="vr-top">' + kindChip + routeChip + '<span class="vr-name">' + esc(n.name || '(이름 없음)') + '</span><span class="vr-date">' + esc(mdLabel(n.date)) + ' (' + WD_S[wdOf(n.date)] + ')</span></div>'
+        + ((n.by || n.at) ? '<div class="vr-by">등록한 사람 · <b>' + esc(n.by || '') + '</b>' + (n.at ? ' · ' + esc(fmtWhen(n.at)) : '') + '</div>' : '')
+        + (n.routeNote ? '<div class="vr-content">방문 경로 메모 · ' + esc(n.routeNote) + '</div>' : '')
+        + (n.leader ? '<div class="vr-content">인도자 · ' + esc(n.leader) + '</div>' : '')
         + (n.note ? '<div class="vr-content">' + esc(n.note) + '</div>' : '')
-        + (isAdmin() ? '<div class="vr-act"><button type="button" data-act="edit-newcomer" data-id="' + n.id + '">고치기</button><button type="button" data-act="del-newcomer" data-id="' + n.id + '">삭제</button></div>' : '')
+        + (can ? '<div class="vr-act"><button type="button" data-act="edit-newcomer" data-id="' + n.id + '">고치기</button><button type="button" data-act="del-newcomer" data-id="' + n.id + '">삭제</button></div>' : '')
         + '</div>';
     });
   }
-  html += '<p class="note">이 기록은 이 기기에만 저장됩니다.</p>';
+  html += '<p class="note">' + esc(lbl) + ' 입력 · 수정은 <b>전자옥 전도사</b>가 합니다. 기록은 이 기기에만 저장됩니다.</p>';
   return html;
 }
+function newcomerBody() { return visitorBody('visit'); }
 
 /* =====================================================================
    전체 메뉴
@@ -1264,19 +1622,20 @@ function vMore() {
     { go: 'jubo', ic: 'clip', t: '웹주보', s: '글로벌비전교회 웹주보 앱 — 테마별로 한 장씩' },
     { go: 'minutes', ic: 'people', t: '사역 미팅', s: '교육자 회의록 · 교회 기도제목' },
     { go: 'study', ic: 'book', t: '주간 바이블 스터디', s: '그 주 본문 · 빅 픽처 한 장 · 나눔 질문 · 나눔 기록' },
-    { go: 'worship', ic: 'book', t: '예배', s: '예배 담당자 · 예배 준비 · 예배 담당자 배정표' },
-    { go: 'report', ic: 'clip', t: 'MINISTRY REPORT', s: '사역자 주간 보고 · 성도 심방 · 새신자·전도' },
+    { go: 'worship', ic: 'book', t: '예배', s: '예배 담당자 · 예배 준비 · 예배 설교자' },
+    { go: 'report', ic: 'clip', t: 'MINISTRY REPORT', s: '사역자 주간 보고 · 성도 심방 · 방문 카드' },
     { go: 'calendar', ic: 'cal2', t: '교회 일정', s: '교회 일정 · 담임 목사 목회 스케줄' },
     { go: 'check', ic: 'check', t: '예배 준비 체크리스트', s: '예배 탭 안 · 날짜별 · 확인한 사람·시간' },
-    { go: 'assign', ic: 'table', t: '예배 담당자 배정표', s: '예배 탭 안 · 이번 주 담당 한눈에' },
+    { go: 'assign', ic: 'table', t: '예배 설교자', s: '예배 탭 안 · 월별 다이어리 · 설교자 (전자옥 전도사만 수정)' },
     { go: 'visit', ic: 'heart', t: '성도 심방', s: 'MINISTRY REPORT 안 · 교역자 다섯 명 · 주간 배정' },
-    { go: 'newcomer', ic: 'userplus', t: '새신자 · 전도 기록', s: 'MINISTRY REPORT 안 · 날짜별 기록' },
+    { go: 'newcomer', ic: 'userplus', t: '방문 카드', s: 'MINISTRY REPORT 안 · 새로 오신 분의 방문 카드' },
+    { go: 'newreg', ic: 'userplus', t: '새신자 등록', s: 'MINISTRY REPORT 안 · 새신자 등록' },
     { go: 'prayer', ic: 'pray', t: '교회 기도제목', s: '사역 미팅 안 · 이번 주 주보 · 직접 적은 것' },
-    { go: 'diary', ic: 'calendar', t: '사역 다이어리', s: '월별 사역 · 분류별 집계' },
     { go: 'dept', ic: 'people', t: '교육부 관리', s: '유·초등부 · 중·고등부 · 청년부 · 성인부 · 새신자부 · 전도부' },
     { go: 'uupg', ic: 'globe', t: 'UUPG 중보', s: '그 주의 미전도종족' }
   ];
   menu.push({ go: 'search', ic: 'clip', t: '지난 기록 찾기', s: '날짜 · 검색어로 과거 기록 검색' });
+  if (isAdmin()) menu.push({ go: 'diary', ic: 'calendar', t: '사역 다이어리', s: '관리자 전용 · 월별 사역 · 분류별 집계' });
   if (isAdmin()) menu.push({ go: 'staff', ic: 'people', t: '사역자 소개', s: '관리자 전용 · 다섯 교역자' });
   if (isAdmin()) menu.push({ go: 'plan', ic: 'doc', t: '2027 설교 계획', s: '관리자 전용 · 주일 주제 · 수요·금요 강해' });
   if (isAdmin()) menu.push({ go: 'admin', ic: 'gear', t: '관리자', s: '교역자 코드·전용 링크 · 성도 배정 · 내보내기' });
@@ -1330,7 +1689,7 @@ function rosterEmptyCount(w) {
     var rk = rosterKey(s.code, s.date);
     def.fields.forEach(function (f) {
       var v = rosterVal(rk, f);
-      if (!v && !(s.code === 'sunday' && issueForWeek(w) && (f === 'preach' || f === 'title' || f === 'scripture'))) empty++;
+      if (!v && !rosterDefault(s.code, f, w)) empty++;
     });
   });
   return empty;
@@ -1378,51 +1737,60 @@ function reportMiniHTML(w) {
   }).join('') + '</div>';
 }
 
+/* 2026-12-27 08:12~08:15 목사님 지시 — 사역자 주간 보고는 모두에게 다섯 이름 카드를 보여 주고,
+   자기 이름 카드를 누르면 그 안이 열려 심방을 기록하고 보고를 제출합니다(다시 누르면 접힘).
+   다른 사람 카드 · 관리자는 보기만 — 연 카드 안에 입력 버튼이 없습니다. */
+function reportCardHTML(e, w, open) {
+  var r = reportRow(w, e.id);
+  var mine = !isAdmin() && myId() === e.id;
+  var chip = r.sub ? '<span class="chip teal">제출함 · ' + esc(fmtWhen(r.sub.at)) + '</span>'
+    : (r.assigned ? '<span class="chip orange">미제출</span>' : '<span class="chip line">배정 없음</span>');
+  var html = '<div class="min-card rep-card' + (open ? ' open' : '') + '" data-rep-card="' + e.id + '">'
+    + '<button type="button" class="rep-head" data-act="rep-toggle" data-id="' + e.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+    + '<span class="min-date" style="font-size:17px">' + esc(e.name) + '</span><span class="chip navy">' + esc(e.role) + '</span>' + chip
+    + (mine ? '<span class="chip teal">내 카드</span>' : '') + '<span class="rep-caret" aria-hidden="true">' + (open ? '▾' : '▸') + '</span></button>'
+    + '<div class="rep-stats"><span>배정 <b>' + r.assigned + '</b></span><span>보고 <b>' + r.done + '</b></span><span>미보고 <b>' + r.pending + '</b></span></div>';
+  if (open) {
+    html += '<div class="rep-body">';
+    if (!r.members.length) {
+      html += '<p class="note" style="padding:6px 0 2px">이번 주 배정된 성도가 없습니다.</p>';
+    } else {
+      r.members.forEach(function (m) {
+        var rec = memberVisitRecord(w, m.id);
+        if (rec) {
+          html += '<div class="assign-item done"><div class="ai-name">' + esc(m.name) + '<div class="ai-meta">' + esc(VTYPE[rec.type] || '') + ' · ' + esc(mdLabel(rec.date)) + ' · 기록한 사역자 ' + esc(visitWhoName(rec)) + ' · 보고 완료</div></div>'
+            + (mine ? '<button type="button" class="ai-go" data-act="edit-visit" data-id="' + rec.id + '">보기</button>' : '<span class="chip teal">완료</span>') + '</div>';
+        } else {
+          html += '<div class="assign-item"><div class="ai-name">' + esc(m.name) + '<div class="ai-meta">미보고 · 아직 심방 기록이 없습니다</div></div>'
+            + (mine ? '<button type="button" class="ai-go" data-act="new-visit" data-member="' + m.id + '">심방 기록</button>' : '<span class="chip orange">미완</span>') + '</div>';
+        }
+      });
+    }
+    if (mine) {
+      html += '<button type="button" class="btn teal block" data-act="submit-report">' + (r.sub ? '보고 다시 제출하기' : '보고 마치기 (제출)') + '</button>';
+      html += '<p class="note">제출하면 다섯 이름 카드의 ' + esc(e.name) + ' 카드에 「제출함」과 제출한 시간이 보입니다.</p>';
+    } else {
+      html += '<p class="note">' + (isAdmin() ? '관리자(박재용 목사)는 내용을 열어 볼 수 있습니다 — 입력은 그 교역자 본인 카드에서 합니다.' : '다른 교역자의 카드는 보기만 됩니다 — 기록은 본인 이름 카드에서 합니다.') + '</p>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
 function reportBody() {
   var db = Store.get(); var w = state.week;
   var html = '';
   html += wkbar('사역자 주간 보고 · 주일 ~ 토요일');
-  if (isAdmin()) {
-    var tot = { a: 0, d: 0, p: 0, sub: 0 };
-    db.educators.forEach(function (e) { var r = reportRow(w, e.id); tot.a += r.assigned; tot.d += r.done; tot.p += r.pending; if (r.sub) tot.sub++; });
-    html += '<div class="visit-sum"><div class="vstat"><b>' + tot.a + '</b><span>배정</span></div><div class="vstat"><b>' + tot.d + '</b><span>보고</span></div><div class="vstat"><b>' + tot.p + '</b><span>미보고</span></div><div class="vstat"><b>' + tot.sub + '/5</b><span>제출</span></div></div>';
-    db.educators.forEach(function (e) {
-      var r = reportRow(w, e.id);
-      html += '<div class="min-card rep-card"><div class="min-top"><span class="min-date" style="font-size:17px">' + esc(e.name) + '</span><span class="chip navy">' + esc(e.role) + '</span>'
-        + (r.sub ? '<span class="chip teal">제출함 · ' + esc(fmtWhen(r.sub.at)) + '</span>' : (r.assigned ? '<span class="chip orange">미제출</span>' : '<span class="chip line">배정 없음</span>')) + '</div>'
-        + '<div class="rep-stats"><span>배정 <b>' + r.assigned + '</b></span><span>보고 <b>' + r.done + '</b></span><span>미보고 <b>' + r.pending + '</b></span></div>';
-      if (r.members.length) {
-        r.members.forEach(function (m) {
-          var rec = memberVisitRecord(w, m.id);
-          if (rec) html += '<div class="rep-mem done"><span class="rm-name">' + esc(m.name) + '</span><span class="rm-meta">' + esc(VTYPE[rec.type] || '') + ' · ' + esc(mdLabel(rec.date)) + '</span><span class="chip teal">완료</span></div>';
-          else html += '<div class="rep-mem"><span class="rm-name">' + esc(m.name) + '</span><span class="rm-meta">아직 보고 없음</span><span class="chip orange">미완</span></div>';
-        });
-      } else {
-        html += '<p class="note" style="padding:6px 0 2px">이번 주 배정된 성도가 없습니다.</p>';
-      }
-      html += '</div>';
-    });
-    html += '<button type="button" class="btn line block" data-go="admin">관리자 › 주간 심방 배정에서 바꾸기</button>';
-  } else {
-    var me = myId(); var r = reportRow(w, me || '');
-    var myEd = eduById(me) || { name: '' };
-    html += '<div class="card"><div class="sec-h" style="padding-bottom:4px"><h2>내 이번 주 보고</h2><span class="sec-sub">' + esc(myEd.name) + '</span></div>'
-      + '<div class="visit-sum"><div class="vstat"><b>' + r.assigned + '</b><span>배정</span></div><div class="vstat"><b>' + r.done + '</b><span>보고</span></div><div class="vstat"><b>' + r.pending + '</b><span>미보고</span></div></div>';
-    if (r.sub) html += '<p class="rep-submit">제출함 · ' + esc(fmtWhen(r.sub.at)) + '</p>';
-    else html += '<p class="note" style="margin-top:8px">아직 제출하지 않았습니다. 이번 주 보고를 마치면 「보고 마치기(제출)」을 눌러 주세요.</p>';
-    html += '</div>';
-    if (r.members.length) {
-      r.members.forEach(function (m) {
-        var rec = memberVisitRecord(w, m.id);
-        if (rec) html += '<div class="assign-item done"><div class="ai-name">' + esc(m.name) + '<div class="ai-meta">' + esc(VTYPE[rec.type] || '') + ' · ' + esc(mdLabel(rec.date)) + ' · 보고 완료</div></div><button type="button" class="ai-go" data-act="edit-visit" data-id="' + rec.id + '">보기</button></div>';
-        else html += '<div class="assign-item"><div class="ai-name">' + esc(m.name) + '<div class="ai-meta">미보고 · 아직 심방 기록이 없습니다</div></div><button type="button" class="ai-go" data-act="new-visit" data-member="' + m.id + '">심방 기록</button></div>';
-      });
-    } else {
-      html += '<div class="empty"><b>이번 주 배정된 성도가 없습니다</b>관리자(목사님)가 성도별로 주간 심방을 배정하면 여기에 나옵니다.</div>';
-    }
-    html += '<button type="button" class="btn teal block" data-act="submit-report">' + (r.sub ? '보고 다시 제출하기' : '보고 마치기 (제출)') + '</button>';
-    html += '<p class="note">제출하면 관리자(목사님) 화면에 「' + esc(myEd.name) + ' · 제출함」과 제출한 시간이 보입니다.</p>';
-  }
+  var tot = { a: 0, d: 0, p: 0, sub: 0 };
+  db.educators.forEach(function (e) { var r = reportRow(w, e.id); tot.a += r.assigned; tot.d += r.done; tot.p += r.pending; if (r.sub) tot.sub++; });
+  html += '<div class="visit-sum"><div class="vstat"><b>' + tot.a + '</b><span>배정</span></div><div class="vstat"><b>' + tot.d + '</b><span>보고</span></div><div class="vstat"><b>' + tot.p + '</b><span>미보고</span></div><div class="vstat"><b>' + tot.sub + '/5</b><span>제출</span></div></div>';
+  html += '<p class="note">이름 카드를 누르면 그 안이 열립니다. 내 이름 카드에서 심방을 기록하고 「보고 마치기 (제출)」을 누릅니다. 다른 교역자 카드는 보기만 됩니다.</p>';
+  html += '<div class="rep-list">';
+  db.educators.forEach(function (e) {
+    html += reportCardHTML(e, w, state.reportOpen === e.id);
+  });
+  html += '</div>';
+  if (isAdmin()) html += '<button type="button" class="btn line block" data-go="admin">관리자 › 주간 심방 배정에서 바꾸기</button>';
   return html;
 }
 
@@ -1490,19 +1858,19 @@ function vDept() {
   /* 새신자부 · 전도부 연결 */
   if (d.linked === 'newcomers') {
     var news = (db.newcomers || []).filter(function (n) { return n.kind === '새신자'; });
-    html += '<div class="card"><div class="svc-h"><b>새신자 명단</b><span class="chip teal">새신자·전도 기록과 연결</span></div>'
+    html += '<div class="card"><div class="svc-h"><b>새신자 명단</b><span class="chip teal">방문 카드와 연결</span></div>'
       + (news.length ? news.map(function (n) {
           return '<div class="mem-row"><b>' + esc(n.name) + '</b><span class="rm-meta" style="font-size:12.5px;color:var(--ink-3);font-weight:700">등록일 ' + esc(mdLabel(n.date)) + (n.leader ? ' · 전도자 ' + esc(n.leader) : '') + '</span></div>';
-        }).join('') : '<p class="note">아직 등록된 새신자가 없습니다. 「새신자 · 전도 기록」에서 새신자를 등록하면 여기에 나옵니다.</p>')
-      + '<button type="button" class="btn line sm" style="margin-top:8px" data-go="newcomer">새신자 · 전도 기록 보기 →</button></div>';
+        }).join('') : '<p class="note">아직 등록된 새신자가 없습니다. 「방문 카드」에서 새신자를 등록하면 여기에 나옵니다.</p>')
+      + '<button type="button" class="btn line sm" style="margin-top:8px" data-go="newcomer">방문 카드 보기 →</button></div>';
   }
   if (d.linked === 'evangelism') {
-    var evs = (db.newcomers || []).filter(function (n) { return n.kind === '전도'; });
+    var evs = (db.newcomers || []).filter(function (n) { return n.kind === '전도' || n.kind === '방문'; });
     html += '<div class="card"><div class="svc-h"><b>전도 기록</b><span class="chip teal">금요 노방 전도 · 전도 기록과 연결</span></div>'
       + '<div class="kv"><dt>금요 노방 전도</dt><dd>매주 금요일 오후 2:00–4:00</dd></div>'
       + (evs.length ? evs.map(function (n) {
           return '<div class="mem-row"><b>' + esc(n.name || '전도 대상자') + '</b><span class="rm-meta" style="font-size:12.5px;color:var(--ink-3);font-weight:700">' + esc(mdLabel(n.date)) + (n.leader ? ' · ' + esc(n.leader) : '') + '</span></div>';
-        }).join('') : '<p class="note">아직 전도 기록이 없습니다. 「새신자 · 전도 기록」에서 전도 기록을 남기면 여기에 나옵니다.</p>')
+        }).join('') : '<p class="note">아직 전도 기록이 없습니다. 「방문 카드」에서 전도 기록을 남기면 여기에 나옵니다.</p>')
       + '<button type="button" class="btn line sm" style="margin-top:8px" data-go="newcomer">전도 기록 보기 →</button></div>';
   }
 
@@ -1531,7 +1899,7 @@ function vDept() {
     html += '<div class="att-sum"><span>출석 <b>' + pc + '</b></span><span>결석 <b>' + ac + '</b></span><span>미체크 <b>' + ((d.students || []).length - pc - ac) + '</b></span></div>';
   }
   html += '</div>';
-  html += '<p class="note">부서 여섯: 주일학교(유·초등부) · 중·고등부 · 청년부 · 성인부 · 새신자부 · 전도부 (초안 — 목사님이 고쳐 주세요). 새신자부는 「새신자 · 전도 기록」의 새신자, 전도부는 전도 기록과 연결됩니다.</p>';
+  html += '<p class="note">부서 여섯: 주일학교(유·초등부) · 중·고등부 · 청년부 · 성인부 · 새신자부 · 전도부 (초안 — 목사님이 고쳐 주세요). 새신자부는 「방문 카드」의 새신자, 전도부는 전도 기록과 연결됩니다.</p>';
   html += '</div></section>';
   return html;
 }
@@ -1548,7 +1916,7 @@ function admTodo(w) {
   html += '<div class="adm-sec" style="margin-top:12px"><h3>사역자 주간 보고 현황</h3><p class="adm-lead">' + weekRangeLabel(w) + ' · 다섯 교역자의 배정 · 보고 · 제출.</p>' + reportMiniHTML(w)
     + '<button type="button" class="btn teal block" style="margin-top:10px" data-go="report">MINISTRY REPORT 자세히 보기 →</button></div>';
   html += '<div class="dash-links"><button type="button" class="btn line sm" data-act="adm-tab" data-id="members">성도 명단 · 연락처</button><button type="button" class="btn line sm" data-act="adm-tab" data-id="assign">주간 심방 배정</button><button type="button" class="btn line sm" data-act="adm-tab" data-id="accounts">교역자 코드 · 링크</button></div>';
-  html += '<p class="note">예배 담당자 · 체크리스트 · 사역 다이어리 · 회의록 · 교회 일정 · 기도제목 · 새신자·전도 기록 · 교육부 관리는 각 화면에서 관리자 계정으로 바로 입력합니다.</p>';
+  html += '<p class="note">예배 담당자 · 체크리스트 · 사역 다이어리 · 회의록 · 교회 일정 · 기도제목 · 방문 카드 · 교육부 관리는 각 화면에서 관리자 계정으로 바로 입력합니다.</p>';
   return html;
 }
 
@@ -1659,7 +2027,17 @@ function openVisitSheet(rec, opts) {
   opts = opts || {};
   var who = rec.who; var type = rec.type || 'call';
   var isEdit = !!rec.id;
+  var db0 = Store.get();
+  var whoName = (eduById(who) || {}).name || who || '';
+  /* 2026-12-27 08:20~08:22 목사님 지시 — 기록한 사역자는 로그인한 사람으로 자동. 관리자(목사님)만 교역자를 골라 기록할 수 있음. */
+  var whoRow = isAdmin()
+    ? '<div class="form-row"><label for="vfWhoSel">기록한 사역자</label><select id="vfWhoSel">'
+      + db0.educators.map(function (e) { return '<option value="' + e.id + '"' + (e.id === who ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join('')
+      + '</select><small class="note">관리자(목사님)로 들어왔습니다 — 고른 교역자 이름으로 기록됩니다.</small></div>'
+    : '<div class="form-row"><label>기록한 사역자</label><div class="rtext fixed" id="vfWho">' + esc((eduById(myId()) || {}).name || displayName()) + '</div>'
+      + '<small class="note">내 코드로 들어왔습니다 — 기록한 사역자는 자동으로 내 이름으로 남습니다.</small></div>';
   var html = '<form id="vform" autocomplete="off" novalidate>'
+    + whoRow
     + '<div class="form-row"><label for="vfName">성도 이름</label><input type="text" id="vfName" value="' + esc(rec.name || '') + '" placeholder="성도 이름" ' + (rec.memberId ? 'readonly' : '') + '></div>'
     + '<div class="form-row"><label>심방 종류</label><div class="seg" id="vfType">'
     + VTYPE_ORDER.map(function (t) { return '<button type="button" data-v="' + t + '" class="' + (t === type ? 'on' : '') + '">' + VTYPE[t] + '</button>'; }).join('')
@@ -1686,43 +2064,25 @@ function openVisitSheet(rec, opts) {
         name: name, type: type, date: body.querySelector('#vfDate').value || todayISO(),
         content: body.querySelector('#vfContent').value.trim(), prayer: body.querySelector('#vfPrayer').value.trim()
       };
+      /* 기록한 사역자 — 교역자 코드로 들어왔으면 무조건 로그인한 본인(myId)으로 고정 */
+      var selWho = body.querySelector('#vfWhoSel');
+      var saveWho = isAdmin() ? (selWho ? selWho.value : who) : myId();
+      var saveWhoName = (eduById(saveWho) || {}).name || saveWho;
       if (isEdit) {
         var r = db.visits.filter(function (x) { return x.id === rec.id; })[0];
         if (!r) { closeSheet(); render(); return; }
         Object.keys(data).forEach(function (k) { r[k] = data[k]; });
+        if (isAdmin() && selWho) { r.who = saveWho; r.byName = saveWhoName; }
         r.updatedAt = now; r.updatedBy = displayName();
       } else {
         db.visits.push({
-          id: Store.uid('v'), who: who, week: rec.week, date: data.date, type: data.type, name: data.name,
+          id: Store.uid('v'), who: saveWho, week: rec.week, date: data.date, type: data.type, name: data.name,
           memberId: rec.memberId || null, content: data.content, prayer: data.prayer,
-          by: session().kind === 'admin' ? 'admin' : session().id, byName: displayName(), at: now
+          by: session().kind === 'admin' ? 'admin' : session().id, byName: saveWhoName,
+          recordedBy: displayName(), at: now
         });
       }
       Store.save(); closeSheet(); render(); toast(isEdit ? '심방 보고를 고쳤어요' : '심방 보고를 저장했어요');
-    });
-  });
-}
-
-function openRegularSheet() {
-  var db = Store.get(); var w = state.week; var reg = db.regular[w] || {};
-  var html = '<form id="rform" autocomplete="off" novalidate>'
-    + '<p class="note" style="margin-bottom:4px">매월 마지막 주일 · 현천식품 — 교육 · 관리 · 살림</p>'
-    + '<div class="form-row"><label for="rfEdu">교육</label><input type="text" id="rfEdu" value="' + esc(reg.edu || '') + '" placeholder="담당 이름"></div>'
-    + '<div class="form-row"><label for="rfMgmt">관리</label><input type="text" id="rfMgmt" value="' + esc(reg.mgmt || '') + '" placeholder="담당 이름"></div>'
-    + '<div class="form-row"><label for="rfCare">살림</label><input type="text" id="rfCare" value="' + esc(reg.care || '') + '" placeholder="담당 이름"></div>'
-    + '<div class="form-row"><label for="rfContent">내용</label><textarea id="rfContent" placeholder="정기 심방 나눔">' + esc(reg.content || '') + '</textarea></div>'
-    + '<div class="form-row"><label for="rfPrayer">기도제목</label><textarea id="rfPrayer">' + esc(reg.prayer || '') + '</textarea></div>'
-    + '<div class="sheet-actions"><button type="button" class="btn line" data-act="close-sheet">취소</button><button type="submit" class="btn gold">저장</button></div></form>';
-  openSheet('정기 심방 · 현천식품 (' + mdnLabel(w) + ')', html, function (body) {
-    body.querySelector('#rform').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var dbx = Store.get();
-      dbx.regular[w] = {
-        date: w, edu: body.querySelector('#rfEdu').value.trim(), mgmt: body.querySelector('#rfMgmt').value.trim(),
-        care: body.querySelector('#rfCare').value.trim(), content: body.querySelector('#rfContent').value.trim(),
-        prayer: body.querySelector('#rfPrayer').value.trim(), by: displayName(), at: Store.nowISO()
-      };
-      Store.save(); closeSheet(); render(); toast('정기 심방 기록을 저장했어요');
     });
   });
 }
@@ -1789,50 +2149,77 @@ function openMinuteSheet(m) {
   });
 }
 
-function openEventSheet() {
+function openEventSheet(ev, date) {
+  var isEdit = !!(ev && ev.id);
+  var e0 = ev || { date: date || todayISO(), time: '', title: '', note: '' };
   var html = '<form id="eform" autocomplete="off" novalidate>'
-    + '<div class="form-two"><div class="form-row"><label for="efDate">날짜</label><input type="date" id="efDate" value="' + esc(todayISO()) + '"></div>'
-    + '<div class="form-row"><label for="efTime">시간 (선택)</label><input type="time" id="efTime" value=""></div></div>'
-    + '<div class="form-row"><label for="efTitle">일정 이름</label><input type="text" id="efTitle" placeholder="예: 송구영신예배"></div>'
-    + '<div class="form-row"><label for="efNote">메모 (선택)</label><input type="text" id="efNote" placeholder="장소 · 비고"></div>'
-    + '<div class="sheet-actions"><button type="button" class="btn line" data-act="close-sheet">취소</button><button type="submit" class="btn teal">저장</button></div></form>';
-  openSheet('교회 일정 추가', html, function (body) {
-    body.querySelector('#eform').addEventListener('submit', function (ev) {
-      ev.preventDefault();
+    + '<div class="form-two"><div class="form-row"><label for="efDate">날짜</label><input type="date" id="efDate" value="' + esc(e0.date || todayISO()) + '"></div>'
+    + '<div class="form-row"><label for="efTime">시간 (선택)</label><input type="time" id="efTime" value="' + esc(e0.time || '') + '"></div></div>'
+    + '<div class="form-row"><label for="efTitle">특별 일정 이름</label><input type="text" id="efTitle" value="' + esc(e0.title || '') + '" placeholder="예: 송구영신예배"></div>'
+    + '<div class="form-row"><label for="efNote">메모 (선택)</label><input type="text" id="efNote" value="' + esc(e0.note || '') + '" placeholder="장소 · 비고"></div>'
+    + '<div class="sheet-actions"><button type="button" class="btn line" data-act="close-sheet">취소</button><button type="submit" class="btn teal">저장</button></div>'
+    + (isEdit ? '<div class="sheet-del"><button type="button" data-act="del-event" data-id="' + e0.id + '">이 특별 일정 삭제</button></div>' : '')
+    + '</form>';
+  openSheet(isEdit ? '특별 일정 고치기' : '특별 일정 추가', html, function (body) {
+    body.querySelector('#eform').addEventListener('submit', function (evt) {
+      evt.preventDefault();
       var title = body.querySelector('#efTitle').value.trim();
       if (!title) { toast('일정 이름을 넣어 주세요'); return; }
       var db = Store.get();
-      db.events.push({ id: Store.uid('e'), date: body.querySelector('#efDate').value || todayISO(), time: body.querySelector('#efTime').value || '', title: title, note: body.querySelector('#efNote').value.trim() });
-      Store.save(); closeSheet(); render(); toast('일정을 추가했어요');
+      var data = { date: body.querySelector('#efDate').value || todayISO(), time: body.querySelector('#efTime').value || '', title: title, note: body.querySelector('#efNote').value.trim() };
+      if (isEdit) {
+        var it = db.events.filter(function (x) { return x.id === e0.id; })[0];
+        if (it) Object.keys(data).forEach(function (k) { it[k] = data[k]; });
+      } else {
+        db.events.push({ id: Store.uid('e'), date: data.date, time: data.time, title: data.title, note: data.note, by: isAdmin() ? '박재용 목사' : displayName(), at: Store.nowISO() });
+      }
+      Store.save(); closeSheet(); render(); toast(isEdit ? '특별 일정을 고쳤어요' : '특별 일정을 추가했어요');
     });
   });
 }
 
-function openNewcomerSheet(n) {
+function openNewcomerSheet(n, defaultKind) {
   var isEdit = !!(n && n.id);
-  var nn = n || { date: todayISO(), kind: '새신자', name: '', leader: '', note: '' };
-  var kind = nn.kind || '새신자';
+  var nn = n || { date: todayISO(), kind: defaultKind || '방문', name: '', route: '', routeNote: '', leader: '', note: '' };
+  var kind = nn.kind || defaultKind || '방문';
+  if (kind === '전도') kind = '방문';
+  var route = nn.route || '';
+  var sheetTitle = kind === '새신자' ? '새신자 등록' : '방문 카드';
   var html = '<form id="nform" autocomplete="off" novalidate>'
-    + '<div class="form-row"><label>구분</label><div class="seg" id="nfKind"><button type="button" data-k="새신자" class="' + (kind === '새신자' ? 'on' : '') + '">새신자</button><button type="button" data-k="전도" class="' + (kind === '전도' ? 'on' : '') + '">전도</button></div></div>'
-    + '<div class="form-two"><div class="form-row"><label for="nfDate">등록일 · 날짜</label><input type="date" id="nfDate" value="' + esc(nn.date) + '"></div>'
-    + '<div class="form-row"><label for="nfName">이름</label><input type="text" id="nfName" value="' + esc(nn.name || '') + '" placeholder="성도 이름"></div></div>'
-    + '<div class="form-row"><label for="nfLeader">전도자 · 인도자</label><input type="text" id="nfLeader" value="' + esc(nn.leader || '') + '" placeholder="전도한 사람 · 인도한 사람"></div>'
-    + '<div class="form-row"><label for="nfNote">내용</label><textarea id="nfNote" placeholder="인도 경위 · 장소 · 비고">' + esc(nn.note || '') + '</textarea></div>'
+    + '<p class="note" style="margin-bottom:4px">' + esc(sheetTitle) + ' — 누가 어떻게 오셨는지 적습니다.</p>'
+    + '<div class="form-two"><div class="form-row"><label for="nfName">이름</label><input type="text" id="nfName" value="' + esc(nn.name || '') + '" placeholder="성도 이름"></div>'
+    + '<div class="form-row"><label for="nfDate">' + (kind === '새신자' ? '등록일' : '방문일') + '</label><input type="date" id="nfDate" value="' + esc(nn.date || todayISO()) + '"></div></div>'
+    + '<div class="form-row"><label>어떻게 오셨나요? (방문 경로)</label><div class="seg wrap" id="nfRoute">'
+    + VISIT_ROUTES.map(function (r) { return '<button type="button" data-r="' + esc(r) + '" class="' + (r === route ? 'on' : '') + '">' + esc(r) + '</button>'; }).join('')
+    + '</div></div>'
+    + '<div class="form-row"><label for="nfRouteNote">방문 경로 메모 (직접 적기 · 선택)</label><input type="text" id="nfRouteNote" value="' + esc(nn.routeNote || '') + '" placeholder="예: 이웃 주민이 초대"></div>'
+    + '<div class="form-row"><label for="nfLeader">인도자 · 초청한 사람</label><input type="text" id="nfLeader" value="' + esc(nn.leader || '') + '" placeholder="전도 · 초청한 사람"></div>'
+    + '<div class="form-row"><label for="nfNote">메모 (내용)</label><textarea id="nfNote" placeholder="인도 경위 · 장소 · 비고">' + esc(nn.note || '') + '</textarea></div>'
     + '<div class="sheet-actions"><button type="button" class="btn line" data-act="close-sheet">취소</button><button type="submit" class="btn teal">저장</button></div>'
     + (isEdit ? '<div class="sheet-del"><button type="button" data-act="del-newcomer" data-id="' + nn.id + '">이 기록 삭제</button></div>' : '') + '</form>';
-  openSheet(isEdit ? '새신자 · 전도 기록 고치기' : '새신자 · 전도 기록 추가', html, function (body) {
-    var seg = body.querySelector('#nfKind');
+  openSheet(isEdit ? sheetTitle + ' 고치기' : sheetTitle + ' 추가', html, function (body) {
+    var seg = body.querySelector('#nfRoute');
     seg.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-k]'); if (!b) return;
-      kind = b.getAttribute('data-k'); seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var b = ev.target.closest('button[data-r]'); if (!b) return;
+      route = b.getAttribute('data-r'); seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
     body.querySelector('#nform').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var db = Store.get();
-      var data = { date: body.querySelector('#nfDate').value || todayISO(), kind: kind, name: body.querySelector('#nfName').value.trim(), leader: body.querySelector('#nfLeader').value.trim(), note: body.querySelector('#nfNote').value.trim() };
-      if (isEdit) { var it = db.newcomers.filter(function (x) { return x.id === nn.id; })[0]; if (it) Object.keys(data).forEach(function (k) { it[k] = data[k]; }); }
-      else db.newcomers.push({ id: Store.uid('n'), date: data.date, kind: data.kind, name: data.name, leader: data.leader, note: data.note, by: displayName(), at: Store.nowISO() });
-      Store.save(); closeSheet(); render(); toast('기록을 저장했어요');
+      var data = {
+        date: body.querySelector('#nfDate').value || todayISO(), kind: kind,
+        name: body.querySelector('#nfName').value.trim(),
+        route: route, routeNote: body.querySelector('#nfRouteNote').value.trim(),
+        leader: body.querySelector('#nfLeader').value.trim(), note: body.querySelector('#nfNote').value.trim()
+      };
+      if (!data.name) { toast('이름을 넣어 주세요'); return; }
+      if (isEdit) {
+        var it = db.newcomers.filter(function (x) { return x.id === nn.id; })[0];
+        if (it) { Object.keys(data).forEach(function (k) { it[k] = data[k]; }); it.updatedBy = isAdmin() ? '박재용 목사' : displayName(); it.updatedAt = Store.nowISO(); }
+      } else {
+        db.newcomers.push({ id: Store.uid('n'), date: data.date, kind: data.kind, name: data.name, route: data.route, routeNote: data.routeNote, leader: data.leader, note: data.note, by: isAdmin() ? '박재용 목사' : displayName(), at: Store.nowISO() });
+      }
+      Store.save(); closeSheet(); render(); toast(sheetTitle + '를 저장했어요');
     });
   });
 }
@@ -1969,7 +2356,6 @@ function vStudy() {
   var db = Store.get(); var w = state.week;
   var entry = bpEntryForWeek(w);
   var st = (db.studies || {})[w] || {};
-  var iss = issueForWeek(w);
   var u = (entry && typeof entry.u === 'number') ? bpUnit(entry.u) : null;
   var notes = (db.studyNotes || []).filter(function (n) { return n.week === w; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   var qLines = (st.questions || '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
@@ -1977,9 +2363,13 @@ function vStudy() {
   var chapter = st.chapter || (u ? bpUnitLine(u) : '');
 
   var html = '<section class="page">' + pageHead('BIBLE STUDY · 주간 바이블 스터디', '주간 바이블 스터디',
-    '『하나님의 빅 픽처』 한 주에 한 장 — 그 주 본문(주보 설교 본문)과 그 장을 함께 놓고, 소절과 그 시대의 목소리를 봅니다.');
+    '『하나님의 빅 픽처』 한 주에 한 장 — 그 장을 함께 놓고, 소절과 그 시대의 목소리를 봅니다.');
   html += '<div class="page-body">';
   html += wkbar('한 주에 한 장 · 매월 마지막 주일(성찬)은 쉼');
+
+  /* ---- 교재 표지 (2026-12-27 09:16 지시) ---- */
+  html += '<div class="study-book"><img src="assets/빅픽처-표지.jpg" alt="교재 『하나님의 빅 픽처』 앞표지">'
+    + '<div class="sb-cap"><small>교재</small><b>『하나님의 빅 픽처』</b><span>한 주에 한 장 · 소절과 그 시대의 목소리</span></div></div>';
 
   /* ---- 이번 주 장 — 크게 ---- */
   if (u) {
@@ -1993,29 +2383,14 @@ function vStudy() {
     html += '<div class="study-hero orient"><div class="sh-top"><span>이번 주 · 오리엔테이션</span><span>' + esc(mdnLabel(w)) + ' 주일</span></div>'
       + '<div class="sh-title">『하나님의 빅 픽처』<br>오리엔테이션</div>'
       + '<div class="sh-era">소개 · 진도 안내 · 교제</div>'
-      + '<div class="sh-page">다음 주일(1/10)부터 제1장을 시작합니다.</div></div>';
+      + '<div class="sh-page">제1장부터의 날짜는 책 출간 후에 다시 잡습니다.</div></div>';
   } else if (entry && entry.rest) {
     var nx = bpNextEntry(w);
     html += '<div class="study-hero rest"><div class="sh-top"><span>이번 주 · 쉼</span><span>' + esc(mdnLabel(w)) + ' 주일</span></div>'
       + '<div class="sh-title">성찬 주일</div><div class="sh-era">매월 마지막 주일은 성찬 예배로 모이지 않습니다 — 이번 주는 쉽니다.</div>'
       + (nx && typeof nx.u === 'number' ? '<div class="sh-page">다음 주: ' + esc(bpEntryLabel(nx)) + '</div>' : '') + '</div>';
-  } else {
-    var nx2 = bpNextEntry(w);
-    html += '<div class="study-hero rest"><div class="sh-top"><span>진도 시작 전</span><span>' + esc(mdnLabel(w)) + ' 주일</span></div>'
-      + '<div class="sh-title">2027년 1월 3일<br>오리엔테이션</div>'
-      + '<div class="sh-era">진도는 2027년 1월 3일(주일) 오리엔테이션으로 시작하고, 1월 10일(주일)부터 제1장을 나눕니다.</div>'
-      + (nx2 ? '<div class="sh-page">다음: ' + esc(bpWeekLabel(nx2.week)) + ' · ' + esc(bpEntryLabel(nx2)) + '</div>' : '') + '</div>';
   }
-
-  /* ---- 그 주 본문 (주보 scripture 자동) ---- */
-  if (iss) {
-    html += '<div class="jubo-card"><div class="jc-top"><span>이 주 본문 · 주보 자동</span><span>' + esc((iss.issue || '') + ' · ' + (iss.dateLabel || iss.week)) + '</span></div>'
-      + '<div class="jc-sermon" style="font-size:27px;margin-top:10px">' + esc(iss.scripture) + '</div>'
-      + '<div class="jc-scr">「' + esc(iss.sermon) + '」 · ' + esc(iss.preacher) + '</div>'
-      + '<div class="jc-meta"><span>본문은 비워 두지 않고 그 주 주보의 scripture에서 자동으로 채웁니다</span></div></div>';
-  } else {
-    html += '<div class="card"><div class="pray-cat">이 주 본문 · 주보 자동</div><p class="note">이 주 주보가 아직 올라오지 않았습니다 — 주보가 나오면 그 주 설교 본문(scripture)이 여기에 자동으로 채워집니다.</p></div>';
-  }
+  /* 「진도 시작 전」 hero는 뺐습니다 (2026-12-27 09:14 지시 — 일정 미정 주에는 hero 없음) */
 
   /* ---- 장 · 요약 · 질문 · 참석 ---- */
   html += '<div class="card">';
@@ -2055,17 +2430,24 @@ function vStudy() {
 
   if (isAdmin() || myId()) html += '<button type="button" class="btn teal block" data-act="study-note-new">+ 내 나눔 기록 더하기</button>';
 
-  /* ---- 진도표 (13편 · 날짜 계산) ---- */
-  html += '<div class="sec"><div class="sec-h"><h2>『하나님의 빅 픽처』 진도표</h2><span class="sec-sub">2027. 1. 3 ~ ' + (BP.schedule && BP.schedule.length ? esc(mdLabel(BP.schedule[BP.schedule.length - 1].week)) : '') + '</span></div><div class="card bp-list">';
+  /* ---- 진도표 (오리엔테이션 2026-12-27 · 제1장부터의 날짜는 책 출간 후 다시 잡음) ---- */
+  html += '<div class="sec"><div class="sec-h"><h2>『하나님의 빅 픽처』 진도표</h2><span class="sec-sub">오리엔테이션 ' + (BP.schedule && BP.schedule.length ? esc(mdLabel(BP.schedule[0].week)) : '') + ' · 제1장~제12장 · 브릿지</span></div><div class="card bp-list">';
   (BP.schedule || []).forEach(function (e) {
     var isCur = e.week === w;
     var cls = e.rest ? 'rest' : (e.orient ? 'orient' : '');
     html += '<div class="bp-row ' + cls + (isCur ? ' cur' : '') + '"><span class="bp-wk">' + esc(bpWeekLabel(e.week)) + '<small>' + WD_S[wdOf(e.week)] + '</small></span>'
       + '<span class="bp-tx">' + esc(bpEntryLabel(e)) + '</span>' + (isCur ? '<span class="chip teal">이 주</span>' : '') + '</div>';
   });
+  var datedCount = (BP.schedule || []).filter(function (e) { return !e.orient && !e.rest; }).length;
+  if (!datedCount) {
+    (BP.units || []).forEach(function (u) {
+      html += '<div class="bp-row undated"><span class="bp-wk">' + esc(u.no) + '</span><span class="bp-tx">' + esc(u.title) + (u.era ? ' <small style="font-size:11.5px;color:var(--ink-3)">(' + esc(u.era) + ')</small>' : '') + '</span></div>';
+    });
+    html += '<p class="note" style="padding:8px 2px 2px">일정은 책 출간 후 다시 잡습니다.</p>';
+  }
   html += '</div></div>';
 
-  html += '<p class="note">한 주에 한 장 — 2027년 1월 3일 오리엔테이션, 1월 10일 제1장부터 매주 한 장으로 제12장 · 브릿지까지 13편. 매월 마지막 주일(성찬 예배)은 모임이 없어 건너뜁니다.</p>';
+  html += '<p class="note">2026년 12월 27일(주일) 오리엔테이션 — 제1장부터의 일정은 책 출간 후 다시 잡습니다. 제12장 · 브릿지까지 13편.</p>';
   html += '</div></section>';
   return html;
 }
@@ -2075,12 +2457,11 @@ function openStudySheet() {
   var st = studyFor(w) || {};
   var entry = bpEntryForWeek(w);
   var u = (entry && typeof entry.u === 'number') ? bpUnit(entry.u) : null;
-  var iss = issueForWeek(w);
   var defChapter = u ? bpUnitLine(u) : '';
   var present = {}; (st.present || []).forEach(function (id) { present[id] = true; });
   var optChapters = (BP.units || []).map(function (x) { return bpUnitLine(x); });
   var html = '<form id="sform" autocomplete="off" novalidate>'
-    + '<p class="note">' + mdnLabel(w) + ' 주일 · 본문은 주보 설교 본문에서 자동(<b>' + esc(iss ? iss.scripture : '주보 없음') + '</b>).</p>'
+    + '<p class="note">' + mdnLabel(w) + ' 주일 · 관리자가 이 주의 장과 나눔 질문·참석자를 적습니다.</p>'
     + '<div class="form-row"><label for="sfChapter">이 주의 장 (바꿀 수 있습니다)</label><input type="text" id="sfChapter" list="bpList" value="' + esc(st.chapter || defChapter) + '" placeholder="예: 제1장 우주와 인류의 오프닝 (창조와 타락 시대)">'
     + '<datalist id="bpList">' + optChapters.map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist></div>'
     + '<div class="form-row"><label for="sfSum">장 요약</label><textarea id="sfSum" placeholder="이 장을 몇 줄로">' + esc(st.chapterSum || '') + '</textarea></div>'
@@ -2220,19 +2601,16 @@ function searchAll(q, date) {
     if (qq) { var hay = ((title || '') + ' ' + (sub || '') + ' ' + type).toLowerCase(); if (hay.indexOf(qq) < 0) return; }
     out.push({ type: type, date: d, title: title || '', sub: sub || '', go: go });
   }
-  (db.diary || []).forEach(function (e) { add('사역 다이어리', e.date, e.title, (e.cat || '') + ' ' + (e.note || ''), 'diary'); });
+  if (isAdmin()) (db.diary || []).forEach(function (e) { add('사역 다이어리', e.date, e.title, (e.cat || '') + ' ' + (e.note || ''), 'diary'); });
   (db.minutes || []).forEach(function (m) {
     add('교육자 회의록', m.date, (m.kind || '회의') + (m.place ? ' · ' + m.place : ''), (m.content || '') + ' ' + (m.decision || '') + ' ' + (m.attendees || []).map(function (a) { return a.name; }).join(' '), 'minutes');
   });
   (db.events || []).forEach(function (e) { add('교회 일정', e.date, e.title, (e.time || '') + ' ' + (e.note || ''), 'calendar'); });
   (db.visits || []).forEach(function (v) { add('성도 심방', v.date, v.name + ' · ' + (VTYPE[v.type] || ''), (v.content || '') + ' ' + (v.prayer || ''), 'visit'); });
   (db.studyNotes || []).forEach(function (n) { add('나눔 기록', n.week || '', n.name, n.text, 'study'); });
-  (db.newcomers || []).forEach(function (n) { add('새신자·전도', n.date, (n.kind || '') + ' ' + (n.name || ''), (n.leader || '') + ' ' + (n.note || ''), 'newcomer'); });
+  (db.newcomers || []).forEach(function (n) { add('방문 카드', n.date, (n.kind || '') + ' ' + (n.name || ''), (n.leader || '') + ' ' + (n.note || ''), 'newcomer'); });
   Object.keys(db.studies || {}).forEach(function (k) {
     var s = db.studies[k]; add('주간 바이블 스터디', k, s.chapter || '주간 바이블 스터디', [s.chapterSum, s.questions, s.summary].join(' '), 'study');
-  });
-  Object.keys(db.regular || {}).forEach(function (k) {
-    var r = db.regular[k]; add('정기 심방', r.date || k, '정기 심방 · 현천식품', [r.edu, r.mgmt, r.care, r.content, r.prayer].join(' '), 'visit');
   });
   (SEED.gcal || []).forEach(function (g) { add('목회 스케줄', g.s.slice(0, 10), g.t, '', 'schedule'); });
   if (isAdmin()) Object.keys(db.plan || {}).forEach(function (k) {
@@ -2247,7 +2625,7 @@ function searchAll(q, date) {
 
 function searchResHTML() {
   var q = state.q || '', d = state.qDate || '';
-  if (!q && !d) return '<div class="empty"><b>검색어나 날짜를 넣어 주세요</b>지워지지 않은 지난 기록(사역 다이어리 · 회의록 · 교회 일정 · 심방 · 나눔 기록 · 새신자 · 설교 계획 · 목회 스케줄)을 여기서 찾습니다.</div>';
+  if (!q && !d) return '<div class="empty"><b>검색어나 날짜를 넣어 주세요</b>지워지지 않은 지난 기록(회의록 · 교회 일정 · 심방 · 나눔 기록 · 방문 카드 · 설교 계획 · 목회 스케줄)을 여기서 찾습니다.</div>';
   var res = searchAll(q, d);
   if (!res.length) return '<div class="empty"><b>찾은 기록이 없습니다</b>다른 검색어나 날짜로 찾아보세요.</div>';
   var html = '<div class="sec-h"><h2>찾은 기록</h2><span class="sec-sub">' + res.length + '건</span></div><div class="card">';
@@ -2272,9 +2650,9 @@ function vSearch() {
 
 /* =====================================================================
    묶음 화면 — 세그먼트로 한 탭 안에서 오갑니다 (2026-12-27 목사님 지시)
-   · 예배: 예배 담당자 | 예배 준비 | 예배 담당자 배정표
+   · 예배: 예배 담당자 | 예배 준비 | 예배 설교자
    · 사역 미팅: 교육자 회의록 | 교회 기도제목
-   · MINISTRY REPORT: 사역자 주간 보고 | 성도 심방 | 새신자·전도
+   · MINISTRY REPORT: 사역자 주간 보고 | 성도 심방 | 방문 카드
    · 교회 일정: 교회 일정 | 담임 목사 목회 스케줄
    ===================================================================== */
 function segBar(label, items) {
@@ -2286,15 +2664,19 @@ function segBar(label, items) {
 function vWorshipTab() {
   var r = state.route;
   var view = r === 'check' ? 'check' : (r === 'assign' ? 'assign' : 'worship');
-  var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다.'
-    : view === 'assign' ? '이번 주 예배별 담당을 한눈에 봅니다. 담당은 「예배 담당자」에서 적습니다.'
+  var bm = boardMonthCur();
+  var bmTitle = (+bm.slice(5, 7)) + '월 예배 설교자';
+  var kick = view === 'assign' ? 'WORSHIP · 예배 설교자' : 'WORSHIP · 예배';
+  var title = view === 'assign' ? bmTitle : '예배';
+  var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크는 박재용 목사 · 신창목 전도사만 합니다.'
+    : view === 'assign' ? '월별 다이어리 — 주일 오전 · 꿈이있는 예배 · 수요 · 금요 심야 · 새벽의 설교자를 적습니다. 설교자 · 시리즈 · 제목 · 본문은 2027 설교 계획에서 날짜로 자동으로 채워집니다.'
     : '예배마다 맡은 사람을 적는 곳입니다. 주일 예배는 인도·기도·UUPG·헌금 위원·설교, 마지막 주일에는 성찬 담당까지 함께 봅니다.';
-  var html = '<section class="page">' + pageHead('WORSHIP · 예배', '예배', lead);
+  var html = '<section class="page">' + pageHead(kick, title, lead);
   html += '<div class="page-body">';
   html += segBar('예배 안 메뉴', [
     { go: 'worship', t: '예배 담당자', on: view === 'worship' },
     { go: 'check', t: '예배 준비', on: view === 'check' },
-    { go: 'assign', t: '예배 담당자 배정표', on: view === 'assign' }
+    { go: 'assign', t: '예배 설교자', on: view === 'assign' }
   ]);
   html += view === 'check' ? checkBody() : (view === 'assign' ? assignBody() : worshipBody());
   html += '</div></section>';
@@ -2303,21 +2685,26 @@ function vWorshipTab() {
 
 function vMinistryTab() {
   var r = state.route;
-  var view = r === 'visit' ? 'visit' : (r === 'newcomer' ? 'newcomer' : 'report');
+  var view = r === 'visit' ? 'visit' : (r === 'newcomer' ? 'newcomer' : (r === 'newreg' ? 'newreg' : 'report'));
   var head = view === 'visit' ? ['MINISTRY REPORT · 성도 심방', '성도 심방', '한 주마다 성도별로 심방을 배정받고, 전화 · 대면 · 문자·카톡 심방을 보고합니다.']
-    : view === 'newcomer' ? ['MINISTRY REPORT · 새신자·전도', '새신자 · 전도 기록', '새로 오신 분과 전도 기록을 날짜별로 남깁니다.']
-    : ['MINISTRY REPORT · 사역자 주간 보고', '사역자 주간 보고', '한 주(주일~토요일) 동안 다섯 교역자가 성도 심방을 얼마나 보고했는지 봅니다.'];
+    : view === 'newcomer' ? ['MINISTRY REPORT · 방문 카드', '방문 카드', '새로 오신 분의 방문 카드를 남깁니다. (입력·수정은 전자옥 전도사만)']
+    : view === 'newreg' ? ['MINISTRY REPORT · 새신자 등록', '새신자 등록', '새신자 등록 화면입니다. (입력·수정은 전자옥 전도사만 — 항목 세부는 목사님 지시를 기다립니다.)']
+    : ['MINISTRY REPORT · 사역자 주간 보고', '사역자 주간 보고', '한 주(주일~토요일) 동안 다섯 교역자의 성도 심방 보고입니다. 이름 카드를 눌러 열고, 내 이름 카드에서 심방을 기록하고 보고를 제출합니다.'];
   var html = '<section class="page">' + pageHead(head[0], head[1], head[2]);
   html += '<div class="page-body">';
   html += segBar('MINISTRY REPORT 안 메뉴', [
     { go: 'report', t: '사역자 주간 보고', on: view === 'report' },
     { go: 'visit', t: '성도 심방', on: view === 'visit' },
-    { go: 'newcomer', t: '새신자·전도', on: view === 'newcomer' }
+    { go: 'newcomer', t: '방문 카드', on: view === 'newcomer' },
+    { go: 'newreg', t: '새신자 등록', on: view === 'newreg' }
   ]);
-  html += view === 'visit' ? visitBody() : (view === 'newcomer' ? newcomerBody() : reportBody());
+  html += view === 'visit' ? visitBody() : (view === 'newcomer' ? newcomerBody() : (view === 'newreg' ? newregBody() : reportBody()));
   html += '</div></section>';
   return html;
 }
+
+/* 새신자 등록 탭 (2026-12-27 08:26 · 08:29 지시 — 카운터 · 누르면 누가 어떻게 왔는지 기록) */
+function newregBody() { return visitorBody('new'); }
 
 function vMeetingTab() {
   var isPrayer = state.route === 'prayer';
@@ -2338,7 +2725,7 @@ function vCalendarTab() {
   var isSch = state.route === 'schedule';
   var html = '<section class="page">' + (isSch
     ? pageHead('CHURCH CALENDAR · 담임 목사 목회 스케줄', '담임 목사 목회 스케줄', '2026년 12월 27일 ~ 2027년 1월 27일 · 구글 캘린더에서 가져온 한 달치입니다.')
-    : pageHead('CHURCH CALENDAR · 교회 일정', '교회 일정', '매주·매월 반복되는 예배와 전도, 그리고 이 달의 일정입니다.'));
+    : pageHead('CHURCH CALENDAR · 교회 일정', '교회 일정', '이 달의 특별 일정 달력입니다 — 목사님이 넣는 특별 일정만 달력에 보이고, 정기 예배·콘텐츠는 아래 「정기 일정」에 있습니다.'));
   html += '<div class="page-body">';
   html += segBar('교회 일정 안 메뉴', [
     { go: 'calendar', t: '교회 일정', on: !isSch },
@@ -2355,7 +2742,7 @@ function vCalendarTab() {
 var VIEWS = {
   cover: vCover,
   worship: vWorshipTab, check: vWorshipTab, assign: vWorshipTab,
-  report: vMinistryTab, visit: vMinistryTab, newcomer: vMinistryTab,
+  report: vMinistryTab, visit: vMinistryTab, newcomer: vMinistryTab, newreg: vMinistryTab,
   minutes: vMeetingTab, prayer: vMeetingTab,
   calendar: vCalendarTab, schedule: vCalendarTab,
   diary: vDiary, staff: vStaff, jubo: vJubo, uupg: vUupg,
@@ -2368,10 +2755,13 @@ function render() {
   if (nm) nm.textContent = s.kind === 'admin' ? '관리자' : s.name;
   var fn = VIEWS[state.route] || vCover;
   main.innerHTML = fn();
+  /* 사역 다이어리 탭은 관리자에게만 보임 (2026-12-27 09:06 지시) */
+  var dTab = document.querySelector('#tabbar .tab[data-go="diary"]');
+  if (dTab) dTab.hidden = !isAdmin();
   var active = state.route;
   document.body.classList.toggle('route-cover', active === 'cover');
   var tabOf = { cover: 'cover', worship: 'worship', check: 'worship', assign: 'worship',
-    diary: 'diary', visit: 'visit', report: 'visit', newcomer: 'visit' };
+    diary: 'diary', visit: 'visit', report: 'visit', newcomer: 'visit', newreg: 'visit' };
   var tab = tabOf[active] || 'more';
   document.querySelectorAll('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === tab); });
   document.title = (active === 'cover' ? '표지' : (document.querySelector('.page-head h1') ? document.querySelector('.page-head h1').textContent : '')) + ' · 글로벌비전교회 교육자 사역 앱';
@@ -2405,6 +2795,7 @@ function onClick(ev) {
   if (a === 'close-sheet') { closeSheet(); return; }
   if (a === 'logout') { logout(); return; }
   if (a === 'who') { state.visitWho = id; render(); window.scrollTo(0, 0); return; }
+  if (a === 'rep-toggle') { state.reportOpen = (state.reportOpen === id) ? '' : id; render(); return; }
   if (a === 'uupg-toggle') { state.uupgOpen = !state.uupgOpen; render(); return; }
   if (a === 'search-clear') { state.q = ''; state.qDate = ''; render(); return; }
   if (a === 'plan2027-mo') {
@@ -2437,13 +2828,32 @@ function onClick(ev) {
     render();
     return;
   }
+  /* 예배 설교자 다이어리 — 월 선택 · 지난 주/다음 주 */
+  if (a === 'board-mo') { state.boardMonth = id; render(); window.scrollTo(0, 0); return; }
+  if (a === 'board-step') {
+    var bi = boardMonths().indexOf(boardMonthCur());
+    var ni = Math.min(11, Math.max(0, bi + (+id)));
+    state.boardMonth = boardMonths()[ni];
+    render(); window.scrollTo(0, 0); return;
+  }
+  if (a === 'board-today') {
+    var tw = boardWeekDefault(); state.boardWeek = tw; state.boardMonth = tw.slice(0, 7);
+    render(); window.scrollTo(0, 0); return;
+  }
+  if (a === 'board-wk') {
+    var baseW = state.boardWeek || boardWeekDefault();
+    var nw = boardWeekClamp(addDays(baseW, (+id) * 7));
+    if (!state.boardWeek && (+id) < 0) nw = boardWeekClamp(baseW);
+    state.boardWeek = nw; state.boardMonth = nw.slice(0, 7);
+    render(); window.scrollTo(0, 0); return;
+  }
 
   if (a === 'chk') {
-    if (!isAdmin()) { toast('체크는 관리자만 할 수 있습니다'); return; }
+    if (!canCheck()) { toast('예배 준비 체크는 박재용 목사 · 신창목 전도사만 할 수 있습니다'); return; }
     var d = state.checkDate;
     db.checklist[d] = db.checklist[d] || {};
     if (db.checklist[d][id]) delete db.checklist[d][id];
-    else db.checklist[d][id] = { by: displayName(), at: Store.nowISO() };
+    else db.checklist[d][id] = { by: isAdmin() ? '박재용 목사' : displayName(), at: Store.nowISO() };
     Store.save(); render(); return;
   }
   if (a === 'new-visit') {
@@ -2530,18 +2940,27 @@ function onClick(ev) {
     db.visits = db.visits.filter(function (x) { return x.id !== id; });
     Store.save(); closeSheet(); render(); toast('삭제했어요'); return;
   }
-  if (a === 'edit-regular') { openRegularSheet(); return; }
   if (a === 'add-diary') { if (!isAdmin()) return; openDiarySheet(null); return; }
   if (a === 'edit-diary') { var de = db.diary.filter(function (x) { return x.id === id; })[0]; if (de) openDiarySheet(de); return; }
   if (a === 'del-diary') { if (!isAdmin()) return; if (!window.confirm('이 사역 기록을 삭제할까요?')) return; db.diary = db.diary.filter(function (x) { return x.id !== id; }); Store.save(); closeSheet(); render(); toast('삭제했어요'); return; }
   if (a === 'add-minute') { if (!isAdmin()) return; openMinuteSheet(null); return; }
   if (a === 'edit-minute') { var mn = db.minutes.filter(function (x) { return x.id === id; })[0]; if (mn) openMinuteSheet(mn); return; }
   if (a === 'del-minute') { if (!isAdmin()) return; if (!window.confirm('이 회의록을 삭제할까요?')) return; db.minutes = db.minutes.filter(function (x) { return x.id !== id; }); Store.save(); closeSheet(); render(); toast('삭제했어요'); return; }
-  if (a === 'add-event') { if (!isAdmin()) return; openEventSheet(); return; }
-  if (a === 'del-event') { if (!isAdmin()) return; if (!window.confirm('이 일정을 삭제할까요?')) return; db.events = db.events.filter(function (x) { return x.id !== id; }); Store.save(); render(); toast('삭제했어요'); return; }
-  if (a === 'add-newcomer') { if (!isAdmin()) return; openNewcomerSheet(null); return; }
-  if (a === 'edit-newcomer') { var nc = db.newcomers.filter(function (x) { return x.id === id; })[0]; if (nc) openNewcomerSheet(nc); return; }
-  if (a === 'del-newcomer') { if (!isAdmin()) return; if (!window.confirm('이 기록을 삭제할까요?')) return; db.newcomers = db.newcomers.filter(function (x) { return x.id !== id; }); Store.save(); closeSheet(); render(); toast('삭제했어요'); return; }
+  if (a === 'cal-day') { openCalDaySheet(act.getAttribute('data-date')); return; }
+  if (a === 'add-event') { if (!isAdmin()) { toast('특별 일정은 관리자(목사님)만 넣을 수 있습니다'); return; } openEventSheet(null, act.getAttribute('data-date') || ''); return; }
+  if (a === 'edit-event') { if (!isAdmin()) return; var evt = db.events.filter(function (x) { return x.id === id; })[0]; if (evt) openEventSheet(evt); return; }
+  if (a === 'del-event') {
+    if (!isAdmin()) return;
+    if (!window.confirm('이 특별 일정을 삭제할까요?')) return;
+    db.events = db.events.filter(function (x) { return x.id !== id; });
+    Store.save(); closeSheet(); render(); toast('삭제했어요'); return;
+  }
+  if (a === 'add-newcomer') {
+    if (!canNewcomer()) { toast('방문 카드 · 새신자 등록은 전자옥 전도사만 기록할 수 있습니다'); return; }
+    openNewcomerSheet(null, act.getAttribute('data-kind') === '새신자' ? '새신자' : '방문'); return;
+  }
+  if (a === 'edit-newcomer') { if (!canNewcomer()) { toast('방문 카드는 전자옥 전도사만 수정할 수 있습니다'); return; } var nc = db.newcomers.filter(function (x) { return x.id === id; })[0]; if (nc) openNewcomerSheet(nc); return; }
+  if (a === 'del-newcomer') { if (!canNewcomer()) { toast('방문 카드는 전자옥 전도사만 삭제할 수 있습니다'); return; } if (!window.confirm('이 기록을 삭제할까요?')) return; db.newcomers = db.newcomers.filter(function (x) { return x.id !== id; }); Store.save(); closeSheet(); render(); toast('삭제했어요'); return; }
   if (a === 'add-prayer') { if (!isAdmin()) return; openPrayerSheet(); return; }
   if (a === 'del-prayer') { if (!isAdmin()) return; if (!window.confirm('이 기도제목을 삭제할까요?')) return; db.prayers = db.prayers.filter(function (x) { return x.id !== id; }); Store.save(); render(); toast('삭제했어요'); return; }
   if (a === 'add-member') {
@@ -2601,6 +3020,17 @@ function onClick(ev) {
 function onChange(ev) {
   if (!session()) return;
   var t = ev.target;
+  /* 예배 설교자 다이어리 — 칸 저장 (권한: 꿈이있는 예배는 교육자 모두, 나머지는 전자옥 전도사 · 관리자) */
+  if (t.hasAttribute && t.hasAttribute('data-bd-field')) {
+    var bsvc = t.getAttribute('data-bd-svc');
+    var bw = t.getAttribute('data-week');
+    if (!boardCanEditSvc(bsvc)) { toast(bsvc === 'dream' ? '이 칸은 교육자만 입력할 수 있습니다' : '이 칸은 전자옥 전도사만 수정할 수 있습니다'); render(); return; }
+    setRosterVal(boardSvcKey(bsvc, bw), t.getAttribute('data-bd-field'), t.value.trim());
+    toast('예배 설교자를 저장했어요');
+    /* change(blur) 처리 중에 바로 innerHTML을 갈아 끼우면 Chromium이 오류를 내므로 다음 틱에 다시 그립니다 */
+    setTimeout(function () { render(); }, 0);
+    return;
+  }
   if (t.matches && t.matches('[data-rk]')) {
     if (!isAdmin()) return;
     setRosterVal(t.getAttribute('data-rk'), t.getAttribute('data-rf'), t.value.trim());
