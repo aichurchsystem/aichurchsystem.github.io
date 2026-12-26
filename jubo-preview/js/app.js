@@ -251,6 +251,7 @@
   /* ── 05 성경공부 ── */
   function secStudy(d) {
     var k = d.catechism;
+    if (!k) return '';
     return '' +
       '<section class="sec" id="study">' +
         '<div class="sec-head"><h2>성경공부</h2><span class="en">Catechism</span></div>' +
@@ -452,6 +453,9 @@
       onScrollHandler = null;
     }
     var links = $$('#tabs a');
+    links.forEach(function (a) {
+      a.style.display = document.querySelector(a.getAttribute('href')) ? '' : 'none';
+    });
     var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
 
     function setActive(a, scrollTab) {
