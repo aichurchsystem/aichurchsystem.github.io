@@ -611,7 +611,225 @@
     .quick a svg{width:21px;height:21px;}
     .copy{font-size:11px;padding:16px 12px;}
   }
+
+  /* ============================================================ 2026-12-26 v3 : 글씨 상향 · 영상 · 썸네일 · 주보 미리보기 · 저서 슬라이드 · 웹툰 ============================================================ */
+  body{font-size:17px;}
+  .nt-text{font-size:14px;}
+  .nt-date{font-size:13px;}
+  #hdnav a{font-size:16px;}
+  .hd-btn{font-size:13.5px;}
+  .hero-note{font-size:13px;}
+  .intro-head h2{font-size:40px;}
+  .card-body h3{font-size:20px;}
+  .card-sub{font-size:14px;}
+  .card-body .view{font-size:12.5px;}
+  .books-lead{font-size:15px;}
+  .map-info .row{font-size:16px;}
+  .map-info dt{font-size:15px;}
+  .map-note{font-size:14px;}
+  .legal ul{font-size:14.5px;}
+  .ft-small{font-size:14px;}
+  .ft-info{font-size:15px;}
+  .copy{font-size:13px;}
+  .copy .line2{font-size:13px;}
+  .partners-note{font-size:13px;}
+  .post h4{font-size:18px;}
+  .post h4 span{font-size:15px;}
+  .post p{font-size:14.5px;}
+  .post .date{font-size:13.5px;}
+  .tab{font-size:19px;}
+  .plogo{font-size:20px;}
+
+  figure{margin:0;}
+  /* --- 교회 소개 카드: 교회 외관 + 담임목사 아바타 --- */
+  .card-img-about{position:relative;}
+  .card-img-about img{object-position:center 22%;}
+  .card-avatar{position:absolute;right:12px;bottom:10px;width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 16px rgba(10,30,50,.35);background:#fff;}
+  .card-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 16%;border-radius:50%;}
+
+  /* --- 영상 섹션 (#videos) --- */
+  .vsec{padding:58px 0 60px;background:linear-gradient(180deg,#f4f7f9 0%,#ffffff 100%);border-bottom:1px solid #eef1f2;}
+  .vsec-head{text-align:center;margin-bottom:28px;}
+  .vk{font-size:13.5px;font-weight:800;letter-spacing:.14em;color:var(--green);}
+  .vsec-head .sec-title{font-size:40px;margin-top:4px;}
+  .vsec-lead{margin-top:10px;font-size:16px;color:#5f6a78;letter-spacing:-.2px;}
+  .vgrid{display:grid;grid-template-columns:1.25fr .85fr;gap:20px;align-items:stretch;}
+  .vgrid>*,.duo-grid>*,.th-grid>*,.snsban>*{min-width:0;}
+  .vmain{position:relative;border-radius:16px;overflow:hidden;background:#0b1830;box-shadow:0 16px 40px rgba(10,25,50,.24);min-height:360px;}
+  .vmain video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .vmain figcaption{position:absolute;left:0;right:0;bottom:0;padding:52px 24px 18px;color:#fff;background:linear-gradient(0deg,rgba(6,14,28,.86),rgba(6,14,28,0));}
+  .vmain figcaption .vp{display:inline-block;background:var(--green);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:800;margin-bottom:6px;}
+  .vmain figcaption b{display:block;font-size:24px;font-weight:800;letter-spacing:-.6px;}
+  .vmain figcaption em{display:block;font-style:normal;font-size:14.5px;color:#d5e0ee;margin-top:3px;}
+  .vside{display:flex;flex-direction:column;gap:12px;}
+  .vcard{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border:1px solid #e2e8ec;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(15,35,60,.08);color:inherit;text-decoration:none;flex:1 1 0;position:relative;overflow:hidden;}
+  .vcard:hover{border-color:#a9d3bf;box-shadow:0 10px 24px rgba(15,50,35,.14);}
+  .vcard.playing{display:block;padding:0;background:#000;}
+  .vcard.playing .vthumb-w,.vcard.playing .vtxt{display:none;}
+  .vcard iframe{display:block;width:100%;aspect-ratio:16/9;border:0;}
+  .vthumb-w{position:relative;display:block;border-radius:9px;overflow:hidden;aspect-ratio:16/9;background:#0b1830;}
+  .vthumb-w img{width:100%;height:100%;object-fit:cover;display:block;}
+  .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;}
+  .vplay svg{width:18px;height:18px;color:#fff;margin-left:2px;}
+  .vtxt em{display:block;font-style:normal;font-size:13.5px;font-weight:800;color:var(--green);letter-spacing:-.1px;}
+  .vtxt strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.38;margin-top:3px;color:#1a2433;}
+  .vtxt span{display:block;font-size:14px;color:#5f6b7a;margin-top:4px;line-height:1.5;}
+  .vnote{font-size:14px;color:#6c7683;margin-top:2px;}
+  .vnote a{color:#0b8a54;font-weight:700;}
+
+  /* --- duo 카드 (실제 유튜브 썸네일) --- */
+  .duo{padding:64px 0 68px;}
+  .duo-grid{width:min(1240px,calc(100% - 40px));grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;}
+  .duo-card{display:flex;flex-direction:column;min-height:0;padding:26px 26px 24px;border-radius:16px;overflow:hidden;transform:none;}
+  .duo-card:hover{transform:none;box-shadow:0 10px 26px rgba(0,0,0,.16);}
+  .duo-dawn{background:linear-gradient(160deg,#0b2b55 0%,#123f78 55%,#1e5c9a 100%);color:#fff;}
+  .duo-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .duo-head .sym{position:static;width:46px;height:auto;transform:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));flex:0 0 auto;}
+  .duo-hd-txt{flex:1 1 190px;min-width:0;}
+  .duo-kicker{font-size:13.5px;letter-spacing:.05em;margin:0;}
+  .duo-title{font-size:30px;margin-top:2px;line-height:1.15;}
+  .duo-yt .duo-title{font-size:30px;}
+  .duo-sub{margin-top:5px;font-size:14.5px;max-width:none;}
+  .duo-yt .duo-sub{max-width:none;}
+  .duo-go{margin-top:0;padding:8px 15px;font-size:14px;flex:0 0 auto;}
+  .duo-yt .duo-go{padding:9px 15px;}
+  .duo-yt .yt-badge{width:46px;height:34px;border-radius:10px;flex:0 0 auto;}
+  .duo-yt .yt-badge svg{width:22px;height:22px;}
+  .duo-yt .duo-kicker{margin-top:0;}
+  .dawn-hero{position:relative;display:block;margin-top:16px;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25);}
+  .dawn-hero img{width:100%;height:185px;object-fit:cover;display:block;}
+  .dh-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 16px 12px;font-size:14px;color:#fff;background:linear-gradient(0deg,rgba(6,16,34,.84),rgba(6,16,34,0));}
+  .dh-cap b{display:inline-block;background:var(--green);border-radius:4px;padding:1px 6px;font-size:13px;margin-right:6px;}
+  .vthumbs{display:grid;gap:10px;margin-top:14px;}
+  .dawn-thumbs{grid-template-columns:repeat(3,1fr);}
+  .yt-thumbs{grid-template-columns:repeat(2,1fr);}
+  .thumb{display:block;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.08);color:inherit;transition:transform .15s,box-shadow .15s;}
+  .duo-yt .thumb{background:#fff;border:1px solid #e1e7ef;box-shadow:0 2px 8px rgba(20,40,70,.07);}
+  .thumb:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.22);}
+  .th-im{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#0b1830;}
+  .th-im img{width:100%;height:100%;object-fit:cover;display:block;}
+  .th-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;}
+  .th-play svg{width:14px;height:14px;color:#fff;margin-left:2px;}
+  .th-t{display:block;padding:7px 9px 2px;font-size:13.5px;line-height:1.36;}
+  .th-t b{display:block;font-weight:800;}
+  .th-t em{display:block;font-style:normal;font-size:13px;color:#c9d9ef;margin-top:1px;}
+  .duo-yt .th-t em{color:#5a6b82;}
+  .th-d{display:block;padding:0 9px 8px;font-size:13px;font-weight:800;color:#ffd77a;}
+  .duo-yt .th-d{color:#0b8a54;}
+  .duo-note{margin-top:12px;font-size:14px;color:#c9d9ef;line-height:1.55;}
+  .duo-yt .duo-note{color:#5a6b82;}
+  .snsban{margin:24px auto 0;width:min(1240px,calc(100% - 40px));display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.9fr);gap:22px;align-items:center;background:#fff;border:1px solid #dfe4e8;border-radius:16px;padding:16px;}
+  .snsban-img{display:block;border-radius:10px;overflow:hidden;}
+  .snsban-img img{width:100%;height:auto;display:block;}
+  .snsban-links h3{font-size:22px;font-weight:800;letter-spacing:-.5px;color:#14213d;}
+  .snsban-links p{font-size:15px;color:#5f6a78;margin-top:6px;}
+  .snsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .snsbtns a{display:inline-flex;align-items:center;gap:6px;border:1px solid #d7dde2;border-radius:20px;padding:7px 13px;font-size:14px;font-weight:800;color:#26303c;background:#f8fafb;}
+  .snsbtns a:hover{border-color:var(--green);color:var(--green);}
+
+  /* --- 홈 주보 미리보기 --- */
+  .jubo{padding:58px 0 62px;background:#fff;}
+  .jubo-head{align-items:flex-end;}
+  .jubo-head .sec-title{font-size:40px;}
+  .jubo-btn{font-size:15px;padding:11px 22px;}
+  .jubo-btn.primary{background:var(--green);border-color:var(--green);color:#fff;}
+  .jubo-btn.primary:hover{background:#078a44;}
+  .jubo-preview{display:block;max-width:980px;margin:0 auto;text-decoration:none;color:inherit;}
+  .sp-fit{position:relative;width:100%;overflow:hidden;border-radius:4px;}
+  .sp-fit .sp{position:absolute;left:0;top:0;transform-origin:top left;}
+  .jubo-preview-cap{display:block;text-align:center;margin-top:14px;font-size:14.5px;color:#6d7785;}
+  .jubo-preview-cap b{color:#0b8a54;}
+  .jubo-preview:hover .sp{box-shadow:0 30px 64px rgba(12,30,60,.34);}
+
+  /* --- 목사님 저서: 자동으로 흐르는 슬라이드 --- */
+  .books-car{position:relative;margin-top:28px;padding:0 8px;}
+  .books-track{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:6px 2px 14px;}
+  .books-track::-webkit-scrollbar{display:none;}
+  .books-track .book{flex:0 0 calc((100% - 60px)/4);}
+  .books-arrow{position:absolute;top:42%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid #cfd6d8;box-shadow:0 3px 12px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;z-index:3;cursor:pointer;color:#26303c;}
+  .books-arrow:hover{background:var(--green);border-color:var(--green);color:#fff;}
+  .books-arrow svg{width:20px;height:20px;}
+  .books-arrow.prev{left:-16px;}
+  .books-arrow.next{right:-16px;}
+  .books-track .book h3{font-size:17px;}
+  .books-track .book p{font-size:14px;}
+  .books-track .book .buy{font-size:13px;}
+
+  /* --- 웹툰 「빛을 삼킨 소년」 --- */
+  .toonhome{background:radial-gradient(120% 100% at 20% 0%, #162c4a 0%, #0b1526 60%, #070d18 100%);color:#fff;padding:66px 0 70px;}
+  .th-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:38px;align-items:center;}
+  .th-poster img{border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.55);}
+  .th-k{font-size:14px;font-weight:800;letter-spacing:.08em;color:#ffd77a;}
+  .th-body h2{font-size:54px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-top:8px;}
+  .th-body h2 b{color:#ffd77a;}
+  .th-en{font-size:14px;letter-spacing:.28em;color:#93a7c4;margin-top:8px;}
+  .th-lead{font-size:17px;color:#d6e1f2;line-height:1.85;margin-top:14px;max-width:720px;}
+  .th-lead b{color:#ffd77a;}
+  .th-minis{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px;max-width:560px;}
+  .th-minis img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,.14);}
+  .th-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+  .th-btns a{display:inline-flex;align-items:center;border-radius:24px;padding:12px 24px;font-size:15.5px;font-weight:800;letter-spacing:-.2px;border:1px solid rgba(255,255,255,.4);color:#fff;}
+  .th-btns a:hover{border-color:#fff;background:rgba(255,255,255,.1);}
+  .th-btns a.gold{background:linear-gradient(180deg,#FBE7AE 0%,#ECC970 42%,#D2A63C 100%);color:#1a1406;border-color:transparent;}
+
+  /* --- 오시는 길 교회 외관 --- */
+  .map-exterior{position:relative;border-radius:14px;overflow:hidden;margin-top:26px;max-height:340px;box-shadow:0 12px 30px rgba(15,45,30,.14);}
+  .map-exterior img{width:100%;height:340px;object-fit:cover;object-position:center 22%;}
+  .map-exterior figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 22px 14px;color:#fff;font-weight:800;font-size:16.5px;background:linear-gradient(0deg,rgba(8,20,34,.82),rgba(8,20,34,0));}
+
+  @media (max-width:1080px){
+    .vgrid{grid-template-columns:1fr;}
+    .vmain{min-height:320px;aspect-ratio:16/9;}
+    .vcard{grid-template-columns:200px minmax(0,1fr);flex:0 0 auto;}
+    .duo-grid{grid-template-columns:1fr;}
+    .snsban{grid-template-columns:1fr;}
+    .books-track .book{flex:0 0 calc((100% - 40px)/3);}
+    .th-grid{grid-template-columns:260px minmax(0,1fr);gap:24px;}
+    .th-body h2{font-size:42px;}
+  }
+  @media (max-width:760px){
+    body{font-size:16.5px;}
+    .nt-text{font-size:13px;}
+    .card-avatar{width:52px;height:52px;right:8px;bottom:8px;}
+    .vsec{padding:40px 0 42px;}
+    .vsec-head .sec-title{font-size:28px;}
+    .vsec-lead{font-size:14.5px;}
+    .vcard{grid-template-columns:132px minmax(0,1fr);gap:10px;flex:0 0 auto;}
+    .vtxt strong{font-size:15px;}
+    .vtxt span{font-size:13px;}
+    .vmain{min-height:0;aspect-ratio:16/9;}
+    .vmain figcaption{padding:40px 16px 14px;}
+    .vmain figcaption b{font-size:19px;}
+    .duo{padding:40px 0 44px;}
+    .duo-grid{width:calc(100% - 32px);gap:14px;}
+    .duo-card{padding:18px 16px 16px;}
+    .duo-title,.duo-yt .duo-title{font-size:24px;}
+    .dawn-hero img{height:150px;}
+    .dawn-thumbs{grid-template-columns:repeat(3,1fr);gap:8px;}
+    .yt-thumbs{grid-template-columns:repeat(2,1fr);gap:8px;}
+    .th-t{font-size:12.5px;}
+    .th-t em{font-size:12px;}
+    .th-d{font-size:12px;}
+    .snsban{width:calc(100% - 32px);padding:12px;}
+    .jubo-head .sec-title{font-size:28px;}
+    .jubo-preview-cap{font-size:13px;}
+    .books-track .book{flex:0 0 calc((100% - 14px)/2);}
+    .books-track{gap:14px;}
+    .books-arrow{width:38px;height:38px;}
+    .books-arrow.prev{left:-10px;}
+    .books-arrow.next{right:-10px;}
+    .toonhome{padding:42px 0 46px;}
+    .th-grid{grid-template-columns:1fr;gap:20px;}
+    .th-poster{max-width:270px;margin:0 auto;}
+    .th-body h2{font-size:38px;}
+    .th-lead{font-size:15.5px;}
+    .th-minis{gap:5px;}
+    .th-btns a{padding:11px 18px;font-size:14.5px;}
+    .map-exterior img{height:230px;}
+    .map-exterior figcaption{font-size:14.5px;}
+  }
 </style>
+<link rel="stylesheet" href="assets/jubo.css">
 </head>
 <body id="top">
 
@@ -648,7 +866,7 @@
     <div class="hd-left">
       <div class="notice" aria-label="교회 공지">
         <span class="ic"><svg><use href="#i-doc"/></svg></span>
-        <a href="#jubo" class="nt-text" id="ntText">[주보] 제48주 주보 — 함께하시는 예수님을 맞이하자</a>
+        <a href="jubo.html" class="nt-text" id="ntText">[주보] 제48주 주보 — 함께하시는 예수님을 맞이하자</a>
         <span class="nt-date" id="ntDate">12-20</span>
         <button class="nt-prev" id="ntPrev" aria-label="이전 공지"><svg><use href="#i-chev-l"/></svg></button>
         <button class="nt-next" id="ntNext" aria-label="다음 공지"><svg><use href="#i-chev-r"/></svg></button>
@@ -661,8 +879,8 @@
 
     <div class="hd-right">
       <div class="hd-sns">
-        <a class="rnd ig" href="#" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
-        <a class="rnd yt" href="#" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
+        <a class="rnd ig" href="https://www.instagram.com/parkjaeyong0515/" target="_blank" rel="noopener" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
+        <a class="rnd yt" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
       </div>
       <div class="hd-btns">
         <a class="hd-btn" href="#"><svg><use href="#i-key"/></svg>관리자로그인</a>
@@ -676,7 +894,7 @@
     <ul>
       <li><a href="#intro">교회소개/안내</a></li>
       <li><a href="#dawn">새벽예배</a></li>
-      <li><a href="#jubo">교회 주보</a></li>
+      <li><a href="jubo.html">교회 주보</a></li>
       <li><a href="#books">목사님 저서</a></li>
       <li><a href="#news">교회 소식</a></li>
       <li><a href="#map">오시는 길</a></li>
@@ -745,6 +963,34 @@
   </ol>
 </section>
 
+<!-- ============================================================ VIDEO : 말씀과 찬양 (메인 영상 · BTL 3분 · 청소년 찬양) ============================================================ -->
+<section class="vsec" id="videos" aria-label="교회 영상">
+  <div class="wrap">
+    <div class="vsec-head">
+      <p class="vk">VIDEO · 함께하는 교회</p>
+      <h2 class="sec-title">말씀과 찬양이 <b>흐르는</b> 교회</h2>
+      <p class="vsec-lead">다음 세대가 예배당에서 함께 찬양하는 현장, 그리고 2027년 성경 일독을 여는 BTL 바이블 타임라인을 영상으로 만나 보세요.</p>
+    </div>
+    <div class="vgrid">
+      <figure class="vmain">
+        <video id="mainVideo" src="assets/main-video.mp4" poster="assets/main-video-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="예배당에서 함께 찬양하는 다음 세대"></video>
+        <figcaption><span class="vp">함께 찬양</span><b>다음 세대가 찬양하는 예배당</b><em>아이들이 예배당에서 함께 찬양하며 기뻐하는 현장</em></figcaption>
+      </figure>
+      <div class="vside">
+        <a class="vcard" href="https://www.youtube.com/watch?v=FOHM7PFZvfk" target="_blank" rel="noopener" data-yt="FOHM7PFZvfk">
+          <span class="vthumb-w"><img src="assets/yt/FOHM7PFZvfk.jpg" alt="BTL 바이블 타임라인 — 3분 안내 영상 썸네일"><i class="vplay"><svg><use href="#i-play"/></svg></i></span>
+          <span class="vtxt"><em>BTL · 3분 안내</em><strong>바이블 타임라인 — 2027 연대기 성경 통독</strong><span>시간 순서대로 읽는 성경 · 1년 260일 · 1,189장</span></span>
+        </a>
+        <a class="vcard" href="https://www.youtube.com/watch?v=CTUeZeXpc6o" target="_blank" rel="noopener" data-yt="CTUeZeXpc6o">
+          <span class="vthumb-w"><img src="assets/yt/CTUeZeXpc6o.jpg" alt="2025 Vision Conference 'The Church' 둘째날 Worship &amp; Praise — 청소년 찬양집회 썸네일"><i class="vplay"><svg><use href="#i-play"/></svg></i></span>
+          <span class="vtxt"><em>청소년 찬양집회</em><strong>2025 Vision Conference — Worship &amp; Praise</strong><span>GV청소년선교회 · 다음 세대가 함께 부르는 찬양</span></span>
+        </a>
+        <p class="vnote">※ 영상을 누르면 이 자리에서 바로 재생됩니다. <a href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener">유튜브 「박재용 목사 설교」 ↗</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================================================ TEAL CARDS — 교회 소개 / 안내 5장 ============================================================ -->
 <section class="intro" id="intro">
   <div class="wrap">
@@ -756,10 +1002,10 @@
       <div class="cards-track" id="cardsTrack">
         <article class="card">
           <a class="card-hit" href="about.html">
-            <div class="card-img"><img src="assets/card-intro.jpg" alt="교회 소개 — 글로벌비전교회 예배당"></div>
+            <div class="card-img card-img-about"><img src="assets/church-exterior.jpg" alt="교회 소개 — 글로벌비전교회 건물 외관과 붉은 십자가 첨탑"><span class="card-avatar"><img src="assets/pastor-official.jpg" alt="박재용 목사"></span></div>
             <div class="card-body">
               <h3>교회 소개</h3><span class="cl"></span>
-              <p class="card-sub">담임목사 소개 · 중직자 · 교회 연혁 · 소속</p>
+              <p class="card-sub">담임목사 · 중직자 · 교회 안내 · 연혁</p>
               <span class="view">VIEW</span>
             </div>
           </a>
@@ -812,33 +1058,72 @@
   </div>
 </section>
 
-<!-- ============================================================ GREY : 새벽예배 + 유튜브 설교 채널 ============================================================ -->
+<!-- ============================================================ GREY : 새벽예배 + 유튜브 설교 채널 (실제 썸네일) ============================================================ -->
 <section class="duo" id="dawn" aria-label="새벽예배와 유튜브 설교 채널">
   <div class="duo-grid">
-    <a class="duo-card duo-dawn" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng/videos" target="_blank" rel="noopener" aria-label="새벽예배 — 유튜브 「박재용 목사 설교」">
-      <span class="duo-visual" aria-hidden="true"></span>
-      <img class="sym" src="assets/symbol.png" alt="글로벌비전교회 로고 심벌">
-      <div class="duo-body">
-        <p class="duo-kicker">글로벌비전교회 새벽예배</p>
-        <h2 class="duo-title">매일 아침,<br>새벽예배</h2>
-        <p class="duo-sub">주일~금요일 오전 5:30 · 매일 아침 7시 유튜브에 올라갑니다</p>
-        <p class="duo-today">최근 새벽예배 — 이사야 62:1-12 「새 이름을 받으십시오」</p>
-        <span class="duo-go"><i class="play"><svg><use href="#i-play"/></svg></i>새벽예배 보기</span>
+    <div class="duo-card duo-dawn">
+      <div class="duo-head">
+        <img class="sym" src="assets/symbol.png" alt="글로벌비전교회 로고 심벌">
+        <div class="duo-hd-txt">
+          <p class="duo-kicker">글로벌비전교회 새벽예배</p>
+          <h2 class="duo-title">매일 아침, 새벽예배</h2>
+          <p class="duo-sub">주일~금요일 오전 5:30 · 매일 아침 7시 유튜브에 올라갑니다</p>
+        </div>
+        <a class="duo-go" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng/videos" target="_blank" rel="noopener"><i class="play"><svg><use href="#i-play"/></svg></i>채널 보기</a>
       </div>
-    </a>
-    <a class="duo-card duo-yt" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener" aria-label="유튜브 「박재용 목사 설교」 채널">
-      <div class="duo-body">
+      <a class="dawn-hero" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng/videos" target="_blank" rel="noopener">
+        <img src="assets/yt/dawn-20261201.jpg" alt="글로벌비전교회 새벽예배 — 2026. 12. 1. 화요일, 이사야 43:1-13 「너는 내 것이라」">
+        <span class="dh-cap"><b>최근 새벽예배</b> 이사야 강해 · 매일 아침 7시 유튜브</span>
+      </a>
+      <div class="vthumbs dawn-thumbs">
+        <a class="thumb" href="https://www.youtube.com/watch?v=nkt26wra7YQ" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/nkt26wra7YQ.jpg" alt="새벽예배 이사야 62:1-12 새 이름을 받으십시오" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 62:1-12</b><em>새 이름을 받으십시오</em></span><span class="th-d">12.26</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=IO7rjHdycuE" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/IO7rjHdycuE.jpg" alt="새벽예배 이사야 61:1-11 아름다운 소식을 전하십시오" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 61:1-11</b><em>아름다운 소식을 전하십시오</em></span><span class="th-d">12.25</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=1bB6-QfLYPc" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/1bB6-QfLYPc.jpg" alt="새벽예배 이사야 60:1-22 일어나 빛을 발하십시오" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 60:1-22</b><em>일어나 빛을 발하십시오</em></span><span class="th-d">12.24</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=z6ZRJbh_gAw" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/z6ZRJbh_gAw.jpg" alt="새벽예배 이사야 59:1-21 그분의 팔을 붙드십시오" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 59:1-21</b><em>그분의 팔을 붙드십시오</em></span><span class="th-d">12.23</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=8po17PXVlwY" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/8po17PXVlwY.jpg" alt="새벽예배 이사야 58:1-14 주린 자에게 마음을 여십시오" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 58:1-14</b><em>주린 자에게 마음을 여십시오</em></span><span class="th-d">12.22</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=03-qlJtyNnU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/03-qlJtyNnU.jpg" alt="새벽예배 이사야 57:14-21" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>이사야 57:14-21</b></span><span class="th-d">12.21</span></a>
+      </div>
+      <p class="duo-note">최근 새벽예배 6편 — 썸네일을 누르면 유튜브에서 바로 보실 수 있습니다. 지난 새벽예배는 채널에서 이어 보세요.</p>
+    </div>
+    <div class="duo-card duo-yt">
+      <div class="duo-head">
         <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
-        <p class="duo-kicker">YouTube 설교 채널</p>
-        <h2 class="duo-title">박재용 목사<br>설교</h2>
-        <p class="duo-sub">주일 · 수요 · 새벽 설교와 성경 강해를 유튜브 채널에서 전합니다.</p>
-        <span class="duo-go">채널 바로가기 <b>↗</b></span>
+        <div class="duo-hd-txt">
+          <p class="duo-kicker">YouTube 설교 채널</p>
+          <h2 class="duo-title">박재용 목사 설교</h2>
+          <p class="duo-sub">주일·수요·새벽 설교와 성경 강해를 유튜브 채널에서 전합니다.</p>
+        </div>
+        <a class="duo-go" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener">채널 바로가기 <b>↗</b></a>
       </div>
-    </a>
+      <a class="dawn-hero" href="https://www.youtube.com/watch?v=Lth6PtxrGJ4" target="_blank" rel="noopener">
+        <img src="assets/yt/Lth6PtxrGJ4.jpg" alt="웨스트민스터 소요리문답 107문 — 이 문답은 어디서 왔나? 서론 00">
+        <span class="dh-cap"><b>최근 설교</b> 웨스트민스터 소요리문답 107문 — 서론 00</span>
+      </a>
+      <div class="vthumbs yt-thumbs">
+        <a class="thumb" href="https://www.youtube.com/watch?v=lhPMWK0cpxU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/lhPMWK0cpxU.jpg" alt="설교 영상 — 성전 없는 성도들에게 1편" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>성전 없는 성도들에게 1편</b><em>무슨 일이 있었습니까</em></span><span class="th-d">12.13</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=8hfijJVs4uI" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/8hfijJVs4uI.jpg" alt="설교 영상 — 대림절은 그리스도의 오심을 기다리는 날입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>대림절은 그리스도의 오심을 기다리는 날입니다</b><em>박재용 목사</em></span><span class="th-d">2주 전</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=EzGMzxs9q8A" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/EzGMzxs9q8A.jpg" alt="설교 영상 — 구원은 예배하는 게 아닙니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>구원은 예배하는 게 아닙니다</b><em>박재용 목사</em></span><span class="th-d">2주 전</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=5xTfH7yRWDs" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/5xTfH7yRWDs.jpg" alt="설교 영상 — 교회의 본질은 기도하는 곳입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>교회의 본질은 기도하는 곳입니다</b><em>박재용 목사</em></span><span class="th-d">3주 전</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="snsban">
+    <a class="snsban-img" href="https://www.youtube.com/@aichurchsystem" target="_blank" rel="noopener"><img src="assets/channel-qr-5.jpg" alt="박재용 목사 온라인 말씀 채널 5곳 — 유튜브·인스타그램·스레드·틱톡·페이스북 QR" loading="lazy"></a>
+    <div class="snsban-links">
+      <h3>박재용 목사 온라인 말씀 채널 5곳</h3>
+      <p>유튜브 · 인스타그램 · 스레드 · 틱톡 · 페이스북 — QR을 찍거나 아래 채널로 바로 이어 보세요.</p>
+      <div class="snsbtns">
+        <a href="https://www.youtube.com/@aichurchsystem" target="_blank" rel="noopener">YOUTUBE · AI 목회 도구</a>
+        <a href="https://www.instagram.com/parkjaeyong0515/" target="_blank" rel="noopener">INSTAGRAM · 박재용</a>
+        <a href="https://www.threads.net/@parkjaeyong0515" target="_blank" rel="noopener">THREADS · 박재용</a>
+        <a href="https://www.tiktok.com/@revparkjaeyong" target="_blank" rel="noopener">TIKTOK · 박재용 목사</a>
+        <a href="https://www.facebook.com/bagjaeyong.932612" target="_blank" rel="noopener">FACEBOOK · 박재용</a>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ============================================================ JUBO : 교회 주보 (앞장 · 뒷장) ============================================================ -->
+<!-- ============================================================ JUBO : 교회 주보 (최근 한 장 미리보기 → 전용 주보 페이지) ============================================================ -->
 <section class="jubo" id="jubo">
   <div class="wrap">
     <div class="jubo-head">
@@ -847,182 +1132,147 @@
         <p class="jubo-issue" id="juboIssue">제17권 50호 · 제48주 · 2026. 12. 20 · 대림절 4</p>
       </div>
       <div class="jubo-tools">
-        <button class="jubo-btn" id="juboWeekBtn" type="button">지난주 주보 보기</button>
+        <a class="jubo-btn primary" href="jubo.html">교회 주보 보기</a>
+        <a class="jubo-btn" href="jubo.html#list">목록 보기</a>
       </div>
     </div>
-    <div class="jubo-stage">
-      <button class="jubo-arrow" id="juboPrev" type="button" aria-label="앞장 보기"><svg><use href="#i-chev-l"/></svg></button>
-      <div class="jubo-frame" id="juboFrame">
-        <div class="jubo-pages" id="juboPages">
-<article class="bl bl-front" data-week="2026-12-20" data-side="front" data-label="제48주 · 2026. 12. 20">
-  <div class="bl-cover">
-    <img class="bl-logo" src="assets/logo.png" alt="글로벌비전교회">
-    <p class="bl-den">대한예수교 장로회 · 글로벌비전교회</p>
-    <p class="bl-en">Global Vision Presbyterian Church</p>
-    <p class="bl-issue">제17권 50호<span>·</span>제48주<span>·</span>2026. 12. 20<span>·</span>대림절 4</p>
-    <p class="bl-motto">표어 · 한 영혼을 향해 전력하는 교회 <span>(눅 19:10)</span></p>
+    <a class="jubo-preview" href="jubo.html?w=2026-12-20" aria-label="이번 주 주보 펼침면 — 주보 페이지에서 크게 보기">
+      <div class="sp-fit" id="juboHomeFit">
+<div class="sp sp-front"><div class="sp-panel p-news">
+  <div class="sp-mast"><span>글로벌비전교회</span><span>제48주 · 2026. 12. 20</span></div>
+  <h3 class="pn-title">알립니다 <em>· 교우소식</em></h3>
+  <div class="pn-news"><div class="ng"><h4>교회 공통 기도제목</h4><ul><li>담임목사님의 <b>성령충만함</b>과 가정과 사역의 기름부음을 위해</li><li>현재 교회를 출석하지 못하는 지체들의 <b>신앙 회복</b>을 위해</li><li>하나님의 영광을 위한 <b>글로벌비전교회 건축과 교육센터 설립</b>을 위해</li></ul></div><div class="ng"><h4>담임목사</h4><ul><li>박재용 목사님의 영육간의 강건함을 위해, 사모님과 자녀들을 위해 기도해 주시기 바랍니다.</li><li><b>12월 강단기도제목</b>을 작성하시어 헌금함에 넣어 주세요. (&quot;강단기도&quot;는 매일 새벽마다 강단에서 부르짖을 기도입니다.)</li></ul></div><div class="ng"><h4>예배 · 전도 · 기도회 · 행사</h4><ul><li>매주 <b>금요일 오후 2시~4시</b> 노방전도를 진행합니다.</li><li>매주 <b>금요일 오후 8시</b> 철야예배를 드립니다.</li></ul></div><div class="ng"><h4>행정 · 방송 · 디자인</h4><ul><li><b>2026년 표어</b> &quot;한 영혼을 향해 전력하는 교회!&quot; &quot;인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라&quot; [눅19:10]</li><li>준비하신 예물은 뒷편에 준비되어 있는 헌금함에 미리 넣어 주시기 바랍니다.</li></ul></div><div class="ng"><h4>교육</h4><ul><li>신앙 기초 말씀 훈련 <b>성경맥잡기</b>가 매주 토요일 오후 4시에 개설되었습니다.</li></ul></div></div>
+  <p class="pn-motto">표어 · 한 영혼을 향해 전력하는 교회 <span>(눅 19:10)</span></p>
+</div><div class="sp-panel p-guide">
+  <p class="pg-kicker">교회안내 <em>· 상담사역</em></p>
+  <h3 class="pg-motto">한 영혼을 향해 전력하는 교회</h3>
+  <p class="pg-intro">글로벌비전교회는 <b>대한예수교 장로회 백석총회</b>에 소속되어 있으며, 장로 교회의 전통과 개혁 정신에 따라 영원한 소망이신 예수그리스도를 소개하고, 복음을 땅끝까지 증거하여 성숙한 제자로서의 삶을 이루어가는 감동과 치유, 축복의 예배가 있는 교회입니다.</p>
+  <div class="pg-times">
+    <h4 class="pg-h">예배 시간 안내 <small>WORSHIP TIMES</small></h4>
+    <ul><li><b>새벽예배</b><span>매일 새벽 5:30</span></li><li><b>주일예배</b><span>주일 오전 10:45</span></li><li><b>꿈이있는예배</b><span>주일 오후 2:00</span></li><li><b>금요심야예배</b><span>금요일 오후 8:00</span></li><li><b>수요예배</b><span>수요일 오후 7:00</span></li><li><b>유·초등부</b><span>주일 오후 1:30</span></li><li><b>중·고등부</b><span>주일 오후 2:00</span></li><li><b>청년부</b><span>주일 오후 2:00</span></li></ul>
   </div>
-  <div class="bl-worship">
-    <span class="bl-tag">주일예배 · 주일 오전 10:45 · 본당</span>
-    <h3>함께하시는 예수님을 맞이하자</h3>
-    <p class="bl-ref">마태복음 1:18-25 · 박재용 목사</p>
+  <div class="pg-place">
+    <h4 class="pg-h">오시는 길 <small>DIRECTIONS</small></h4>
+    <p>서울 광진구 구의강변로3가길 33, 2층 (현대7차아파트 상가)</p>
+    <p>대한예수교 장로회 백석총회 · 서울강동노회 · www.gvch.kr</p>
   </div>
-  <h4 class="bl-h">예배 순서 <span>Order of Worship</span></h4>
-  <div class="bl-order">
-<div class="bl-oc"><h6>예배로의 부름</h6><ol><li class=""><i>01</i><b>묵상<small>자리에서 묵상기도하며 예배를 준비합시다</small></b><em>다같이</em></li><li class=""><i></i><b>예배의 부르심</b><em>인도자</em></li><li class=""><i></i><b>사도신경</b><em>다같이</em></li><li class=""><i>02</i><b>경배와 찬양 [96장 예수님은 누구신가 · 125장 천사들의 노래가]</b><em>다같이</em></li><li class=""><i>03</i><b>찬송 9장 [4절]<small>하늘에 가득 찬 영광의 하나님</small></b><em>다같이</em></li><li class=""><i>04</i><b>교독문 116번 [구주강림2]</b><em>다같이</em></li><li class=""><i>05</i><b>찬양 [하나님의 부르심]</b><em>다같이</em></li><li class=""><i>06</i><b>참회의 기도</b><em>다같이</em></li></ol></div>
-<div class="bl-oc"><h6>말씀</h6><ol><li class=""><i>07</i><b>찬송 126장 [천사 찬송하기를]</b><em>다같이</em></li><li class=""><i>08</i><b>예배기도</b><em>교역자</em></li><li class=""><i>09</i><b>성경봉독</b><em>마태복음 1:18-25</em></li><li class="hi"><i>10</i><b>설교 [함께하시는 예수님을 맞이하자]</b><em>박재용 목사</em></li><li class=""><i>11</i><b>찬양 [충만]</b><em>다같이</em></li><li class=""><i>12</i><b>UUPG 중보기도<small>제563번째 · 인도의 도디아 종족</small></b><em>교역자</em></li></ol></div>
-<div class="bl-oc"><h6>응답과 파송</h6><ol><li class=""><i>13</i><b>성찬</b><em>다같이</em></li><li class=""><i>14</i><b>봉헌</b><em>성도</em></li><li class=""><i>15</i><b>봉헌찬송 [내 영혼이 은총 입어]<small>찬 438장 1,4절</small></b><em>다같이</em></li><li class=""><i>16</i><b>봉헌기도</b><em>다같이</em></li><li class=""><i>17</i><b>성도의 교제</b><em>다같이</em></li><li class=""><i>18</i><b>찬송 [만복의 근원 하나님]<small>찬 1장</small></b><em>다같이</em></li><li class=""><i>19</i><b>축도</b><em>박재용 목사</em></li></ol></div>
-  </div>
-  <div class="bl-foot"><span>서울 광진구 구의강변로3가길 33, 2층</span><span>2010. 5. 15 설립</span><span>www.gvch.kr</span></div>
-</article>
-<article class="bl bl-back" data-week="2026-12-20" data-side="back" data-label="제48주 · 2026. 12. 20">
-  <div class="bl-bhead"><span>글로벌비전교회</span><span>제48주 · 2026. 12. 20 · 대림절 4</span></div>
-  <h4 class="bl-h">알립니다</h4>
-  <div class="bl-news">
-<div class="bl-ng"><h5>교회 공통 기도제목</h5><ul><li>담임목사님의 <b>성령충만함</b>과 가정과 사역의 기름부음을 위해</li><li>현재 교회를 출석하지 못하는 지체들의 <b>신앙 회복</b>을 위해</li><li>하나님의 영광을 위한 <b>글로벌비전교회 건축과 교육센터 설립</b>을 위해</li></ul></div>
-<div class="bl-ng"><h5>담임목사</h5><ul><li>박재용 목사님의 영육간의 강건함을 위해, 사모님과 자녀들을 위해 기도해 주시기 바랍니다.</li><li><b>12월 강단기도제목</b>을 작성하시어 헌금함에 넣어 주세요. (&quot;강단기도&quot;는 매일 새벽마다 강단에서 부르짖을 기도입니다.)</li></ul></div>
-<div class="bl-ng"><h5>예배 · 전도 · 기도회 · 행사</h5><ul><li>매주 <b>금요일 오후 2시~4시</b> 노방전도를 진행합니다.</li><li>매주 <b>금요일 오후 8시</b> 철야예배를 드립니다.</li></ul></div>
-<div class="bl-ng"><h5>행정 · 방송 · 디자인</h5><ul><li><b>2026년 표어</b> &quot;한 영혼을 향해 전력하는 교회!&quot; &quot;인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라&quot; [눅19:10]</li><li>준비하신 예물은 뒷편에 준비되어 있는 헌금함에 미리 넣어 주시기 바랍니다.</li></ul></div>
-<div class="bl-ng"><h5>교육</h5><ul><li>2026년 <b>웨스트민스터 소요리문답 제9기 교육</b>을 새롭게 시작합니다. 일시 주일 오후 3:30 · 대상 성도 · 교재비 10,000원 · 수료증 증정 (웨스트민스터소요리문답·신앙고백서·벨직신앙고백·하이델베르크요리문답)</li><li>신앙 기초 말씀 훈련 <b>성경맥잡기</b>가 매주 토요일 오후 4시에 개설되었습니다.</li></ul></div>
-  </div>
-  <div class="bl-two">
-    <div class="bl-box">
-      <h4 class="bl-h sm">성경공부 <span>하이델베르그 교리문답</span></h4>
-      <p class="bl-q">제 51주 · 제 126 문 : 다섯번째 간구의 의미는 무엇입니까?</p>
-      <p class="bl-a">답 : ‘우리가 우리에게 죄지은 자를 사하여 준 것 같이 우리 죄를 사하여 주옵시고’ 라는 말의 뜻은 그리스도의 피 공로로 말미암아 불쌍한 죄인인 우리의 모든 죄를 용서하시고 우리를 항상 괴롭히는 악을 제거해 달라는 것입니다1). 그리고 우리 속에 있는 하나님의 은혜의 증거로서 우리가 이웃을 용서하듯이 그렇게 우리를 용서해 달라는 것입니다2).</p>
-      <p class="bl-refs">1) 시편 51:1-7; 143:2; 로마서 8:2; 요한일서 2:1 / 2) 마태복음 6:14-15; 18:21-35</p>
-    </div>
-    <div class="bl-box">
-      <h4 class="bl-h sm">UUPG 중보</h4>
-      <p class="bl-uut">UUPG 제563번째 : 인도의 도디아 종족</p>
-      <p class="bl-uu">인도의 도디아(Dhodia) 종족은 약 72만 2천 명으로, 인도 북서부 구자라트(Gujarat)주 남동쪽의 타피(Tapi)강 남쪽 산악지역을 중심으로 살아가고 있습니다. 전통적으로 도디아어를 사용해 왔으며, 오늘날에는 구자라트어도 널리 사용합니다.</p>
-      <p class="bl-refs">매주 화요일 10:00 · 새 번호로 게시</p>
-    </div>
-  </div>
-  <div class="bl-guide">
-    <h4 class="bl-h sm">교회 안내 <span>예배 시간</span></h4>
-    <ul>
-      <li><b>주일예배</b> 주일 오전 10:45</li>
-      <li><b>꿈이있는예배</b> 주일 오후 2:00</li>
-      <li><b>새벽예배</b> 주일~금요일 오전 5:30</li>
-      <li><b>수요예배</b> 수요일 오후 7:00</li>
-      <li><b>금요철야예배</b> 금요일 오후 8:00</li>
-      <li><b>새가족</b> 예배 후 새신자관리부</li>
-    </ul>
-  </div>
-  <div class="bl-foot"><span>서울 광진구 구의강변로3가길 33, 2층</span><span>대한예수교 장로회 백석총회 · 서울강동노회</span><span>www.gvch.kr</span></div>
-</article>
-<article class="bl bl-front" data-week="2026-12-13" data-side="front" data-label="제47주 · 2026. 12. 13">
-  <div class="bl-cover">
-    <img class="bl-logo" src="assets/logo.png" alt="글로벌비전교회">
-    <p class="bl-den">대한예수교 장로회 · 글로벌비전교회</p>
-    <p class="bl-en">Global Vision Presbyterian Church</p>
-    <p class="bl-issue">제17권 49호<span>·</span>제47주<span>·</span>2026. 12. 13<span>·</span>대림절 3</p>
-    <p class="bl-motto">표어 · 한 영혼을 향해 전력하는 교회 <span>(눅 19:10)</span></p>
-  </div>
-  <div class="bl-worship">
-    <span class="bl-tag">주일예배 · 주일 오전 10:45 · 본당</span>
-    <h3>나를 돌보신 주님을 찬양하자</h3>
-    <p class="bl-ref">누가복음 1:46-55 · 박재용 목사</p>
-  </div>
-  <h4 class="bl-h">예배 순서 <span>Order of Worship</span></h4>
-  <div class="bl-order">
-<div class="bl-oc"><h6>예배로의 부름</h6><ol><li class=""><i>01</i><b>묵상<small>자리에서 묵상기도하며 예배를 준비합시다</small></b><em>다같이</em></li><li class=""><i></i><b>예배의 부르심</b><em>인도자</em></li><li class=""><i></i><b>사도신경</b><em>다같이</em></li><li class=""><i>02</i><b>경배와 찬양 [116장 동방에서 박사들 · 126장 천사 찬송하기를]</b><em>다같이</em></li><li class=""><i>03</i><b>찬송 9장 [4절]<small>하늘에 가득 찬 영광의 하나님</small></b><em>다같이</em></li><li class=""><i>04</i><b>교독문 116번 [구주강림2]</b><em>다같이</em></li><li class=""><i>05</i><b>찬양 [하나님의 부르심]</b><em>다같이</em></li><li class=""><i>06</i><b>참회의 기도</b><em>다같이</em></li></ol></div>
-<div class="bl-oc"><h6>말씀</h6><ol><li class=""><i>07</i><b>찬송 122장 [참 반가운 성도여]</b><em>다같이</em></li><li class=""><i>08</i><b>예배기도</b><em>교역자</em></li><li class=""><i>09</i><b>성경봉독</b><em>누가복음 1:46-55</em></li><li class="hi"><i>10</i><b>설교 [나를 돌보신 주님을 찬양하자]</b><em>박재용 목사</em></li><li class=""><i>11</i><b>찬양 [충만]</b><em>다같이</em></li><li class=""><i>12</i><b>UUPG 중보기도<small>제561번째 · 인도의 보야르 종족</small></b><em>교역자</em></li></ol></div>
-<div class="bl-oc"><h6>응답과 파송</h6><ol><li class=""><i>13</i><b>성찬</b><em>다같이</em></li><li class=""><i>14</i><b>봉헌</b><em>성도</em></li><li class=""><i>15</i><b>봉헌찬송 [빈들에 마른 풀 같이]<small>찬 183장 1,4절</small></b><em>다같이</em></li><li class=""><i>16</i><b>봉헌기도</b><em>다같이</em></li><li class=""><i>17</i><b>성도의 교제</b><em>다같이</em></li><li class=""><i>18</i><b>찬송 [만복의 근원 하나님]<small>찬 1장</small></b><em>다같이</em></li><li class=""><i>19</i><b>축도</b><em>박재용 목사</em></li></ol></div>
-  </div>
-  <div class="bl-foot"><span>서울 광진구 구의강변로3가길 33, 2층</span><span>2010. 5. 15 설립</span><span>www.gvch.kr</span></div>
-</article>
-<article class="bl bl-back" data-week="2026-12-13" data-side="back" data-label="제47주 · 2026. 12. 13">
-  <div class="bl-bhead"><span>글로벌비전교회</span><span>제47주 · 2026. 12. 13 · 대림절 3</span></div>
-  <h4 class="bl-h">알립니다</h4>
-  <div class="bl-news">
-<div class="bl-ng"><h5>교회 공동 기도제목</h5><ul><li>담임목사님의 <b>성령충만함</b>과 가정과 사역의 기름부음을 위해</li><li>현재 교회를 출석하지 못하는 지체들의 <b>신앙 회복</b>을 위해</li><li>하나님의 영광을 위한 <b>글로벌비전교회 건축과 교육센터 설립</b>을 위해</li></ul></div>
-<div class="bl-ng"><h5>담임목사</h5><ul><li>박재용 목사님의 영육간의 강건함을 위해, 사모님과 자녀들을 위해 기도해 주시기 바랍니다.</li><li><b>12월 강단기도제목</b>을 작성하시어 헌금함에 넣어 주세요. (&quot;강단기도&quot;는 매일 새벽마다 강단에서 부르짖을 기도입니다.)</li></ul></div>
-<div class="bl-ng"><h5>예배 · 전도 · 기도회 · 행사</h5><ul><li>매주 <b>금요일 오후 2시~4시</b> 노방전도를 진행합니다.</li><li>매주 <b>금요일 오후 8시</b> 철야(심야)예배를 드립니다.</li></ul></div>
-<div class="bl-ng"><h5>행정 · 방송 · 디자인</h5><ul><li><b>2026년 표어</b> &quot;한 영혼을 향해 전력하는 교회!&quot; &quot;인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라&quot; [눅19:10]</li><li>준비하신 예물은 뒷 편에 준비 되어있는 헌금함에 미리 넣어 주시기 바랍니다.</li></ul></div>
-<div class="bl-ng"><h5>교육</h5><ul><li>2026년 <b>웨스트민스터 소요리문답 제9기 교육</b>을 새롭게 시작합니다. 일시 주일 오후 3:30 · 대상 성도 · 교재비 1만원 · 수료증 증정 (웨스트민스터소요리문답·신앙고백서·벨직신앙고백·하이델베르크요리문답)</li><li>신앙 기초 말씀 훈련 <b>성경맥잡기</b>가 매주 토요일 오후 4시에 개설되었습니다.</li></ul></div>
-  </div>
-  <div class="bl-two">
-    <div class="bl-box">
-      <h4 class="bl-h sm">성경공부 <span>하이델베르그 교리문답</span></h4>
-      <p class="bl-q">제 50주 · 제 125문 : 네번째 간구의 의미는 무엇입니까?</p>
-      <p class="bl-a">답 : ‘오늘날 우리에게 일용할 양식을 주옵시고’라는 말의 뜻은 우리의 육신적 필요를 채우셔서1) 하나님께서 모든 좋은 것의 유일한 근원이시라는 것과2) 하나님의 축복이 없이는 우리의 노고와 걱정 그리고 하늘의 은사조차도 어떠한 유익이 될 수 없다는 것을 알게 해 달라는 것입니다3). 그리하여 어떠한 피조물도 의지하지 않고 오직 하나님만을 의지하게 해달라는 것입니다4).</p>
-      <p class="bl-refs">1) 시편 104:27-30; 145:15-16; 마태복음 6:25-34 / 2) 사도행전 14:17; 17:25; 야고보서 1:17 / 3) 신명기 8:3; 시편 37:16; 127:1-2; 고린도전서 15:58 / 4) 시편 55:22; 62:10; 146:3; 예레미야 17:5-8; 히브리서 13:5-6</p>
-    </div>
-    <div class="bl-box">
-      <h4 class="bl-h sm">UUPG 중보</h4>
-      <p class="bl-uut">UUPG 제561번째 : 인도의 보야르 종족</p>
-      <p class="bl-uu">인도의 보야르(Bhoyar) 종족은 약 22만 8천 명으로, 인도 중부 마디아프라데시주의 베툴(Betul)과 친드와라(Chhindwara) 지역을 중심으로 살아가고 있습니다. 과거 라지푸트(Rajput) 공동체에서 배제되어 인도 중부지역으로 이주한 것으로 전해지며, ‘보야르’라는 종족의 이름은 ‘아침’을 의미하는 ‘보르(Bhor)’에서 유래하였습니다.</p>
-      <p class="bl-refs">매주 화요일 10:00 · 새 번호로 게시</p>
-    </div>
-  </div>
-  <div class="bl-guide">
-    <h4 class="bl-h sm">교회 안내 <span>예배 시간</span></h4>
-    <ul>
-      <li><b>주일예배</b> 주일 오전 10:45</li>
-      <li><b>꿈이있는예배</b> 주일 오후 2:00</li>
-      <li><b>새벽예배</b> 주일~금요일 오전 5:30</li>
-      <li><b>수요예배</b> 수요일 오후 7:00</li>
-      <li><b>금요철야예배</b> 금요일 오후 8:00</li>
-      <li><b>새가족</b> 예배 후 새신자관리부</li>
-    </ul>
-  </div>
-  <div class="bl-foot"><span>서울 광진구 구의강변로3가길 33, 2층</span><span>대한예수교 장로회 백석총회 · 서울강동노회</span><span>www.gvch.kr</span></div>
-</article>
-        </div>
+</div><div class="sp-panel p-order">
+  <p class="po-kicker">Order of Worship</p>
+  <h3 class="po-title">주일예배</h3>
+  <p class="po-meta">주일 오전 10:45 · 본당</p>
+  <div class="po-sermon"><b>함께하시는 예수님을 맞이하자</b><em>마태복음 1:18-25 · 박재용 목사</em></div>
+  <ul class="po-list"><li class="po-grp">예배로의 부름</li><li class="po-it"><span class="n">01</span><span class="tt"><b>묵상</b><small>자리에서 묵상기도하며 예배를 준비합시다</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">·</span><span class="tt"><b>예배의 부르심</b></span><span class="by">인도자</span></li><li class="po-it"><span class="n">·</span><span class="tt"><b>사도신경</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">02</span><span class="tt"><b>경배와 찬양 [96장 예수님은 누구신가 · 125장 천사들의 노래가]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">03</span><span class="tt"><b>찬송 9장 [4절]</b><small>하늘에 가득 찬 영광의 하나님</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">04</span><span class="tt"><b>교독문 116번 [구주강림2]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">05</span><span class="tt"><b>찬양 [하나님의 부르심]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">06</span><span class="tt"><b>참회의 기도</b></span><span class="by">다같이</span></li><li class="po-grp">말씀</li><li class="po-it"><span class="n">07</span><span class="tt"><b>찬송 126장 [천사 찬송하기를]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">08</span><span class="tt"><b>예배기도</b></span><span class="by">교역자</span></li><li class="po-it"><span class="n">09</span><span class="tt"><b>성경봉독</b></span><span class="by">마태복음 1:18-25</span></li><li class="po-it hi"><span class="n">10</span><span class="tt"><b>설교 [함께하시는 예수님을 맞이하자]</b></span><span class="by">박재용 목사</span></li><li class="po-it"><span class="n">11</span><span class="tt"><b>찬양 [충만]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">12</span><span class="tt"><b>UUPG 중보기도</b><small>제563번째 · 인도의 도디아 종족</small></span><span class="by">교역자</span></li><li class="po-grp">응답과 파송</li><li class="po-it"><span class="n">13</span><span class="tt"><b>성찬</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">14</span><span class="tt"><b>봉헌</b></span><span class="by">성도</span></li><li class="po-it"><span class="n">15</span><span class="tt"><b>봉헌찬송 [내 영혼이 은총 입어]</b><small>찬 438장 1,4절</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">16</span><span class="tt"><b>봉헌기도</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">17</span><span class="tt"><b>성도의 교제</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">18</span><span class="tt"><b>찬송 [만복의 근원 하나님]</b><small>찬 1장</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">19</span><span class="tt"><b>축도</b></span><span class="by">박재용 목사</span></li></ul>
+</div></div>
       </div>
-      <button class="jubo-arrow" id="juboNext" type="button" aria-label="뒷장 보기"><svg><use href="#i-chev-r"/></svg></button>
-    </div>
-    <div class="jubo-foot">
-      <div class="jubo-side"><span id="juboSideLabel">앞장</span> · <span id="juboPageNum">1 / 2</span></div>
-      <p class="jubo-hint">옆 화살표로 앞장·뒷장을 넘겨 보세요. 매주 주일 새 웹주보가 올라옵니다. <a href="https://aichurchsystem.github.io/jubo-preview/" target="_blank" rel="noopener">웹주보 앱에서 크게 보기 ↗</a></p>
-    </div>
+      <span class="jubo-preview-cap"><b>이번 주 주보 앞면</b> · 알립니다 · 교회안내 · 주일예배 순서 — 누르면 양쪽 펼침면으로 열립니다</span>
+    </a>
   </div>
 </section>
 
-<!-- ============================================================ BOOKS : 목사님 저서 ============================================================ -->
+<!-- ============================================================ BOOKS : 목사님 저서 (자동으로 흐르는 슬라이드) ============================================================ -->
 <section class="books" id="books">
   <div class="wrap">
     <h2 class="sec-title">목사님 <b>저서</b></h2>
     <p class="books-lead">박재용 목사의 책 — 표지를 누르면 구입처로 이어집니다 (구입 링크 준비 중 · 자리표)</p>
-    <div class="books-grid">
-      <a class="book" href="#" data-toast="『AI 시대의 설교자』 구입 링크는 준비 중입니다 (자리표)">
+    <div class="books-car" id="booksCar">
+      <button class="books-arrow prev" id="booksPrev" type="button" aria-label="이전 책"><svg><use href="#i-chev-l"/></svg></button>
+      <div class="books-track" id="booksTrack">
+<a class="book" href="#" data-toast="『AI 시대의 설교자』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-01.jpg" alt="『AI 시대의 설교자』 표지" loading="lazy"></span>
         <h3>『AI 시대의 설교자』</h3>
         <p>프롬프트에서 에이전트까지 — 설교 준비에 AI를 쓰는 법과 지킬 경계</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
-      <a class="book" href="#" data-toast="『웨스트민스터 소요리문답』 구입 링크는 준비 중입니다 (자리표)">
+<a class="book" href="#" data-toast="『웨스트민스터 소요리문답』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-02.jpg" alt="『웨스트민스터 소요리문답』 표지" loading="lazy"></span>
         <h3>『웨스트민스터 소요리문답』</h3>
         <p>380년의 지혜, 오늘을 답하다 — 107문을 51개 과로 풀어 쓴 교재</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
-      <a class="book" href="#" data-toast="『하나님의 빅 픽처』 구입 링크는 준비 중입니다 (자리표)">
+<a class="book" href="#" data-toast="『하나님의 빅 픽처』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-03.jpg" alt="『하나님의 빅 픽처』 표지" loading="lazy"></span>
         <h3>『하나님의 빅 픽처』</h3>
         <p>단숨에 꿰뚫는 스토리 성경 내비게이션 — 66권을 하나의 이야기로</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
-      <a class="book" href="#" data-toast="『하나님의 창』 구입 링크는 준비 중입니다 (자리표)">
+<a class="book" href="#" data-toast="『하나님의 창』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-04.jpg" alt="『하나님의 창』 표지" loading="lazy"></span>
         <h3>『하나님의 창』</h3>
         <p>알기 쉬운 조직신학 — 하나님을 만나고 싶지만 어디서부터 시작할지 모르는 이에게</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
-      <a class="book" href="#" data-toast="『빛을 삼킨 소년』 구입 링크는 준비 중입니다 (자리표)">
+<a class="book" href="#" data-toast="『빛을 삼킨 소년』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-05.jpg" alt="『빛을 삼킨 소년』 표지" loading="lazy"></span>
         <h3>『빛을 삼킨 소년』</h3>
         <p>어둠을 삼킨 소년이 빛을 삼키는 판타지 소설</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
-      <a class="book" href="#" data-toast="『21세기 미운 오리 새끼』 구입 링크는 준비 중입니다 (자리표)">
+<a class="book" href="#" data-toast="『21세기 미운 오리 새끼』 구입 링크는 준비 중입니다 (자리표)">
         <span class="book-cover"><img src="assets/book-06.jpg" alt="『21세기 미운 오리 새끼』 표지" loading="lazy"></span>
         <h3>『21세기 미운 오리 새끼』</h3>
         <p>오리인 줄 알았는데, 하나님의 백조였어 — 자서전적 신앙 에세이</p>
         <span class="buy">구입 링크 준비 중</span>
       </a>
+<a class="book" href="#" data-toast="『AI 시대의 설교자』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-01.jpg" alt="『AI 시대의 설교자』 표지" loading="lazy"></span>
+        <h3>『AI 시대의 설교자』</h3>
+        <p>프롬프트에서 에이전트까지 — 설교 준비에 AI를 쓰는 법과 지킬 경계</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+<a class="book" href="#" data-toast="『웨스트민스터 소요리문답』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-02.jpg" alt="『웨스트민스터 소요리문답』 표지" loading="lazy"></span>
+        <h3>『웨스트민스터 소요리문답』</h3>
+        <p>380년의 지혜, 오늘을 답하다 — 107문을 51개 과로 풀어 쓴 교재</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+<a class="book" href="#" data-toast="『하나님의 빅 픽처』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-03.jpg" alt="『하나님의 빅 픽처』 표지" loading="lazy"></span>
+        <h3>『하나님의 빅 픽처』</h3>
+        <p>단숨에 꿰뚫는 스토리 성경 내비게이션 — 66권을 하나의 이야기로</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+<a class="book" href="#" data-toast="『하나님의 창』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-04.jpg" alt="『하나님의 창』 표지" loading="lazy"></span>
+        <h3>『하나님의 창』</h3>
+        <p>알기 쉬운 조직신학 — 하나님을 만나고 싶지만 어디서부터 시작할지 모르는 이에게</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+<a class="book" href="#" data-toast="『빛을 삼킨 소년』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-05.jpg" alt="『빛을 삼킨 소년』 표지" loading="lazy"></span>
+        <h3>『빛을 삼킨 소년』</h3>
+        <p>어둠을 삼킨 소년이 빛을 삼키는 판타지 소설</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+<a class="book" href="#" data-toast="『21세기 미운 오리 새끼』 구입 링크는 준비 중입니다 (자리표)">
+        <span class="book-cover"><img src="assets/book-06.jpg" alt="『21세기 미운 오리 새끼』 표지" loading="lazy"></span>
+        <h3>『21세기 미운 오리 새끼』</h3>
+        <p>오리인 줄 알았는데, 하나님의 백조였어 — 자서전적 신앙 에세이</p>
+        <span class="buy">구입 링크 준비 중</span>
+      </a>
+      </div>
+      <button class="books-arrow next" id="booksNext" type="button" aria-label="다음 책"><svg><use href="#i-chev-r"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TOON : 빛을 삼킨 소년 웹툰 ============================================================ -->
+<section class="toonhome" id="toon" aria-label="웹툰 빛을 삼킨 소년">
+  <div class="wrap">
+    <div class="th-grid">
+      <a class="th-poster" href="toon.html"><img src="assets/toon/toon-main.jpg" alt="빛을 삼킨 소년 메인 포스터 — 2026 성탄 선물, GV청소년선교회 장편 웹툰"></a>
+      <div class="th-body">
+        <p class="th-k">GV청소년선교회 장편 웹툰 · 2026 성탄 선물</p>
+        <h2>빛을 <b>삼킨</b> 소년</h2>
+        <p class="th-en">THE BOY WHO SWALLOWED THE LIGHT</p>
+        <p class="th-lead">어둠이 세상을 삼키려 할 때, 한 소년이 빛을 향해 걸어갑니다. 박재용 목사가 쓴 청소년 신앙 성장 판타지 소설을 <b>세로 스크롤 웹툰</b>으로 담았습니다. <b>182화 전편 완결</b> — 지금 바로 보실 수 있습니다.</p>
+        <div class="th-minis" aria-hidden="true">
+          <img src="assets/toon/toon-ep1.jpg" alt=""><img src="assets/toon/toon-ep2.jpg" alt=""><img src="assets/toon/toon-ep3.jpg" alt=""><img src="assets/toon/toon-ep4.jpg" alt=""><img src="assets/toon/toon-ep5.jpg" alt=""><img src="assets/toon/toon-ep6.jpg" alt=""><img src="assets/toon/toon-ep7.jpg" alt="">
+        </div>
+        <div class="th-btns">
+          <a class="gold" href="https://aichurchsystem.github.io/Church/webtoon/app/" target="_blank" rel="noopener">웹툰 보러 가기 ↗</a>
+          <a href="toon.html">작품 소개 · 장별 포스터 →</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1078,6 +1328,7 @@
 <section class="mapsec" id="map">
   <div class="wrap">
     <h2 class="sec-title">오시는 <b>길</b></h2>
+    <figure class="map-exterior"><img src="assets/church-exterior.jpg" alt="글로벌비전교회 건물 외관 — 붉은 십자가 첨탑과 글로벌비전교회 간판" loading="lazy"><figcaption>글로벌비전교회 · 서울 광진구 구의강변로3가길 33, 2층 (현대7차아파트 상가)</figcaption></figure>
     <div class="map-grid">
       <div class="map-img">
         <img src="assets/map.jpg" alt="글로벌비전교회 약도 — 구의역 3번 출구, 강변역 4번 출구">
@@ -1148,9 +1399,9 @@
     <div class="ft-right">
       <div class="ft-sns">
         <a class="gray" href="#" aria-label="홈페이지 주소 복사">URL</a>
-        <a class="fb" href="#" aria-label="페이스북"><svg><use href="#i-fb"/></svg></a>
-        <a class="ig" href="#" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
-        <a class="yt" href="#" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
+        <a class="fb" href="https://www.facebook.com/bagjaeyong.932612" target="_blank" rel="noopener" aria-label="페이스북"><svg><use href="#i-fb"/></svg></a>
+        <a class="ig" href="https://www.instagram.com/parkjaeyong0515/" target="_blank" rel="noopener" aria-label="인스타그램"><svg><use href="#i-insta"/></svg></a>
+        <a class="yt" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
         <a class="kk" href="#" aria-label="카카오톡"><svg><use href="#i-kakao"/></svg></a>
       </div>
       <div class="fam">
@@ -1180,10 +1431,12 @@
 
 <div class="edge-dots" id="edgeDots" aria-label="구역 이동">
   <button data-sec="top" class="on" aria-label="처음"></button>
+  <button data-sec="videos" aria-label="교회 영상"></button>
   <button data-sec="intro" aria-label="교회소개/안내"></button>
   <button data-sec="dawn" aria-label="새벽예배"></button>
   <button data-sec="jubo" aria-label="교회 주보"></button>
   <button data-sec="books" aria-label="목사님 저서"></button>
+  <button data-sec="toon" aria-label="웹툰 빛을 삼킨 소년"></button>
   <button data-sec="news" aria-label="교회 소식"></button>
   <button data-sec="map" aria-label="오시는 길"></button>
 </div>
@@ -1209,7 +1462,10 @@
     <a href="btl.html" class="sub">BTL — 1년 성경 일독</a>
     <a href="welcome.html" class="sub">새가족 안내</a>
     <a href="#dawn">새벽예배 · 설교 채널 <svg><use href="#i-chev-r"/></svg></a>
-    <a href="#jubo">교회 주보 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="jubo.html">교회 주보 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="jubo.html#list" class="sub">지난 주보 목록 — 주보 게시판</a>
+    <a href="toon.html">웹툰 「빛을 삼킨 소년」 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="toon.html" class="sub">182화 완결 — 빛을 삼킨 소년 웹툰</a>
     <a href="#books">목사님 저서 <svg><use href="#i-chev-r"/></svg></a>
     <a href="#news">교회 소식 <svg><use href="#i-chev-r"/></svg></a>
     <a href="#map">오시는 길 <svg><use href="#i-chev-r"/></svg></a>
@@ -1243,10 +1499,11 @@
 
   /* ---------- notice rotator ---------- */
   var notices = [
-    ['[주보] 제48주 주보 — 함께하시는 예수님을 맞이하자','12-20'],
-    ['[새벽예배] 매일 아침 7시 — 이사야 강해가 올라옵니다','12-26'],
-    ['[BTL] 2027년 1월 4일 오픈 — 1년 성경 일독 바이블 타임라인','12-25'],
-    ['[UUPG] 제563번째 인도의 도디아 종족을 위해 함께 기도해 주세요','12-18']
+    ['[주보] 제48주 주보 — 함께하시는 예수님을 맞이하자','12-20','jubo.html'],
+    ['[새벽예배] 매일 아침 7시 — 이사야 강해가 올라옵니다','12-26','#videos'],
+    ['[BTL] 2027년 1월 4일 오픈 — 1년 성경 일독 바이블 타임라인','12-25','btl.html'],
+    ['[UUPG] 제563번째 인도의 도디아 종족을 위해 함께 기도해 주세요','12-18','uupg.html'],
+    ['[웹툰] 「빛을 삼킨 소년」 182화 완결 — 2026 성탄 선물','12-25','toon.html']
   ];
   var ni = 0, ntText = $('#ntText'), ntDate = $('#ntDate');
   function showNotice(i){
@@ -1255,6 +1512,7 @@
     setTimeout(function(){
       ntText.textContent = notices[ni][0];
       ntDate.textContent = notices[ni][1];
+      if(notices[ni][2]) ntText.setAttribute('href', notices[ni][2]);
       ntText.classList.remove('fade');
     }, 220);
   }
@@ -1320,50 +1578,62 @@
     a.addEventListener('click', function(){ setTab(a.getAttribute('data-tab')); closeDrawer(); });
   });
 
-  /* ---------- 주보 viewer (앞장·뒷장 · 지난주 주보) ---------- */
-  var jPages = $$('#juboPages .bl');
-  var jFrame = $('#juboFrame'), jWrap = $('#juboPages');
-  var jIssue = $('#juboIssue'), jWeekBtn = $('#juboWeekBtn');
-  var jSide = $('#juboSideLabel'), jNum = $('#juboPageNum');
-  var JWEEKS = ['2026-12-20', '2026-12-13'];
-  var JLABEL = {
-    '2026-12-20': '제17권 50호 · 제48주 · 2026. 12. 20 · 대림절 4',
-    '2026-12-13': '제17권 49호 · 제47주 · 2026. 12. 13 · 대림절 3'
-  };
-  var jState = { w: 0, side: 'front' };
-  function juboDraw(){
-    var week = JWEEKS[jState.w];
-    jPages.forEach(function(p){
-      var on = (p.getAttribute('data-week') === week) && (p.getAttribute('data-side') === jState.side);
-      p.classList.toggle('on', on);
+  /* ---------- 홈 주보 미리보기 (펼침면 배율 맞춤) ---------- */
+  function fitSpreads(){
+    $$('.sp-fit').forEach(function(f){
+      var inner = f.querySelector('.sp'); if(!inner) return;
+      var w = f.clientWidth || 0; if(!w) return;
+      var k = w / 1200;
+      inner.style.transform = 'scale(' + k + ')';
+      f.style.height = Math.round(630 * k) + 'px';
     });
-    jIssue.textContent = JLABEL[week];
-    jSide.textContent = jState.side === 'front' ? '앞장' : '뒷장';
-    jNum.textContent = (jState.side === 'front' ? '1' : '2') + ' / 2';
-    jWeekBtn.textContent = jState.w === 0 ? '지난주 주보 보기' : '이번 주 주보 보기';
-    jWeekBtn.classList.toggle('on', jState.w === 1);
   }
-  function juboFit(){
-    var w = jFrame.clientWidth || 640;
-    var sc = w / 640;
-    jWrap.style.transform = 'scale(' + sc + ')';
-    jFrame.style.height = Math.round(905 * sc) + 'px';
-  }
-  if(jPages.length){
-    $('#juboPrev').addEventListener('click', function(){ jState.side = 'front'; juboDraw(); });
-    $('#juboNext').addEventListener('click', function(){ jState.side = 'back'; juboDraw(); });
-    jWeekBtn.addEventListener('click', function(){ jState.w = jState.w === 0 ? 1 : 0; jState.side = 'front'; juboDraw(); });
-    document.addEventListener('keydown', function(e){
-      if(!jFrame) return;
-      var r = jFrame.getBoundingClientRect();
-      if(r.top < window.innerHeight && r.bottom > 0){
-        if(e.key === 'ArrowLeft'){ jState.side = 'front'; juboDraw(); }
-        if(e.key === 'ArrowRight'){ jState.side = 'back'; juboDraw(); }
+  window.addEventListener('resize', fitSpreads);
+  window.addEventListener('load', fitSpreads);
+  fitSpreads();
+  setTimeout(fitSpreads, 400);
+
+  /* ---------- 영상 카드: 누르면 이 자리에서 재생 ---------- */
+  $$('.vcard[data-yt]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      if(a.classList.contains('playing')) return;
+      e.preventDefault();
+      var id = a.getAttribute('data-yt');
+      var ifr = document.createElement('iframe');
+      ifr.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+      ifr.title = a.getAttribute('aria-label') || 'YouTube 영상';
+      ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      ifr.setAttribute('allowfullscreen', '');
+      a.classList.add('playing');
+      a.innerHTML = '';
+      a.appendChild(ifr);
+    });
+  });
+
+  /* ---------- 목사님 저서: 자동으로 흐르는 슬라이드 ---------- */
+  var bt = $('#booksTrack');
+  if(bt){
+    var bPaused = false, bHalf = 0, bHover = false;
+    function bMeasure(){ bHalf = bt.scrollWidth / 2; }
+    function bStep(){ var c = bt.querySelector('.book'); return c ? c.getBoundingClientRect().width + 20 : 280; }
+    function bTick(){
+      if(!bPaused && bHalf > 0){
+        bt.scrollLeft += 0.55;
+        if(bt.scrollLeft >= bHalf) bt.scrollLeft -= bHalf;
       }
-    });
-    window.addEventListener('resize', juboFit);
-    juboDraw(); juboFit();
-    window.addEventListener('load', juboFit);
+      requestAnimationFrame(bTick);
+    }
+    var bCar = $('#booksCar');
+    bCar.addEventListener('mouseenter', function(){ bHover = true; bPaused = true; });
+    bCar.addEventListener('mouseleave', function(){ bHover = false; bPaused = false; });
+    bCar.addEventListener('touchstart', function(){ bPaused = true; }, {passive:true});
+    bCar.addEventListener('touchend', function(){ setTimeout(function(){ if(!bHover) bPaused = false; }, 1800); }, {passive:true});
+    $('#booksPrev').addEventListener('click', function(){ bt.scrollBy({left: -bStep(), behavior:'smooth'}); });
+    $('#booksNext').addEventListener('click', function(){ bt.scrollBy({left: bStep(), behavior:'smooth'}); });
+    window.addEventListener('resize', bMeasure);
+    window.addEventListener('load', bMeasure);
+    bMeasure();
+    requestAnimationFrame(bTick);
   }
 
   /* ---------- drawer ---------- */
@@ -1384,7 +1654,7 @@
   window.addEventListener('scroll', function(){ /* noop - keeps listeners registered consistently */ }, {passive:true});
 
   /* ---------- scroll spy ---------- */
-  var secIds = ['top','intro','dawn','jubo','books','news','map'];
+  var secIds = ['top','videos','intro','dawn','jubo','books','toon','news','map'];
   var spyBtns = $$('#edgeDots button');
   var navLinks = $$('#hdnav a[href^="#"]');
   var tick = false;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <title>교회 소개 — 글로벌비전교회</title>
-<meta name="description" content="글로벌비전교회 소개 — 담임목사 소개, 중직자, 교회 연혁, 소속">
+<meta name="description" content="글로벌비전교회 소개 — 담임목사 소개, 중직자 소개, 교회 소식, 교회 안내, 교회 연혁">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
     <ul>
       <li><a href="index.html#intro" class="on">교회소개/안내</a></li>
       <li><a href="index.html#dawn">새벽예배</a></li>
-      <li><a href="index.html#jubo">교회 주보</a></li>
+      <li><a href="jubo.html">교회 주보</a></li>
       <li><a href="index.html#books">목사님 저서</a></li>
       <li><a href="index.html#news">교회 소식</a></li>
       <li><a href="index.html#map">오시는 길</a></li>
@@ -35,21 +35,26 @@
   <div class="wrap">
     <p class="crumb"><a href="index.html">홈</a><span>›</span>교회 소개</p>
     <h1>교회 <b>소개</b></h1>
-    <p class="plead">담임목사 소개 · 중직자 · 교회 연혁 · 소속을 한곳에서 보실 수 있습니다.</p>
+    <p class="plead">담임목사 소개 · 중직자 소개 · 교회 소식 · 교회 안내 · 교회 연혁을 탭으로 바로 보실 수 있습니다.</p>
   </div>
 </section>
 <main class="pwrap wrap">
-  <nav class="jumpnav" aria-label="교회 소개 항목">
-    <a href="#shepherd">담임목사 소개</a>
-    <a href="#officers">중직자</a>
-    <a href="#history">교회 연혁</a>
-    <a href="#belong">소속</a>
-    <a href="#ministry">교회 소식</a>
+  <nav class="abt-tabs" role="tablist" aria-label="교회 소개 항목">
+    <button type="button" class="abt-tab on" role="tab" aria-selected="true" data-tab="pastor">담임목사 소개</button>
+    <button type="button" class="abt-tab" role="tab" aria-selected="false" data-tab="officers">중직자 소개</button>
+    <button type="button" class="abt-tab" role="tab" aria-selected="false" data-tab="ministry">교회 소식</button>
+    <button type="button" class="abt-tab" role="tab" aria-selected="false" data-tab="guide">교회 안내</button>
+    <button type="button" class="abt-tab" role="tab" aria-selected="false" data-tab="history">교회 연혁</button>
   </nav>
 
-  <section class="pblock" id="shepherd">
+  <!-- 01 담임목사 소개 -->
+  <section class="abt-panel on" id="shepherd" data-panel="pastor" role="tabpanel">
   <div class="pblock-head"><span class="num">01</span><h2>담임목사 소개</h2><p>1997년부터 청소년 사역과 다음 세대 교육을 이어 온 목회자</p></div>
     <div class="pastor">
+      <figure class="pastor-photo">
+        <img src="assets/pastor-official.jpg" alt="박재용 목사 정면 공식 사진">
+        <figcaption><b>박재용 목사</b><span>글로벌비전교회 담임목사</span></figcaption>
+      </figure>
       <div class="pastor-main">
         <p class="role">대한예수교장로회 글로벌비전교회 담임목사</p>
         <h3>박재용 목사</h3>
@@ -58,73 +63,154 @@
         <p class="bio">성경 중심의 개혁주의 신학에 뿌리를 두고, 1997년부터 청소년 사역과 다음 세대 교육을 이어 오고 있습니다. 말씀으로 죄의 본성을 드러내어 세상 가치의 벽을 허물고, 그리스도의 복음으로 참 자유와 진리를 가르치며, 그리스도인의 바른 정체성을 세워 완전한 자로 세우는 교회를 꿈꿉니다.</p>
         <p class="bio">위기청소년과 다음세대를 향한 사랑으로 글로벌비전교회를 섬기고 있습니다.</p>
       </div>
-      <div class="pastor-cols">
-        <div>
-          <h4>학력</h4>
-          <ul>
-            <li>백석대 목회학 석사</li>
-            <li>백석대 실천신학 석사</li>
-            <li>백석대 기독교전문대학원 신학 박사</li>
-          </ul>
-        </div>
-        <div>
-          <h4>사역과 경력</h4>
-          <ul>
-            <li>글로벌비전교회 담임목사</li>
-            <li>GV청소년선교회 대표</li>
-            <li>(전) 한국금연운동협의회 · 양성평등진흥원 전문강사</li>
-            <li>유튜브 ‘AI 목회 도구’ 운영</li>
-          </ul>
-        </div>
-        <div>
-          <h4>강의 분야</h4>
-          <ul>
-            <li>생명존중교육 · 흡연·음주·약물 예방교육 · 성(性)교육</li>
-            <li>청소년 복음화 · 설교와 신앙교육</li>
-            <li>조직신학 · 웨스트민스터 소요리문답</li>
-            <li>목회자를 위한 AI 활용</li>
-          </ul>
-        </div>
-        <div>
-          <h4>자격</h4>
-          <ul>
-            <li>평생교육사 · 성인권상담사 · 가정폭력상담사</li>
-            <li>심리분석사 · 심리상담사 · 약물오남용지도사</li>
-            <li>흡연·음주예방교육강사 · 바리스타 1급</li>
-          </ul>
+    </div>
+    <div class="pastor-cols">
+      <div>
+        <h4>학력</h4>
+        <ul>
+          <li>백석대 목회학 석사 (M.Div.)</li>
+          <li>백석대 실천신학 석사 (Th.M.)</li>
+          <li>백석대 기독교전문대학원 신학 박사 (Th.D.)</li>
+        </ul>
+      </div>
+      <div>
+        <h4>사역과 경력</h4>
+        <ul>
+          <li>글로벌비전교회 담임목사</li>
+          <li>사단법인 GV청소년문화교육원 대표</li>
+          <li>GV청소년선교회 담임</li>
+          <li>유튜브 ‘박재용 목사 설교’ · ‘AI 목회 도구’ 운영</li>
+        </ul>
+      </div>
+      <div>
+        <h4>강의 분야</h4>
+        <ul>
+          <li>생명존중교육 · 흡연·음주·약물 예방교육 · 성(性)교육</li>
+          <li>청소년 복음화 · 설교와 신앙교육</li>
+          <li>조직신학 · 웨스트민스터 소요리문답</li>
+          <li>목회자를 위한 AI 활용</li>
+        </ul>
+      </div>
+      <div>
+        <h4>자격</h4>
+        <ul>
+          <li>평생교육사 · 성인권상담사 · 가정폭력상담사</li>
+          <li>심리분석사 · 심리상담사 · 약물오남용지도사</li>
+          <li>흡연·음주예방교육강사 · 바리스타 1급</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pm-channels">
+      <div class="qr-banner"><img src="assets/channel-qr-5.jpg" alt="박재용 목사 온라인 말씀 채널 5곳 QR — 유튜브·인스타그램·스레드·틱톡·페이스북"></div>
+      <div>
+        <h4>박재용 목사 온라인 말씀 채널 5곳</h4>
+        <p>유튜브 · 인스타그램 · 스레드 · 틱톡 · 페이스북에서 말씀과 소식을 만나 보세요. QR을 찍거나 아래 버튼으로 바로 이어집니다.</p>
+        <div class="pm-chlist">
+          <a href="https://www.youtube.com/@aichurchsystem" target="_blank" rel="noopener"><b>YOUTUBE</b>@aichurchsystem · AI 목회 도구</a>
+          <a href="https://www.instagram.com/parkjaeyong0515/" target="_blank" rel="noopener"><b>INSTAGRAM</b>@parkjaeyong0515</a>
+          <a href="https://www.threads.net/@parkjaeyong0515" target="_blank" rel="noopener"><b>THREADS</b>@parkjaeyong0515</a>
+          <a href="https://www.tiktok.com/@revparkjaeyong" target="_blank" rel="noopener"><b>TIKTOK</b>@revparkjaeyong</a>
+          <a href="https://www.facebook.com/bagjaeyong.932612" target="_blank" rel="noopener"><b>FACEBOOK</b>bagjaeyong.932612</a>
         </div>
       </div>
     </div>
     <p class="pnote">박재용 목사님의 저서는 <a href="index.html#books">「목사님 저서」</a>에서 보실 수 있습니다.</p>
   </section>
 
-  <section class="pblock" id="officers">
-  <div class="pblock-head"><span class="num">02</span><h2>중직자</h2><p>교회는 담임목사와 교역자, 그리고 중직자가 함께 섬깁니다</p></div>
+  <!-- 02 중직자 소개 -->
+  <section class="abt-panel" id="officers" data-panel="officers" role="tabpanel">
+  <div class="pblock-head"><span class="num">02</span><h2>중직자 소개</h2><p>교회는 담임목사와 교역자, 그리고 중직자가 함께 섬깁니다</p></div>
     <div class="ofgrid">
       <div class="ofcard">
         <h4>교역자</h4>
         <dl>
           <dt>담임목사</dt><dd>박재용 목사</dd>
-          <dt>부목사</dt><dd class="ph">성함 자리표</dd>
-          <dt>파트사역자</dt><dd class="ph">강도사 · 전도사 성함 자리표</dd>
-          <dt>협동 교역자</dt><dd class="ph">협동목사 · 협동강도사 · 협동전도사 성함 자리표</dd>
+          <dt>부목사</dt><dd>김성미 목사</dd>
+          <dt>파송선교사</dt><dd>한상효(미국, LA)</dd>
+          <dt>전임사역자</dt><dd>전자옥 전도사</dd>
+          <dt>파트사역자</dt><dd>전미영 강도사 · 신창목 전도사</dd>
+          <dt>협동목사</dt><dd>윤숙정 · 이경민 · 이성신 · 김종헌 · 이재희 · 한승욱</dd>
+          <dt>협동전도사</dt><dd>김창욱 · 김경희 · 김명훈 · 김문교 · 김선희 · 김향선 · 김희경 · 유성이 · 윤소정 · 이명수</dd>
         </dl>
       </div>
       <div class="ofcard">
-        <h4>평신도 중직자</h4>
+        <h4>섬김 담당</h4>
         <dl>
-          <dt>장로</dt><dd class="ph">시무장로 · 은퇴장로 명단 자리표</dd>
-          <dt>안수집사</dt><dd class="ph">명단 자리표</dd>
-          <dt>권사</dt><dd class="ph">명단 자리표</dd>
-          <dt>서리집사</dt><dd class="ph">명단 자리표</dd>
+          <dt>강단</dt><dd>진영옥 권사</dd>
+          <dt>안내</dt><dd>전자옥 사모</dd>
+        </dl>
+        <h4 style="margin-top:20px">평신도 중직자</h4>
+        <dl>
+          <dt>장로 · 집사 · 권사</dt><dd class="ph">명단은 공개 동의를 받은 뒤 게시합니다 (자리표)</dd>
+          <dt>서리집사 · 권찰</dt><dd class="ph">명단은 공개 동의를 받은 뒤 게시합니다 (자리표)</dd>
         </dl>
       </div>
     </div>
-    <p class="pnote">※ 중직자 명단과 사진은 공개 동의를 받은 뒤 게시합니다 (자리표).</p>
+    <p class="ofnote">※ 교역자·섬김 담당의 직분과 성함은 주보(2026-12-06) 기준입니다. 전화번호·주소 등 연락처는 싣지 않습니다. 평신도 중직자 전체 명단은 공개 동의를 받은 뒤 게시합니다.</p>
   </section>
 
-  <section class="pblock" id="history">
-  <div class="pblock-head"><span class="num">03</span><h2>교회 연혁</h2><p>1997년부터 오늘까지 — 정리된 연혁 139건을 연도별로</p></div>
+  <!-- 03 교회 소식 -->
+  <section class="abt-panel" id="ministry" data-panel="ministry" role="tabpanel">
+  <div class="pblock-head"><span class="num">03</span><h2>글로벌비전교회 소식</h2><p>사역 · 행사 — 연혁에서 뽑은 최근 소식 (계속 채워집니다)</p></div>
+    <div class="mnews">
+      <a href="index.html#news">
+        <span class="d">2026. 7. 27</span><span class="c">교육</span>
+        <strong>전국 청소년 연합수련회 「2026 비전 컨퍼런스」</strong>
+        <p>승동기도원 · 2박 3일</p>
+      </a>
+      <a href="index.html#news">
+        <span class="d">2026. 10. 25</span><span class="c">교육</span>
+        <strong>교육원 건립을 위한 예배 (현천)</strong>
+        <p>4주 작정 토요전도대회도 같은 주에 시작</p>
+      </a>
+      <a href="index.html#books">
+        <span class="d">2026. 10. 10</span><span class="c">교육</span>
+        <strong>「AI 시대의 설교자」 출간</strong>
+        <p>프롬프트에서 에이전트까지, 설교 준비에 AI를 쓰는 법과 지킬 경계</p>
+      </a>
+      <a href="index.html#books">
+        <span class="d">2026. 5. 9</span><span class="c">교육</span>
+        <strong>「하나님의 빅 픽처」 출간</strong>
+        <p>성경 66권을 하나의 이야기로 꿰는 스토리 성경 안내서</p>
+      </a>
+    </div>
+    <p class="pnote">※ 사역 · 행사 소식 전체는 <a href="index.html#news">교회 소식</a>에서 이어집니다.</p>
+  </section>
+
+  <!-- 04 교회 안내 -->
+  <section class="abt-panel" id="guide" data-panel="guide" role="tabpanel">
+  <div class="pblock-head"><span class="num">04</span><h2>교회 안내</h2><p>오시는 길 · 예배 시간 · 소속을 한눈에</p></div>
+    <figure class="g-photo">
+      <img src="assets/church-exterior.jpg" alt="글로벌비전교회 건물 외관 — 붉은 십자가 첨탑과 글로벌비전교회 간판">
+      <figcaption>글로벌비전교회<span>서울 광진구 구의강변로3가길 33, 2층 (현대7차아파트 상가)</span></figcaption>
+    </figure>
+    <div class="gcards">
+      <div class="gcard"><span class="gi">⌂</span><h4>주소</h4><p>서울 광진구 구의강변로3가길 33, 2층 (우 05048)<br>현대7차아파트 상가 2층</p></div>
+      <div class="gcard"><span class="gi">✦</span><h4>소속</h4><p><b>대한예수교 장로회 백석총회</b><br><b>서울강동노회</b></p></div>
+      <div class="gcard"><span class="gi">✝</span><h4>설립 · 표어</h4><p>2010. 5. 15 설립<br>표어 “한 영혼을 향해 전력하는 교회” (눅 19:10)</p></div>
+      <div class="gcard"><span class="gi">🚇</span><h4>오시는 길</h4><p>지하철 2호선 <b>구의역 3번 출구</b> · <b>강변역 4번 출구</b>에서 도보 약 5분</p></div>
+      <div class="gcard"><span class="gi">✉</span><h4>문의</h4><p>대표전화 <span style="color:#9a9a9a">02-0000-0000 (자리표)</span><br>홈페이지 www.gvch.kr</p></div>
+      <div class="gcard"><span class="gi">☀</span><h4>새가족</h4><p>처음 오신 분은 예배 후 새신자관리부에 말씀해 주세요. <a href="welcome.html" style="color:#0b8a54;font-weight:700">새가족 안내 →</a></p></div>
+    </div>
+    <div class="gtimes">
+      <div class="gt-h">예배 시간 안내</div>
+      <ul>
+        <li><b>새벽예배</b><span>매일 새벽 5:30</span></li>
+        <li><b>주일예배</b><span>주일 오전 10:45</span></li>
+        <li><b>꿈이있는예배</b><span>주일 오후 2:00</span></li>
+        <li><b>금요심야예배</b><span>금요일 오후 8:00</span></li>
+        <li><b>수요예배</b><span>수요일 오후 7:00</span></li>
+        <li><b>유·초등부</b><span>주일 오후 1:30</span></li>
+        <li><b>중·고등부</b><span>주일 오후 2:00</span></li>
+        <li><b>청년부</b><span>주일 오후 2:00</span></li>
+      </ul>
+    </div>
+    <p class="pnote">※ 예배 시간은 교회 사정에 따라 바뀔 수 있습니다. <a href="index.html#map">약도 보기 →</a> · <a href="worship.html">예배 안내 →</a></p>
+  </section>
+
+  <!-- 05 교회 연혁 -->
+  <section class="abt-panel" id="history" data-panel="history" role="tabpanel">
+  <div class="pblock-head"><span class="num">05</span><h2>교회 연혁</h2><p>1997년부터 오늘까지 — 정리된 연혁 139건을 연도별로</p></div>
     <nav class="ychips" aria-label="연도 선택">
     <a href="#y1997">1997</a>
     <a href="#y2005">2005</a>
@@ -395,50 +481,6 @@
       </div>
     </div>
   </section>
-
-  <section class="pblock" id="belong">
-  <div class="pblock-head"><span class="num">04</span><h2>소속</h2><p>글로벌비전교회가 속한 교단과 노회</p></div>
-    <p class="belong-lead">글로벌비전교회는 <b>대한예수교 장로회 백석총회</b>에 소속된 장로교회이며, <b>서울강동노회</b>의 회원 교회입니다.</p>
-    <div class="belong-grid">
-      <div class="belong-card">
-        <span class="k">DENOMINATION</span>
-        <h4>대한예수교 장로회 백석총회</h4>
-        <p>성경 중심의 개혁주의 신학 위에 세워진 장로교 총회입니다.</p>
-      </div>
-      <div class="belong-card">
-        <span class="k">PRESBYTERY</span>
-        <h4>서울강동노회</h4>
-        <p>서울 강동·광진 지역의 교회들이 함께 모인 노회입니다.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="pblock" id="ministry">
-  <div class="pblock-head"><span class="num">05</span><h2>글로벌비전교회 소식</h2><p>사역 · 행사 — 연혁에서 뽑은 최근 소식 (계속 채워집니다)</p></div>
-    <div class="mnews">
-      <a href="#history">
-        <span class="d">2026. 7. 27</span><span class="c">교육</span>
-        <strong>전국 청소년 연합수련회 「2026 비전 컨퍼런스」</strong>
-        <p>승동기도원 · 2박 3일</p>
-      </a>
-      <a href="#history">
-        <span class="d">2026. 10. 25</span><span class="c">교육</span>
-        <strong>교육원 건립을 위한 예배 (현천)</strong>
-        <p>4주 작정 토요전도대회도 같은 주에 시작</p>
-      </a>
-      <a href="#history">
-        <span class="d">2026. 10. 10</span><span class="c">교육</span>
-        <strong>「AI 시대의 설교자」 출간</strong>
-        <p>프롬프트에서 에이전트까지, 설교 준비에 AI를 쓰는 법과 지킬 경계</p>
-      </a>
-      <a href="#history">
-        <span class="d">2026. 5. 9</span><span class="c">교육</span>
-        <strong>「하나님의 빅 픽처」 출간</strong>
-        <p>성경 66권을 하나의 이야기로 꿰는 스토리 성경 안내서</p>
-      </a>
-    </div>
-    <p class="pnote">※ 사역 · 행사 소식 전체는 <a href="index.html#news">교회 소식</a>에서 이어집니다 (자리표).</p>
-  </section>
 </main>
 <div class="legal">
   <ul>
@@ -470,5 +512,19 @@
     <div class="line2">새 홈페이지 시안 · 2026-12-26 · 전화번호는 자리표입니다</div>
   </div>
 </footer>
-</body>
+<script>
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll('.abt-tab'));
+  var panels = [].slice.call(document.querySelectorAll('.abt-panel'));
+  function show(id, push){
+    if(!tabs.some(function(t){ return t.getAttribute('data-tab') === id; })) id = 'pastor';
+    tabs.forEach(function(t){ var on = t.getAttribute('data-tab') === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    panels.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel') === id); });
+    if(push && history.replaceState){ try{ history.replaceState(null, '', '#' + id); }catch(e){} }
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.getAttribute('data-tab'), true); }); });
+  if(location.hash){ var h = location.hash.slice(1); if(document.querySelector('.abt-panel[data-panel="' + h + '"]')) show(h, false); }
+  window.addEventListener('hashchange', function(){ var h = location.hash.slice(1); if(document.querySelector('.abt-panel[data-panel="' + h + '"]')) show(h, false); });
+})();
+</script></body>
 </html>

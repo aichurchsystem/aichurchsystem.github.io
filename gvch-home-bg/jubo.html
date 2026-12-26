@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>교회 주보 — 글로벌비전교회</title>
+<meta name="description" content="글로벌비전교회 주보 — 가로 3단 펼침면으로 보는 이번 주·지난 주보와 지난 주보 목록">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
+<link rel="stylesheet" href="assets/sub.css">
+<link rel="stylesheet" href="assets/jubo.css">
+</head>
+<body class="jubo-page">
+<header class="subhead">
+  <div class="sh-top">
+    <a class="sh-home" href="index.html">← 홈으로</a>
+    <a class="sh-logo" href="index.html" aria-label="글로벌비전교회 홈으로"><img src="assets/logo.png" alt="대한예수교 장로회 글로벌비전교회 Global Vision Presbyterian Church"></a>
+    <span class="sh-spacer"></span>
+  </div>
+  <nav class="sh-nav" aria-label="주메뉴">
+    <ul>
+      <li><a href="index.html#intro">교회소개/안내</a></li>
+      <li><a href="index.html#dawn">새벽예배</a></li>
+      <li><a href="jubo.html" class="on">교회 주보</a></li>
+      <li><a href="index.html#books">목사님 저서</a></li>
+      <li><a href="index.html#news">교회 소식</a></li>
+      <li><a href="index.html#map">오시는 길</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="phero">
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">홈</a><span>›</span>교회 주보</p>
+    <h1>교회 <b>주보</b></h1>
+    <p class="plead">매주 주일 새로 올라오는 글로벌비전교회 주보 — 가로 3단 펼침면을 책장 넘기듯 넘겨 보세요.</p>
+  </div>
+</section>
+
+<main class="pwrap wrap">
+  <!-- ============================================================ 펼침면 뷰어 ============================================================ -->
+  <section class="jview" id="viewer" aria-label="교회 주보 펼침면">
+    <div class="jv-head">
+      <div>
+        <p class="jv-kicker" id="jvKicker">이번 주 주보</p>
+        <h2 class="jv-title" id="jvTitle">주보를 불러오는 중…</h2>
+        <p class="jv-meta" id="jvMeta"></p>
+        <p class="jv-theme" id="jvTheme"></p>
+      </div>
+      <div class="jv-tools">
+        <button class="jv-btn" id="jvNewer" type="button">최신 주보 →</button>
+        <button class="jv-btn" id="jvOlder" type="button">← 지난 주보</button>
+        <a class="jv-btn primary" href="#list">목록 보기 ↓</a>
+      </div>
+    </div>
+
+    <!-- 데스크톱: 양면(앞면·뒷면) 펼침면 책장 넘김 -->
+    <div class="jv-stage">
+      <button class="jv-arrow" id="jvPrev" type="button" aria-label="앞면으로 넘기기">‹</button>
+      <div class="jv-fit" id="jvFit">
+        <div class="jv-book" id="jvBook">
+          <div class="jv-face jv-front" id="jvFront"></div>
+          <div class="jv-face jv-back" id="jvBack"></div>
+        </div>
+        <button class="jv-hot hot-l" id="jvHotL" type="button" aria-label="앞면으로 넘기기"></button>
+        <button class="jv-hot hot-r" id="jvHotR" type="button" aria-label="뒷면으로 넘기기"></button>
+      </div>
+      <button class="jv-arrow" id="jvNext" type="button" aria-label="뒷면으로 넘기기">›</button>
+    </div>
+
+    <!-- 모바일: 한 쪽(패널)씩 -->
+    <div class="jm-stage">
+      <button class="jv-arrow" id="jmPrev" type="button" aria-label="이전 쪽">‹</button>
+      <div class="jm-card" id="jmCard"></div>
+      <button class="jv-arrow" id="jmNext" type="button" aria-label="다음 쪽">›</button>
+    </div>
+    <div class="jm-foot">
+      <div class="jv-side"><span id="jmSideLabel">앞면</span> · <span id="jmPageNum">1 / 3</span></div>
+      <p class="jv-hint">좌우 화살표로 한 쪽씩 넘겨 보세요.</p>
+    </div>
+
+    <div class="jv-foot">
+      <div class="jv-side"><span id="jvSideLabel">앞면</span> · <span id="jvPageNum">1 / 2</span></div>
+      <p class="jv-hint"><b>화살표</b>나 <b>펼침면</b>을 누르면 책장이 넘어갑니다 — 앞면(알립니다·교회안내·주일예배 순서) / 뒷면(UUPG·성경공부·교회비전)</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 지난 주보 목록 (주보 게시판) ============================================================ -->
+  <section class="jlist" id="list" aria-label="지난 주보 목록">
+    <div class="jlist-head">
+      <p class="jlist-kicker">BULLETIN ARCHIVE</p>
+      <h2 class="jlist-title">지난 주보 목록</h2>
+      <p class="jlist-lead">2016년 4월부터 지금까지 — <b id="jlistCount">0</b>회의 주보가 쌓여 있습니다. 회차를 누르면 그 주보의 펼침면이 위에 열립니다.</p>
+    </div>
+    <div class="jlist-chips" id="jlistChips" role="tablist" aria-label="연도 선택"></div>
+    <div class="jlist-grid" id="jlistGrid"></div>
+  </section>
+</main>
+
+<div class="legal">
+  <ul>
+    <li><a href="index.html">개인정보처리방침</a></li>
+    <li><a href="index.html">홈페이지이용약관</a></li>
+    <li><a href="index.html">이메일무단수집거부</a></li>
+  </ul>
+</div>
+<footer class="sfoot">
+  <div class="wrap sf-grid">
+    <div>
+      <h3>글로벌비전교회</h3>
+      <p>
+        <b>주소</b> : 서울 광진구 구의강변로3가길 33, 2층 (우 05048)<br>
+        <b>담임목사</b> : 박재용　<b>대표전화</b> : <span style="color:#9a9a9a">02-0000-0000 (자리표)</span><br>
+        <b>소속</b> : 대한예수교 장로회 백석총회 · 서울강동노회
+      </p>
+    </div>
+    <div>
+      <h3>예배 안내</h3>
+      <p>
+        주일예배 주일 오전 10:45 · 꿈이있는예배 주일 오후 2:00<br>
+        새벽예배 주일~금요일 오전 5:30 · 수요예배 수요일 오후 7:00 · 금요철야예배 금요일 오후 8:00
+      </p>
+    </div>
+  </div>
+  <div class="copy">
+    COPYRIGHT © 글로벌비전교회 ALL RIGHTS RESERVED.
+    <div class="line2">새 홈페이지 시안 · 2026-12-26 · 전화번호는 자리표입니다</div>
+  </div>
+</footer>
+
+<script src="jubo-data.js"></script>
+<script>
+(function(){
+  var D = window.JUBO || {issues:[], times:[]};
+  var $ = function(s){ return document.querySelector(s); };
+  var issues = D.issues || [], TIMES = D.times || [], byWeek = {};
+  issues.forEach(function(x){ byWeek[x.week] = x; });
+
+  var VISION = [
+    {en:'Worship', s:'감동이 있는 예배를 드리는 교회', p:'감동과 도전이 있는 예배에 참여해 보시기 바랍니다. 살아있는 예배, 즐거운 예배, 하나님의 임재가 있는 예배를 위해 품임 없이 노력합니다.', img:'assets/jubo/vision-worship.jpg'},
+    {en:'Disciple', s:'사람을 길러내는 교회', p:'하나님의 나라는 바로 말씀의 씨앗으로 확장됩니다. 그래서 저희는 말씀으로 양육하고 훈련하는데 집중합니다.', img:'assets/jubo/vision-disciple.jpg'},
+    {en:'Mission', s:'선교에 목숨 걸고 사는 교회', p:'청소년 전도, 지역 선교, 농어촌 선교, 세계 선교에 전 교인이 동참하고 있습니다.', img:'assets/jubo/vision-mission.jpg'}
+  ];
+  var YOUTH = {t:'다음 세대를 세우는 사역', d:'청소년 바이블컨퍼런스와 지역 선교로 다음 세대가 말씀 위에 서도록 세웁니다.', img:'assets/jubo/youth.jpg'};
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
+  function cur(){ return byWeek[state.week] || issues[0]; }
+  function panelOf(d, side, i){ return (side==='front' ? PANELS_F : PANELS_B)[i](d); }
+
+  /* ---------------------------------------------------------- 앞면 3단 */
+  function pNews(d){
+    var news = '';
+    (d.notices||[]).forEach(function(g){
+      news += '<div class="ng"><h4>'+esc(g.t)+'</h4><ul>'+g.it.map(function(x){ return '<li>'+md(x)+'</li>'; }).join('')+'</ul></div>';
+    });
+    if(!news) news = '<p class="pn-empty">이 주의 알립니다 내용은 정리되어 있지 않습니다. 원문 주보를 확인해 주세요.</p>';
+    return '<div class="sp-panel p-news">'
+      + '<div class="sp-mast"><span>글로벌비전교회</span><span>'+esc(d.issue)+' · '+esc(d.dateLabel)+'</span></div>'
+      + '<h3 class="pn-title">알립니다 <em>· 교우소식</em></h3>'
+      + '<div class="pn-news">'+news+'</div>'
+      + '<p class="pn-motto">표어 · '+esc(d.motto[0])+' <span>('+esc(d.motto[1])+')</span></p>'
+      + '</div>';
+  }
+  function pGuide(d){
+    var times = TIMES.map(function(t){ return '<li><b>'+esc(t.k)+'</b><span>'+esc(t.v)+'</span></li>'; }).join('');
+    return '<div class="sp-panel p-guide">'
+      + '<p class="pg-kicker">교회안내 <em>· 상담사역</em></p>'
+      + '<h3 class="pg-motto">'+esc(d.motto[0])+'</h3>'
+      + (d.intro ? '<p class="pg-intro">'+md(d.intro)+'</p>' : '')
+      + '<div class="pg-times"><h4 class="pg-h">예배 시간 안내 <small>WORSHIP TIMES</small></h4><ul>'+times+'</ul></div>'
+      + '<div class="pg-place"><h4 class="pg-h">오시는 길 <small>DIRECTIONS</small></h4>'
+      + '<p>서울 광진구 구의강변로3가길 33, 2층 (현대7차아파트 상가)</p>'
+      + '<p>대한예수교 장로회 백석총회 · 서울강동노회 · www.gvch.kr</p></div>'
+      + '</div>';
+  }
+  function pOrder(d){
+    var lis = '';
+    (d.order||[]).forEach(function(g){
+      lis += '<li class="po-grp">'+esc(g.t)+'</li>';
+      g.it.forEach(function(it){
+        var sub = it.s ? '<small>'+esc(it.s)+'</small>' : '';
+        lis += '<li class="po-it'+(it.h?' hi':'')+'"><span class="n">'+esc(it.n||'·')+'</span><span class="tt"><b>'+esc(it.t)+'</b>'+sub+'</span><span class="by">'+esc(it.b||'')+'</span></li>';
+      });
+    });
+    if(!lis) lis = '<li class="po-empty">이 주의 예배 순서는 정리되어 있지 않습니다.</li>';
+    var note = d.note ? '<p class="po-note">'+esc(d.note)+'</p>' : '';
+    return '<div class="sp-panel p-order">'
+      + '<p class="po-kicker">Order of Worship</p>'
+      + '<h3 class="po-title">주일예배</h3>'
+      + '<p class="po-meta">'+esc(d.time||'')+(d.place?' · '+esc(d.place):'')+'</p>'
+      + '<div class="po-sermon"><span>설교</span><b>'+esc(d.sermon||'')+'</b><em>'+esc(d.scripture||'')+(d.preacher?' · '+esc(d.preacher):'')+'</em></div>'
+      + '<ul class="po-list">'+lis+'</ul>'+note+'</div>';
+  }
+
+  /* ---------------------------------------------------------- 뒷면 3단 */
+  function pUupg(d){
+    var u = d.uupg;
+    if(!u || !u.t){
+      return '<div class="sp-panel p-uupg"><div class="pu-band">UUPG를 위한 기도 <small>Unreached Unengaged People Group</small></div>'
+        + '<p class="pu-empty">이 주의 UUPG 중보 제목은 정리되어 있지 않습니다. 원문 주보에서 확인해 주세요.</p>'
+        + (d.post?'<a class="pu-post" href="'+esc(d.post)+'" target="_blank" rel="noopener">원문 주보 보기 ↗</a>':'') + '</div>';
+    }
+    var img = u.img ? '<img class="pu-img" src="'+esc(u.img)+'" alt="'+esc(u.t)+'" loading="lazy">' : '';
+    var body = (u.b||[]).map(function(p){ return '<p>'+esc(p)+'</p>'; }).join('');
+    return '<div class="sp-panel p-uupg">'
+      + '<div class="pu-band">UUPG를 위한 기도 <small>Unreached Unengaged People Group</small></div>'
+      + '<p class="pu-note">복음화율이 2% 이하인 미전도 종족은 6,800개, 인구는 약 40억 명에 이릅니다.</p>'
+      + '<h3 class="pu-title">'+esc(u.t)+'<span>'+esc(u.en||'')+'</span></h3>'
+      + img
+      + (body ? '<div class="pu-body">'+body+'</div>' : '<p class="pu-empty">이 회차의 종족 설명 본문은 정리되어 있지 않습니다. 원문 주보에서 확인해 주세요.</p>')
+      + (u.src ? '<p class="pu-src">'+esc(u.src)+'</p>' : '')
+      + '</div>';
+  }
+  function pStudy(d){
+    var c = d.cat;
+    var body = c
+      ? '<p class="ps-week">'+esc(c.wk)+'</p><p class="ps-q">'+esc(c.q)+'</p><p class="ps-a">'+esc(c.a)+'</p>'
+        + ((c.refs&&c.refs.length) ? '<ol class="ps-refs">'+c.refs.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ol>' : '')
+      : '<p class="ps-empty">이 회차의 하이델베르그 교리문답 본문은 정리되어 있지 않습니다. 원문 주보에서 확인해 주세요.</p>';
+    return '<div class="sp-panel p-study"><div class="ps-band">성경공부 <small>The Heidelberg Catechism A.D.1563</small></div>'
+      + '<h3 class="ps-title">하이델베르그 교리문답</h3>'+body+'</div>';
+  }
+  function pVision(){
+    var items = VISION.map(function(v){
+      return '<div class="pv-item"><img src="'+esc(v.img)+'" alt="'+esc(v.en)+'" loading="lazy"><div><p class="pv-en">'+esc(v.en)+'</p><span class="pv-s">'+esc(v.s)+'</span><p class="pv-p">'+esc(v.p)+'</p></div></div>';
+    }).join('');
+    return '<div class="sp-panel p-vision"><div class="pv-band">교회비전</div><div class="pv-items">'+items+'</div>'
+      + '<div class="pv-youth"><img src="'+esc(YOUTH.img)+'" alt="'+esc(YOUTH.t)+'" loading="lazy"><p><b>'+esc(YOUTH.t)+'</b><span>'+esc(YOUTH.d)+'</span></p></div></div>';
+  }
+  var PANELS_F = [pNews, pGuide, pOrder];
+  var PANELS_B = [pUupg, pStudy, pVision];
+  var RAIL = '<div class="sp-rail" aria-hidden="true"><span>&ldquo;Yet a time is coming and has now come when the true worshippers will worship the Father in spirit and truth, for they are the kind of worshippers the Father seeks.&rdquo; <b>[John 4:23]</b></span></div>';
+
+  function spreadOf(d, side){
+    var ps = (side==='front' ? PANELS_F : PANELS_B).map(function(fn){ return fn(d); }).join('');
+    return '<div class="sp sp-'+side+'">' + (side==='back'?RAIL:'') + ps + '</div>';
+  }
+
+  /* ---------------------------------------------------------- 상태·렌더 */
+  var state = { week: issues.length ? issues[0].week : '', side:'front', mIdx:0 };
+
+  function fit(){
+    var fitEl = $('#jvFit'); if(!fitEl) return;
+    var w = fitEl.clientWidth || 0;
+    var k = w / 1200;
+    fitEl.style.setProperty('--k', k);
+    fitEl.style.height = Math.round(630 * k) + 'px';
+  }
+
+  function setSide(side, instant){
+    state.side = side;
+    var book = $('#jvBook');
+    if(instant){
+      book.style.transition = 'none';
+      book.classList.toggle('turned', side === 'back');
+      void book.offsetWidth;
+      book.style.transition = '';
+    } else {
+      book.classList.toggle('turned', side === 'back');
+    }
+    $('#jvSideLabel').textContent = side === 'front' ? '앞면' : '뒷면';
+    $('#jvPageNum').textContent = (side === 'front' ? '1' : '2') + ' / 2';
+    $('#jvPrev').disabled = side === 'front';
+    $('#jvNext').disabled = side === 'back';
+  }
+
+  function setMobile(idx, dir){
+    var d = cur();
+    idx = Math.max(0, Math.min(5, idx));
+    state.mIdx = idx;
+    var side = idx < 3 ? 'front' : 'back';
+    var pi = idx % 3;
+    var card = $('#jmCard');
+    card.innerHTML = panelOf(d, side, pi);
+    card.classList.remove('jm-anim-next', 'jm-anim-prev');
+    if(dir){ void card.offsetWidth; card.classList.add(dir > 0 ? 'jm-anim-next' : 'jm-anim-prev'); }
+    $('#jmSideLabel').textContent = side === 'front' ? '앞면' : '뒷면';
+    $('#jmPageNum').textContent = (pi + 1) + ' / 3';
+    $('#jmPrev').disabled = idx <= 0;
+    $('#jmNext').disabled = idx >= 5;
+  }
+
+  function updateWeekNav(d){
+    var i = issues.indexOf(d);
+    $('#jvNewer').disabled = i <= 0;
+    $('#jvOlder').disabled = i < 0 || i >= issues.length - 1;
+    $('#jvKicker').textContent = i === 0 ? '이번 주 주보' : '지난 주보 · ' + (d.issue || d.dateLabel);
+    $('#jvTitle').textContent = d.sermon || (d.issue + ' 주보');
+    $('#jvMeta').textContent = [d.volume, d.issue, d.dateLabel, d.season].filter(Boolean).join(' · ');
+    $('#jvTheme').textContent = [d.scripture, d.preacher].filter(Boolean).join(' · ');
+  }
+
+  function renderIssue(){
+    var d = cur(); if(!d) return;
+    $('#jvFront').innerHTML = spreadOf(d, 'front');
+    $('#jvBack').innerHTML = spreadOf(d, 'back');
+    updateWeekNav(d);
+    setSide('front', true);
+    setMobile(0, 0);
+    // 목록 활성 표시
+    document.querySelectorAll('#jlistGrid .jli').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-w') === d.week); });
+    fit();
+  }
+
+  function selectIssue(w, scroll){
+    if(!byWeek[w]) return;
+    state.week = w;
+    renderIssue();
+    try{ history.replaceState(null, '', location.pathname + '?w=' + w + (location.hash ? location.hash : '')); }catch(e){}
+    if(scroll){
+      var v = $('#viewer');
+      if(v) v.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+
+  /* ---------------------------------------------------------- 목록 (주보 게시판) */
+  var listFilter = 'all';
+  var yearCount = {};
+  issues.forEach(function(d){ var y = d.week.slice(0,4); yearCount[y] = (yearCount[y]||0) + 1; });
+  var years = Object.keys(yearCount).sort().reverse();
+
+  function renderChips(){
+    var h = '<button type="button" class="jlist-chip' + (listFilter==='all'?' on':'') + '" data-y="all">전체 <small>(' + issues.length + ')</small></button>';
+    years.forEach(function(y){
+      h += '<button type="button" class="jlist-chip' + (listFilter===y?' on':'') + '" data-y="'+y+'">'+y+'년 <small>('+yearCount[y]+')</small></button>';
+    });
+    $('#jlistChips').innerHTML = h;
+  }
+
+  function renderList(){
+    var arr = issues.filter(function(d){ return listFilter === 'all' || d.week.slice(0,4) === listFilter; });
+    $('#jlistCount').textContent = arr.length;
+    var html = '', lastY = '';
+    arr.forEach(function(d){
+      var y = d.week.slice(0,4);
+      if(y !== lastY){
+        lastY = y;
+        html += '<h3 class="jly">' + y + '년 <span>' + arr.filter(function(x){ return x.week.slice(0,4)===y; }).length + '회' + (y==='2026' ? ' · 12월 20일까지' : '') + '</span></h3>';
+      }
+      var mm = d.week.slice(5,7).replace(/^0/,''), dd = d.week.slice(8,10);
+      var sub = [d.scripture, (d.uupg && d.uupg.t ? d.uupg.t : '')].filter(Boolean).join(' · ');
+      html += '<button type="button" class="jli" data-w="' + d.week + '">'
+        + '<span class="jli-date"><b>' + mm + '.' + dd + '</b><small>' + y + '</small></span>'
+        + '<span class="jli-body"><span class="jli-tags">'
+        + (d.issue ? '<em class="is">' + esc(d.issue) + '</em>' : '')
+        + (d.season ? '<em>' + esc(d.season) + '</em>' : '')
+        + (d.volume ? '<em>' + esc(d.volume) + '</em>' : '')
+        + '</span><strong class="jli-sermon">' + esc(d.sermon || '주보') + '</strong>'
+        + '<span class="jli-sub">' + esc(sub) + '</span></span>'
+        + '<span class="jli-arrow" aria-hidden="true">›</span></button>';
+    });
+    if(!html) html = '<p class="jlist-empty">해당 연도의 주보가 없습니다.</p>';
+    $('#jlistGrid').innerHTML = html;
+    var d = cur(); if(d){
+      var on = document.querySelector('#jlistGrid .jli[data-w="' + d.week + '"]');
+      if(on) on.classList.add('on');
+    }
+  }
+
+  /* ---------------------------------------------------------- 이벤트 */
+  function isMobile(){ return window.matchMedia('(max-width: 920px)').matches; }
+
+  if(issues.length){
+    var q = new URLSearchParams(location.search).get('w');
+    if(q && byWeek[q]) state.week = q;
+
+    $('#jvNext').addEventListener('click', function(){ if(state.side === 'front') setSide('back'); });
+    $('#jvPrev').addEventListener('click', function(){ if(state.side === 'back') setSide('front'); });
+    $('#jvHotR').addEventListener('click', function(){ if(state.side === 'front') setSide('back'); });
+    $('#jvHotL').addEventListener('click', function(){ if(state.side === 'back') setSide('front'); });
+    $('#jmNext').addEventListener('click', function(){ if(state.mIdx < 5) setMobile(state.mIdx + 1, 1); });
+    $('#jmPrev').addEventListener('click', function(){ if(state.mIdx > 0) setMobile(state.mIdx - 1, -1); });
+
+    function stepWeek(step){ // -1 = 지난 주보(더 오래된), +1 = 최신 쪽
+      var i = issues.indexOf(cur());
+      var ni = i + step;
+      if(ni < 0 || ni >= issues.length) return;
+      selectIssue(issues[ni].week, false);
+      var v = $('#viewer'); if(v) window.scrollTo({ top: v.getBoundingClientRect().top + window.pageYOffset - 16, behavior:'smooth' });
+    }
+    $('#jvNewer').addEventListener('click', function(){ stepWeek(-1); });
+    $('#jvOlder').addEventListener('click', function(){ stepWeek(1); });
+
+    $('#jlistChips').addEventListener('click', function(e){
+      var b = e.target.closest('.jlist-chip'); if(!b) return;
+      listFilter = b.getAttribute('data-y');
+      renderChips(); renderList();
+    });
+    $('#jlistGrid').addEventListener('click', function(e){
+      var b = e.target.closest('.jli'); if(!b) return;
+      selectIssue(b.getAttribute('data-w'), true);
+    });
+
+    document.addEventListener('keydown', function(e){
+      var fitEl = $('#jvFit'); if(!fitEl) return;
+      var r = fitEl.getBoundingClientRect();
+      if(r.bottom < 0 || r.top > window.innerHeight) return;
+      if(e.key === 'ArrowRight'){ if(isMobile()) setMobile(state.mIdx + 1, 1); else if(state.side === 'front') setSide('back'); }
+      if(e.key === 'ArrowLeft'){ if(isMobile()) setMobile(state.mIdx - 1, -1); else if(state.side === 'back') setSide('front'); }
+    });
+
+    var rz;
+    window.addEventListener('resize', function(){
+      clearTimeout(rz);
+      rz = setTimeout(function(){ fit(); if(!isMobile()) setSide(state.side, true); }, 120);
+    });
+    window.addEventListener('load', fit);
+
+    renderChips();
+    renderList();
+    renderIssue();
+    // 글꼴 로딩 후 한 번 더 맞춤
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
+    setTimeout(fit, 300);
+  }
+})();
+</script>
+</body>
+</html>
