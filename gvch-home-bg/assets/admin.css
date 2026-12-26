@@ -1,0 +1,153 @@
+@charset "utf-8";
+/* 글로벌비전교회 홈페이지 관리자 — 주보 자료실 · 주일 헌금 내역 (2026-12-26)
+   sub.css 의 색·글꼴 톤(청록·오렌지)을 그대로 이어 쓴다. */
+
+.adm-wrap{padding:34px 0 70px;}
+.adm-kicker{font-size:13px;font-weight:800;letter-spacing:.14em;color:#2a8b96;margin:0;}
+.adm-kicker2{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#2a8b96;margin:0;}
+
+/* ---------- 잠금 화면 ---------- */
+.adm-gate{display:flex;justify-content:center;padding:44px 0 80px;}
+.adm-gate[hidden]{display:none;}
+.adm-gate-card{width:min(540px,100%);background:linear-gradient(180deg,#fbfdfd,#fff);border:1px solid #dbe5e2;border-radius:20px;box-shadow:0 18px 44px rgba(15,50,40,.10);padding:36px 34px 30px;text-align:center;}
+.adm-lock{width:66px;height:66px;border-radius:50%;background:#e8f3f6;color:#1b6f7d;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.adm-lock svg{width:30px;height:30px;}
+.adm-gate-card h1{font-size:30px;font-weight:800;letter-spacing:-.8px;margin-top:4px;}
+.adm-gate-lead{font-size:16.5px;color:#48545c;margin-top:8px;line-height:1.65;letter-spacing:-.2px;}
+.adm-gate form{display:flex;gap:8px;margin-top:22px;}
+.adm-key{flex:1;min-width:0;border:1px solid #c8d5d8;border-radius:12px;padding:14px 16px;font-size:17px;font-family:inherit;letter-spacing:.06em;color:#17384d;background:#fff;}
+.adm-key:focus{outline:2px solid #2b86b9;outline-offset:1px;border-color:#2b86b9;}
+.adm-btn{border:0;border-radius:12px;padding:13px 22px;font-size:16.5px;font-weight:800;font-family:inherit;letter-spacing:-.2px;color:#fff;background:#1b6f7d;cursor:pointer;white-space:nowrap;}
+.adm-btn:hover{background:#155b66;}
+.adm-btn:disabled{opacity:.6;cursor:default;}
+.adm-btn.line{background:#fff;color:#1b6f7d;border:1px solid #b9cfd4;}
+.adm-btn.line:hover{background:#f1f7f8;}
+.adm-btn.sm{padding:8px 13px;font-size:14.5px;border-radius:10px;}
+.adm-err{margin-top:10px;font-size:14.5px;font-weight:700;color:#b3472f;min-height:1.3em;}
+.adm-fine{margin-top:14px;font-size:13.5px;color:#7b8b93;line-height:1.6;}
+
+/* ---------- 잠금 뒤 공통 ---------- */
+.adm-app[hidden]{display:none;}
+.adm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;}
+.adm-head h1{font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:4px;}
+.adm-tabs{margin-bottom:20px;}
+.adm-panel{display:none;}
+.adm-panel.on{display:block;}
+.adm-cap{margin-top:16px;font-size:13.5px;color:#7b8b93;letter-spacing:-.2px;}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#2b86b9;border-radius:7px;padding:1px 6px;margin-left:5px;vertical-align:1px;letter-spacing:0;}
+.tag.draft{background:#bd7a3c;}
+
+/* ---------- 주보 자료실 ---------- */
+.jb-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+.jb-toolbar .uupg-chips{flex:1 1 auto;}
+.jb-search{flex:0 1 290px;min-width:190px;border:1px solid #cfd8da;border-radius:20px;padding:10px 18px;font-size:15px;font-family:inherit;color:#222;background:#fff;}
+.jb-search:focus{outline:2px solid #2b86b9;outline-offset:1px;}
+.jb-cols{display:grid;grid-template-columns:minmax(0,345px) minmax(0,1fr);gap:16px;align-items:start;}
+.jb-list{border:1px solid #dbe5e2;border-radius:16px;background:#fff;max-height:calc(100vh - 190px);min-height:420px;overflow:auto;padding:6px;}
+.jlist-empty{text-align:center;color:#7b8b93;font-size:15.5px;padding:28px 10px;margin:0;}
+.jb-li{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:10px 12px;cursor:pointer;font-family:inherit;color:inherit;}
+.jb-li:hover{background:#f2f8f8;}
+.jb-li.on{background:#e8f3f6;}
+.jb-li .d{display:block;font-size:13.5px;font-weight:800;color:#1b6f7d;letter-spacing:-.1px;}
+.jb-li .t{display:block;font-size:15.5px;font-weight:800;color:#1c2b33;margin-top:2px;letter-spacing:-.3px;line-height:1.4;}
+.jb-li .m{display:block;font-size:13px;color:#7b8b93;margin-top:1px;}
+
+.jb-detail{border:1px solid #dbe5e2;border-radius:16px;background:#fff;padding:20px 24px 26px;min-width:0;}
+.jbd-kicker{font-size:14px;font-weight:800;color:#2a8b96;letter-spacing:-.1px;}
+.jbd-title{font-size:27px;font-weight:800;letter-spacing:-.7px;line-height:1.3;margin-top:4px;}
+.jbd-sub{font-size:15.5px;color:#5b6a72;margin-top:4px;letter-spacing:-.2px;}
+.jbd-motto{font-size:14.5px;color:#1b6f7d;font-weight:700;margin-top:6px;}
+.jbd-motto span{color:#7b8b93;font-weight:600;}
+.jbd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.jbd-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.jbd-imgs figure{margin:0;border:1px solid #dbe5e2;border-radius:10px;overflow:hidden;background:#f3f7f8;}
+.jbd-imgs a{display:block;}
+.jbd-imgs img{width:100%;height:auto;display:block;}
+.jbd-imgs figcaption{padding:7px 10px;font-size:13px;color:#5b6a72;font-weight:700;}
+.jbd-noimg{margin-top:14px;font-size:14px;color:#7b8b93;}
+.jbd-sec{margin-top:22px;border-top:1px solid #e6ecec;padding-top:16px;}
+.jbd-sec h4{font-size:18px;font-weight:800;color:#17384d;letter-spacing:-.3px;margin-bottom:8px;}
+.jbd-sec h4 small{font-size:13.5px;color:#7b8b93;font-weight:700;margin-left:4px;}
+.jbd-order-grp{margin-top:10px;}
+.jbd-order-grp > b{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:#2b86b9;border-radius:8px;padding:1px 8px;}
+.jbd-order-grp ol{margin-top:6px;display:grid;gap:3px;}
+.jbd-order-grp li{display:flex;gap:8px;font-size:15.5px;color:#2f3b42;letter-spacing:-.2px;line-height:1.55;}
+.jbd-order-grp li .n{color:#93a4ab;font-size:12.5px;font-weight:800;min-width:20px;padding-top:2px;}
+.jbd-order-grp li small{display:block;color:#7b8b93;font-size:13.5px;}
+.jbd-order-grp li .by{margin-left:auto;color:#7b8b93;font-size:13.5px;white-space:nowrap;padding-top:1px;}
+.jbd-note{margin-top:10px;font-size:13.5px;color:#7b8b93;}
+.jbd-notice{margin-top:10px;}
+.jbd-notice b{display:block;font-size:15.5px;color:#17384d;}
+.jbd-notice ul{margin-top:4px;padding-left:18px;list-style:disc;font-size:15px;color:#33424a;line-height:1.7;letter-spacing:-.2px;}
+.jbd-uupg-t{font-size:17px;font-weight:800;color:#1c2b33;}
+.jbd-uupg-t span{font-size:14px;font-weight:700;color:#2a8b96;margin-left:4px;}
+.jbd-p{font-size:15.5px;color:#33424a;line-height:1.8;margin-top:8px;letter-spacing:-.2px;}
+.jbd-refs{margin-top:6px;padding-left:18px;list-style:disc;font-size:14px;color:#5b6a72;line-height:1.7;}
+.jbd-post{margin-top:20px;font-size:15px;}
+.jbd-post a{color:#1b6f7d;font-weight:700;}
+
+/* ---------- 새 주보 올리기 양식 ---------- */
+.nw-card{margin-top:20px;border:1px solid #cfe0dc;border-radius:16px;background:#fbfdfc;padding:22px 24px 20px;scroll-margin-top:14px;}
+.nw-card[hidden]{display:none;}
+.nw-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;}
+.nw-head h3{font-size:22px;font-weight:800;letter-spacing:-.5px;}
+.nw-head span{font-size:14px;color:#5b6a72;line-height:1.6;}
+.nw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:14px;}
+.nw-grid.nw-two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.nw-grid label,.nw-full{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:#4a5a62;letter-spacing:-.1px;}
+.nw-full{margin-top:12px;}
+.nw-full span{font-weight:600;color:#86949c;}
+.nw-grid input,.nw-full input,.nw-full textarea{font:inherit;font-size:15px;border:1px solid #c8d5d8;border-radius:9px;padding:9px 11px;color:#1c2b33;background:#fff;letter-spacing:-.2px;}
+.nw-full textarea{line-height:1.6;resize:vertical;}
+.nw-grid input:focus,.nw-full input:focus,.nw-full textarea:focus{outline:2px solid #2b86b9;outline-offset:1px;}
+.nw-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.nw-fine{margin-top:8px;}
+
+/* ---------- 주일 헌금 내역 ---------- */
+.of-head{margin-bottom:14px;}
+.of-title{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:4px;}
+.of-lead{font-size:15.5px;color:#4a5a62;margin-top:6px;line-height:1.65;letter-spacing:-.2px;}
+.of-lead b{color:#b3472f;}
+.of-cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start;}
+.of-weeks{border:1px solid #dbe5e2;border-radius:16px;background:#fff;padding:8px;}
+.of-week{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:11px 13px;cursor:pointer;font-family:inherit;}
+.of-week:hover{background:#f2f8f8;}
+.of-week.on{background:#e8f3f6;}
+.of-week b{display:block;font-size:16.5px;font-weight:800;color:#17384d;letter-spacing:-.2px;}
+.of-week span{font-size:13px;color:#7b8b93;}
+.of-detail{border:1px solid #dbe5e2;border-radius:16px;background:#fff;padding:22px 24px 24px;min-width:0;}
+.of-head2 h3{font-size:24px;font-weight:800;letter-spacing:-.6px;margin-top:3px;}
+.of-sub{font-size:14.5px;color:#5b6a72;margin-top:4px;}
+.of-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+.of-stat{border:1px solid #e1eaea;border-radius:12px;background:#f7fbfb;padding:12px 14px;}
+.of-stat b{display:block;font-size:25px;font-weight:800;color:#1b6f7d;letter-spacing:-.6px;line-height:1.2;}
+.of-stat span{font-size:13.5px;color:#5b6a72;}
+.of-groups{display:grid;gap:12px;margin-top:18px;}
+.of-g{border-left:3px solid #cfe3e8;padding-left:13px;}
+.of-g h4{font-size:16.5px;font-weight:800;color:#17384d;}
+.of-g h4 small{font-size:13px;color:#7b8b93;font-weight:700;margin-left:6px;}
+.of-g .names{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:6px;}
+.of-g .names span{display:inline-block;background:#f1f7f8;border:1px solid #dbe9ec;border-radius:9px;padding:3px 9px;font-size:15px;color:#22313a;letter-spacing:-.2px;}
+.of-note{margin-top:18px;font-size:13.5px;color:#7b8b93;}
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width:960px){
+  .jb-cols,.of-cols{grid-template-columns:1fr;}
+  .jb-list{max-height:320px;min-height:0;}
+  .nw-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:640px){
+  .adm-wrap{padding:22px 0 50px;}
+  .adm-head h1{font-size:26px;}
+  .adm-gate-card{padding:28px 20px 24px;}
+  .adm-gate-card h1{font-size:26px;}
+  .adm-gate form{flex-direction:column;}
+  .jb-search{flex:1 1 100%;}
+  .nw-grid,.nw-grid.nw-two{grid-template-columns:1fr;}
+  .jbd-imgs{grid-template-columns:1fr;}
+  .of-stats{grid-template-columns:1fr 1fr 1fr;gap:6px;}
+  .of-stat{padding:10px;}
+  .of-stat b{font-size:21px;}
+  .jbd-title{font-size:22px;}
+  .of-head2 h3{font-size:21px;}
+}

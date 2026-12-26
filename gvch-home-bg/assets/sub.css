@@ -464,3 +464,75 @@ h1,h2,h3,h4,p,blockquote,dl,dd,figure{margin:0;}
 .welcome-photo figure{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(15,30,45,.16);background:#e9e2d6;}
 .welcome-photo img{display:block;width:100%;height:auto;aspect-ratio:2048/969;object-fit:cover;}
 .welcome-photo .welcome-cap{margin:10px 2px 0;font-size:14.5px;color:#6b7480;letter-spacing:-.2px;}
+
+/* ============================================================
+   선교 소식 — 두 탭 (UUPG 중보 · 선교 현황 지도) · 2026-12-26
+   ============================================================ */
+.ms-tabs{display:flex;gap:6px;padding:6px;background:#edf4f5;border-radius:16px;margin:0 0 34px;}
+.ms-tab{flex:1 1 0;border:0;border-radius:11px;padding:13px 10px 12px;font-size:18px;font-weight:800;line-height:1.25;color:#3f6269;letter-spacing:-.4px;background:transparent;cursor:pointer;font-family:inherit;}
+.ms-tab small{display:block;font-size:13.5px;font-weight:600;color:#6c8a90;letter-spacing:-.1px;margin-top:2px;}
+.ms-tab:hover{color:#0b7a6a;}
+.ms-tab.on{background:#fff;color:#124e5c;box-shadow:0 3px 12px rgba(12,60,60,.14);}
+.ms-tab.on small{color:#2a8b96;}
+.ms-panel{display:none;}
+.ms-panel.on{display:block;animation:msIn .25s ease;}
+@keyframes msIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+.ms-grid{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr);gap:16px;align-items:start;}
+.ms-card{border:1px solid #dbe5e2;border-radius:18px;background:linear-gradient(180deg,#fbfdfc,#fff);box-shadow:0 14px 34px rgba(15,50,40,.07);padding:14px;min-width:0;display:flex;flex-direction:column;}
+.ms-world-svg{width:100%;height:auto;display:block;border-radius:12px;background:#e8f1f5;}
+.ms-world-svg .ms-land{fill:#cbd8de;stroke:#fff;stroke-width:.4;}
+.ms-world-svg .ms-hit{fill:#9cc9da;transition:fill .25s;}
+.ms-world-svg .ms-hit.on{fill:#2b86b9;}
+.ms-world-svg .ms-hit.dim{opacity:.28;}
+.ms-legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 6px 4px;font-size:15px;color:#3c4c55;font-weight:700;letter-spacing:-.2px;}
+.ms-legend span{display:inline-flex;align-items:center;gap:7px;transition:opacity .2s;}
+.ms-legend i{width:11px;height:11px;border-radius:50%;background:#9cc9da;display:inline-block;}
+.ms-legend span.on i{background:#2b86b9;}
+.ms-legend span.dim{opacity:.35;}
+.ms-legend b{color:#0b6a86;font-weight:800;}
+.ms-legend small{flex:1 1 100%;font-size:13.5px;color:#86949c;font-weight:600;letter-spacing:-.2px;line-height:1.5;}
+
+.ms-zoomhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 6px 10px;flex-wrap:wrap;}
+.ms-zoomhead b{font-size:16.5px;font-weight:800;color:#17384d;letter-spacing:-.3px;}
+.ms-zoomhead span{font-size:13.5px;color:#7b8b93;letter-spacing:-.2px;}
+.ms-zoom-svg{width:100%;height:auto;display:block;border-radius:12px;background:#f4f9fb;}
+.ms-zoom-svg .ms-land{fill:#e4ecef;stroke:#fff;stroke-width:.5;}
+.ms-zoom-svg .ms-hit{fill:#c8e3ec;transition:opacity .2s;}
+.ms-zoom-svg .ms-hit.dim{opacity:.4;}
+.ms-dot circle{fill:#e8735a;stroke:#fff;stroke-width:.7;transition:opacity .2s;}
+.ms-dot text{font-size:4.1px;font-weight:800;fill:#17384d;letter-spacing:-.15px;stroke:#fff;stroke-width:1.2;paint-order:stroke;stroke-linejoin:round;transition:opacity .2s;}
+.ms-dot{transition:opacity .2s;}
+.ms-dot.dim{opacity:.24;}
+.ms-dot.on circle{r:2.3;}
+
+.ms-h2b{margin-top:38px;}
+.ms-year{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:22px 0;border-top:1px solid #e7ecec;}
+.ms-year:first-child{border-top:0;padding-top:4px;}
+.ms-year > h3{font-size:29px;font-weight:800;color:#1b6f7d;letter-spacing:-1px;line-height:1.15;padding-top:2px;}
+.ms-year ul{display:flex;flex-direction:column;gap:14px;}
+.ms-item{border-left:3px solid #cfe3e8;padding:1px 0 2px 14px;}
+.ms-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.ms-period{font-size:14px;font-weight:800;color:#1b6f7d;background:#e8f3f6;border-radius:9px;padding:2px 9px;letter-spacing:-.1px;white-space:nowrap;}
+.ms-badge{font-size:13px;font-weight:800;color:#fff;background:#2b86b9;border-radius:9px;padding:2px 8px;white-space:nowrap;}
+.ms-badge.jp{background:#3f8f7d;}
+.ms-badge.ph{background:#bd7a3c;}
+.ms-place{font-size:18px;font-weight:800;color:#1c2b33;letter-spacing:-.4px;}
+.ms-event{font-size:15.5px;font-weight:700;color:#2d6f8a;}
+.ms-people{margin-top:5px;font-size:16px;color:#3e4a52;line-height:1.65;letter-spacing:-.25px;}
+
+@media (max-width:900px){
+  .ms-grid{grid-template-columns:1fr;}
+  .ms-zoom-svg text{font-size:5.2px;stroke-width:1.5;}
+  .ms-year{grid-template-columns:70px 1fr;gap:12px;}
+  .ms-year > h3{font-size:24px;}
+}
+@media (max-width:760px){
+  .ms-tabs{margin-bottom:26px;}
+  .ms-tab{font-size:16px;padding:11px 8px 10px;}
+  .ms-tab small{font-size:12px;}
+  .ms-place{font-size:17px;}
+  .ms-people{font-size:15.5px;}
+  .ms-h2b{margin-top:30px;}
+  .ms-year{padding:18px 0;}
+}
