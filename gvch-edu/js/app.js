@@ -646,6 +646,31 @@ function servicesOn(date) {
   return out;
 }
 
+/* 표지 3D 큐빅 타일 — 보석 반짝임 별(4꼭지) SVG 그라디언트 정의 (2026-12-27 목사님 지시 '3D 보석·큐빅 느낌') */
+var COVER_SPK_GRAD = {
+  gold: ['#FFFFFF', '#FFE9A8', '#F7C243'],
+  violet: ['#FFFFFF', '#E6DAFF', '#A78BFA'],
+  amber: ['#FFFFFF', '#FFE2B0', '#E3A64C'],
+  blue: ['#FFFFFF', '#D6E4FF', '#6EA0F5'],
+  teal: ['#FFFFFF', '#CFFAF1', '#2DD4BF'],
+  green: ['#FFFFFF', '#D3F7E4', '#4AC891']
+};
+function coverSparkDefs() {
+  return '<svg class="cover-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+    + '<path id="ctile-spk" d="M12 0c.65 6.6 4.75 10.7 12 12-7.25 1.3-11.35 5.4-12 12-.65-6.6-4.75-10.7-12-12C7.25 10.7 11.35 6.6 12 0z"/>'
+    + Object.keys(COVER_SPK_GRAD).map(function (k) {
+        var g = COVER_SPK_GRAD[k];
+        return '<linearGradient id="ctile-spk-' + k + '" x1="0" y1="0" x2="1" y2="1">'
+          + '<stop offset="0" stop-color="' + g[0] + '"/><stop offset=".5" stop-color="' + g[1] + '"/><stop offset="1" stop-color="' + g[2] + '"/>'
+          + '</linearGradient>';
+      }).join('')
+    + '</defs></svg>';
+}
+function coverSpark(th, small) {
+  return '<svg class="ctile-spark' + (small ? ' sm' : '') + '" viewBox="0 0 24 24" aria-hidden="true">'
+    + '<use href="#ctile-spk" fill="url(#ctile-spk-' + th + ')"/></svg>';
+}
+
 function vCover() {
   var tiles = [
     { go: 'jubo', ic: 'clip', t: '웹주보', sub: '매주 발행 · UUPG 포함', th: 'gold' },
@@ -656,8 +681,9 @@ function vCover() {
     { go: 'calendar', ic: 'cal2', t: '교회 일정', sub: '교회 일정 · 목회 스케줄', th: 'green' }
   ];
   var html = '<section class="cover" aria-label="표지">';
+  html += coverSparkDefs();
   html += '<div class="cover-mini">'
-    + '<span class="cover-sym"><img src="assets/symbol-church.png" alt="글로벌비전교회 로고"></span>'
+    + '<span class="cover-sym"><img src="assets/symbol-church-gold.png" alt="글로벌비전교회 로고"></span>'
     + '<div class="cover-mtxt"><div class="cover-toprow"><p class="cover-kicker">GLOBAL VISION CHURCH</p>'
     + '<a class="cover-home" href="' + GV_HOME + '" target="_blank" rel="noopener">교회 홈페이지 →</a></div>'
     + '<b class="cover-name">글로벌비전교회</b></div>'
@@ -669,6 +695,7 @@ function vCover() {
   html += '<p class="cover-song">주제 찬양: <b>' + esc(GV_SONG_2027) + '</b></p>';
   html += '<div class="cover-tiles">' + tiles.map(function (x) {
     return '<button type="button" class="ctile th-' + x.th + '" data-go="' + x.go + '">'
+      + coverSpark(x.th, false) + coverSpark(x.th, true)
       + '<span class="ctile-top"><span class="ctile-ic">' + ic(x.ic) + '</span>'
       + '<span class="ctile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span>'
       + '<span class="ctile-wm" aria-hidden="true">' + ic(x.ic) + '</span>'

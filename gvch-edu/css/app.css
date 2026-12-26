@@ -45,9 +45,8 @@ input,select,textarea{font-family:inherit; font-size:17px; color:var(--ink);}
   color:#fff; padding:54px 24px 44px; border-radius:0 0 30px 30px; text-align:center; position:relative; overflow:hidden;
 }
 .login-hero::after{content:""; position:absolute; inset:0; background:var(--noise); mix-blend-mode:soft-light; opacity:.5; pointer-events:none;}
-.login-sym{width:104px; height:104px; margin:0 auto 14px; padding:11px; border-radius:28px; display:flex; align-items:center; justify-content:center;
-  background:radial-gradient(130% 130% at 30% 10%, #1E4588 0%, #0F2C62 55%, #091F49 100%);
-  border:1px solid rgba(232,201,134,.55); box-shadow:0 12px 28px rgba(0,0,0,.38), inset 0 1.5px 0 rgba(255,236,190,.3);}
+/* 인앱 로고는 남색 받침 판 없이 투명 골드 심볼만 (2026-12-27 목사님 지시) — 크기·여백은 판 있던 때와 같게 유지 */
+.login-sym{width:104px; height:104px; margin:0 auto 14px; padding:11px; display:flex; align-items:center; justify-content:center;}
 .login-sym img{width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,8,24,.45));}
 .login-kicker{font-size:12.5px; letter-spacing:3.4px; color:var(--gold-2); font-weight:700;}
 .login-hero h1{font-size:28px; font-weight:400; margin-top:8px; letter-spacing:-.6px; word-break:keep-all;}
@@ -85,9 +84,7 @@ input,select,textarea{font-family:inherit; font-size:17px; color:var(--ink);}
   box-shadow:0 4px 16px rgba(2,8,24,.42);
 }
 .tb-brand{display:flex; align-items:center; gap:9px; border:0; background:transparent; color:#fff; padding:4px 4px 4px 0;}
-.tb-sym{width:34px; height:34px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:3px;
-  background:radial-gradient(130% 130% at 30% 10%, #1E4588 0%, #0F2C62 55%, #091F49 100%);
-  border:1px solid rgba(232,201,134,.45); box-shadow:inset 0 1px 0 rgba(255,236,190,.25), 0 2px 6px rgba(0,0,0,.35);}
+.tb-sym{width:34px; height:34px; display:flex; align-items:center; justify-content:center; padding:3px;}
 .tb-sym img{width:100%; height:100%; object-fit:contain;}
 .tb-name{font-size:18px; font-weight:800; letter-spacing:-.3px; color:#F7EFD9;}
 .tb-me{display:flex; align-items:center; gap:5px; border:1px solid rgba(232,201,134,.45); background:rgba(247,194,67,.1); color:#F3DDAE;
@@ -165,10 +162,7 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
   background:radial-gradient(58% 30% at 50% 58%, rgba(247,194,67,.07), rgba(247,194,67,0) 70%);}
 .cover > *{position:relative; z-index:1;}
 .cover-mini{display:flex; align-items:center; gap:11px; padding:0 1px;}
-.cover-sym{flex:0 0 auto; width:64px; height:64px; padding:7px; border-radius:19px; display:flex; align-items:center; justify-content:center;
-  background:radial-gradient(130% 130% at 30% 10%, #1E4588 0%, #0F2C62 55%, #091F49 100%);
-  border:1px solid rgba(232,201,134,.58);
-  box-shadow:0 6px 14px rgba(0,8,24,.55), inset 0 1.5px 0 rgba(255,236,190,.35), inset 0 -4px 5px rgba(0,10,28,.5);}
+.cover-sym{flex:0 0 auto; width:64px; height:64px; padding:7px; display:flex; align-items:center; justify-content:center;}
 .cover-sym img{width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,8,24,.45));}
 .cover-mtxt{flex:1; min-width:0;}
 .cover-toprow{display:flex; align-items:center; justify-content:space-between; gap:6px;}
@@ -176,8 +170,10 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 .cover-home{flex:0 0 auto; border:1px solid rgba(232,201,134,.5); background:rgba(247,194,67,.09); color:#F2D99F; border-radius:20px; padding:4px 9px; font-size:10.5px; font-weight:800; white-space:nowrap; line-height:1.35;}
 .cover-home:active{background:rgba(247,194,67,.22);}
 .cover-name{display:block; margin-top:2px; font-size:27px; font-weight:800; letter-spacing:-.9px; line-height:1.14; white-space:nowrap;
-  background:linear-gradient(180deg,#FDEBBE 0%,#F2D18A 48%,#D9AA55 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:#F2D18A;
-  filter:drop-shadow(0 1px 1px rgba(0,10,28,.65));}
+  /* 3D 금박 큐빅 제목 — 금속 반사 띠 그라디언트 + 아래로 쌓이는 두께(drop-shadow) + 윗면 하이라이트 (2026-12-27 지시) */
+  background:linear-gradient(180deg,#FFFCEB 0%,#FFEDB0 20%,#F8CE64 42%,#D9A03A 52%,#FFE08A 60%,#F0B94E 80%,#A87422 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:#F2D18A;
+  filter:drop-shadow(0 1px 0 #FFE9A8) drop-shadow(0 1px 0 #9A6720) drop-shadow(0 1.5px 0 #55350C) drop-shadow(0 4px 5px rgba(0,8,24,.7));}
 .cover-motto{display:flex; flex-direction:column; gap:1px; margin:0; padding:7px 11px 8px; border-radius:14px;
   background:linear-gradient(180deg, rgba(247,194,67,.14) 0%, rgba(247,194,67,.045) 100%);
   border:1px solid rgba(232,201,134,.36);
@@ -193,18 +189,51 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 .cover-song b{color:#F7C243; font-size:13px;}
 .cover-song small{font-size:10.5px; font-weight:700; color:#A9B6CE;}
 .cover-tiles{flex:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,minmax(0,1fr)); gap:10px;}
-/* 6 타일 — 목회일지 홈 결(옵시디언 카드 + 보석빛 라디얼 글로우 + 반투명 아이콘 뱃지 + 워터마크) · 2026-12-27 목사님 지시 */
+.cover-defs{position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;}
+/* 6 타일 — 3D 보석·큐빅 결 (2026-12-27 목사님 지시): 컷 보석 단면 + 베벨 금속 테두리 + 유리 광택 빔 + 별 반짝임 */
 .ctile{--glow:247,194,67;
-  position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:6px; min-height:0; padding:11px 12px 12px; text-align:left; border-radius:19px; overflow:hidden; isolation:isolate;
-  border:1px solid rgba(var(--glow), .28); color:#fff;
+  position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:6px; min-height:0;
+  padding:11px 12px 13px; text-align:left; border-radius:20px; overflow:hidden; isolation:isolate;
+  border:1px solid rgba(var(--glow), .46); color:#fff;
   background:
-    radial-gradient(115% 105% at 0% 0%, rgba(var(--glow), .22) 0%, rgba(var(--glow), .07) 30%, rgba(var(--glow), 0) 58%),
-    linear-gradient(168deg, rgba(21,31,52,.97) 0%, rgba(14,22,38,.97) 48%, rgba(10,16,29,.98) 100%);
-  box-shadow:0 10px 22px rgba(0,0,0,.42), 0 2px 5px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.45);
-  transition:transform .08s ease;}
-.ctile::before{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0; border:1px solid transparent;
-  background:linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 24%) border-box;}
-.ctile:active{transform:translateY(2px); box-shadow:0 4px 10px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.06);}
+    /* 윗면 유리 하이라이트(왼쪽 위에서 떨어지는 빛) */
+    radial-gradient(52% 40% at 16% 6%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 42%, rgba(255,255,255,0) 72%),
+    /* 아래 오른쪽 보석 속 빛 */
+    radial-gradient(74% 64% at 104% 108%, rgba(var(--glow), .46) 0%, rgba(var(--glow), .13) 46%, rgba(var(--glow), 0) 72%),
+    /* 컷 단면 — 각진 면마다 밝고 어두운 톤이 갈리는 큐빅 */
+    linear-gradient(138deg,
+      rgba(255,255,255,.17) 0%, rgba(255,255,255,.05) 19%,
+      rgba(255,255,255,0) 19.4%,
+      rgba(var(--glow), .10) 19.4%, rgba(var(--glow), .02) 41%,
+      rgba(2,5,13,.32) 41.4%, rgba(2,5,13,.32) 63%,
+      rgba(var(--glow), .13) 63.4%, rgba(var(--glow), .03) 100%),
+    /* 몸체 */
+    linear-gradient(168deg, #22365e 0%, #152442 46%, #0a1328 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 1.5px 0 0 rgba(255,255,255,.14),
+    inset 0 -1.5px 0 rgba(0,0,0,.7),
+    inset -1.5px 0 0 rgba(0,0,0,.42),
+    inset 0 -16px 22px rgba(0,0,0,.34),
+    0 4px 0 #050a16,
+    0 6px 0 rgba(var(--glow), .22),
+    0 16px 22px rgba(0,0,0,.46);
+  transition:transform .08s ease, box-shadow .08s ease;}
+/* 베벨 테두리 — 왼쪽 위는 하얗게 빛나고 오른쪽 아래는 보석 빛으로 떨어지는 금속 모서리 */
+.ctile::before{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3; padding:1.5px;
+  background:linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.30) 14%, rgba(var(--glow), .32) 36%, rgba(var(--glow), .04) 58%, rgba(var(--glow), .78) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude;}
+/* 유리 광택 빔 — 왼쪽 위에서 아래로 비스듬히 스치는 한 줄기 */
+.ctile::after{content:""; position:absolute; z-index:1; pointer-events:none; top:-55%; left:-40%; width:46%; height:210%;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.07) 34%, rgba(255,255,255,.24) 50%, rgba(255,255,255,.07) 66%, rgba(255,255,255,0) 100%);
+  opacity:.75;}
+/* 보석 반짝임 별(4꼭지) — 아이콘·글자 위에는 얹지 않고 오른쪽 위 모서리 여백에만 */
+.ctile-spark{position:absolute; z-index:2; right:11%; top:19%; width:min(11%,22px); height:auto; aspect-ratio:1/1; pointer-events:none;
+  filter:drop-shadow(0 0 5px rgba(var(--glow), .9)) drop-shadow(0 0 1.5px rgba(255,255,255,.9));}
+.ctile-spark.sm{right:25%; top:11%; width:min(5.5%,11px); opacity:.9;}
+.ctile:active{transform:translateY(2px); box-shadow:0 2px 0 #050a16, 0 4px 8px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.25);}
 .ctile.th-gold{--glow:247,194,67;}
 .ctile.th-violet{--glow:167,139,250;}
 .ctile.th-amber{--glow:217,160,76;}
@@ -213,16 +242,18 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 .ctile.th-green{--glow:74,200,145;}
 .ctile-top{position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:space-between; gap:6px;}
 .ctile-ic{width:44px; height:44px; flex:0 0 auto; border-radius:13px; display:flex; align-items:center; justify-content:center; color:rgb(var(--glow));
-  background:linear-gradient(160deg, rgba(var(--glow), .22) 0%, rgba(var(--glow), .10) 55%, rgba(var(--glow), .05) 100%);
-  border:1px solid rgba(var(--glow), .34);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 10px rgba(0,0,0,.25);}
-.ctile-ic svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+  background:
+    radial-gradient(70% 60% at 28% 14%, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(155deg, rgba(var(--glow), .32) 0%, rgba(var(--glow), .15) 46%, rgba(4,8,18,.34) 100%);
+  border:1px solid rgba(var(--glow), .58);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.45), 0 3px 0 rgba(0,0,0,.42), 0 6px 12px rgba(0,0,0,.35);}
+.ctile-ic svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
 .ctile-arrow{width:18px; height:18px; flex:0 0 auto; margin-top:1px; color:rgba(255,255,255,.34); display:flex; align-items:center; justify-content:center;}
 .ctile-arrow svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
-.ctile-wm{position:absolute; right:-10px; bottom:-13px; z-index:1; width:66px; height:66px; color:rgb(var(--glow)); opacity:.08; pointer-events:none;}
+.ctile-wm{position:absolute; right:-10px; bottom:-13px; z-index:1; width:66px; height:66px; color:rgb(var(--glow)); opacity:.11; pointer-events:none;}
 .ctile-wm svg{width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
 .ctile-tx{position:relative; z-index:2; display:flex; flex-direction:column; gap:2px; min-width:0;}
-.ctile-tx b{display:block; font-size:21px; font-weight:800; letter-spacing:-.5px; line-height:1.16; color:#F8FAFF; word-break:keep-all; text-shadow:0 1px 2px rgba(0,0,0,.55);}
+.ctile-tx b{display:block; font-size:21px; font-weight:800; letter-spacing:-.5px; line-height:1.16; color:#F8FAFF; word-break:keep-all; text-shadow:0 1px 2px rgba(0,0,0,.55), 0 0 1px rgba(255,255,255,.25);}
 .ctile-tx small{display:block; font-size:10.5px; font-weight:700; letter-spacing:-.2px; line-height:1.3; color:#A7B3C8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 
 /* 표지 아래 — 2027년 설교 계획 스케줄 (관리자 전용 · 초안) — 남색 표지 위 금테 판 */
@@ -713,11 +744,12 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
   body.route-cover .tab-ic svg{width:25px; height:25px;}
   body.route-cover .cover{min-height:calc(100vh - 64px - 66px); max-width:1080px; margin:0 auto; width:100%; padding:22px 30px 12px; gap:16px;}
   body.route-cover .cover-mini{gap:20px; padding:0 4px;}
-  body.route-cover .cover-sym{width:104px; height:104px; padding:11px; border-radius:28px;}
+  body.route-cover .cover-sym{width:104px; height:104px; padding:11px;}
   body.route-cover .cover-toprow{gap:12px;}
   body.route-cover .cover-kicker{font-size:14px; letter-spacing:3.6px;}
   body.route-cover .cover-home{font-size:14.5px; padding:7px 14px;}
-  body.route-cover .cover-name{font-size:46px; letter-spacing:-1.6px; margin-top:4px;}
+  body.route-cover .cover-name{font-size:46px; letter-spacing:-1.6px; margin-top:4px;
+    filter:drop-shadow(0 1.5px 0 #FFE9A8) drop-shadow(0 1.5px 0 #9A6720) drop-shadow(0 2px 0 #55350C) drop-shadow(0 6px 8px rgba(0,8,24,.72));}
   body.route-cover .cover-motto{padding:14px 18px 15px; border-radius:20px; gap:4px;}
   body.route-cover .cm-row{gap:12px;}
   body.route-cover .cm-tag{font-size:14px; padding:2px 10px; border-radius:9px;}
@@ -732,6 +764,8 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
   body.route-cover .ctile-ic svg{width:32px; height:32px;}
   body.route-cover .ctile-arrow svg{width:18px; height:18px;}
   body.route-cover .ctile-wm{width:110px; height:110px; right:-16px; bottom:-20px;}
+  body.route-cover .ctile-spark{width:min(9%,30px);}
+  body.route-cover .ctile-spark.sm{width:min(4.5%,15px);}
   body.route-cover .ctile-tx b{font-size:30px; letter-spacing:-.8px;}
   body.route-cover .ctile-tx small{font-size:15px;}
   body.route-cover .cover-plan{border-radius:20px;}
@@ -743,8 +777,9 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 /* 태블릿 가로(예: 1180×820) — 타일을 3열 2행으로 펼쳐 한 화면에 */
 @media (min-width:700px) and (orientation:landscape){
   body.route-cover .cover{max-width:1280px; padding:16px 34px 10px; gap:12px;}
-  body.route-cover .cover-sym{width:88px; height:88px; padding:9px; border-radius:24px;}
-  body.route-cover .cover-name{font-size:38px;}
+  body.route-cover .cover-sym{width:88px; height:88px; padding:9px;}
+  body.route-cover .cover-name{font-size:38px;
+    filter:drop-shadow(0 1.5px 0 #FFE9A8) drop-shadow(0 1.5px 0 #9A6720) drop-shadow(0 2px 0 #55350C) drop-shadow(0 5px 7px rgba(0,8,24,.72));}
   body.route-cover .cover-motto{flex-direction:row; gap:26px; padding:10px 18px; align-items:center;}
   body.route-cover .cm-row{flex:1;}
   body.route-cover .cm-tx{font-size:19px;}
@@ -757,6 +792,36 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
   body.route-cover .ctile-wm{width:92px; height:92px;}
   body.route-cover .cover-song{font-size:14px;}
   body.route-cover .cover-song b{font-size:16px;}
+}
+
+/* 태블릿 세로 — 짧은 화면(예: 1024×768을 세로로, 768×1024)에서도 머리글을 줄여 타일 6개가 스크롤 없이 한 화면에 펼쳐지게 */
+@media (min-width:700px) and (orientation:portrait) and (max-height:1100px){
+  body.route-cover .cover{padding:14px 26px 8px; gap:10px;}
+  body.route-cover .cover-sym{width:66px; height:66px; padding:8px;}
+  body.route-cover .cover-toprow{gap:10px;}
+  body.route-cover .cover-kicker{font-size:12px; letter-spacing:3px;}
+  body.route-cover .cover-home{font-size:13px; padding:5px 11px;}
+  body.route-cover .cover-name{font-size:34px; letter-spacing:-1.2px; margin-top:2px;}
+  body.route-cover .cover-motto{padding:9px 14px 10px; border-radius:16px; gap:2px;}
+  body.route-cover .cm-row{gap:9px;}
+  body.route-cover .cm-tag{font-size:12px; padding:1px 8px; border-radius:8px;}
+  body.route-cover .cm-tx{font-size:18px;}
+  body.route-cover .cm-ref{font-size:13px;}
+  body.route-cover .cover-song{font-size:13.5px; padding:0 4px;}
+  body.route-cover .cover-song b{font-size:16px;}
+  body.route-cover .cover-tiles{gap:12px;}
+  body.route-cover .ctile{padding:14px 16px 15px; border-radius:22px; gap:6px;}
+  body.route-cover .ctile-ic{width:48px; height:48px; border-radius:14px;}
+  body.route-cover .ctile-ic svg{width:25px; height:25px;}
+  body.route-cover .ctile-arrow svg{width:16px; height:16px;}
+  body.route-cover .ctile-wm{width:84px; height:84px; right:-12px; bottom:-15px;}
+  body.route-cover .ctile-tx b{font-size:24px; letter-spacing:-.6px;}
+  body.route-cover .ctile-tx small{font-size:13px;}
+  body.route-cover .cover-plan{border-radius:16px;}
+  body.route-cover .cp-head{padding:9px 14px;}
+  body.route-cover .cover-plan .cp-title b{font-size:16px;}
+  body.route-cover .cover-plan .cp-month{font-size:14.5px;}
+  body.route-cover .cover-plan .chip.gold{font-size:12.5px;}
 }
 
 /* ============================ 예배 설교자 다이어리 (2026-12-27 추가) ============================ */
