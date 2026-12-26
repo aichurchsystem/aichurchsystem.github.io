@@ -28,7 +28,7 @@
     if (es === 'open' || es === 'roster') return es;
     return IS_CHALLENGE ? 'open' : 'roster';
   }
-  var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
+  var CH_ROLES = ['성도', '학생', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   var TOTAL_CH = 1189;
   var TOTAL_DAYS = 365;

@@ -1,12 +1,12 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.65-student';
+var VERSION = 'bible2027-v1.7.66-student';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
-  'assets/app.js?v=20261226student',
-  'assets/btl-skin.css?v=20261226student',
+  'assets/app.js?v=20261226student2',
+  'assets/btl-skin.css?v=20261226student2',
   'assets/bg/btl-badge.png',
   'assets/bg/btl-vine-h.png',
   'assets/bg/btl-vine-v.png',
@@ -20,7 +20,7 @@ var SHELL = [
   'assets/quiz.js',
   'assets/quiz/bank.json',
   'assets/admin.css',
-  'assets/admin.js?v=20261226student',
+  'assets/admin.js?v=20261226student2',
   'assets/vendor/qrcode.js',
   'assets/config.js',
   'assets/plan.json',

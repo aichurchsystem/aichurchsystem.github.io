@@ -53,7 +53,7 @@
   /* 직분 제안 — 주일학교 부서 → 교역자·임원 순. 목록에 없는 값도 직접 입력해 저장할 수 있습니다. */
   var DEPTS = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '학생', '집사', '권사', '장로', '전도사', '강도사', '목사'];
   /* 챌린지 공개 방 직분 목록 — 잘 모르면 「성도」가 기본값 */
-  var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
+  var CH_ROLES = ['성도', '학생', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
   /* 1독 만점 1,000점 배분. 챌린지 방은 묵상에서 나눔 50, 응원 25를 떼어 쓰고 퀴즈는 175다.
      ※ 배분을 바꿀 때는 CHALLENGE_SCORE 한 곳만 고치면 계산·표기가 함께 바뀐다. */
@@ -3341,7 +3341,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261226student').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261226student2').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
