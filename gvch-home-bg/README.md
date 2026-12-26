@@ -4,13 +4,14 @@
 - 배포 소스: `work/_pages-aichurchsystem/gvch-home-bg/`
 - 2026-12-26 밤(v3) — 주보 펼침면·영상·웹툰·교회 소개 탭 개편 (커밋 `0418d8`)
 - 2026-12-26 17시(v4) — **12-27 주보(제49주) 반영 → 556회** · **UUPG 중보 전체 548편 이전**(`uupg-data.js`, 목록·검색·상세) — 배포 전
+- 2026-12-26 밤(v5) — **배포 전(로컬만)** · 모자이크 15타일 전부 영상(유아세례 `hero-baptism.mp4`·단체사진 `20-church-group-2024.jpg` 포함) · 히어로 맨 꼭대기 꽉 채움(로고 삭제·상단 반투명 알약) · **청색 메뉴 띠**(`#hdnav`, 히어로 바로 아래) · BTL 카드=일독 배지(`card-btl-badge.jpg`) · UUPG 카드=종족 사진 콜라주(`card-uupg-mosaic.jpg`) · AI 목회 도구·웨스트민스터 한 줄 전체 카드 · snsban QR 5장 각각 링크+오렌지 호버 · 검증 `build/check_v5.py` · **v5b** 단체사진 ↔ 찬양 클립 자리 맞바꿈 — hm-r1 맨 위 큰 타일=단체사진 `kb-r1-church-group.mp4`·`20-church-group-2024.jpg`(720×478, 원본 전체 폭 유지·위아래 블러 배경), hm-r3 맨 아래 작은 타일=찬양 `clip-r3-praise.mp4`(470×230, main-video 24.6~29.9s) · 생성 `build/make_r1swap.py` · 검증 `build/check_v5_v3.py`
 
 ## 페이지
 
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 홈 — 히어로 → **영상**(메인 mp4·BTL 3분·청소년 찬양) → 5카드 → **새벽예배/설교 채널**(유튜브 썸네일·5채널 QR) → **교회 주보 미리보기**(가로 3단 펼침면 → `jubo.html`) → **목사님 저서**(자동 흐르는 슬라이드) → **웹툰 「빛을 삼킨 소년」** → 교회 소식 → 오시는 길(교회 외관) |
-| `jubo.html` | **교회 주보 전용 페이지** — 가로 3단 펼침면(앞면: 알립니다·교회안내·주일예배 순서 / 뒷면: UUPG·성경공부·교회비전), 3D 책장 넘김, 모바일 한 쪽씩, **지난 주보 게시판 556회**(2016-04-03~2026-12-27) |
+| `jubo.html` | **교회 주보 전용 페이지** — **실제 교회 주보 발행본 이미지(앞면·뒷면 펼침면, 2026-03-22~12-20 40주)**을 크게 보여 주고 누르면 원본 크기(1588×832)로 확대하는 라이트박스, 모바일은 앞면·뒷면 탭, **지난 주보 게시판 556회**(2016-04-03~2026-12-27; 발행본 없는 주차는 글씨 재구성 3단 펼침면·3D 책장 넘김) |
 | `about.html` | 교회 소개 — 5탭: 담임목사 소개(공식 사진·5채널 QR) / 중직자 소개 / 교회 소식 / 교회 안내(외관·카드·예배시간) / 교회 연혁 |
 | `worship.html` | 예배 안내 — 예배 시간·주일예배 순서 |
 | `uupg.html` | UUPG 선교 — 이번 주 UUPG 중보(제564번째 본도 포라자)·선포와 기도·**지난 UUPG 중보 전체 548편**(연도 필터·검색·상세 모달, `uupg-data.js`·`assets/uupg/`) |
@@ -22,6 +23,10 @@
 - `make_bulletin.py` → `jubo-data.js`(556회), `build/out/jubo-latest-front.html`, `assets/jubo/*`
   - 입력: `work/hub-deploy/jubo-preview/data/*.json`(2026-11-29~12-27, 5주) + `work/webjubo/archive/20*.json`(551회)
   - 주간 JSON 생성: `work/jubo-weekly-build/build_2026-12-27.py` (원문 `seclab_bulletin_board/13626`, 2026.12.26 14:03 게시)
+  - `FIX_META`: 최근 5주 호수·주차를 발행본 머리띠 값으로 보정(11-29=제17권 48호 제48주 … 12-20=51호 제51주, 12-27=52호 제52주)
+- `make_jubo_images.py` → `assets/jubo/YYYY-MM-DD-앞|뒤.jpg`(1588×832 q86) + `-thumb.jpg` + `jubo-images.js` (`window.JUBO_IMG`)
+  - 원본: `work/주보-재제작/발행/2026/주보-YYYYMMDD-앞|뒤.png|jpg` — **그 폴더에 새 회차 파일이 들어오면 이 스크립트만 다시 돌리면** 주보 첫 화면에 바로 붙는다(최신 = 발행본 이미지가 있는 가장 최근 주차)
+  - `test_jubo_v4.py`·`check_jubo_widths.py` — 발행본 펼침면·라이트박스·목록·모바일 검증, `preview/v4-*.jpg`
 - `uupg_crawl.py` → `uupg_imgs.py` → `make_uupg.py` → `uupg-data.js` (gvch.kr `mission_uupg_board` 548편, 2016-03-26~2026-12-22, 사진 504편)
 - `verify_1227.py` → `preview/*` (v4 검증·스크린샷)
   - 개인정보: 성도·교역자 실명→역할, 전화·이메일·헌금 명단 제외

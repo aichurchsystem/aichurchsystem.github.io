@@ -37,6 +37,18 @@ h1,h2,h3,h4,p,blockquote,dl,dd,figure{margin:0;}
     repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 1px,rgba(0,0,0,0) 1px 3px),
     linear-gradient(100deg,#2ab5a9 0%,#27a9b2 34%,#2695b8 68%,#2a86b9 100%);
 }
+.phero.photo{background:none;overflow:hidden;isolation:isolate;}
+.phero.photo::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--phero-img,none) center 34%/cover no-repeat;}
+.phero.photo.worship::before{background-image:url('worship-hero.jpg');}
+.phero.photo.welcome::before{background-image:url('welcome-hero.jpg');background-position:66% 26%;}
+.phero.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,22,38,.86) 0%,rgba(7,22,38,.62) 40%,rgba(7,22,38,.22) 78%,rgba(7,22,38,.30) 100%);}
+.phero.photo .crumb{color:#f0fbfc;}
+.phero.photo .plead{color:#f4fdfd;}
+.phero.photo.welcome{padding:196px 0 190px;}
+.phero.photo.welcome::before{background-position:52% 16%;}
+.phero.photo.welcome::after{background:linear-gradient(90deg,rgba(34,23,11,.88) 0%,rgba(34,23,11,.72) 32%,rgba(34,23,11,.30) 62%,rgba(34,23,11,.06) 100%);}
+.phero.photo.welcome h1{font-size:52px;}
+.phero.photo.welcome h1 b{color:#ffd79a;}
 .phero .crumb{font-size:14px;color:#e6f7f8;letter-spacing:0;margin-bottom:14px;}
 .phero .crumb a{opacity:.95;}
 .phero .crumb span{margin:0 6px;opacity:.7;}
@@ -439,3 +451,16 @@ h1,h2,h3,h4,p,blockquote,dl,dd,figure{margin:0;}
   .um-body .um-p{font-size:16px;}
   .uupg-card .uc-title{font-size:14px;}
 }
+
+@media (max-width:760px){
+  .phero.photo.welcome{padding:64px 0 62px;}
+  .phero.photo.welcome::before{background-position:58% 18%;}
+  .phero.photo.welcome h1{font-size:34px;}
+  .phero.photo.worship{padding:40px 0 38px;}
+}
+
+/* 새가족 본문 사진 */
+.welcome-photo{margin:26px 0 6px;border-radius:0;}
+.welcome-photo figure{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(15,30,45,.16);background:#e9e2d6;}
+.welcome-photo img{display:block;width:100%;height:auto;aspect-ratio:2048/969;object-fit:cover;}
+.welcome-photo .welcome-cap{margin:10px 2px 0;font-size:14.5px;color:#6b7480;letter-spacing:-.2px;}

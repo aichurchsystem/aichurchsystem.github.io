@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <title>교회 주보 — 글로벌비전교회</title>
-<meta name="description" content="글로벌비전교회 주보 — 가로 3단 펼침면으로 보는 이번 주·지난 주보와 지난 주보 목록">
+<meta name="description" content="글로벌비전교회 주보 — 실제 교회 주보 발행본 그대로 보는 이번 주·지난 주보와 지난 주보 목록">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,19 +37,20 @@
   <div class="wrap">
     <p class="crumb"><a href="index.html">홈</a><span>›</span>교회 주보</p>
     <h1>교회 <b>주보</b></h1>
-    <p class="plead">매주 주일 새로 올라오는 글로벌비전교회 주보 — 가로 3단 펼침면을 책장 넘기듯 넘겨 보세요.</p>
+    <p class="plead">매주 주일 새로 올라오는 글로벌비전교회 주보 — 실제 발행본 그대로, 가로로 펼쳐 보고 누르면 크게 보실 수 있습니다.</p>
   </div>
 </section>
 
 <main class="pwrap wrap">
   <!-- ============================================================ 펼침면 뷰어 ============================================================ -->
-  <section class="jview" id="viewer" aria-label="교회 주보 펼침면">
+  <section class="jview" id="viewer" data-mode="img" aria-label="교회 주보 펼침면">
     <div class="jv-head">
-      <div>
-        <p class="jv-kicker" id="jvKicker">이번 주 주보</p>
+      <div class="jv-headline">
+        <p class="jv-kicker" id="jvKicker">최근 주보</p>
         <h2 class="jv-title" id="jvTitle">주보를 불러오는 중…</h2>
         <p class="jv-meta" id="jvMeta"></p>
         <p class="jv-theme" id="jvTheme"></p>
+        <p class="jv-notice" id="jvNotice" hidden></p>
       </div>
       <div class="jv-tools">
         <button class="jv-btn" id="jvNewer" type="button">최신 주보 →</button>
@@ -58,8 +59,45 @@
       </div>
     </div>
 
-    <!-- 데스크톱: 양면(앞면·뒷면) 펼침면 책장 넘김 -->
-    <div class="jv-stage">
+    <!-- 1) 실제 주보 발행본 (2026-03-22 ~) : 앞면·뒷면 두 장 펼침면 -->
+    <div class="jb-stage" id="jbStage">
+      <button class="jv-arrow" id="jbPrev" type="button" aria-label="지난 주보">‹</button>
+      <div class="jb-spread" id="jbSpread">
+        <figure class="jb-page">
+          <button class="jb-zoom" type="button" data-side="front" aria-label="주보 앞면 원본 크기로 크게 보기">
+            <img id="jbFrontImg" alt="주보 앞면" decoding="async">
+          </button>
+          <figcaption><b>앞면</b> — 알립니다 · 교회안내 · 주일예배 순서 · 표지 <span class="jb-zcap">⤢ 눌러서 크게 보기</span></figcaption>
+        </figure>
+        <figure class="jb-page">
+          <button class="jb-zoom" type="button" data-side="back" aria-label="주보 뒷면 원본 크기로 크게 보기">
+            <img id="jbBackImg" alt="주보 뒷면" decoding="async" loading="lazy">
+          </button>
+          <figcaption><b>뒷면</b> — UUPG 중보 · 성경공부 · 교회비전 <span class="jb-zcap">⤢ 눌러서 크게 보기</span></figcaption>
+        </figure>
+      </div>
+      <button class="jv-arrow" id="jbNext" type="button" aria-label="최신 주보">›</button>
+    </div>
+    <div class="jv-foot jb-foot" id="jbFoot">
+      <div class="jv-side"><span id="jbSideLabel">앞면 · 뒷면 펼침면</span></div>
+      <p class="jv-hint"><b>주보를 누르면</b> 원본 크기로 확대됩니다 — 좌우 화살표로 지난 주보를 넘겨 보세요.</p>
+    </div>
+
+    <!-- 모바일: 앞면·뒷면 탭 전환 -->
+    <div class="jb-m" id="jbMobile">
+      <div class="jb-mtabs" role="tablist" aria-label="주보 면 선택">
+        <button class="jb-mtab on" type="button" data-side="front" role="tab" aria-selected="true">앞면</button>
+        <button class="jb-mtab" type="button" data-side="back" role="tab" aria-selected="false">뒷면</button>
+      </div>
+      <button class="jb-mimg" id="jbMImgBtn" type="button" aria-label="주보를 원본 크기로 크게 보기">
+        <img id="jbMImg" alt="주보" decoding="async">
+      </button>
+      <p class="jb-mhint">누르면 원본 크기로 열립니다 — 두 손가락으로 벌려 더 크게 보세요.</p>
+    </div>
+
+    <!-- 2) 발행본이 없는 주차(2026-03-15 이전 · 아직 발행 전) : 글씨 재구성 판 -->
+    <p class="jv-recon" id="jvRecon" hidden>※ 이 주차는 실제 주보 발행본 이미지가 없어, 홈페이지용으로 내용을 글씨로 다시 정리한 판입니다.</p>
+    <div class="jv-stage" id="jvStage">
       <button class="jv-arrow" id="jvPrev" type="button" aria-label="앞면으로 넘기기">‹</button>
       <div class="jv-fit" id="jvFit">
         <div class="jv-book" id="jvBook">
@@ -73,17 +111,17 @@
     </div>
 
     <!-- 모바일: 한 쪽(패널)씩 -->
-    <div class="jm-stage">
+    <div class="jm-stage" id="jmStage">
       <button class="jv-arrow" id="jmPrev" type="button" aria-label="이전 쪽">‹</button>
       <div class="jm-card" id="jmCard"></div>
       <button class="jv-arrow" id="jmNext" type="button" aria-label="다음 쪽">›</button>
     </div>
-    <div class="jm-foot">
+    <div class="jm-foot" id="jmFoot">
       <div class="jv-side"><span id="jmSideLabel">앞면</span> · <span id="jmPageNum">1 / 3</span></div>
       <p class="jv-hint">좌우 화살표로 한 쪽씩 넘겨 보세요.</p>
     </div>
 
-    <div class="jv-foot">
+    <div class="jv-foot" id="jvFoot">
       <div class="jv-side"><span id="jvSideLabel">앞면</span> · <span id="jvPageNum">1 / 2</span></div>
       <p class="jv-hint"><b>화살표</b>나 <b>펼침면</b>을 누르면 책장이 넘어갑니다 — 앞면(알립니다·교회안내·주일예배 순서) / 뒷면(UUPG·성경공부·교회비전)</p>
     </div>
@@ -94,12 +132,37 @@
     <div class="jlist-head">
       <p class="jlist-kicker">BULLETIN ARCHIVE</p>
       <h2 class="jlist-title">지난 주보 목록</h2>
-      <p class="jlist-lead">2016년 4월부터 지금까지 — <b id="jlistCount">0</b>회의 주보가 쌓여 있습니다. 회차를 누르면 그 주보의 펼침면이 위에 열립니다.</p>
+      <p class="jlist-lead">2016년 4월부터 지금까지 — <b id="jlistCount">0</b>회의 주보가 쌓여 있습니다. 2026년 3월 22일 이후는 실제 교회 주보 발행본 이미지 그대로, 그 이전은 글씨로 다시 정리한 판으로 보실 수 있습니다. 회차를 누르면 위 펼침면에 열립니다.</p>
     </div>
     <div class="jlist-chips" id="jlistChips" role="tablist" aria-label="연도 선택"></div>
     <div class="jlist-grid" id="jlistGrid"></div>
   </section>
 </main>
+
+<!-- ============================================================ 확대 보기 (라이트박스) ============================================================ -->
+<div class="jbl" id="jbLightbox" hidden role="dialog" aria-modal="true" aria-label="주보 크게 보기">
+  <div class="jbl-bar">
+    <strong class="jbl-title" id="jblTitle"></strong>
+    <div class="jbl-tools">
+      <span class="jbl-sides">
+        <button class="jbl-side on" type="button" data-side="front">앞면</button>
+        <button class="jbl-side" type="button" data-side="back">뒷면</button>
+      </span>
+      <span class="jbl-zoomers">
+        <button type="button" id="jblZoomOut" aria-label="축소">−</button>
+        <span id="jblPct">100%</span>
+        <button type="button" id="jblZoomIn" aria-label="확대">+</button>
+        <button type="button" id="jblFit">화면에 맞추기</button>
+        <button type="button" id="jblOrig">원본 크기</button>
+      </span>
+      <button class="jbl-close" type="button" id="jblClose" aria-label="닫기">✕ 닫기</button>
+    </div>
+  </div>
+  <div class="jbl-stage" id="jblStage">
+    <img id="jblImg" alt="">
+  </div>
+  <p class="jbl-hint">← → 앞면·뒷면 바꾸기 · Esc 닫기 · 화면을 끌어 옮겨 보세요</p>
+</div>
 
 <div class="legal">
   <ul>
@@ -133,12 +196,19 @@
 </footer>
 
 <script src="jubo-data.js"></script>
+<script src="jubo-images.js"></script>
 <script>
 (function(){
   var D = window.JUBO || {issues:[], times:[]};
+  var IMG = window.JUBO_IMG || {};
   var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var issues = D.issues || [], TIMES = D.times || [], byWeek = {};
   issues.forEach(function(x){ byWeek[x.week] = x; });
+  function hasImg(d){ return !!(d && IMG[d.week]); }
+  /* 발행본 이미지가 있는 가장 최근 주차 (기본 화면) */
+  var latestImgWeek = '';
+  for(var qi=0; qi<issues.length; qi++){ if(hasImg(issues[qi])){ latestImgWeek = issues[qi].week; break; } }
 
   var VISION = [
     {en:'Worship', s:'감동이 있는 예배를 드리는 교회', p:'감동과 도전이 있는 예배에 참여해 보시기 바랍니다. 살아있는 예배, 즐거운 예배, 하나님의 임재가 있는 예배를 위해 품임 없이 노력합니다.', img:'assets/jubo/vision-worship.jpg'},
@@ -151,6 +221,14 @@
   function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
   function cur(){ return byWeek[state.week] || issues[0]; }
   function panelOf(d, side, i){ return (side==='front' ? PANELS_F : PANELS_B)[i](d); }
+  function niceDate(label){ /* "2026. 12. 27" → "12월 27일" */
+    var m = String(label||'').match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/);
+    return m ? (parseInt(m[2],10) + '월 ' + parseInt(m[3],10) + '일') : (label||'');
+  }
+  function shortDate(label){ /* "2026. 12. 20" → "12. 20" */
+    var m = String(label||'').match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/);
+    return m ? (parseInt(m[2],10) + '. ' + m[3]) : (label||'');
+  }
 
   /* ---------------------------------------------------------- 앞면 3단 */
   function pNews(d){
@@ -242,7 +320,7 @@
   }
 
   /* ---------------------------------------------------------- 상태·렌더 */
-  var state = { week: issues.length ? issues[0].week : '', side:'front', mIdx:0 };
+  var state = { week: (latestImgWeek || (issues.length ? issues[0].week : '')), side:'front', mIdx:0, mSide:'front' };
 
   function fit(){
     var fitEl = $('#jvFit'); if(!fitEl) return;
@@ -285,26 +363,68 @@
     $('#jmNext').disabled = idx >= 5;
   }
 
+  /* ---- 발행본 이미지 모드 ---- */
+  function setMobileImg(side){
+    state.mSide = side;
+    var d = cur(), im = IMG[d.week]; if(!im) return;
+    var img = $('#jbMImg');
+    img.src = side === 'front' ? im.f : im.b;
+    img.alt = d.dateLabel + ' 주보 ' + (side === 'front' ? '앞면' : '뒷면');
+    $('#jbMImgBtn').setAttribute('aria-label', d.dateLabel + ' 주보 ' + (side === 'front' ? '앞면' : '뒷면') + ' 원본 크기로 크게 보기');
+    $$('.jb-mtab').forEach(function(b){ var on = b.getAttribute('data-side') === side; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  }
+
+  function renderImage(d){
+    var im = IMG[d.week];
+    var f = $('#jbFrontImg'), b = $('#jbBackImg');
+    f.src = im.f; f.alt = d.dateLabel + ' 주보 앞면 — ' + (d.sermon || '');
+    b.src = im.b; b.alt = d.dateLabel + ' 주보 뒷면';
+    $('#jbSideLabel').textContent = (d.dateLabel || '') + ' · ' + (d.issue || '') + (d.season ? ' · ' + d.season : '') + ' · 앞면·뒷면';
+    var i = issues.indexOf(d);
+    $('#jbPrev').disabled = i < 0 || i >= issues.length - 1;   /* 왼쪽 = 지난 주보 */
+    $('#jbNext').disabled = i <= 0;                            /* 오른쪽 = 최신 쪽 */
+    setMobileImg(state.mSide || 'front');
+  }
+
   function updateWeekNav(d){
     var i = issues.indexOf(d);
     $('#jvNewer').disabled = i <= 0;
     $('#jvOlder').disabled = i < 0 || i >= issues.length - 1;
-    $('#jvKicker').textContent = i === 0 ? '이번 주 주보' : '지난 주보 · ' + (d.issue || d.dateLabel);
+    var kicker;
+    if(i === 0) kicker = '이번 주 주보';
+    else if(d.week === latestImgWeek) kicker = '가장 최근 발행본';
+    else kicker = '지난 주보 · ' + (d.issue || d.dateLabel);
+    $('#jvKicker').textContent = kicker;
     $('#jvTitle').textContent = d.sermon || (d.issue + ' 주보');
     $('#jvMeta').textContent = [d.volume, d.issue, d.dateLabel, d.season].filter(Boolean).join(' · ');
     $('#jvTheme').textContent = [d.scripture, d.preacher].filter(Boolean).join(' · ');
+    /* 아직 발행본이 없는 이번 주가 맨 위에 있을 때: 가장 최근 발행본을 보여 주며 안내 */
+    var newest = issues[0], notice = '';
+    if(newest && !hasImg(newest) && d.week === latestImgWeek){
+      notice = niceDate(newest.dateLabel) + ' 주보는 준비 중이며, 지금은 가장 최근 발행본(' + shortDate(d.dateLabel) + ')을 보여 드립니다.';
+    }
+    var n = $('#jvNotice');
+    n.textContent = notice; n.hidden = !notice;
   }
 
   function renderIssue(){
     var d = cur(); if(!d) return;
-    $('#jvFront').innerHTML = spreadOf(d, 'front');
-    $('#jvBack').innerHTML = spreadOf(d, 'back');
+    var v = $('#viewer');
+    var im = hasImg(d);
+    v.setAttribute('data-mode', im ? 'img' : 'txt');
+    $('#jvRecon').hidden = im;
     updateWeekNav(d);
-    setSide('front', true);
-    setMobile(0, 0);
-    // 목록 활성 표시
-    document.querySelectorAll('#jlistGrid .jli').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-w') === d.week); });
-    fit();
+    if(im){
+      renderImage(d);
+    } else {
+      $('#jvFront').innerHTML = spreadOf(d, 'front');
+      $('#jvBack').innerHTML = spreadOf(d, 'back');
+      setSide('front', true);
+      setMobile(0, 0);
+      fit();
+    }
+    /* 목록 활성 표시 */
+    $$('#jlistGrid .jli').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-w') === d.week); });
   }
 
   function selectIssue(w, scroll){
@@ -316,6 +436,61 @@
       var v = $('#viewer');
       if(v) v.scrollIntoView({behavior:'smooth', block:'start'});
     }
+  }
+
+  /* ---- 지난 주보 / 최신 주보 넘기기 (발행본·재구성 공통) ---- */
+  function stepWeek(step){ /* -1 = 지난 주보(더 오래된), +1 = 최신 쪽 */
+    var i = issues.indexOf(cur());
+    var ni = i + step;
+    if(ni < 0 || ni >= issues.length) return;
+    selectIssue(issues[ni].week, false);
+    var v = $('#viewer'); if(v) window.scrollTo({ top: v.getBoundingClientRect().top + window.pageYOffset - 16, behavior:'smooth' });
+  }
+
+  /* ---- 확대 보기 라이트박스 ---- */
+  var lb = { open:false, side:'front', scale:1 };
+
+  function lbApply(){
+    var img = $('#jblImg');
+    if(!img.naturalWidth) return;
+    img.style.width = Math.round(img.naturalWidth * lb.scale) + 'px';
+    img.style.height = 'auto';
+    $('#jblPct').textContent = Math.round(lb.scale * 100) + '%';
+  }
+  function lbFit(){
+    var st = $('#jblStage'), img = $('#jblImg');
+    if(!img.naturalWidth) return;
+    var s = Math.min((st.clientWidth - 24) / img.naturalWidth, (st.clientHeight - 24) / img.naturalHeight, 1);
+    lb.scale = Math.max(0.2, s);
+    lbApply();
+    st.scrollLeft = 0; st.scrollTop = 0;
+  }
+  function lbOrig(){ lb.scale = 1; lbApply(); $('#jblStage').scrollLeft = 0; $('#jblStage').scrollTop = 0; }
+  function lbSetSide(side, fitFirst){
+    var d = cur(), im = IMG[d.week]; if(!im) return;
+    lb.side = side;
+    var img = $('#jblImg');
+    img.src = side === 'front' ? im.f : im.b;
+    img.alt = d.dateLabel + ' 주보 ' + (side === 'front' ? '앞면' : '뒷면');
+    $('#jblTitle').textContent = [d.dateLabel, d.issue, d.season].filter(Boolean).join(' · ') + ' — ' + (side === 'front' ? '앞면' : '뒷면');
+    $$('.jbl-side').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-side') === side); });
+    var done = function(){ if(fitFirst) lbFit(); else lbOrig(); };
+    if(img.complete && img.naturalWidth){ done(); }
+    else { img.onload = done; }
+  }
+  function lbOpen(side){
+    var d = cur(); if(!hasImg(d)) return;
+    lb.open = true;
+    var box = $('#jbLightbox');
+    box.hidden = false;
+    document.body.classList.add('jbl-lock');
+    lbSetSide(side || 'front', false);   /* 기본은 원본 크기(100%) 확대 */
+    $('#jblClose').focus();
+  }
+  function lbClose(){
+    lb.open = false;
+    $('#jbLightbox').hidden = true;
+    document.body.classList.remove('jbl-lock');
   }
 
   /* ---------------------------------------------------------- 목록 (주보 게시판) */
@@ -344,12 +519,15 @@
       }
       var mm = d.week.slice(5,7).replace(/^0/,''), dd = d.week.slice(8,10);
       var sub = [d.scripture, (d.uupg && d.uupg.t ? d.uupg.t : '')].filter(Boolean).join(' · ');
-      html += '<button type="button" class="jli" data-w="' + d.week + '">'
+      var im = IMG[d.week];
+      html += '<button type="button" class="jli' + (im ? ' hasimg' : '') + '" data-w="' + d.week + '">'
+        + (im ? '<span class="jli-thumb"><img src="' + esc(im.t) + '" alt="" loading="lazy"></span>' : '')
         + '<span class="jli-date"><b>' + mm + '.' + dd + '</b><small>' + y + '</small></span>'
         + '<span class="jli-body"><span class="jli-tags">'
+        + (im ? '<em class="im">발행본</em>' : '')
         + (d.issue ? '<em class="is">' + esc(d.issue) + '</em>' : '')
-        + (d.season ? '<em>' + esc(d.season) + '</em>' : '')
-        + (d.volume ? '<em>' + esc(d.volume) + '</em>' : '')
+        + (d.season ? '<em class="se">' + esc(d.season) + '</em>' : '')
+        + (d.volume ? '<em class="vo">' + esc(d.volume) + '</em>' : '')
         + '</span><strong class="jli-sermon">' + esc(d.sermon || '주보') + '</strong>'
         + '<span class="jli-sub">' + esc(sub) + '</span></span>'
         + '<span class="jli-arrow" aria-hidden="true">›</span></button>';
@@ -369,6 +547,7 @@
     var q = new URLSearchParams(location.search).get('w');
     if(q && byWeek[q]) state.week = q;
 
+    /* 글씨 재구성 판: 책장 넘김 */
     $('#jvNext').addEventListener('click', function(){ if(state.side === 'front') setSide('back'); });
     $('#jvPrev').addEventListener('click', function(){ if(state.side === 'back') setSide('front'); });
     $('#jvHotR').addEventListener('click', function(){ if(state.side === 'front') setSide('back'); });
@@ -376,13 +555,22 @@
     $('#jmNext').addEventListener('click', function(){ if(state.mIdx < 5) setMobile(state.mIdx + 1, 1); });
     $('#jmPrev').addEventListener('click', function(){ if(state.mIdx > 0) setMobile(state.mIdx - 1, -1); });
 
-    function stepWeek(step){ // -1 = 지난 주보(더 오래된), +1 = 최신 쪽
-      var i = issues.indexOf(cur());
-      var ni = i + step;
-      if(ni < 0 || ni >= issues.length) return;
-      selectIssue(issues[ni].week, false);
-      var v = $('#viewer'); if(v) window.scrollTo({ top: v.getBoundingClientRect().top + window.pageYOffset - 16, behavior:'smooth' });
-    }
+    /* 발행본 이미지: 지난 주보·최신 주보 넘기기 */
+    $('#jbPrev').addEventListener('click', function(){ stepWeek(+1); });   /* 왼쪽 = 지난 주보 */
+    $('#jbNext').addEventListener('click', function(){ stepWeek(-1); });   /* 오른쪽 = 최신 쪽 */
+    $$('.jb-zoom').forEach(function(b){ b.addEventListener('click', function(){ lbOpen(b.getAttribute('data-side')); }); });
+    $('#jbMImgBtn').addEventListener('click', function(){ lbOpen(state.mSide || 'front'); });
+    $$('.jb-mtab').forEach(function(b){ b.addEventListener('click', function(){ setMobileImg(b.getAttribute('data-side')); }); });
+
+    /* 라이트박스 */
+    $('#jblClose').addEventListener('click', lbClose);
+    $('#jblZoomIn').addEventListener('click', function(){ lb.scale = Math.min(4, lb.scale * 1.25); lbApply(); });
+    $('#jblZoomOut').addEventListener('click', function(){ lb.scale = Math.max(0.2, lb.scale / 1.25); lbApply(); });
+    $('#jblFit').addEventListener('click', lbFit);
+    $('#jblOrig').addEventListener('click', lbOrig);
+    $$('.jbl-side').forEach(function(b){ b.addEventListener('click', function(){ lbSetSide(b.getAttribute('data-side'), false); }); });
+    $('#jbLightbox').addEventListener('click', function(e){ if(e.target === $('#jblStage')) lbClose(); });
+
     $('#jvNewer').addEventListener('click', function(){ stepWeek(-1); });
     $('#jvOlder').addEventListener('click', function(){ stepWeek(1); });
 
@@ -397,9 +585,25 @@
     });
 
     document.addEventListener('keydown', function(e){
-      var fitEl = $('#jvFit'); if(!fitEl) return;
-      var r = fitEl.getBoundingClientRect();
-      if(r.bottom < 0 || r.top > window.innerHeight) return;
+      if(lb.open){
+        if(e.key === 'Escape'){ lbClose(); }
+        if(e.key === 'ArrowRight'){ lbSetSide(lb.side === 'front' ? 'back' : 'front', false); }
+        if(e.key === 'ArrowLeft'){ lbSetSide(lb.side === 'front' ? 'back' : 'front', false); }
+        return;
+      }
+      var fitEl = $('#jvFit');
+      if($('#viewer').getAttribute('data-mode') === 'img'){
+        var stage = $('#jbStage');
+        if(!stage || stage.offsetParent === null) return; /* 모바일에서는 키 이벤트 없음 */
+        var r = stage.getBoundingClientRect();
+        if(r.bottom < 0 || r.top > window.innerHeight) return;
+        if(e.key === 'ArrowRight'){ stepWeek(-1); }
+        if(e.key === 'ArrowLeft'){ stepWeek(+1); }
+        return;
+      }
+      if(!fitEl) return;
+      var r2 = fitEl.getBoundingClientRect();
+      if(r2.bottom < 0 || r2.top > window.innerHeight) return;
       if(e.key === 'ArrowRight'){ if(isMobile()) setMobile(state.mIdx + 1, 1); else if(state.side === 'front') setSide('back'); }
       if(e.key === 'ArrowLeft'){ if(isMobile()) setMobile(state.mIdx - 1, -1); else if(state.side === 'back') setSide('front'); }
     });
@@ -407,16 +611,15 @@
     var rz;
     window.addEventListener('resize', function(){
       clearTimeout(rz);
-      rz = setTimeout(function(){ fit(); if(!isMobile()) setSide(state.side, true); }, 120);
+      rz = setTimeout(function(){ if($('#viewer').getAttribute('data-mode') === 'txt'){ fit(); if(!isMobile()) setSide(state.side, true); } }, 120);
     });
-    window.addEventListener('load', fit);
+    window.addEventListener('load', function(){ if($('#viewer').getAttribute('data-mode') === 'txt') fit(); });
 
     renderChips();
     renderList();
     renderIssue();
-    // 글꼴 로딩 후 한 번 더 맞춤
-    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
-    setTimeout(fit, 300);
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ if($('#viewer').getAttribute('data-mode') === 'txt') fit(); }); }
+    setTimeout(function(){ if($('#viewer').getAttribute('data-mode') === 'txt') fit(); }, 300);
   }
 })();
 </script>

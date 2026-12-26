@@ -270,3 +270,105 @@
   .jv-arrow{width:36px;height:36px;font-size:18px;}
   .jm-foot{flex-direction:column;align-items:flex-start;gap:4px;}
 }
+
+/* ==========================================================================
+   2026-12-26 — 실제 주보 발행본 이미지 펼침면 (앞면·뒷면) · 확대 라이트박스
+   ========================================================================== */
+.jv-headline{min-width:0;}
+.jv-notice{margin-top:8px;display:inline-block;padding:6px 12px;border-radius:8px;background:#eef7f1;border:1px solid #c9e4d1;font-size:14px;font-weight:700;color:#22654a;letter-spacing:-.2px;}
+.jv-recon{margin:0 0 12px;font-size:13.5px;color:#8a6a1c;background:#fff8e6;border:1px solid #f0e0b0;border-radius:8px;padding:7px 12px;font-weight:700;}
+
+/* --- 발행본 펼침면 (데스크톱) --- */
+.jb-stage{display:none;}
+.jb-spread{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;width:100%;}
+.jb-page{margin:0;min-width:0;}
+.jb-zoom{position:relative;display:block;width:100%;border:0;padding:0;background:#fff;border-radius:6px;cursor:zoom-in;box-shadow:0 16px 46px rgba(12,30,60,.20), 0 1px 0 rgba(255,255,255,.8) inset;overflow:hidden;}
+.jb-zoom img{display:block;width:100%;height:auto;aspect-ratio:1588 / 832;}
+.jb-zoom:focus-visible{outline:3px solid var(--green);outline-offset:2px;}
+.jb-zoom img{transition:filter .18s;}
+.jb-zoom:hover img{filter:brightness(.96);}
+.jb-page figcaption{margin-top:9px;font-size:13.5px;color:#6b7787;font-weight:700;letter-spacing:-.2px;text-align:center;}
+.jb-page figcaption b{color:#1c3f7a;}
+.jb-zcap{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#eef7f1;color:#0b8a54;font-size:12.5px;font-weight:800;}
+.jb-zoom:hover + figcaption .jb-zcap{background:var(--green);color:#fff;}
+
+/* --- 발행본 모바일: 앞면·뒷면 탭 --- */
+.jb-m{display:none;}
+.jb-mtabs{display:flex;gap:8px;margin-bottom:10px;}
+.jb-mtab{flex:1;padding:11px 0;border-radius:10px;border:1px solid #cdd7d4;background:#f7fbf9;font-weight:800;font-size:15px;color:#3b5a50;cursor:pointer;}
+.jb-mtab.on{background:var(--green);border-color:var(--green);color:#fff;}
+.jb-mimg{display:block;width:100%;padding:0;border:1px solid #dde3e6;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(12,30,60,.14);cursor:zoom-in;}
+.jb-mimg img{display:block;width:100%;height:auto;aspect-ratio:1588 / 832;}
+.jb-mhint{margin:9px 0 0;font-size:13px;color:#7d8794;text-align:center;letter-spacing:-.2px;}
+
+/* --- 모드 전환: 발행본(img) / 글씨 재구성(txt) --- */
+#viewer[data-mode="img"] .jv-stage,
+#viewer[data-mode="img"] .jm-stage,
+#viewer[data-mode="img"] .jm-foot,
+#viewer[data-mode="img"] #jvFoot{display:none;}
+#viewer[data-mode="txt"] .jb-stage,
+#viewer[data-mode="txt"] .jb-foot,
+#viewer[data-mode="txt"] .jb-m{display:none;}
+@media (min-width:921px){
+  #viewer[data-mode="img"] .jb-stage{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:10px;}
+  /* 펼침면을 wrap 폭보다 조금 넓게 — 화면 양옆 20px까지 */
+  #viewer[data-mode="img"] .jb-stage{margin-left:calc(50% - min(50vw - 20px, 720px));margin-right:calc(50% - min(50vw - 20px, 720px));}
+}
+@media (max-width:920px){
+  #viewer[data-mode="img"] .jb-stage{display:none;}
+  #viewer[data-mode="img"] .jb-m{display:block;}
+  #viewer[data-mode="img"] .jb-foot{display:none;}
+}
+
+/* --- 목록 썸네일 --- */
+.jli.hasimg{grid-template-columns:104px 58px minmax(0,1fr) 18px;}
+.jli-thumb{display:block;width:104px;}
+.jli-thumb img{display:block;width:104px;height:auto;aspect-ratio:1588 / 832;object-fit:cover;border-radius:5px;border:1px solid #d5dde1;background:#fff;}
+.jli-tags em.im{background:#0b8a54;color:#fff;}
+@media (max-width:760px){
+  .jli.hasimg{grid-template-columns:80px 48px minmax(0,1fr) 14px;gap:8px;}
+  .jli-thumb{width:80px;}
+  .jli-thumb img{width:80px;}
+}
+
+/* --- 확대 보기 라이트박스 --- */
+body.jbl-lock{overflow:hidden;}
+.jbl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:rgba(7,13,22,.95);color:#eaf1f8;}
+.jbl[hidden]{display:none;}
+.jbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(7,13,22,.98);}
+.jbl-title{font-size:15px;font-weight:800;letter-spacing:-.2px;}
+.jbl-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.jbl-tools button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#eaf1f8;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:800;cursor:pointer;}
+.jbl-tools button:hover{background:rgba(255,255,255,.18);}
+.jbl-sides{display:inline-flex;}
+.jbl-side{border-radius:8px 0 0 8px !important;}
+.jbl-side + .jbl-side{border-radius:0 8px 8px 0 !important;margin-left:-1px;border-left-color:transparent !important;}
+.jbl-side.on{background:var(--green) !important;border-color:var(--green) !important;color:#fff !important;}
+.jbl-zoomers{display:inline-flex;align-items:center;gap:6px;}
+#jblPct{min-width:46px;text-align:center;font-size:13.5px;font-weight:800;color:#cfe0f0;}
+.jbl-close{background:#fff !important;color:#10233f !important;border-color:#fff !important;}
+.jbl-stage{flex:1 1 auto;min-height:0;overflow:auto;display:flex;padding:12px;background:rgba(0,0,0,.35);-webkit-overflow-scrolling:touch;}
+.jbl-stage img{display:block;margin:auto;flex:none;max-width:none;border-radius:3px;background:#fff;}
+.jbl-hint{margin:0;padding:7px 16px;font-size:12.5px;color:#9fb2c6;text-align:center;background:rgba(7,13,22,.98);}
+@media (max-width:760px){
+  .jbl-bar{padding:8px 10px;gap:6px;}
+  .jbl-title{font-size:13.5px;width:100%;}
+  .jbl-tools button{padding:7px 10px;font-size:13px;}
+  .jbl-close{margin-left:auto;}
+  .jbl-hint{font-size:11.5px;padding:6px 10px;}
+}
+
+/* --- 보완 (2026-12-26 2차) --- */
+.jv-notice[hidden],.jv-recon[hidden],.jbl[hidden]{display:none !important;}
+@media (max-width:760px){
+  .jli.hasimg{grid-template-columns:72px 44px minmax(0,1fr) 12px;gap:7px;}
+  .jli.hasimg .jli-thumb,.jli.hasimg .jli-thumb img{width:72px;}
+  .jli.hasimg .jli-date{padding-right:5px;}
+  .jli.hasimg .jli-date b{font-size:15px;}
+  .jli.hasimg .jli-date small{font-size:11px;}
+  .jli.hasimg .jli-tags em{font-size:11.5px;padding:1px 5px;}
+  .jli.hasimg .jli-tags em.vo{display:none;}
+  .jli.hasimg .jli-sermon{font-size:15px;}
+  .jli.hasimg .jli-sub{font-size:12.5px;}
+  .jli.hasimg .jli-body{min-width:0;}
+}
