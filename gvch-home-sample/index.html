@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#08302d">
+<title>글로벌비전교회 — 새 홈페이지 첫 화면 시안</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%2316a58c'/%3E%3Crect x='17.2' y='8' width='5.6' height='24' rx='2.4' fill='%23fff'/%3E%3Crect x='8' y='15' width='24' height='5.6' rx='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d3833; --ink-soft:#416a63; --ink-mute:#5b7d77;
+    --mint:#16a58c; --mint-deep:#0c7f6c; --mint-soft:#d9f2e9;
+    --gold:#ffd98f; --gold-soft:#ffe2ac;
+    --hero-ink:#f4fdfa;
+    --font-sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
+    --font-serif:'Gowun Batang','Noto Serif KR','Batang',serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%;}
+  body{margin:0; font-family:var(--font-sans); background:#0a3a36; color:var(--ink); line-height:1.5; word-break:keep-all; overflow-x:hidden;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%;}
+  button{font:inherit;}
+
+  /* ---------- header ---------- */
+  .site-head{position:fixed; top:0; left:0; right:0; z-index:60; height:76px; display:flex; align-items:center; color:#fff;
+    transition: background .35s ease, box-shadow .35s ease, color .35s ease, backdrop-filter .35s ease;}
+  .site-head .wrap{width:100%; max-width:1240px; margin:0 auto; padding:0 32px; display:flex; align-items:center; justify-content:space-between; gap:24px;}
+  .site-head.scrolled{background:rgba(255,255,255,.88); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(11,72,63,.09); color:var(--ink);}
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand svg{width:40px; height:40px; flex:0 0 auto; filter:drop-shadow(0 6px 14px rgba(40,210,180,.28));}
+  .brand-t{display:flex; flex-direction:column; line-height:1.15; min-width:0;}
+  .brand-t strong{font-size:18px; font-weight:800; letter-spacing:-.01em; white-space:nowrap;}
+  .brand-t small{font-size:9.5px; font-weight:600; letter-spacing:.26em; opacity:.68; margin-top:3px; white-space:nowrap;}
+  .nav{display:flex; align-items:center; gap:30px;}
+  .nav a{font-size:15px; font-weight:600; letter-spacing:.01em; opacity:.9; position:relative; padding:6px 0; white-space:nowrap; transition:opacity .2s;}
+  .nav a::after{content:""; position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .25s ease;}
+  .nav a:hover{opacity:1;}
+  .nav a:hover::after{transform:scaleX(1);}
+  .menu-btn{display:none; width:44px; height:44px; border:0; border-radius:14px; background:rgba(255,255,255,.1); color:inherit; cursor:pointer; align-items:center; justify-content:center; padding:0;}
+  .menu-btn span{display:block; width:19px; height:2px; background:currentColor; border-radius:2px; position:relative;}
+  .menu-btn span::before,.menu-btn span::after{content:""; position:absolute; left:0; width:19px; height:2px; background:currentColor; border-radius:2px; transition:transform .25s;}
+  .menu-btn span::before{top:-6px;}
+  .menu-btn span::after{top:6px;}
+  .menu-btn[aria-expanded="true"] span{background:transparent;}
+  .menu-btn[aria-expanded="true"] span::before{transform:translateY(6px) rotate(45deg);}
+  .menu-btn[aria-expanded="true"] span::after{transform:translateY(-6px) rotate(-45deg);}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; isolation:isolate; overflow:hidden; min-height:100svh; display:flex; flex-direction:column;
+    color:var(--hero-ink); padding-bottom:96px; cursor:pointer;
+    background:
+      radial-gradient(110% 80% at 76% 42%, rgba(26,128,115,.72) 0%, rgba(26,128,115,0) 58%),
+      radial-gradient(90% 70% at 14% 8%, rgba(15,88,80,.9) 0%, rgba(15,88,80,0) 62%),
+      linear-gradient(160deg,#052624 0%,#083732 42%,#0a4741 100%);}
+  .hero-bg{position:absolute; inset:0; z-index:-2; overflow:hidden; pointer-events:none;}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); opacity:.62; mix-blend-mode:screen; will-change:transform;}
+  .b1{width:56vw; height:56vw; min-width:540px; min-height:540px; left:-16vw; top:-24vw;
+    background:radial-gradient(circle at 50% 50%, rgba(98,232,203,.58), rgba(98,232,203,0) 65%); animation:drift1 24s ease-in-out infinite alternate;}
+  .b2{width:44vw; height:44vw; min-width:420px; min-height:420px; right:-10vw; top:-16vw;
+    background:radial-gradient(circle at 50% 50%, rgba(255,206,132,.42), rgba(255,206,132,0) 66%); animation:drift2 28s ease-in-out infinite alternate;}
+  .b3{width:52vw; height:52vw; min-width:480px; min-height:480px; left:20vw; bottom:-30vw;
+    background:radial-gradient(circle at 50% 50%, rgba(82,205,231,.4), rgba(82,205,231,0) 66%); animation:drift3 31s ease-in-out infinite alternate;}
+  .b4{width:42vw; height:42vw; min-width:400px; min-height:400px; right:-8vw; bottom:-18vw;
+    background:radial-gradient(circle at 50% 50%, rgba(46,206,176,.5), rgba(46,206,176,0) 66%); animation:drift4 26s ease-in-out infinite alternate;}
+  .b5{width:26vw; height:26vw; min-width:260px; min-height:260px; left:52%; top:14%;
+    background:radial-gradient(circle at 50% 50%, rgba(226,255,246,.34), rgba(226,255,246,0) 68%); animation:drift5 19s ease-in-out infinite alternate;}
+  @keyframes drift1{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(7vw,6vw,0) scale(1.13);}}
+  @keyframes drift2{from{transform:translate3d(0,0,0) scale(1.05);}to{transform:translate3d(-6vw,7vw,0) scale(.92);}}
+  @keyframes drift3{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(-8vw,-6vw,0) scale(1.16);}}
+  @keyframes drift4{from{transform:translate3d(0,0,0) scale(.95);}to{transform:translate3d(-5vw,-7vw,0) scale(1.12);}}
+  @keyframes drift5{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(-4vw,5vw,0) scale(1.2);}}
+  .hero-veil{position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(78% 86% at 22% 46%, rgba(3,26,24,.7) 0%, rgba(3,26,24,.34) 46%, rgba(3,26,24,0) 74%),
+      linear-gradient(180deg, rgba(3,26,24,.42) 0%, rgba(3,26,24,0) 26%, rgba(3,26,24,0) 74%, rgba(3,26,24,.4) 100%);}
+  #light{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; display:block;}
+
+  .hero-inner{position:relative; z-index:2; flex:1; width:100%; max-width:1240px; margin:0 auto; padding:106px 32px 26px;
+    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:40px; align-items:center;}
+  .hero-copy{min-width:0;}
+  .tag{display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; border:1px solid rgba(255,224,160,.42);
+    background:rgba(255,255,255,.06); color:var(--gold-soft); font-size:12.5px; font-weight:600; letter-spacing:.09em;}
+  .tag i{width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 12px var(--gold);}
+  .eyebrow{margin:26px 0 12px; display:flex; align-items:center; gap:12px; color:var(--gold); font-weight:700; font-size:13.5px; letter-spacing:.24em;}
+  .eyebrow::before{content:""; width:30px; height:1px; background:linear-gradient(90deg,var(--gold),rgba(255,217,143,0));}
+  .slogan{margin:0; font-family:var(--font-serif); font-weight:700; font-size:clamp(38px,4.9vw,66px); line-height:1.24; letter-spacing:-.015em;
+    text-shadow:0 2px 30px rgba(2,28,26,.62), 0 1px 2px rgba(2,28,26,.35);}
+  .slogan .gold{color:#ffe1a6;}
+  .verse{margin:28px 0 0; padding-left:18px; border-left:2px solid rgba(255,220,150,.62);}
+  .verse p{margin:0; font-family:var(--font-serif); font-size:clamp(16px,1.6vw,21px); line-height:1.68; color:#ecfaf6;
+    text-shadow:0 1px 16px rgba(2,28,26,.66);}
+  .verse cite{display:block; margin-top:9px; font-style:normal; font-size:13.5px; font-weight:600; letter-spacing:.1em; color:var(--gold);}
+  .church{margin:28px 0 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px;}
+  .church .ko{font-size:clamp(20px,1.9vw,26px); font-weight:800; letter-spacing:.02em;}
+  .church .en{font-size:11.5px; font-weight:600; letter-spacing:.3em; color:rgba(196,240,230,.72);}
+  .cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:15px 26px; border-radius:999px; font-size:15.5px; font-weight:700;
+    letter-spacing:.01em; transition:transform .22s ease, box-shadow .22s ease, background .22s ease; white-space:nowrap;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:linear-gradient(135deg,#92f3db,#2ec9ab); color:#043f38;
+    box-shadow:0 14px 32px -10px rgba(44,214,182,.6), inset 0 1px 0 rgba(255,255,255,.62);}
+  .btn-primary:hover{box-shadow:0 18px 38px -10px rgba(44,214,182,.72), inset 0 1px 0 rgba(255,255,255,.7);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.07); color:#f2fdfa;}
+  .btn-ghost:hover{background:rgba(255,255,255,.14);}
+
+  .hero-art{position:relative; align-self:stretch; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+    height:clamp(430px,46vw,600px); padding-bottom:2px;}
+  .stage-chips{display:flex; gap:6px; padding:6px; border-radius:999px; background:rgba(5,38,35,.52); border:1px solid rgba(255,255,255,.13);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+  .chip{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:rgba(220,248,240,.6);
+    padding:7px 12px; border-radius:999px; white-space:nowrap; transition:background .3s ease, color .3s ease;}
+  .chip b{font-weight:700; opacity:.65; transition:color .3s ease, opacity .3s ease;}
+  .chip.on{background:rgba(150,240,218,.2); color:#f5fffc;}
+  .chip.on b{opacity:1; color:var(--gold);}
+  .stage-hint{margin:10px 0 0; font-size:12px; letter-spacing:.05em; color:rgba(210,245,236,.55);}
+
+  /* ---------- cards band ---------- */
+  .cards-band{position:relative; z-index:3; margin-top:-56px; border-radius:46px 46px 0 0; scroll-margin-top:74px;
+    background:linear-gradient(180deg,#f0fcf7 0%, #e1f5ed 100%); padding:82px 0 94px;
+    box-shadow:0 -24px 60px rgba(2,26,24,.28); cursor:auto;}
+  .band-inner{max-width:1160px; margin:0 auto; padding:0 32px;}
+  .band-eyebrow{display:inline-flex; align-items:center; gap:10px; margin:0 0 16px; color:#0f9d84; font-weight:700; font-size:12.5px; letter-spacing:.2em;}
+  .band-eyebrow::before{content:""; width:24px; height:1px; background:#0f9d84; opacity:.6;}
+  .cards-band h2{margin:0; font-family:var(--font-serif); font-weight:700; font-size:clamp(27px,3.2vw,40px); line-height:1.32; letter-spacing:-.01em; color:var(--ink);}
+  .cards-band h2 em{font-style:normal; color:#0d9a81;}
+  .band-sub{margin:16px 0 0; max-width:680px; font-size:15.5px; line-height:1.75; color:var(--ink-soft);}
+  .cards{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin-top:46px;}
+  .card{background:#fff; border-radius:26px; padding:12px 12px 26px;
+    box-shadow:0 24px 46px -28px rgba(10,80,70,.36), 0 2px 8px rgba(10,80,70,.05);
+    opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease, box-shadow .35s ease;}
+  .card.in{opacity:1; transform:none;}
+  .card.in:hover{transform:translateY(-6px); box-shadow:0 32px 54px -26px rgba(10,80,70,.42), 0 2px 8px rgba(10,80,70,.05);}
+  .thumb{position:relative; border-radius:18px; overflow:hidden; aspect-ratio:16 / 11; background:var(--mint-soft);}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .card:nth-child(3) .thumb img{object-position:50% 66%;}
+  .thumb .badge{position:absolute; left:12px; top:12px; padding:5px 11px; border-radius:999px; background:rgba(5,45,41,.55); color:#e9fbf6;
+    font-size:11px; font-weight:600; letter-spacing:.05em; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
+  .card h3{margin:18px 8px 8px; font-size:21px; font-weight:800; letter-spacing:-.01em; color:var(--ink);}
+  .card p{margin:0 8px; font-size:14.5px; line-height:1.68; color:#4c6f69;}
+  .card-foot{margin:16px 8px 0; display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#0f9d84; letter-spacing:.03em;}
+  .band-note{margin:30px 0 0; font-size:12.5px; color:var(--ink-mute); letter-spacing:.02em;}
+
+  /* ---------- footer ---------- */
+  .site-foot{background:#0a3733; color:rgba(215,244,237,.68); padding:36px 0; font-size:13.5px; line-height:1.7;}
+  .site-foot .wrap{max-width:1160px; margin:0 auto; padding:0 32px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 28px;}
+  .site-foot strong{color:#e9fbf6; font-weight:700;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1020px){
+    .hero-inner{grid-template-columns:1fr; gap:6px; padding:100px 28px 18px;}
+    .hero-copy{max-width:660px;}
+    .hero-art{align-self:auto; width:100%; height:min(44vh,420px); min-height:300px;}
+  }
+  @media (max-width:900px){
+    .nav{position:absolute; top:calc(100% + 8px); left:20px; right:20px; display:none; flex-direction:column; align-items:stretch; gap:0;
+      background:#fff; color:var(--ink); border-radius:22px; padding:8px; box-shadow:0 24px 60px rgba(4,34,31,.28);}
+    .nav.open{display:flex;}
+    .nav a{padding:15px 16px; font-size:16px; border-bottom:1px solid #edf5f2; color:var(--ink);}
+    .nav a:last-child{border-bottom:0;}
+    .nav a::after{display:none;}
+    .menu-btn{display:flex; flex:0 0 auto;}
+  }
+  @media (max-width:760px){
+    .site-head{height:64px;}
+    .site-head .wrap{padding:0 20px;}
+    .brand svg{width:34px; height:34px;}
+    .brand-t strong{font-size:16.5px;}
+    .brand-t small{font-size:8.5px; letter-spacing:.22em;}
+    .hero{padding-bottom:70px;}
+    .hero-inner{padding:80px 20px 8px;}
+    .tag{font-size:11.5px; padding:6px 12px;}
+    .eyebrow{margin:16px 0 8px; font-size:12.5px;}
+    .slogan{font-size:clamp(33px,9.2vw,42px); line-height:1.24;}
+    .verse{margin-top:16px; padding-left:14px;}
+    .verse p{font-size:16px; line-height:1.64;}
+    .church{margin-top:18px;}
+    .church .en{letter-spacing:.22em;}
+    .cta{margin-top:18px; gap:10px;}
+    .btn{padding:13px 22px; font-size:14.5px;}
+    .hero-art{height:312px; min-height:290px;}
+    .stage-chips{gap:4px; padding:5px;}
+    .chip{font-size:11.5px; padding:6px 9px; gap:4px;}
+    .stage-hint{display:none;}
+    .cards-band{margin-top:-44px; border-radius:34px 34px 0 0; padding:58px 0 70px;}
+    .band-inner{padding:0 20px;}
+    .band-sub{font-size:14.5px;}
+    .cards{grid-template-columns:1fr; gap:20px; margin-top:34px;}
+    .card h3{font-size:20px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .blob{animation:none !important;}
+    .card{opacity:1 !important; transform:none !important; transition:none !important;}
+    .btn, .card{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="글로벌비전교회 홈">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7fe9cf"/><stop offset="1" stop-color="#12a189"/>
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="12" fill="url(#lg)"/>
+        <rect x="17.2" y="8" width="5.6" height="24" rx="2.4" fill="#fff"/>
+        <rect x="8" y="15" width="24" height="5.6" rx="2.4" fill="#fff"/>
+      </svg>
+      <span class="brand-t"><strong>글로벌비전교회</strong><small>GLOBAL VISION CHURCH</small></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="주요 메뉴">
+      <a href="#top">교회소개</a>
+      <a href="#cards">예배안내</a>
+      <a href="#cards">주보</a>
+      <a href="#cards">새가족</a>
+      <a href="#cards">오시는 길</a>
+    </nav>
+
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-label="글로벌비전교회 첫 화면 시안">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="blob b4"></span>
+      <span class="blob b5"></span>
+    </div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <canvas id="light" aria-hidden="true"></canvas>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="tag"><i></i>새 홈페이지 · 첫 화면 시안</span>
+
+        <p class="eyebrow">2027 표어</p>
+        <h1 class="slogan"><span class="gold">한 영혼</span>을 향해<br>전력하는 교회!</h1>
+
+        <blockquote class="verse">
+          <p>인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라</p>
+          <cite>누가복음 19:10</cite>
+        </blockquote>
+
+        <p class="church"><span class="ko">글로벌비전교회</span><span class="en">GLOBAL VISION CHURCH</span></p>
+
+        <div class="cta">
+          <a class="btn btn-primary" href="#cards">새가족 안내</a>
+          <a class="btn btn-ghost" href="#cards">주일예배 안내</a>
+        </div>
+      </div>
+
+      <div class="hero-art" id="artAnchor" aria-hidden="true">
+        <div class="stage-chips" id="stageChips">
+          <span class="chip"><b>①</b>빛이 열림</span>
+          <span class="chip"><b>②</b>십자가</span>
+          <span class="chip"><b>③</b>예수님 형상</span>
+        </div>
+        <p class="stage-hint">화면을 누르면 빛이 처음부터 다시 열립니다</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards-band" id="cards">
+    <div class="band-inner">
+      <p class="band-eyebrow">첫 화면 시안 · SAMPLE</p>
+      <h2>새 홈페이지의 <em>첫 화면 시안</em>입니다</h2>
+      <p class="band-sub">아름다운은혜교회처럼 밝은 민트 바탕에 사진 카드가 나란히 놓인 반응형으로 잡았습니다.
+        아래 세 장은 사진과 안내 문구가 들어갈 자리를 보여 드리는 예시입니다.</p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="thumb">
+            <img src="assets/card-worship.jpg" alt="아침 햇살이 드는 예배당 내부 (시안용 생성 이미지)" width="1344" height="756" loading="lazy">
+            <span class="badge">예시 이미지</span>
+          </div>
+          <h3>예배 안내</h3>
+          <p>주일예배와 새벽예배 시간, 오시는 길을 한눈에 볼 수 있는 자리입니다.</p>
+          <span class="card-foot">보기 →</span>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="assets/card-welcome.jpg" alt="햇살 드는 책상 위에 펼쳐진 성경 (시안용 생성 이미지)" width="1152" height="864" loading="lazy">
+            <span class="badge">예시 이미지</span>
+          </div>
+          <h3>새가족 안내</h3>
+          <p>처음 오신 분을 위한 예배 안내와 등록 안내가 들어갈 자리입니다.</p>
+          <span class="card-foot">보기 →</span>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="assets/card-news.jpg" alt="햇살 드는 창턱 위 나무 십자가 (시안용 생성 이미지)" width="864" height="1152" loading="lazy">
+            <span class="badge">예시 이미지</span>
+          </div>
+          <h3>주보 · 소식</h3>
+          <p>이번 주 주보와 교회 소식, 선교 소식을 모아 보여 줄 자리입니다.</p>
+          <span class="card-foot">보기 →</span>
+        </article>
+      </div>
+
+      <p class="band-note">사진은 시안용으로 새로 만든 생성 이미지이며, 목사님·성도 사진은 쓰지 않았습니다. 문구와 사진은 픽스에 맞춰 실제 내용으로 바뀝니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span><strong>글로벌비전교회</strong> · 서울 광진구 구의강변로3가길 33, 2층 · GLOBAL VISION CHURCH</span>
+    <span>새 홈페이지 첫 화면 시안 · 2026-12-26</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     새 홈페이지 첫 화면 시안 — 빛 점(점 픽셀) 모션
+     (1) 빛이 열림 → (2) 점들이 모여 십자가 → (3) 점들이 모여
+     예수님 형상(실루엣·명암, 코드로 그린 마스크) → 흩어져 반복
+     외부 이미지 없이 캔버스 코드로만 그림. prefers-reduced-motion 존중.
+     ============================================================ */
+
+  var hero    = document.querySelector('.hero');
+  var canvas  = document.getElementById('light');
+  var anchor  = document.getElementById('artAnchor');
+  var chips   = Array.prototype.slice.call(document.querySelectorAll('#stageChips .chip'));
+  var ctx     = canvas.getContext('2d');
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* 시간표 (초) — 한 주기 10.6초 */
+  var TL = { cross: 1.15, jesus: 4.35, scatter: 8.25, period: 10.6 };
+
+  /* ---------- 작은 도구 ---------- */
+  function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function clamp(v,a,b){ return v < a ? a : v > b ? b : v; }
+  function smooth(x){ x = clamp(x,0,1); return x*x*(3-2*x); }
+  function shuffle(arr, rng){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(rng()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+
+  /* ---------- 빛 점 스프라이트 ---------- */
+  var COL = {
+    cream: [255,243,214],
+    gold:  [255,210,124],
+    aqua:  [124,240,216],
+    teal:  [46,208,178],
+    deep:  [26,160,140]
+  };
+  function makeSprite(rgb){
+    var S = 64, c = document.createElement('canvas'); c.width = c.height = S;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.16, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.95)');
+    gr.addColorStop(0.40, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.28)');
+    gr.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    return c;
+  }
+  var SPR = {}; for (var k in COL) SPR[k] = makeSprite(COL[k]);
+
+  /* ---------- 형상 마스크 (1000×1000 좌표, 코드로 직접 그림) ---------- */
+  var sctx = document.createElement('canvas').getContext('2d');   // isPointInPath 용
+  var bodyPath = new Path2D('M 500 360 L 392 386 L 120 440 L 110 522 L 282 562 L 306 528 L 346 926 Q 424 950 500 934 Q 576 950 654 926 L 694 528 L 718 562 L 890 522 L 880 440 L 608 386 Z');
+  var sashPath = new Path2D('M 474 372 L 526 372 L 550 932 L 450 932 Z');
+
+  function sampleRegion(test, hs, quota, rng){
+    var pts = [];
+    for (var y = hs*0.5; y < 1000; y += hs)
+      for (var x = hs*0.5; x < 1000; x += hs)
+        if (test(x, y)) pts.push({ x: x, y: y });
+    shuffle(pts, rng);
+    if (pts.length > quota) pts = pts.slice(0, quota);
+    for (var i = 0; i < pts.length; i++){
+      pts[i].x = clamp(pts[i].x + (rng()-0.5)*hs*0.78, 0, 1000);
+      pts[i].y = clamp(pts[i].y + (rng()-0.5)*hs*0.78, 0, 1000);
+    }
+    return pts;
+  }
+
+  /* 십자가 점들 — 세로 막대(위→아래), 가로 막대(왼→오른쪽) 순서 */
+  function buildCrossTargets(rng){
+    var out = [], g = 22;
+    function inV(x, y){ return x >= 462 && x <= 538 && y >= 70 && y <= 940; }
+    function inH(x, y){ return x >= 170 && x <= 830 && y >= 330 && y <= 406; }
+    for (var y = 70; y <= 940; y += g){
+      for (var x = 170; x <= 830; x += g){
+        if (!(inV(x, y) || inH(x, y))) continue;
+        var jx = x + (rng()-0.5)*g*0.5, jy = y + (rng()-0.5)*g*0.5;
+        var ord = inV(x, y) ? 0.62 * clamp((y-70)/870, 0, 1) : 0.62 + 0.38 * clamp((x-170)/660, 0, 1);
+        out.push({
+          u: (jx-500)/500, v: (jy-500)/500, order: ord,
+          color: rng() < 0.62 ? 'cream' : 'gold',
+          size: 0.98 + rng()*0.3, b: 0.9 + rng()*0.1
+        });
+      }
+    }
+    return out;
+  }
+
+  /* 예수님 형상 점들 — 머리카락·얼굴·수염·열린 두 팔의 옷자락·옷빛 주름·후광(고리·광선) */
+  function buildJesusTargets(N, rng){
+    var pts = [];
+    function add(list, color, size, b, role){
+      for (var i = 0; i < list.length; i++){
+        var p = list[i];
+        pts.push({ u: (p.x-500)/500, v: (p.y-500)/500,
+          order: clamp((p.y-20)/940, 0, 1), color: color, size: size, b: b, role: role });
+      }
+    }
+    /* 후광 광선 */
+    var rays = [];
+    for (var a = 0; a < 24; a++){
+      var ang = (a + 0.5) / 24 * Math.PI * 2, deg = ang * 180 / Math.PI;
+      if (deg > 52 && deg < 128) continue;                 /* 아래(몸쪽)는 비움 */
+      var len = 200 + 64 * (0.5 + 0.5 * Math.sin(a*2.7 + 0.6));
+      for (var r = 196; r <= len; r += 15) rays.push({ x: 500 + Math.cos(ang)*r, y: 292 + Math.sin(ang)*r });
+    }
+    add(rays, 'gold', 0.5, 0.5, 'halo');
+
+    /* 후광 고리 */
+    add(sampleRegion(function(x,y){ var d = Math.hypot(x-500, y-292); return d > 150 && d < 182; }, 10, Math.round(N*0.05), rng),
+        'cream', 0.6, 0.72, 'halo');
+
+    /* 머리카락 (뒤 — 어깨까지 내려오는 긴 머리. 얼굴·수염 자리는 비워 둠) */
+    add(sampleRegion(function(x,y){
+      var hx=(x-500)/94, hy=(y-306)/104; if (hx*hx+hy*hy > 1) return false;
+      var fx=(x-500)/48, fy=(y-288)/58; if (fx*fx+fy*fy <= 1) return false;
+      var bx=(x-500)/38, by=(y-354)/34; if (bx*bx+by*by <= 1) return false;
+      return true;
+    }, 12, Math.round(N*0.165), rng), 'teal', 0.84, 0.52, 'body');
+
+    /* 얼굴 (두 눈 자리는 살짝 비워 표정을 암시) */
+    add(sampleRegion(function(x,y){
+      var dx=(x-500)/44, dy=(y-288)/54; if (dx*dx+dy*dy > 1) return false;
+      var e1=((x-484)/6), e2=((y-284)/3.6), f1=((x-516)/6), f2=((y-284)/3.6);
+      return !(e1*e1+e2*e2 <= 1 || f1*f1+f2*f2 <= 1);
+    }, 8.5, Math.round(N*0.07), rng), 'cream', 0.6, 0.78, 'face');
+
+    /* 수염 (얼굴 아래 — 은은한 금빛) */
+    add(sampleRegion(function(x,y){ var dx=(x-500)/36, dy=(y-354)/34; return dx*dx+dy*dy <= 1; }, 9, Math.round(N*0.032), rng),
+        'gold', 0.5, 0.5, 'body');
+
+    /* 두 손 (벌린 두 팔 끝) */
+    add(sampleRegion(function(x,y){
+      var a=((x-122)/22), b=((y-478)/30), c=((x-878)/22), d=((y-478)/30);
+      return a*a+b*b <= 1 || c*c+d*d <= 1;
+    }, 10, Math.round(N*0.02), rng), 'cream', 0.58, 0.7, 'body');
+
+    /* 옷자락 (두 팔 벌린 몸) */
+    add(sampleRegion(function(x,y){ return sctx.isPointInPath(bodyPath, x, y); }, 15, Math.round(N*0.50), rng),
+        'teal', 0.84, 0.56, 'body');
+
+    /* 옷의 빛 주름 (가운데 세로로 내리는 금빛 띠) */
+    add(sampleRegion(function(x,y){ return sctx.isPointInPath(sashPath, x, y); }, 16, Math.round(N*0.09), rng),
+        'gold', 0.58, 0.62, 'body');
+
+    shuffle(pts, rng);
+    /* N개보다 모자라면 빈 자리를 채워 정확히 N개로 */
+    while (pts.length < N){
+      var q = pts[Math.floor(rng()*pts.length)];
+      pts.push({ u: clamp(q.u + (rng()-0.5)*0.02, -1, 1), v: clamp(q.v + (rng()-0.5)*0.02, -1, 1),
+                 order: q.order, color: q.color, size: q.size, b: q.b, role: q.role });
+    }
+    return pts.slice(0, N);
+  }
+
+  /* ---------- 상태 ---------- */
+  var W = 0, H = 0;
+  var geom = { cx: 0, cy: 0, S: 1 };
+  var parts = [], crossTargets = [], jesusTargets = [], N = 0;
+  var stage = -1, t0 = 0, lastT = 0, raf = 0, running = false, loopStartAbs = 0, loopMsNow = 0;
+  var staticMode = false;
+
+  function targetN(){
+    return Math.round(clamp(geom.S * geom.S / 36, 600, 1600));
+  }
+
+  function buildParticles(n){
+    N = n;
+    var rng = mulberry32(20261226);
+    crossTargets = buildCrossTargets(rng);
+    jesusTargets = buildJesusTargets(n, rng);
+
+    parts = [];
+    for (var i = 0; i < n; i++){
+      var dr = mulberry32(7919 + i * 131);
+      var ang = dr() * Math.PI * 2;
+      var rad = 0.46 + Math.pow(dr(), 0.72) * 0.94;
+      var dc = ['aqua','teal','gold','cream'][Math.floor(dr()*4)];
+      var dust = { ang: ang, rad: rad, color: dc, size: 0.48 + dr()*0.5, b: 0.14 + dr()*0.34 };
+      var jt = jesusTargets[i % jesusTargets.length];
+      parts.push({
+        dust: dust,
+        jesus: jt,
+        cross: i < crossTargets.length ? crossTargets[i] : null,
+        hasCross: i < crossTargets.length,
+        u: Math.cos(ang) * rad, v: Math.sin(ang) * rad * 0.86,
+        x: 0, y: 0,
+        order: dr(), ph: dr() * 6.283,
+        color: dc, size: dust.size, bOn: dust.b, b: 0.15, role: 'dust',
+        moveAt: 0
+      });
+    }
+  }
+
+  function measure(){
+    var hr = hero.getBoundingClientRect();
+    W = Math.max(1, Math.round(hr.width));
+    H = Math.max(1, Math.round(hr.height));
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    var ar = anchor.getBoundingClientRect();
+    var artH = Math.max(120, ar.height - 56);                /* 아래 단계 표시줄 56px 제외 */
+    geom.cx = ar.left - hr.left + ar.width / 2;
+    geom.cy = ar.top  - hr.top  + artH / 2 + 2;
+    geom.S  = Math.min(ar.width * 0.94, artH) * 0.51;
+  }
+
+  function setChip(idx){
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', i === idx);
+  }
+
+  /* ---------- 단계 전환 ---------- */
+  function enterStage(s, loopStart){
+    stage = s;
+    var rnd = mulberry32(1301 + s * 97 + Math.floor(loopStart / 1000));
+    var rot = (loopStart / 1000) * 0.22;                     /* 사이클마다 먼지 고리가 살짝 돎 */
+    var cr = Math.cos(rot), sr = Math.sin(rot);
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      if (s === 0){                                          /* 빛이 열림 — 먼지에서 퍼짐 */
+        var ang = p.dust.ang + rot;
+        p.u = Math.cos(ang) * p.dust.rad; p.v = Math.sin(ang) * p.dust.rad * 0.86;
+        p.color = p.dust.color; p.size = p.dust.size; p.bOn = p.dust.b; p.role = 'dust';
+        p.moveAt = loopStart + rnd() * 260;
+      } else if (s === 1){                                   /* 십자가 */
+        if (p.hasCross){
+          var ct = p.cross;
+          p.u = ct.u; p.v = ct.v; p.color = ct.color; p.size = ct.size; p.bOn = ct.b; p.order = ct.order; p.role = 'cross';
+          p.moveAt = loopStart + ct.order * 620 + rnd() * 140;
+        } else {
+          var a1 = p.dust.ang + rot;
+          p.u = Math.cos(a1) * p.dust.rad; p.v = Math.sin(a1) * p.dust.rad * 0.86;
+          p.color = p.dust.color; p.size = p.dust.size; p.bOn = p.dust.b * 0.85; p.role = 'dust'; p.order = rnd();
+          p.moveAt = loopStart + rnd() * 300;
+        }
+      } else if (s === 2){                                   /* 예수님 형상 */
+        var jt = p.jesus;
+        p.u = jt.u; p.v = jt.v; p.color = jt.color; p.size = jt.size; p.bOn = jt.b; p.order = jt.order; p.role = jt.role;
+        p.moveAt = loopStart + jt.order * 520 + rnd() * 140;
+      } else {                                               /* 흩어짐 */
+        var a2 = p.dust.ang + rot;
+        p.u = Math.cos(a2) * p.dust.rad; p.v = Math.sin(a2) * p.dust.rad * 0.86;
+        p.color = p.dust.color; p.size = p.dust.size; p.bOn = p.dust.b; p.role = 'dust';
+        p.moveAt = loopStart + rnd() * 300;
+      }
+    }
+    setChip(s === 0 ? 0 : s === 1 ? 1 : s === 2 ? 2 : -1);
+  }
+
+  function restart(){
+    t0 = performance.now(); lastT = 0; stage = -1;
+  }
+
+  /* ---------- 배경 빛/후광 ---------- */
+  function drawAtmosphere(){
+    var atm = ctx.createRadialGradient(geom.cx, geom.cy, 0, geom.cx, geom.cy, geom.S * 1.75);
+    atm.addColorStop(0, 'rgba(92,226,200,0.14)');
+    atm.addColorStop(0.5, 'rgba(60,190,170,0.05)');
+    atm.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = atm; ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawOpenBloom(t){
+    /* (1) 빛이 퍼지며 열림 — 번짐 + 퍼지는 고리 두 겹 */
+    var bp = clamp(t / 1.3, 0, 1);
+    var e = 1 - Math.pow(1 - bp, 3);
+    var fade = 1 - smooth((t - 0.85) / 0.55);
+    if (fade <= 0) return;
+    var R = geom.S * (0.22 + 1.55 * e);
+    var gr = ctx.createRadialGradient(geom.cx, geom.cy, 0, geom.cx, geom.cy, R);
+    gr.addColorStop(0, 'rgba(255,238,200,' + (0.52 * fade) + ')');
+    gr.addColorStop(0.35, 'rgba(140,235,210,' + (0.22 * fade) + ')');
+    gr.addColorStop(1, 'rgba(90,200,180,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(geom.cx, geom.cy, R, 0, 6.284); ctx.fill();
+    for (var k = 0; k < 2; k++){
+      var rp = clamp(t / 1.2 - k * 0.13, 0, 1);
+      if (rp <= 0 || rp >= 1) continue;
+      var rr = geom.S * (0.18 + 1.4 * rp) + k * 8;
+      ctx.beginPath(); ctx.arc(geom.cx, geom.cy, rr, 0, 6.284);
+      ctx.strokeStyle = 'rgba(190,245,230,' + (0.42 * (1 - rp)) + ')';
+      ctx.lineWidth = 1.4 + (1 - rp) * 1.3;
+      ctx.stroke();
+    }
+  }
+
+  function drawHalo(tl){
+    var ja = smooth((tl - 0.55) / 0.9);
+    if (ja <= 0) return;
+    var hx = geom.cx, hy = geom.cy + ((292 - 500) / 500) * geom.S;
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, geom.S * 0.66);
+    hg.addColorStop(0, 'rgba(255,226,155,' + (0.18 * ja) + ')');
+    hg.addColorStop(0.42, 'rgba(255,204,118,' + (0.08 * ja) + ')');
+    hg.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = hg;
+    ctx.fillRect(hx - geom.S * 0.72, hy - geom.S * 0.72, geom.S * 1.44, geom.S * 1.44);
+  }
+
+  /* ---------- 매 프레임 ---------- */
+  function frame(now){
+    if (!running) return;
+    var elapsed = now - t0;
+    var periodMs = TL.period * 1000;
+    var loopMs = elapsed % periodMs;
+    var loopStart = elapsed - loopMs;
+    var t = loopMs / 1000;
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+    lastT = now;
+
+    var s = t < TL.cross ? 0 : t < TL.jesus ? 1 : t < TL.scatter ? 2 : 3;
+    if (s !== stage) enterStage(s, loopStart);
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    drawAtmosphere();
+    if (s === 0 || t < TL.cross + 0.5) drawOpenBloom(t);
+    if (s === 2) drawHalo(t - TL.jesus);
+
+    var gS = geom.S, gcx = geom.cx, gcy = geom.cy;
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      if (elapsed >= p.moveAt){
+        var kk = 1 - Math.exp(-dt * 4.6);
+        p.x += (gcx + p.u * gS - p.x) * kk;
+        p.y += (gcy + p.v * gS - p.y) * kk;
+      } else if (p.x === 0 && p.y === 0){
+        p.x = gcx + p.u * gS; p.y = gcy + p.v * gS;
+      }
+
+      var bt;
+      if (s === 0){
+        var rise = smooth(t / 0.9);
+        bt = p.bOn * (0.32 + 0.68 * rise) * (0.82 + 0.18 * Math.sin(t * 3 + p.ph));
+      } else if (s === 1){
+        var tl1 = t - TL.cross;
+        if (p.role === 'cross'){
+          var appear = smooth((tl1 - p.order * 0.95 - 0.12) / 0.28);
+          var w = 0.5 + 0.5 * Math.sin((tl1 * 1.05 - p.order) * Math.PI * 2);
+          var tw = 0.42 + 0.58 * Math.pow(w, 1.6);
+          bt = p.bOn * appear * tw;
+        } else {
+          bt = p.bOn * 0.9;
+        }
+      } else if (s === 2){
+        var tl2 = t - TL.jesus;
+        var appear2 = smooth((tl2 - p.order * 0.6 - 0.28) / 0.34);
+        var breathe = 0.9 + 0.08 * Math.sin(tl2 * 1.7 + (p.role === 'halo' ? 1.2 : 0) + p.ph * 0.15);
+        var sp = (tl2 * 0.42) % 1;
+        var sheen = 1 + 0.22 * Math.exp(-Math.pow((p.order - sp) / 0.085, 2));   /* 위→아래로 스치는 빛 */
+        bt = p.bOn * appear2 * breathe * sheen;
+      } else {
+        bt = p.bOn * (0.9 + 0.35 * Math.sin(t * 2 + p.ph));
+      }
+      p.b += (bt - p.b) * (1 - Math.exp(-dt * 8));
+      if (p.b < 0.012) continue;
+
+      var r = p.size * gS * 0.0088;
+      var d = r * 7.2;
+      ctx.globalAlpha = p.b > 1 ? 1 : p.b;
+      ctx.drawImage(SPR[p.color], p.x - d / 2, p.y - d / 2, d, d);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start(){
+    if (running) return;
+    running = true; lastT = 0; staticMode = false;
+    raf = requestAnimationFrame(frame);
+  }
+  function stop(){
+    running = false; cancelAnimationFrame(raf);
+  }
+
+  /* ---------- 모션 감소 설정: 정지 그림(십자가) 하나만 ---------- */
+  function renderStatic(){
+    stop(); staticMode = true;
+    measure();
+    var n = targetN();
+    if (n !== N) buildParticles(n);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    drawAtmosphere();
+    var cg = ctx.createRadialGradient(geom.cx, geom.cy, 0, geom.cx, geom.cy, geom.S * 1.15);
+    cg.addColorStop(0, 'rgba(255,236,200,0.16)'); cg.addColorStop(1, 'rgba(255,236,200,0)');
+    ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      var tgt = p.hasCross ? p.cross : null;
+      var u = tgt ? tgt.u : p.dust.u, v = tgt ? tgt.v : p.dust.v;
+      var x = geom.cx + u * geom.S, y = geom.cy + v * geom.S;
+      var size = tgt ? tgt.size : p.dust.size, col = tgt ? tgt.color : p.dust.color;
+      var b = tgt ? 0.95 : p.dust.b * 0.7;
+      var r = size * geom.S * 0.0088, d = r * 7.2;
+      ctx.globalAlpha = b; ctx.drawImage(SPR[col], x - d / 2, y - d / 2, d, d);
+      if (tgt){ p.x = x; p.y = y; p.u = u; p.v = v; p.color = col; p.size = size; p.bOn = tgt.b; p.order = tgt.order; p.role = 'cross'; }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    setChip(1);
+  }
+
+  /* ---------- 크기 변경 ---------- */
+  var resizeTimer = 0;
+  function onResize(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      measure();
+      if (staticMode){ renderStatic(); return; }
+      var n = targetN();
+      if (n > N * 1.15 || n < N * 0.85){
+        buildParticles(n);
+        if (stage >= 0) enterStage(stage, loopStartAbs);
+      }
+    }, 140);
+  }
+
+  /* ---------- 시작 ---------- */
+  function boot(){
+    measure();
+    buildParticles(targetN());
+    for (var i = 0; i < parts.length; i++){ parts[i].x = geom.cx + parts[i].u * geom.S; parts[i].y = geom.cy + parts[i].v * geom.S; }
+    if (reduceMQ.matches){ renderStatic(); }
+    else { t0 = performance.now(); start(); }
+    /* 웹폰트가 늦게 와서 레이아웃이 밀리면 다시 측정 */
+    if (document.fonts && document.fonts.ready){
+      document.fonts.ready.then(function(){ if (staticMode) renderStatic(); else measure(); });
+    }
+    window.addEventListener('load', function(){ if (staticMode) renderStatic(); else measure(); });
+  }
+
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', function(e){ if (e.matches) renderStatic(); else { restart(); start(); } });
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  /* 히어로를 누르면 처음부터 다시 열림 */
+  hero.addEventListener('click', function(e){
+    if (e.target && e.target.closest && e.target.closest('a')) return;
+    if (staticMode) return;
+    restart();
+  });
+
+  /* ---------- 헤더 스크롤 상태 · 모바일 메뉴 ---------- */
+  var head = document.getElementById('siteHead');
+  var menuBtn = document.getElementById('menuBtn');
+  var nav = document.getElementById('nav');
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    head.classList.toggle('scrolled', y > Math.max(120, hero.offsetHeight - 110));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  menuBtn.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function(e){
+    if (e.target.tagName === 'A'){ nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && nav.classList.contains('open')){ nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  });
+
+  /* ---------- 카드 등장 ---------- */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  if ('IntersectionObserver' in window && !reduceMQ.matches){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    cards.forEach(function(c){ io.observe(c); });
+  } else {
+    cards.forEach(function(c){ c.classList.add('in'); });
+  }
+
+  /* loopStartAbs 갱신용 (재구성 시 재진입에 사용) */
+  setInterval(function(){ if (running){ var e = performance.now() - t0; loopStartAbs = e - (e % (TL.period * 1000)); } }, 500);
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
