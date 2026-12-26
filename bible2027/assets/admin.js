@@ -42,7 +42,7 @@
   var BACKUP_FRESH_MS = 30 * 86400000;   /* 초기화 전 백업을 되돌릴 수 있는 기간(30일) — 지나면 단추 숨김 */
   function isBatchPw() { return A.admin && (A.admin.pwMode === 'batch' || A.admin.pwMode === '1004'); }
   var SESSION_KEY = 'bible2027.admin.session';
-  var ROLE_SUGGEST = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
+  var ROLE_SUGGEST = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '학생', '집사', '권사', '장로', '전도사', '강도사', '목사'];
   var IGNORE_COLS = ['구역', '셀', '소속', '교구', '목장', '주소', '등록일', '세례일', '사진파일명', '번호'];
 
   var A = {

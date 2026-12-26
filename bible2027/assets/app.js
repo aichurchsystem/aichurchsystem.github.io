@@ -51,7 +51,7 @@
   var ROOM_NAMES = { btl: '성경 일독 챌린지' };
   var TAGS = ['감사', '순종', '기도', '소망', '회개', '사랑', '믿음', '기쁨', '인내', '은혜'];
   /* 직분 제안 — 주일학교 부서 → 교역자·임원 순. 목록에 없는 값도 직접 입력해 저장할 수 있습니다. */
-  var DEPTS = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '집사', '권사', '장로', '전도사', '강도사', '목사'];
+  var DEPTS = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '학생', '집사', '권사', '장로', '전도사', '강도사', '목사'];
   /* 챌린지 공개 방 직분 목록 — 잘 모르면 「성도」가 기본값 */
   var CH_ROLES = ['성도', '목사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
@@ -3341,7 +3341,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261226roomlinks').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261226student').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
