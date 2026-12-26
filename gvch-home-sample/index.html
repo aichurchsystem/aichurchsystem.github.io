@@ -1014,15 +1014,41 @@
             ytIframe.style.border = '0';
             fitVideo();
           }
+          hero.dataset.yt = 'ready';
           try { ev.target.mute(); ev.target.playVideo(); } catch (e){}
+          startYtPoll();
         },
         onStateChange: function(ev){
-          if (ev.data === 1) revealVideo();
-          else if (ev.data === 0){ try { ytPlayer.playVideo(); } catch (e){} }
+          hero.dataset.yt = String(ev.data);
+          if (ev.data === 0){ try { ytPlayer.playVideo(); } catch (e){} }
+          if (ev.data === 2 && ytMutedRetry < 3){          /* 멈추면 두어 번 다시 재생 */
+            ytMutedRetry++;
+            setTimeout(function(){ try { ytPlayer.playVideo(); } catch (e){} }, 900);
+          }
         },
-        onError: function(){}
+        onError: function(){ hero.dataset.yt = 'error'; }
       }
     });
+  }
+
+  /* 재생이 실제로 진행되는지 확인하고 나서 영상으로 바꿔치기 — 멈추면 캔버스로 되돌림 */
+  var ytPoll = 0, ytMutedRetry = 0, ytSeenPlay = false;
+  function startYtPoll(){
+    if (ytPoll) return;
+    var ticks = 0;
+    ytPoll = setInterval(function(){
+      ticks++;
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      var ct = 0, st = -1;
+      try { ct = ytPlayer.getCurrentTime(); st = ytPlayer.getPlayerState(); } catch (e){ return; }
+      if (st === 1 && ct > 0.25){
+        ytSeenPlay = true;
+        if (!videoOn) revealVideo();
+      } else if (videoOn && st !== 1){
+        hideVideo();
+      }
+      if (ticks > 240) clearInterval(ytPoll);   /* 2분 뒤 점검 종료 */
+    }, 500);
   }
 
   function revealVideo(){
@@ -1031,6 +1057,13 @@
     hero.classList.add('video-on');
     videoLayer.classList.add('on');
     stopBokeh();
+  }
+  function hideVideo(){
+    if (!videoOn) return;
+    videoOn = false;
+    hero.classList.remove('video-on');
+    videoLayer.classList.remove('on');
+    if (!staticMode) startBokeh();
   }
 
   function bootHero(){
