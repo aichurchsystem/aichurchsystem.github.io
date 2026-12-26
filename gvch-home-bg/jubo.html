@@ -340,7 +340,7 @@
       var y = d.week.slice(0,4);
       if(y !== lastY){
         lastY = y;
-        html += '<h3 class="jly">' + y + '년 <span>' + arr.filter(function(x){ return x.week.slice(0,4)===y; }).length + '회' + (y==='2026' ? ' · 12월 20일까지' : '') + '</span></h3>';
+        html += '<h3 class="jly">' + y + '년 <span>' + arr.filter(function(x){ return x.week.slice(0,4)===y; }).length + '회' + (issues[0] && y === issues[0].week.slice(0,4) ? ' · ' + (parseInt(issues[0].week.slice(5,7),10)) + '월 ' + (parseInt(issues[0].week.slice(8,10),10)) + '일까지' : '') + '</span></h3>';
       }
       var mm = d.week.slice(5,7).replace(/^0/,''), dd = d.week.slice(8,10);
       var sub = [d.scripture, (d.uupg && d.uupg.t ? d.uupg.t : '')].filter(Boolean).join(' · ');
