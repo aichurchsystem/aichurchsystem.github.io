@@ -828,6 +828,98 @@
     .map-exterior img{height:230px;}
     .map-exterior figcaption{font-size:14.5px;}
   }
+
+  /* ============================================================ 2026-12-26 hero 2번 슬라이드 — 찬양·예배 모자이크 (히어로 전체 꽉 채움 · 찬양 클립이 중심 큰 창) ============================================================ */
+  .hero-slide-mosaic{display:block;padding:0;text-align:left;}
+  .hm-mosaic{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;}
+  .hm-tile{position:absolute;margin:0;overflow:hidden;background:#0d1a2b;border-radius:10px;box-shadow:0 6px 18px rgba(4,14,30,.22);}
+  .hm-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);pointer-events:none;}
+  .hm-tile img,.hm-tile video{width:100%;height:100%;object-fit:cover;display:block;}
+  .hm-v{left:33.472%;top:0;width:41.424%;height:59.6%;}
+  .hm-l1{left:0;top:0;width:16.319%;height:39.4%;}
+  .hm-l2{left:16.736%;top:0;width:16.319%;height:39.4%;}
+  .hm-l3{left:0;top:40.4%;width:16.319%;height:39.4%;}
+  .hm-l4{left:16.736%;top:40.4%;width:16.319%;height:39.4%;}
+  .hm-l5{left:0;top:80.8%;width:16.319%;height:19.2%;}
+  .hm-l6{left:16.736%;top:80.8%;width:16.319%;height:19.2%;}
+  .hm-m1{left:33.472%;top:60.6%;width:16.319%;height:39.4%;}
+  .hm-m2{left:50.208%;top:60.6%;width:16.319%;height:39.4%;}
+  .hm-m3a{left:66.944%;top:60.6%;width:7.951%;height:19.2%;}
+  .hm-m3b{left:66.944%;top:80.8%;width:7.951%;height:19.2%;}
+  .hm-r1{left:75.313%;top:0;width:24.688%;height:39.4%;}
+  .hm-r2{left:75.313%;top:40.4%;width:24.688%;height:39.4%;}
+  .hm-r3{left:75.313%;top:80.8%;width:16.319%;height:19.2%;}
+  .hm-r4{left:92.049%;top:80.8%;width:7.951%;height:19.2%;}
+  .hm-scrim{position:absolute;left:0;top:0;bottom:0;width:760px;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(6,17,36,.84) 0%,rgba(6,17,36,.78) 28%,rgba(6,17,36,.56) 50%,rgba(6,17,36,.22) 75%,rgba(6,17,36,0) 100%);}
+  .hm-text{position:absolute;left:96px;top:50%;transform:translateY(-56%);width:360px;text-align:left;z-index:2;}
+  .hm-kicker{font-size:15px;letter-spacing:5px;color:#7fe3ae;font-weight:700;padding-left:22px;position:relative;}
+  .hm-kicker::before{content:"";position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#ff8a6e;}
+  .hm-title{margin-top:14px;font-size:46px;font-weight:800;color:#fff;letter-spacing:-1.8px;line-height:1.17;text-shadow:0 2px 18px rgba(0,10,25,.35);}
+  .hm-lead{margin-top:18px;font-size:16.5px;font-weight:700;color:rgba(255,255,255,.93);letter-spacing:-.4px;line-height:1.55;}
+  .hm-rule{display:block;width:54px;height:3px;border-radius:2px;background:#6ad9df;margin-top:22px;}
+  .hero.hs2 .hero-brush{z-index:3;}
+  .hero.hs2 .hero-brush .b-tl,.hero.hs2 .hero-brush .b-br{display:none;}
+  .hero.hs2 .hero-callig{right:40px;top:12px;font-size:30px;line-height:1.12;background:#fff;padding:10px 14px 6px;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.30);}
+  .hero.hs2 .hero-callig small{font-size:10px;margin-top:4px;}
+  .hero.hs2 .hm-r1 img{object-position:50% 82%;}
+  .hero.hs2 .hero-dots{padding:10px 8px;background:rgba(255,255,255,.92);border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.28);}
+  .hero.hs2 .hero-line{background:#fff;}
+  @media (max-width:1080px){
+    .hm-mosaic{left:50%;top:0;width:1128px;height:470px;transform:translateX(-50%);}
+    .hm-scrim{width:62%;}
+    .hm-text{left:24px;top:16px;transform:none;width:auto;right:24px;}
+    .hm-kicker{font-size:12.5px;letter-spacing:4px;padding-left:18px;}
+    .hm-kicker::before{width:9px;height:9px;margin-top:-4.5px;}
+    .hm-title{margin-top:4px;font-size:26px;letter-spacing:-.8px;}
+    .hm-lead,.hm-rule{display:none;}
+    .hm-tile{border-radius:7px;box-shadow:0 3px 10px rgba(4,14,30,.2);}
+  }
+  @media (max-width:760px){
+    .hm-mosaic{width:960px;height:400px;}
+    .hm-scrim{width:100%;background:linear-gradient(180deg,rgba(6,17,36,.9) 0%,rgba(6,17,36,.58) 24%,rgba(6,17,36,.10) 46%,rgba(6,17,36,.26) 100%);}
+    .hm-text{left:16px;right:16px;top:24px;}
+    .hm-kicker{font-size:11px;letter-spacing:3px;padding-left:16px;}
+    .hm-kicker::before{width:8px;height:8px;margin-top:-4px;}
+    .hm-title{margin-top:3px;font-size:22px;letter-spacing:-.6px;}
+    .hm-tile{border-radius:5px;box-shadow:0 2px 6px rgba(4,14,30,.2);}
+    .hero.hs2 .hero-callig{font-size:16px;right:8px;top:6px;padding:6px 10px 4px;border-radius:10px;opacity:1;}
+  }
+
+  /* ============================================================ 2026-12-26 #dawn 셋째 줄 — AI 목회 도구 · 웨스트민스터 소요리문답 107문 (반반 두 칸) ============================================================ */
+  .duo-ai{background:linear-gradient(150deg,#ffffff 0%,#f1f8f4 60%,#e4f1e9 100%);color:#17223a;}
+  .duo-ai .yt-badge{width:46px;height:34px;border-radius:10px;background:#0b8a54;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(11,138,84,.28);flex:0 0 auto;}
+  .duo-ai .yt-badge svg{width:22px;height:22px;color:#fff;}
+  .duo-ai .duo-kicker{color:#0b8a54;margin-top:0;}
+  .duo-ai .duo-title{color:#16213a;}
+  .duo-ai .duo-sub{color:#566174;}
+  .duo-ai .duo-go{background:#0b8a54;border-color:#0b8a54;color:#fff;}
+  .duo-ai:hover .duo-go{background:#097a4a;border-color:#097a4a;}
+  .duo-ai .thumb{background:#fff;border:1px solid #d9e8df;box-shadow:0 2px 8px rgba(20,60,40,.07);}
+  .duo-ai .th-t em{color:#5a6b82;}
+  .duo-ai .th-d{color:#0b8a54;}
+  .duo-ai .duo-note{color:#5a6b82;}
+  .duo-wm{background:linear-gradient(150deg,#ffffff 0%,#eff5fc 60%,#e3edf9 100%);color:#17223a;}
+  .duo-wm .yt-badge{width:46px;height:34px;border-radius:10px;background:#1c3f7a;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(28,63,122,.26);flex:0 0 auto;}
+  .duo-wm .yt-badge svg{width:22px;height:22px;color:#fff;}
+  .duo-wm .duo-kicker{color:#1c3f7a;margin-top:0;}
+  .duo-wm .duo-title{color:#16213a;}
+  .duo-wm .duo-sub{color:#566174;}
+  .duo-wm .duo-go{background:#1c3f7a;border-color:#1c3f7a;color:#fff;}
+  .duo-wm:hover .duo-go{background:#163362;border-color:#163362;}
+  .duo-wm .thumb{background:#fff;border:1px solid #dbe6f3;box-shadow:0 2px 8px rgba(20,50,100,.07);}
+  .duo-wm .th-t em{color:#5a6b82;}
+  .duo-wm .th-d{color:#1c3f7a;}
+  .duo-wm .duo-note{color:#5a6b82;}
+  .ai-thumbs{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .wm-next{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;aspect-ratio:16/9;border:1.5px dashed #b9cbe4;border-radius:9px;background:rgba(255,255,255,.55);color:#5a6b82;text-align:center;font-size:13px;font-weight:700;line-height:1.4;padding:8px;min-width:0;}
+  .wm-next b{font-size:14.5px;color:#1c3f7a;}
+  .wm-next:hover{border-color:#1c3f7a;background:#fff;}
+  @media (max-width:760px){
+    .ai-thumbs{gap:8px;}
+    .duo-ai .duo-go,.duo-wm .duo-go{padding:8px 13px;font-size:13px;}
+    .wm-next{font-size:11.5px;}
+    .wm-next b{font-size:13px;}
+  }
 </style>
 <link rel="stylesheet" href="assets/jubo.css">
 </head>
@@ -942,13 +1034,31 @@
       <p class="hero-ref">누가복음 19:10</p>
       <p class="hero-sig">－박재용 목사－</p>
     </article>
-    <article class="hero-slide">
-      <div class="hero-small">다음 세대 · 교회 소식</div>
-      <h1 class="hero-title">다음 세대를 세우는 교회</h1>
-      <p class="hero-verse">주일학교 · 청소년부의 다음 세대 사역과 교회 행사·소식을<br>이곳에서 전해 드립니다</p>
-      <p class="hero-ref">교회 행사 · 소식</p>
-      <p class="hero-sig">－박재용 목사－</p>
-      <p class="hero-note">※ 두 번째 배너 문구는 시안 자리표입니다</p>
+    <article class="hero-slide hero-slide-mosaic" aria-label="찬양과 예배 모자이크">
+      <div class="hm-mosaic" role="img" aria-label="글로벌비전교회 아이들이 찬양하고 예배하며 함께하는 모습을 모은 모자이크">
+        <figure class="hm-tile hm-v"><video src="assets/hero2/hero-loop.mp4" poster="assets/hero2/hero-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video></figure>
+        <figure class="hm-tile hm-l1"><img src="assets/hero2/11-drums.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-l2"><img src="assets/hero2/05-praise-kids.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-l3"><img src="assets/hero2/12-guitar-bass.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-l4"><img src="assets/hero2/09-seated-worship.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-l5"><img src="assets/hero2/06-control.jpg" alt="" width="470" height="230" loading="lazy"></figure>
+        <figure class="hm-tile hm-l6"><img src="assets/hero2/01-sanctuary.jpg" alt="" width="470" height="230" loading="lazy"></figure>
+        <figure class="hm-tile hm-m1"><img src="assets/hero2/04-praise-leader.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-m2"><img src="assets/hero2/13-band-practice.jpg" alt="" width="470" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-m3a"><img src="assets/hero2/16-parasol-group.jpg" alt="" width="230" height="230" loading="lazy"></figure>
+        <figure class="hm-tile hm-m3b"><img src="assets/hero2/17-picnic-prayer.jpg" alt="" width="230" height="230" loading="lazy"></figure>
+        <figure class="hm-tile hm-r1"><img src="assets/hero2/14-retreat-forest.jpg" alt="" width="710" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-r2"><img src="assets/hero2/19-praise-hands.jpg" alt="" width="710" height="470" loading="lazy"></figure>
+        <figure class="hm-tile hm-r3"><img src="assets/hero2/15-christmas-group.jpg" alt="" width="470" height="230" loading="lazy"></figure>
+        <figure class="hm-tile hm-r4"><img src="assets/hero2/18-youth-selfie.jpg" alt="" width="230" height="230" loading="lazy"></figure>
+      </div>
+      <div class="hm-scrim" aria-hidden="true"></div>
+      <div class="hm-text">
+        <div class="hm-kicker">찬양 · 예배</div>
+        <h1 class="hm-title">함께 부르는<br>찬양과 예배</h1>
+        <p class="hm-lead">아이들부터 어른까지, 한 목소리로<br>주님께 찬양을 올립니다</p>
+        <span class="hm-rule" aria-hidden="true"></span>
+      </div>
     </article>
   </div>
 
@@ -1105,6 +1215,38 @@
         <a class="thumb" href="https://www.youtube.com/watch?v=EzGMzxs9q8A" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/EzGMzxs9q8A.jpg" alt="설교 영상 — 구원은 예배하는 게 아닙니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>구원은 예배하는 게 아닙니다</b><em>박재용 목사</em></span><span class="th-d">2주 전</span></a>
         <a class="thumb" href="https://www.youtube.com/watch?v=5xTfH7yRWDs" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/5xTfH7yRWDs.jpg" alt="설교 영상 — 교회의 본질은 기도하는 곳입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>교회의 본질은 기도하는 곳입니다</b><em>박재용 목사</em></span><span class="th-d">3주 전</span></a>
       </div>
+    </div>
+    <div class="duo-card duo-ai">
+      <div class="duo-head">
+        <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
+        <div class="duo-hd-txt">
+          <p class="duo-kicker">YouTube · AI 목회 도구</p>
+          <h2 class="duo-title">AI 목회 도구</h2>
+          <p class="duo-sub">목회의 일을 AI로 덜어 내는 법 — 쓰는 법을 화면으로 하나씩 보여 드립니다.</p>
+        </div>
+        <a class="duo-go" href="https://www.youtube.com/@aichurchsystem/videos" target="_blank" rel="noopener">채널 바로가기 <b>↗</b></a>
+      </div>
+      <div class="vthumbs ai-thumbs">
+        <a class="thumb" href="https://www.youtube.com/watch?v=sJVD7VXW7Cc" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/sJVD7VXW7Cc.jpg" alt="AI 목회 도구 챗지피티에 MCP — 주소 하나만 넣으면 됩니다 | MCP·API 02" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 02</b><em>챗지피티에 MCP — 주소 하나만</em></span><span class="th-d">12.25</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=9EOxV84aMBU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/9EOxV84aMBU.jpg" alt="AI 목회 도구 개념편 — MCP·API가 뭔가 | MCP·API 01" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 01</b><em>개념편 — MCP·API가 뭐냐</em></span><span class="th-d">12.22</span></a>
+      </div>
+      <p class="duo-note">최근 영상 2편 — 매일 아침 새 영상이 올라오면 썸네일을 바꿔 띄웁니다.</p>
+    </div>
+    <div class="duo-card duo-wm">
+      <div class="duo-head">
+        <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
+        <div class="duo-hd-txt">
+          <p class="duo-kicker">YouTube · 성경 강해 시리즈</p>
+          <h2 class="duo-title">웨스트민스터 소요리문답 107문</h2>
+          <p class="duo-sub">107문을 하나씩 풀어 드리는 시리즈 — 서론 00부터 차례로 올라갑니다.</p>
+        </div>
+        <a class="duo-go" href="https://www.youtube.com/playlist?list=PLMHQA0525vFw" target="_blank" rel="noopener">시리즈 보기 <b>↗</b></a>
+      </div>
+      <div class="vthumbs ai-thumbs">
+        <a class="thumb" href="https://www.youtube.com/watch?v=Lth6PtxrGJ4" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/Lth6PtxrGJ4.jpg" alt="웨스트민스터 소요리문답 107문 — 이 문답은 어디서 왔나? 서론 00" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>서론 00</b><em>이 문답은 어디서 왔나?</em></span><span class="th-d">12.23</span></a>
+        <a class="wm-next" href="https://www.youtube.com/playlist?list=PLMHQA0525vFw" target="_blank" rel="noopener"><b>다음 편 준비 중</b>재생목록에서 이어 보기 ↗</a>
+      </div>
+      <p class="duo-note">서론 00 공개 — 새 편이 올라오면 이 자리에 이어서 겁니다.</p>
     </div>
   </div>
   <div class="snsban">
@@ -1526,6 +1668,12 @@
     hi = (i + slides.length) % slides.length;
     slides.forEach(function(s,k){ s.classList.toggle('active', k === hi); });
     dots.forEach(function(d,k){ d.classList.toggle('on', k === hi); });
+    var hbox = document.querySelector('.hero'); if(hbox) hbox.classList.toggle('hs2', hi === 1);
+    var hv = slides[1] && slides[1].querySelector('video');
+    if(hv){
+      if(hi === 1){ try{ hv.currentTime = 0; }catch(e){} var pr = hv.play(); if(pr && pr.catch) pr.catch(function(){}); }
+      else { hv.pause(); }
+    }
   }
   function heroNext(){ goHero(hi + 1); }
   function heroStart(){ clearInterval(heroTimer); heroTimer = setInterval(heroNext, 4000); }
@@ -1535,6 +1683,7 @@
     d.addEventListener('click', function(){ goHero(k); heroStart(); });
     d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
   });
+  var hv0 = slides[1] && slides[1].querySelector('video'); if(hv0){ try{ hv0.pause(); hv0.currentTime = 0; }catch(e){} }
   heroStart();
 
   /* ---------- cards carousel (<=1280) ---------- */
