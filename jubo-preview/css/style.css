@@ -242,8 +242,8 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .uupg-fig{margin:0 0 20px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .uupg-fig img{width:100%;height:auto}
 .uupg-fig figcaption{font-size:13.5px;color:var(--ink3);padding:8px 12px;background:#F6F9FD;border-top:1px solid var(--line2)}
-.uupg-body{max-width:52em}
-.uupg-body p{font-size:17px;line-height:1.85;color:#1B2E45;margin-bottom:14px}
+.uupg-body{max-width:52em;text-align:justify;text-justify:inter-character;word-break:keep-all}
+.uupg-body p{font-size:17px;line-height:1.85;color:#1B2E45;margin-bottom:14px;text-align:justify;text-align:justify;text-justify:inter-character;word-break:keep-all}
 .uupg-src{font-size:14px;color:var(--ink3)}
 .declare{background:var(--soft);border-left:5px solid var(--primary);border-radius:0 10px 10px 0;padding:15px 18px;margin-top:16px}
 .declare h4{font-size:17.5px;font-weight:800;color:var(--primary);line-height:1.5}
@@ -256,9 +256,9 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .study-hd h3{font-size:22px;font-weight:800;margin-top:3px}
 .study-hd .wk{display:inline-block;margin-top:7px;font-size:14.5px;font-weight:800;color:#08234C;background:var(--gold);padding:2px 10px;border-radius:999px}
 .study-body{padding:20px 22px 22px}
-.study-body .q{font-size:19px;font-weight:800;color:#0B2A5C;line-height:1.55}
-.study-body .a{font-size:17px;line-height:1.88;color:#1B2E45;margin-top:12px}
-.study-body .refs{font-size:15px;line-height:1.75;color:var(--ink2);border-top:1px dashed #C9DAEC;margin-top:14px;padding-top:11px}
+.study-body .q{font-size:19px;font-weight:800;color:#0B2A5C;line-height:1.55;text-align:justify;text-justify:inter-character;word-break:keep-all}
+.study-body .a{font-size:17px;line-height:1.88;color:#1B2E45;margin-top:12px;text-align:justify;text-justify:inter-character;word-break:keep-all}
+.study-body .refs{font-size:15px;line-height:1.75;color:var(--ink2);border-top:1px dashed #C9DAEC;margin-top:14px;padding-top:11px;text-align:justify;text-justify:inter-character;word-break:keep-all}
 
 /* ── 06 교회비전 ── */
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -305,6 +305,8 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 .foot-in b{font-size:19px;color:#fff;letter-spacing:-.01em}
 .foot-motto{font-size:16.5px;color:var(--gold);font-weight:700;margin-top:4px}
 .foot-line{font-size:15.5px;color:#C3D6EE;margin-top:6px}
+.foot-elder{font-size:15.5px;color:#C3D6EE;margin-top:4px}
+.foot-staff{font-size:14.5px;color:#A9C0DB;margin-top:4px;line-height:1.6;text-align:center}
 .foot-info{font-size:14.5px;color:#93AAC9;margin-top:8px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px}
 
 /* ── 지난 주보·설치 시트 ── */

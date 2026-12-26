@@ -427,7 +427,12 @@
       secOrder(d) + secNotice(d) + secGuide(d) + secUupg(d) + secStudy(d) + secVision(d) + secLocation();
 
     $('#fName').textContent = d.footer.name;
-    $('#fLine').textContent = '담임목사 ' + d.footer.pastor + ' · ' + d.footer.elder + ' 장로';
+    $('#fLine').textContent = '담임목사 ' + d.footer.pastor;
+    $('#fElder').textContent = d.footer.elder + ' 장로';
+    var staff = (d.guide && d.guide.servants) ? d.guide.servants.filter(function (s) {
+      return ['부목사', '파트사역자', '전임사역자'].indexOf(s.k) >= 0;
+    }).map(function (s) { return s.v; }) : [];
+    $('#fStaff').textContent = staff.length ? ('교역자 ' + staff.join(' · ')) : '';
     $('#fAddr').textContent = d.footer.address;
     $('#fTel').textContent = 'Tel. ' + d.footer.tel + ' · Fax. ' + d.footer.fax;
     $('#fHome').textContent = d.footer.home;
