@@ -703,15 +703,14 @@
   /* 입장 직후: 다른 사람 기록 목록이 도착할 때까지 잠깐(최대 2.5초) 기다렸다가
      같은 사람(personKey)의 기존 기록이 있으면 그 문서로 이어 붙이고, 그 뒤 한 번만 내 문서를 올린다. */
   function scheduleJoinSync() {
-    if (joinSyncT || joinSynced) return;
+    if (joinSyncT) return;
     var started = Date.now();
     joinSyncT = setInterval(function () {
       var waited = Date.now() - started;
       if (!S.me.name) { if (waited > 8000) { clearInterval(joinSyncT); joinSyncT = null; } return; }
       if (!FB.ready || !(membersLoaded || waited > 2500)) { if (waited <= 8000) return; clearInterval(joinSyncT); joinSyncT = null; return; }
       clearInterval(joinSyncT); joinSyncT = null;
-      joinSynced = true;
-      adoptSamePerson();
+      if (!joinSynced) { joinSynced = true; adoptSamePerson(); }
       pushMine();
       scheduleRender();
     }, 120);
@@ -1331,6 +1330,8 @@
   var RESET_BUSY = false;   /* 내 기록 초기화(백업 저장 → 삭제)가 진행 중인지 */
   function logVisitIn() {
     if (VIS.done || !FB.ready || !FB.uid || !S.me.name) return;
+    /* 2026-12-27 — 같은 사람 기록으로 이어 붙이기 전에 방문 기록을 쓰면 빈 새 문서가 생긴다 */
+    if (!joinSynced) { scheduleJoinSync(); return; }
     VIS.done = true;
     var iso = new Date().toISOString(); VIS.at = iso;
     var ref = FB.db.doc('bible2027/' + S.room + '/members/' + myDocId());
@@ -2760,6 +2761,9 @@
     if (!S.me.id && FB.uid) S.me.id = FB.uid;
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
     joinSynced = false;
+    /* 다른 사람 기록 목록이 이미 와 있으면 바로 같은 사람 기록으로 이어 붙인다.
+       이어 붙이기 전에 방문 기록(logVisitIn)이 새 문서로 생기지 않게 한다. */
+    if (FB.uid && FB.ready && membersLoaded) { joinSynced = true; adoptSamePerson(); }
     saveLocal();
     var el = $('#onboard'); if (el) el.hidden = true;
     document.body.classList.remove('ob-open');
