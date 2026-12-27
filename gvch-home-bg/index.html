@@ -1097,6 +1097,38 @@
     .wm-next{font-size:11.5px;}
     .wm-next b{font-size:13px;}
   }
+  /* 3번 슬라이드 — 관리자 페이지에서 문구·사진을 넣는 편집 칸 (2026-12-27) */
+  .hero-slide-custom{overflow:hidden;}
+  .hs3-bg{position:absolute;inset:0;z-index:0;}
+  .hs3-bg img,.hs3-bg video{width:100%;height:100%;object-fit:cover;display:block;}
+  .hs3-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,26,46,.58),rgba(8,26,46,.40) 45%,rgba(8,26,46,.68));}
+  .hero-slide-custom .hs3-text{position:relative;z-index:2;}
+  /* 성도 나눔 — 글·댓글·회원가입 (2026-12-27) */
+  .bw-wrap{padding:62px 0 68px;background:#f4f9f9;border-top:1px solid #e3ecec;}
+  .bw-kicker{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#2a8b96;}
+  .bw-head h2{font-size:30px;font-weight:800;letter-spacing:-.8px;color:#17384d;margin-top:2px;}
+  .bw-lead{margin-top:6px;font-size:15.5px;color:#48545c;}
+  .bw-auth{margin-top:14px;font-size:14px;color:#48545c;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;}
+  .bw-auth .fld{display:flex;flex-direction:column;font-size:12px;font-weight:800;color:#48545c;gap:3px;}
+  .bw-auth input{border:1px solid #c8d5d8;border-radius:10px;padding:8px 11px;font-size:14.5px;font-family:inherit;outline:none;background:#fff;min-width:120px;}
+  .bw-auth button{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;font-family:inherit;background:#1b6f7d;color:#fff;cursor:pointer;}
+  .bw-auth button.line{background:#fff;color:#1b6f7d;border:1px solid #b9cfd4;}
+  .bw-auth .bw-msg{color:#b3472f;font-weight:700;font-size:13.5px;}
+  .bw-auth .bw-who{font-weight:800;color:#17384d;}
+  .bw-posts{margin-top:16px;display:grid;gap:12px;}
+  .bw-post{background:#fff;border:1px solid #dbe5e2;border-radius:16px;padding:16px 18px;}
+  .bw-post h3{font-size:19px;font-weight:800;color:#17384d;letter-spacing:-.3px;}
+  .bw-post .meta{font-size:12.5px;color:#8a9aa1;margin-top:2px;}
+  .bw-post .body{margin-top:8px;font-size:15.5px;line-height:1.75;color:#2a3a43;white-space:pre-wrap;}
+  .bw-post .cmts{margin-top:14px;border-top:1px solid #edf2f2;padding-top:10px;display:grid;gap:6px;}
+  .bw-cmt{font-size:14.5px;color:#22313a;}
+  .bw-cmt b{color:#1b6f7d;margin-right:6px;}
+  .bw-cmt small{color:#93a2a9;margin-left:6px;}
+  .bw-cmt button{border:0;background:none;color:#b3472f;font-size:12.5px;cursor:pointer;margin-left:4px;}
+  .bw-cform{display:flex;gap:6px;margin-top:8px;}
+  .bw-cform input{flex:1;border:1px solid #c8d5d8;border-radius:10px;padding:8px 11px;font-size:14.5px;font-family:inherit;}
+  .bw-cform button{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;background:#1b6f7d;color:#fff;cursor:pointer;}
+  .bw-empty{color:#7b8b93;font-size:15px;}
   /* 관리자로그인 단추 — 마스터·교육자로 이 기기에서 로그인한 사람에게만 보인다 (2026-12-27) */
   .adm-only-link{display:none !important;}
   body.adm-seen .adm-only-link{display:flex !important;}
@@ -1224,6 +1256,15 @@
         <h1 class="hm-title">함께 부르는<br>찬양과 예배</h1>
         <p class="hm-lead">아이들부터 어른까지, 한 목소리로<br>주님께 찬양을 올립니다</p>
         <span class="hm-rule" aria-hidden="true"></span>
+      </div>
+    </article>
+    <article class="hero-slide hero-slide-custom" id="heroSlide3" aria-label="새 슬라이드">
+      <div class="hs3-bg" id="hs3Bg" aria-hidden="true"></div>
+      <div class="hs3-shade" aria-hidden="true"></div>
+      <div class="hs3-text">
+        <div class="hero-small hs3-kicker" id="hs3Kicker"></div>
+        <h1 class="hero-title hs3-title" id="hs3Title"></h1>
+        <p class="hero-verse hs3-verse" id="hs3Verse"><span class="hero-ref hs3-ref" id="hs3Ref"></span></p>
       </div>
     </article>
   </div>
@@ -1655,6 +1696,19 @@
     </div>
   </div>
   <p class="partners-note">※ 협력 기관 표기는 시안 자리표입니다.</p>
+</section>
+
+<!-- ============================================================ 성도 나눔 (회원가입 · 글 · 댓글) ============================================================ -->
+<section class="bw-wrap" id="board">
+  <div class="wrap">
+    <div class="bw-head">
+      <p class="bw-kicker">COMMUNITY · 성도 나눔</p>
+      <h2>교회 소식과 나눔</h2>
+      <p class="bw-lead">목사님이 올린 글을 함께 읽습니다. <b>회원은 댓글</b>을 달 수 있고, 가입하지 않은 방문자는 보기만 합니다.</p>
+    </div>
+    <div class="bw-auth" id="bwAuth"></div>
+    <div class="bw-posts" id="bwPosts"><p class="bw-empty">불러오는 중…</p></div>
+  </div>
 </section>
 
 <!-- ============================================================ FOOTER ============================================================ -->
@@ -2094,17 +2148,19 @@
     document.addEventListener('visibilitychange', function(){ HIDDEN = document.hidden; if(HIDDEN) stop(); else start(); });
   })();
 
-  /* ---------- hero slider (1 ↔ 2 역동 전환) ---------- */
-  var slides = $$('.hero-slide'), dots = $$('#heroDots li'), hi = 0, heroTimer = null;
+  /* ---------- hero slider (1 ↔ 2 ↔ 3 역동 전환 · 3번은 관리자 페이지에서 고침) ---------- */
+  var slides = $$('.hero-slide').filter(function(el){ return !el.classList.contains('hero-slide-custom'); }), dots = $$('#heroDots li'), hi = 0, heroTimer = null;
   var heroEl = document.querySelector('.hero');
   var heroRMode = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var heroTrT = null;
+  var heroTrT = null, heroMs = 4000, heroAuto = true;
   function heroClearTr(){
     if(heroTrT){ clearTimeout(heroTrT); heroTrT = null; }
     slides.forEach(function(s){ s.classList.remove('leaving', 'entering'); });
     if(heroEl) heroEl.classList.remove('tr12', 'tr21', 'trflash');
   }
+  function heroVideos(sl){ return sl ? Array.prototype.slice.call(sl.querySelectorAll('video')) : []; }
   function goHero(i){
+    if(!slides.length) return;
     var next = (i + slides.length) % slides.length;
     if(next === hi) return;
     var prev = hi;
@@ -2112,7 +2168,7 @@
     heroClearTr();
     slides.forEach(function(s, k){ s.classList.toggle('active', k === hi); });
     dots.forEach(function(d, k){ d.classList.toggle('on', k === hi); });
-    var going2 = hi === 1;
+    var going2 = slides[hi].classList.contains('hero-slide-mosaic');
     if(heroEl) heroEl.classList.toggle('hs2', going2);
     if(!heroRMode.matches && heroEl){
       slides[prev].classList.add('leaving');
@@ -2122,23 +2178,192 @@
       heroEl.classList.add('trflash');
       heroTrT = setTimeout(heroClearTr, 1600);
     }
-    /* 2번 슬라이드에는 영상이 둘 이상(큰 찬양 클립 + 유아세례 클립)이므로 전부 같은 규칙으로 제어한다 */
-    var hvs = slides[1] ? Array.prototype.slice.call(slides[1].querySelectorAll('video')) : [];
-    hvs.forEach(function(v){
-      if(hi === 1){ try{ v.currentTime = 0; }catch(e){} var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }
-      else { try{ v.pause(); }catch(e){} }
-    });
+    heroVideos(slides[prev]).forEach(function(v){ try{ v.pause(); }catch(e){} });
+    heroVideos(slides[hi]).forEach(function(v){ try{ v.currentTime = 0; }catch(e){} var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); });
   }
   function heroNext(){ goHero(hi + 1); }
-  function heroStart(){ clearInterval(heroTimer); heroTimer = setInterval(heroNext, 4000); }
+  function heroStart(){ clearInterval(heroTimer); if(!heroAuto || slides.length < 2) return; heroTimer = setInterval(heroNext, heroMs); }
+  function bindHeroDots(){
+    dots.forEach(function(d,k){
+      if(d.getAttribute('data-bound')) return; d.setAttribute('data-bound','1');
+      d.addEventListener('click', function(){ goHero(k); heroStart(); });
+      d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
+    });
+  }
   $('#heroNext').addEventListener('click', function(){ goHero(hi + 1); heroStart(); });
   $('#heroPrev').addEventListener('click', function(){ goHero(hi - 1); heroStart(); });
-  dots.forEach(function(d,k){
-    d.addEventListener('click', function(){ goHero(k); heroStart(); });
-    d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
-  });
-  var hv0s = slides[1] ? Array.prototype.slice.call(slides[1].querySelectorAll('video')) : []; hv0s.forEach(function(v){ try{ v.pause(); v.currentTime = 0; }catch(e){} });
+  bindHeroDots();
+  var hv0s = slides[1] ? heroVideos(slides[1]) : []; hv0s.forEach(function(v){ try{ v.pause(); v.currentTime = 0; }catch(e){} });
   heroStart();
+
+  /* ---------- 홈 첫 화면 슬라이드 설정 (관리자 페이지에서 저장한 것) ---------- */
+  var GVCH_API = 'https://gvch-home-api.netlify.app/api';
+  function hEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function heroMd(s){ return hEsc(s).replace(/\*(.+?)\*/g, '<span class="tw">$1</span>'); }
+  function applyHeroConfig(conf){
+    if(!conf) return;
+    var list = (conf.slides || []).slice();
+    var cont = document.getElementById('heroSlides'), dotBox = document.getElementById('heroDots');
+    if(!cont || !dotBox) return;
+    var map = { s1: cont.querySelector('.hero-slide:not(.hero-slide-mosaic):not(.hero-slide-custom)'), s2: cont.querySelector('.hero-slide-mosaic'), s3: document.getElementById('heroSlide3') };
+    heroAuto = conf.auto !== false;
+    heroMs = Math.max(1500, Number(conf.intervalMs) || 4000);
+    var has3 = false;
+    list.forEach(function(s){
+      if(s.id === 's1' && map.s1){
+        var k = map.s1.querySelector('.hero-small'), ti = map.s1.querySelector('.hero-title'), ve = map.s1.querySelector('.hero-verse');
+        if(k) k.textContent = s.kicker || '';
+        if(ti) ti.innerHTML = heroMd(s.title || '').replace(/\n/g, '<br>');
+        if(ve) ve.innerHTML = hEsc(s.verse || '') + (s.ref ? '<span class="hero-ref">' + hEsc(s.ref) + '</span>' : '');
+      }
+      if(s.id === 's3' && map.s3){
+        has3 = !!(s.title || s.image || s.video || s.verse || s.kicker);
+        var bg = document.getElementById('hs3Bg');
+        document.getElementById('hs3Kicker').textContent = s.kicker || '';
+        document.getElementById('hs3Title').innerHTML = heroMd(s.title || '').replace(/\n/g, '<br>');
+        document.getElementById('hs3Verse').innerHTML = hEsc(s.verse || '') + (s.ref ? '<span class="hero-ref hs3-ref">' + hEsc(s.ref) + '</span>' : '');
+        if(bg){
+          if(s.video) bg.innerHTML = '<video src="' + hEsc(s.video) + '" autoplay muted loop playsinline preload="metadata"></video>';
+          else if(s.image) bg.innerHTML = '<img src="' + hEsc(s.image) + '" alt="">';
+          else bg.innerHTML = '';
+        }
+      }
+    });
+    var order = {};
+    list.forEach(function(s, i){ order[s.id] = { order: (Number(s.order) || i + 1), active: s.active !== false }; });
+    var pairs = [];
+    ['s1', 's2', 's3'].forEach(function(id, i){
+      var el = map[id]; if(!el) return;
+      var o = order[id] || { order: i + 1, active: true };
+      var usable = id === 's3' ? has3 : true;
+      pairs.push({ id: id, el: el, order: o.order, active: o.active && usable });
+      if(!(o.active && usable)) el.classList.remove('active');
+    });
+    pairs.sort(function(a, b){ return a.order - b.order; });
+    pairs.forEach(function(p){ cont.appendChild(p.el); });
+    var act = pairs.filter(function(p){ return p.active; });
+    if(!act.length) act = pairs.slice(0, 1);
+    dotBox.innerHTML = '';
+    act.forEach(function(p, i){
+      var li = document.createElement('li');
+      li.setAttribute('tabindex', '0'); li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', (i + 1) + '번째 배너');
+      dotBox.appendChild(li);
+    });
+    slides = act.map(function(p){ return p.el; });
+    dots = $$('#heroDots li');
+    hi = 0;
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === 0); });
+    dots.forEach(function(d, k){ d.classList.toggle('on', k === 0); });
+    if(heroEl) heroEl.classList.toggle('hs2', !!(slides[0] && slides[0].classList.contains('hero-slide-mosaic')));
+    bindHeroDots();
+    heroStart();
+  }
+
+  /* ---------- 성도 나눔 — 글·댓글·회원가입 ---------- */
+  var MEMB_KEY = 'gvch_member_sess';
+  var boardPosts = [], boardAuthMode = '';
+  function bwSess(){ try{ var s = JSON.parse(localStorage.getItem(MEMB_KEY) || 'null'); if(s && s.token) return s; }catch(e){} return null; }
+  function bwSetSess(s){ try{ if(s) localStorage.setItem(MEMB_KEY, JSON.stringify(s)); else localStorage.removeItem(MEMB_KEY); }catch(e){} }
+  function bwApi(action, payload){
+    return fetch(GVCH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
+      .then(function(r){ return r.json(); });
+  }
+  function bwDate(ms){ var d = new Date(ms); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate(); }
+  function bwRenderAuth(){
+    var box = document.getElementById('bwAuth'); if(!box) return;
+    var s = bwSess();
+    if(s){
+      box.innerHTML = '<span class="bw-who">' + hEsc(s.name) + ' 님 로그인</span><span>(' + hEsc(s.grade || '') + ')</span><button type="button" class="line" id="bwLogout">로그아웃</button>';
+      document.getElementById('bwLogout').addEventListener('click', function(){ bwApi('logout', { token: s.token }).catch(function(){}); bwSetSess(null); bwRenderAuth(); bwRenderPosts(); });
+      return;
+    }
+    if(boardAuthMode === 'login' || boardAuthMode === 'signup'){
+      var isUp = boardAuthMode === 'signup';
+      box.innerHTML = (isUp ? '<span class="fld">이름<input id="bwName" maxlength="20"></span>' : '')
+        + '<span class="fld">아이디<input id="bwId" autocapitalize="off" spellcheck="false" maxlength="20"></span>'
+        + '<span class="fld">비밀번호<input id="bwPw" type="password" maxlength="60"></span>'
+        + '<button type="button" id="bwGo">' + (isUp ? '회원가입' : '로그인') + '</button>'
+        + '<button type="button" class="line" id="bwCancel">닫기</button>'
+        + '<span class="bw-msg" id="bwMsg"></span>';
+      document.getElementById('bwCancel').addEventListener('click', function(){ boardAuthMode = ''; bwRenderAuth(); });
+      document.getElementById('bwGo').addEventListener('click', function(){
+        var msg = document.getElementById('bwMsg'); msg.textContent = '';
+        var idv = document.getElementById('bwId').value.trim(), pw = document.getElementById('bwPw').value;
+        if(!idv || !pw){ msg.textContent = '아이디와 비밀번호를 넣어 주세요.'; return; }
+        if(isUp){
+          var nm = document.getElementById('bwName').value.trim();
+          if(!nm){ msg.textContent = '이름을 넣어 주세요.'; return; }
+          bwApi('signup', { name: nm, loginId: idv, pw: pw }).then(function(r){
+            if(!r || !r.ok){ msg.textContent = (r && r.message) || '가입하지 못했습니다.'; return; }
+            return bwApi('login', { id: idv, pw: pw });
+          }).then(function(r2){
+            if(!r2 || !r2.ok){ msg.textContent = (r2 && r2.message) || '가입했습니다. 로그인해 주세요.'; boardAuthMode = 'login'; bwRenderAuth(); return; }
+            bwSetSess({ token: r2.token, name: r2.name, grade: r2.grade });
+            boardAuthMode = ''; bwRenderAuth(); bwRenderPosts();
+          }).catch(function(){ msg.textContent = '서버에 연결하지 못했습니다.'; });
+        } else {
+          bwApi('login', { id: idv, pw: pw }).then(function(r){
+            if(!r || !r.ok){ msg.textContent = (r && r.message) || '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
+            if(r.role !== 'member'){ msg.textContent = '회원 계정으로 로그인해 주세요.'; bwApi('logout', { token: r.token }).catch(function(){}); return; }
+            bwSetSess({ token: r.token, name: r.name, grade: r.grade });
+            boardAuthMode = ''; bwRenderAuth(); bwRenderPosts();
+          }).catch(function(){ msg.textContent = '서버에 연결하지 못했습니다.'; });
+        }
+      });
+      return;
+    }
+    box.innerHTML = '<span>회원이면 댓글을 달 수 있습니다.</span><button type="button" id="bwLoginBtn">로그인</button><button type="button" class="line" id="bwSignupBtn">회원가입</button>';
+    document.getElementById('bwLoginBtn').addEventListener('click', function(){ boardAuthMode = 'login'; bwRenderAuth(); });
+    document.getElementById('bwSignupBtn').addEventListener('click', function(){ boardAuthMode = 'signup'; bwRenderAuth(); });
+  }
+  function bwRenderPosts(){
+    var box = document.getElementById('bwPosts'); if(!box) return;
+    if(!boardPosts.length){ box.innerHTML = '<p class="bw-empty">아직 올라온 글이 없습니다.</p>'; return; }
+    box.innerHTML = boardPosts.map(function(p){
+      return '<article class="bw-post" data-pid="' + hEsc(p.id) + '"><h3>' + hEsc(p.title) + '</h3>'
+        + '<div class="meta">' + hEsc(bwDate(p.createdAt)) + ' · 댓글 ' + (p.comments || 0) + '</div>'
+        + '<div class="body">' + hEsc(p.body || '') + '</div>'
+        + '<div class="cmts" id="cmts-' + hEsc(p.id) + '"></div></article>';
+    }).join('');
+    boardPosts.forEach(function(p){ bwLoadComments(p.id); });
+  }
+  function bwLoadComments(pid){
+    var box = document.getElementById('cmts-' + pid); if(!box) return;
+    bwApi('commentList', { postId: pid }).then(function(r){
+      if(!r || !r.ok){ box.innerHTML = ''; return; }
+      var s = bwSess();
+      var h = (r.comments || []).map(function(c){
+        return '<div class="bw-cmt"><b>' + hEsc(c.name) + '</b>' + hEsc(c.text) + '<small>' + hEsc(bwDate(c.createdAt)) + '</small>'
+          + (s && s.name === c.name ? '<button type="button" data-cdel="' + hEsc(c.id) + '" data-pid="' + hEsc(pid) + '">삭제</button>' : '') + '</div>';
+      }).join('');
+      if(s) h += '<div class="bw-cform"><input data-cinput="' + hEsc(pid) + '" maxlength="500" placeholder="댓글을 남겨 주세요"><button type="button" data-csend="' + hEsc(pid) + '">댓글 달기</button></div>';
+      else h += '<div class="bw-cmt"><small>댓글을 달려면 로그인해 주세요.</small></div>';
+      box.innerHTML = h;
+    }).catch(function(){});
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-csend]');
+    if(b){
+      var pid = b.getAttribute('data-csend'); var inp = document.querySelector('[data-cinput="' + pid + '"]'); var s = bwSess();
+      if(!inp || !s) return;
+      var txt = inp.value.trim(); if(!txt) return;
+      bwApi('commentAdd', { token: s.token, postId: pid, text: txt }).then(function(r){ if(r && r.ok){ inp.value = ''; bwLoadComments(pid); } else { alert((r && r.message) || '댓글을 달지 못했습니다.'); } });
+      return;
+    }
+    var d = e.target.closest('[data-cdel]');
+    if(d){
+      var s2 = bwSess(); if(!s2) return;
+      if(!confirm('이 댓글을 지울까요?')) return;
+      bwApi('commentDelete', { token: s2.token, id: d.getAttribute('data-cdel') }).then(function(r){ if(r && r.ok) bwLoadComments(d.getAttribute('data-pid')); });
+    }
+  });
+  (function loadSiteData(){
+    fetch(GVCH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'siteData' }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d && d.ok){ if(d.hero) applyHeroConfig(d.hero); boardPosts = d.posts || []; } bwRenderAuth(); bwRenderPosts(); })
+      .catch(function(){ bwRenderAuth(); bwRenderPosts(); });
+  })();
 
   /* ---------- cards carousel (<=1280) ---------- */
   var track = $('#cardsTrack'), cards = $$('.card', track), cardDots = $$('#cardsDots li');

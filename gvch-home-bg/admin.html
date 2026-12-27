@@ -70,6 +70,7 @@
       <button type="button" class="ms-tab on" role="tab" id="atabJuboBtn" aria-controls="atabJubo" aria-selected="true" data-atab="jubo">주보 자료실<small>지난 주보 · 발행본 · 새 주보 올리기</small></button>
       <button type="button" class="ms-tab" role="tab" id="atabOfferBtn" aria-controls="atabOffer" aria-selected="false" data-atab="offer">주일 헌금 내역<small>향기로운 예물</small></button>
       <button type="button" class="ms-tab" role="tab" id="atabAccountBtn" aria-controls="atabAccount" aria-selected="false" data-atab="account" hidden>계정 관리<small>회원 · 등급 · 권한 (마스터)</small></button>
+      <button type="button" class="ms-tab" role="tab" id="atabSiteBtn" aria-controls="atabSite" aria-selected="false" data-atab="site" hidden>홈페이지 관리<small>슬라이드 · 글 (마스터)</small></button>
     </div>
 
     <!-- ================= 주보 자료실 ================= -->
@@ -194,6 +195,48 @@
 
       <div class="ac-list" id="acList" aria-live="polite"></div>
       <p class="adm-cap" id="acCap"></p>
+    </section>
+
+    <!-- ================= 홈페이지 관리 (마스터만) ================= -->
+    <section class="adm-panel" id="atabSite" role="tabpanel" aria-labelledby="atabSiteBtn">
+      <div class="ac-head">
+        <div>
+          <p class="adm-kicker2">홈페이지 관리 · 마스터 전용</p>
+          <h2 class="of-title">홈페이지 관리</h2>
+          <p class="of-lead">첫 화면 슬라이드와 홈페이지 글을 여기서 고칩니다. 이 탭은 <b>목사님(마스터)에게만</b> 보입니다.</p>
+        </div>
+      </div>
+
+      <section class="st-card" aria-label="첫 화면 슬라이드">
+        <h3>첫 화면(hero) 슬라이드</h3>
+        <p class="ac-note">1번(표어) · 2번(찬양·예배 모자이크) · 3번(새 슬라이드). 순서 숫자를 바꾸면 홈에서 그 순서대로 돕니다.「사용」을 끄면 홈에 나오지 않습니다. 3번은 제목·문구·사진(또는 영상)을 넣으면 홈에 나타납니다.</p>
+        <div id="heroSlidesEditor"></div>
+        <div class="st-auto">
+          <label><input type="checkbox" id="heroAuto" checked> 자동 전환</label>
+          <label>전환 간격(초) <input type="number" id="heroInt" min="2" max="60" step="1" value="4"></label>
+          <button type="button" class="adm-btn" id="heroSaveBtn">슬라이드 저장</button>
+          <button type="button" class="adm-btn line" id="heroReloadBtn">되돌리기</button>
+        </div>
+        <p class="adm-err" id="heroErr" role="alert"></p>
+        <p class="ac-ok" id="heroOk"></p>
+      </section>
+
+      <section class="st-card" aria-label="홈페이지 글">
+        <h3>홈페이지 글 (소식 · 공지)</h3>
+        <p class="ac-note">홈에 올리는 글입니다. 홈의 「성도 나눔」에 나오고, 회원은 댓글을 달 수 있습니다.</p>
+        <div class="st-post-form">
+          <input type="hidden" id="postId">
+          <label>제목<input id="postTitle" maxlength="120" placeholder="글 제목"></label>
+          <label>내용<textarea id="postBody" rows="5" maxlength="20000" placeholder="글 내용"></textarea></label>
+          <div class="st-post-btns">
+            <button type="button" class="adm-btn" id="postSaveBtn">글 저장</button>
+            <button type="button" class="adm-btn line" id="postNewBtn">새 글</button>
+          </div>
+        </div>
+        <div id="postList" class="ac-list"></div>
+        <p class="adm-err" id="postErr" role="alert"></p>
+        <p class="ac-ok" id="postOk"></p>
+      </section>
     </section>
   </section>
 </main>
@@ -375,7 +418,9 @@
     }
     var accBtn = $('#atabAccountBtn');
     if(accBtn) accBtn.hidden = !isMaster;
-    if(!isMaster && state.tab === 'account') setTab('jubo');
+    var siteBtn = $('#atabSiteBtn');
+    if(siteBtn) siteBtn.hidden = !isMaster;
+    if(!isMaster && (state.tab === 'account' || state.tab === 'site')) setTab('jubo');
   }
   function openApp(){
     gate.hidden = true; app.hidden = false;
@@ -387,13 +432,14 @@
   }
 
   /* ---------------- 탭 ---------------- */
-  var TAB_PANEL = { jubo: 'atabJubo', offer: 'atabOffer', account: 'atabAccount' };
+  var TAB_PANEL = { jubo: 'atabJubo', offer: 'atabOffer', account: 'atabAccount', site: 'atabSite' };
   function setTab(n){
     if(!TAB_PANEL[n]) n = 'jubo';
     state.tab = n;
     $$('.ms-tab[data-atab]').forEach(function(x){ var on = x.getAttribute('data-atab') === n; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
     Object.keys(TAB_PANEL).forEach(function(k){ var p = $('#' + TAB_PANEL[k]); if(p) p.classList.toggle('on', k === n); });
     if(n === 'account') loadMembers();
+    if(n === 'site') loadSiteTab();
   }
   $$('.ms-tab[data-atab]').forEach(function(b){
     b.addEventListener('click', function(){ setTab(b.getAttribute('data-atab')); });
@@ -847,6 +893,106 @@
           acMsg(true, '「' + m.name + '」 회원을 지웠습니다.');
           loadMembers();
         }).catch(function(err){ acMsg(false, (err && err.message) || '회원을 지우지 못했습니다.'); });
+      }
+    });
+  }
+
+  /* ---------------- 홈페이지 관리 (마스터만) ---------------- */
+  var heroData = null, sitePosts = [];
+  function escAttr(s){ return esc(s).replace(/"/g, '&quot;'); }
+  function heroSlideCard(s, idx){
+    var names = { s1: '1번 · 표어 슬라이드', s2: '2번 · 찬양·예배 모자이크', s3: '3번 · 새 슬라이드' };
+    var builtin2 = s.id === 's2';
+    var h = '<div class="st-slide" data-sid="' + esc(s.id) + '">';
+    h += '<div class="st-slide-h"><b>' + esc(names[s.id] || ('슬라이드 ' + (idx + 1))) + '</b>';
+    h += '<label class="st-chk"><input type="checkbox" data-f="active"' + (s.active !== false ? ' checked' : '') + '> 사용</label>';
+    h += '<label class="st-ord">순서 <input type="number" data-f="order" min="1" max="9" value="' + (Number(s.order) || idx + 1) + '"></label>';
+    h += '</div>';
+    if(builtin2){
+      h += '<p class="st-note">2번 모자이크는 영상 타일·문구가 고정입니다. 순서·사용만 바꿀 수 있습니다.</p>';
+    } else {
+      h += '<div class="st-grid">';
+      h += '<label>윗문구 <input data-f="kicker" value="' + escAttr(s.kicker || '') + '" placeholder="예) 2027"></label>';
+      h += '<label>제목 <input data-f="title" value="' + escAttr(s.title || '') + '" placeholder="예) 한 영혼을 향해 전력하는 교회!"></label>';
+      h += '<label>문구 <input data-f="verse" value="' + escAttr(s.verse || '') + '" placeholder="영문·부제 문구"></label>';
+      h += '<label>성경 <input data-f="ref" value="' + escAttr(s.ref || '') + '" placeholder="예) 누가복음 19:10"></label>';
+      h += '<label>배경 사진 주소 <input data-f="image" value="' + escAttr(s.image || '') + '" placeholder="assets/...jpg 또는 https://..."></label>';
+      h += '<label>배경 영상 주소 <input data-f="video" value="' + escAttr(s.video || '') + '" placeholder="(있으면 사진 대신 영상)"></label>';
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function renderHeroEditor(){
+    var box = $('#heroSlidesEditor'); if(!box || !heroData) return;
+    var list = heroData.slides || [];
+    box.innerHTML = list.map(function(s, i){ return heroSlideCard(s, i); }).join('');
+    $('#heroAuto').checked = heroData.auto !== false;
+    $('#heroInt').value = Math.round((Number(heroData.intervalMs) || 4000) / 1000);
+  }
+  function collectHero(){
+    var slides = [];
+    $$('#heroSlidesEditor .st-slide').forEach(function(el, i){
+      var s = { id: el.getAttribute('data-sid'), active: el.querySelector('[data-f="active"]').checked, order: Number(el.querySelector('[data-f="order"]').value) || (i + 1) };
+      $$('[data-f]', el).forEach(function(inp){ var f = inp.getAttribute('data-f'); if(f === 'active' || f === 'order') return; s[f] = String(inp.value || '').trim(); });
+      slides.push(s);
+    });
+    return { auto: $('#heroAuto').checked, intervalMs: Math.max(1500, (Number($('#heroInt').value) || 4) * 1000), slides: slides };
+  }
+  function renderPostList(){
+    var box = $('#postList'); if(!box) return;
+    if(!sitePosts.length){ box.innerHTML = '<p class="jlist-empty">아직 올린 글이 없습니다. 위에서 첫 글을 써 주세요.</p>'; return; }
+    box.innerHTML = sitePosts.map(function(p){
+      return '<div class="ac-row st-post-row" data-pid="' + esc(p.id) + '">'
+        + '<div class="ac-who"><b>' + esc(p.title) + '</b><span>' + esc(fmtDay(p.createdAt)) + ' · 댓글 ' + (p.comments || 0) + '</span></div>'
+        + '<div class="ac-btns"><button type="button" class="adm-btn line sm" data-pact="edit" data-pid="' + esc(p.id) + '">고치기</button>'
+        + '<button type="button" class="adm-btn line sm" data-pact="del" data-pid="' + esc(p.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function loadSiteTab(){
+    if(!state.sess || state.sess.role !== 'master') return;
+    api('siteData').then(function(d){
+      if(!d || !d.ok) return;
+      heroData = d.hero || null;
+      sitePosts = d.posts || [];
+      renderHeroEditor();
+      renderPostList();
+    }).catch(function(){});
+  }
+  var heroSaveBtn = $('#heroSaveBtn');
+  if(heroSaveBtn){
+    heroSaveBtn.addEventListener('click', function(){
+      $('#heroErr').textContent = ''; $('#heroOk').textContent = '';
+      api('heroSave', { token: state.sess.token, hero: collectHero() }).then(function(r){
+        if(!r || !r.ok){ $('#heroErr').textContent = (r && r.message) || '저장하지 못했습니다.'; return; }
+        heroData = r.hero; renderHeroEditor();
+        $('#heroOk').textContent = '홈 첫 화면 슬라이드를 저장했습니다. 홈에 바로 반영됩니다.';
+      }).catch(function(e){ $('#heroErr').textContent = (e && e.message) || '저장하지 못했습니다.'; });
+    });
+    $('#heroReloadBtn').addEventListener('click', loadSiteTab);
+    $('#postNewBtn').addEventListener('click', function(){ $('#postId').value = ''; $('#postTitle').value = ''; $('#postBody').value = ''; $('#postErr').textContent = ''; $('#postOk').textContent = ''; });
+    $('#postSaveBtn').addEventListener('click', function(){
+      $('#postErr').textContent = ''; $('#postOk').textContent = '';
+      var payload = { token: state.sess.token, title: $('#postTitle').value.trim(), body: $('#postBody').value };
+      var pid = $('#postId').value; if(pid) payload.id = pid;
+      api('postSave', payload).then(function(r){
+        if(!r || !r.ok){ $('#postErr').textContent = (r && r.message) || '글을 저장하지 못했습니다.'; return; }
+        $('#postOk').textContent = '글을 저장했습니다. 홈 「성도 나눔」에 나옵니다.';
+        $('#postId').value = r.post.id; loadSiteTab();
+      }).catch(function(e){ $('#postErr').textContent = (e && e.message) || '글을 저장하지 못했습니다.'; });
+    });
+    $('#postList').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-pact]'); if(!b) return;
+      var pid = b.getAttribute('data-pid'), act = b.getAttribute('data-pact');
+      var p = null; sitePosts.forEach(function(x){ if(x.id === pid) p = x; });
+      if(!p) return;
+      if(act === 'edit'){ $('#postId').value = p.id; $('#postTitle').value = p.title || ''; $('#postBody').value = p.body || ''; $('#postOk').textContent = ''; $('#postErr').textContent = ''; window.scrollTo(0, 0); }
+      else if(act === 'del'){
+        if(!window.confirm('「' + p.title + '」 글을 지울까요? 이 글의 댓글도 함께 지워집니다.')) return;
+        api('postDelete', { token: state.sess.token, id: p.id }).then(function(r){
+          if(!r || !r.ok){ $('#postErr').textContent = (r && r.message) || '글을 지우지 못했습니다.'; return; }
+          $('#postOk').textContent = '글을 지웠습니다.'; loadSiteTab();
+        }).catch(function(e){ $('#postErr').textContent = (e && e.message) || '글을 지우지 못했습니다.'; });
       }
     });
   }
