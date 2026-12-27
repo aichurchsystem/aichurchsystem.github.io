@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
-<link rel="stylesheet" href="assets/sub.css?v=20261226c">
-<link rel="stylesheet" href="assets/admin.css?v=20261226c">
+<link rel="stylesheet" href="assets/sub.css?v=20261227a">
+<link rel="stylesheet" href="assets/admin.css?v=20261227a">
 </head>
 <body class="adm-page">
 
@@ -34,14 +34,22 @@
       </span>
       <p class="adm-kicker">GLOBAL VISION CHURCH · ADMIN</p>
       <h1>관리자 페이지</h1>
-      <p class="adm-gate-lead">주보 자료실과 주일 헌금 내역을 보려면<br>관리자 키를 넣어 주세요.</p>
+      <p class="adm-gate-lead">마스터(목사님)는 관리자 키로,<br>교육자 등급 회원은 아이디·비밀번호로 들어옵니다.</p>
       <form id="admForm" autocomplete="off" novalidate>
         <label class="sr" for="admKey">관리자 키</label>
-        <input type="password" id="admKey" class="adm-key" placeholder="관리자 키" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input type="password" id="admKey" class="adm-key" placeholder="관리자 키 (마스터)" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit" class="adm-btn" id="admGo">들어가기</button>
       </form>
+      <div class="adm-or">또는 · 교육자 회원 로그인</div>
+      <form class="adm-form mem" id="memForm" autocomplete="off" novalidate>
+        <label for="memId">아이디</label>
+        <input id="memId" type="text" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <label for="memPw">비밀번호</label>
+        <input id="memPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+        <button type="submit" class="adm-btn line" id="memGo">교육자로 들어가기</button>
+      </form>
       <p class="adm-err" id="admErr" role="alert"></p>
-      <p class="adm-fine">이 화면에는 교인 성명이 들어 있어 잠금 뒤에만 보입니다. 검색에 올리지 않으며(noindex), 새로 고치거나 창을 닫으면 다시 잠깁니다.</p>
+      <p class="adm-fine">관리자 페이지는 마스터와 「교육자」 등급 회원만 볼 수 있습니다. 이 화면에는 교인 성명이 들어 있어 검색에 올리지 않으며(noindex), 창을 닫으면 다시 잠깁니다.</p>
     </div>
   </section>
 
@@ -53,6 +61,7 @@
         <h1>관리자 페이지</h1>
       </div>
       <div class="adm-head-act">
+        <span class="adm-sess" id="admSess"></span>
         <button type="button" class="adm-btn line sm" id="admLock">잠그기</button>
       </div>
     </div>
@@ -60,6 +69,7 @@
     <div class="ms-tabs adm-tabs" role="tablist" aria-label="관리자 메뉴">
       <button type="button" class="ms-tab on" role="tab" id="atabJuboBtn" aria-controls="atabJubo" aria-selected="true" data-atab="jubo">주보 자료실<small>지난 주보 · 발행본 · 새 주보 올리기</small></button>
       <button type="button" class="ms-tab" role="tab" id="atabOfferBtn" aria-controls="atabOffer" aria-selected="false" data-atab="offer">주일 헌금 내역<small>향기로운 예물</small></button>
+      <button type="button" class="ms-tab" role="tab" id="atabAccountBtn" aria-controls="atabAccount" aria-selected="false" data-atab="account" hidden>계정 관리<small>회원 · 등급 · 권한 (마스터)</small></button>
     </div>
 
     <!-- ================= 주보 자료실 ================= -->
@@ -143,6 +153,48 @@
       </div>
       <p class="adm-cap" id="ofCap"></p>
     </section>
+
+    <!-- ================= 계정 관리 (마스터만) ================= -->
+    <section class="adm-panel" id="atabAccount" role="tabpanel" aria-labelledby="atabAccountBtn">
+      <div class="ac-head">
+        <div>
+          <p class="adm-kicker2">회원 · 등급 · 권한</p>
+          <h2 class="of-title">계정 관리</h2>
+          <p class="of-lead">회원마다 등급을 정해 주고, 관리자 페이지에 들어올 수 있는 권한을 줍니다. <b>관리자 페이지에는 「교육자」 등급만</b> 들어올 수 있고, 이 계정 관리 화면은 <b>목사님(마스터)만</b> 봅니다.</p>
+        </div>
+      </div>
+
+      <div class="ac-me" id="acMe"></div>
+
+      <table class="ac-matrix" aria-label="등급별 접근 권한">
+        <thead><tr><th>등급</th><th>홈페이지 댓글</th><th>관리자 페이지</th><th>볼 수 있는 것</th><th>작성자 표기</th></tr></thead>
+        <tbody>
+          <tr><td><b>일반 성도</b></td><td class="y">○</td><td class="n">✗</td><td>관리자 페이지에 들어오지 못함</td><td class="n">—</td></tr>
+          <tr><td><b>중직자</b></td><td class="y">○</td><td class="n">✗</td><td>관리자 페이지에 들어오지 못함</td><td class="n">—</td></tr>
+          <tr><td><b>교육자</b></td><td class="y">○</td><td class="y">○</td><td>주보 자료실 · 주일 헌금 내역 (<b>계정 관리·홈 편집은 안 보임</b>)</td><td>그 회원 이름</td></tr>
+          <tr><td><b>마스터</b> (목사님)</td><td class="y">○</td><td class="y">○</td><td>전부 — 주보 자료실 · 주일 헌금 내역 · 계정 관리</td><td><b>관리자</b></td></tr>
+        </tbody>
+      </table>
+
+      <section class="ac-add">
+        <h3>회원 추가</h3>
+        <form id="acAddForm" autocomplete="off">
+          <div class="ac-grid">
+            <label>이름<input id="acName" type="text" placeholder="예) 김성미" maxlength="20"></label>
+            <label>아이디<input id="acLogin" type="text" placeholder="영문·숫자 4~20자" maxlength="20" autocapitalize="off" spellcheck="false"></label>
+            <label>비밀번호 (키)<input id="acPw" type="text" placeholder="4자 이상" maxlength="60" autocapitalize="off" spellcheck="false"></label>
+            <label>등급<select id="acGrade"></select></label>
+            <button type="submit" class="adm-btn" id="acAddBtn">회원 추가</button>
+          </div>
+        </form>
+        <p class="adm-err" id="acErr" role="alert"></p>
+        <p class="ac-ok" id="acOk"></p>
+        <p class="ac-note">회원가입은 홈페이지에서 하면 자동으로 <b>일반 성도</b> 등급이 됩니다. 여기서 만드는 회원은 아이디·비밀번호를 목사님이 정해 주고, 그분께 아이디와 비밀번호를 알려 주시면 됩니다.</p>
+      </section>
+
+      <div class="ac-list" id="acList" aria-live="polite"></div>
+      <p class="adm-cap" id="acCap"></p>
+    </section>
   </section>
 </main>
 
@@ -151,11 +203,20 @@
   'use strict';
   var $ = function(s, c){ return (c || document).querySelector(s); };
   var $$ = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var KEY_NORM = 'church0515';           /* 마스터키 — 대소문자·공백 무관(2026-12-21 목사님 지시) */
+  var API = 'https://gvch-home-api.netlify.app/api';   /* 관리자 서버 — 로그인·등급·권한·헌금 내역 */
+  /* 등급 — 키는 일반성도 · 중직자 · 교육자. 급수(1~3급) 표기는 확인 뒤 이 자리에서 붙인다. */
+  var GRADES = [
+    { key: '일반성도', label: '일반 성도', admin: false },
+    { key: '중직자', label: '중직자', admin: false },
+    { key: '교육자', label: '교육자', admin: true }
+  ];
+  var ADMIN_GRADE = '교육자';            /* 관리자 페이지에 들어올 수 있는 등급 */
+  var SESS_KEY = 'gvch_adm_sess';        /* sessionStorage — 창을 닫으면 잠김 */
+  var ADM_SEEN = 'gvch_adm_seen';        /* localStorage — 홈의 관리자로그인 단추를 보일 표시 */
   var DRAFT_ISSUES = 'gvch_adm_jubo_v1';
   var DRAFT_OFFER = 'gvch_adm_offering_v1';
   var loaded = false;
-  var state = { issues: [], imgs: {}, days: [], year: 'all', q: '', week: '', ofDate: '', tab: 'jubo', editing: false };
+  var state = { issues: [], imgs: {}, days: [], year: 'all', q: '', week: '', ofDate: '', tab: 'jubo', editing: false, sess: null };
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
@@ -165,10 +226,29 @@
   function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k) || '[]') || []; }catch(e){ return []; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
-  /* ---------------- 잠금 · 열기 ---------------- */
+  /* ---------------- 잠금 · 열기 (서버 로그인) ---------------- */
   var gate = $('#admGate'), app = $('#admApp'), keyIn = $('#admKey'), errEl = $('#admErr'), goBtn = $('#admGo');
+  var memForm = $('#memForm'), memId = $('#memId'), memPw = $('#memPw'), memGo = $('#memGo');
 
   function normKey(v){ return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function api(action, payload){
+    var body = JSON.stringify(Object.assign({ action: action }, payload || {}));
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+      .then(function(r){ return r.text(); })
+      .then(function(t){ try{ return JSON.parse(t); }catch(e){ throw new Error('서버 응답을 읽지 못했습니다.'); } })
+      .catch(function(e){ if(e && e.name === 'TypeError') throw new Error('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'); throw e; });
+  }
+  function readSess(){ try{ var s = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null'); if(s && s.token) return s; }catch(e){} return null; }
+  function saveSess(s){
+    state.sess = s;
+    try{ if(s) sessionStorage.setItem(SESS_KEY, JSON.stringify(s)); else sessionStorage.removeItem(SESS_KEY); }catch(e){}
+    try{
+      if(s) localStorage.setItem(ADM_SEEN, JSON.stringify({ name: s.name, role: s.role, grade: s.grade, until: Date.now() + (s.role === 'master' ? 12 : 24) * 3600000 }));
+      else localStorage.removeItem(ADM_SEEN);
+    }catch(e){}
+  }
+  function busyGate(on){ goBtn.disabled = on; memGo.disabled = on; }
 
   function loadScript(src){
     return new Promise(function(res, rej){
@@ -197,31 +277,58 @@
       .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
   }
 
-  function boot(pass){
+  function boot(sess, pass){
     var p = loaded ? Promise.resolve() :
       loadScript('jubo-data.js')
         .then(function(){ return loadScript('jubo-images.js'); })
         .then(function(){ return loadScript('admin-data/jubo-extra.js').catch(function(){}); })
-        .then(function(){ return loadScript('admin-data/offering-enc.js'); })
         .then(function(){ loaded = true; });
-    return p.then(function(){ return decryptOffering(pass); }).then(function(off){ initData(off); openApp(); });
+    return p.then(function(){
+      /* 1순위 — 서버의 주일 헌금 내역 (마스터·교육자 공통, 옛 주차까지 전부) */
+      return api('offering', { token: sess.token }).then(function(r){
+        if(r && r.ok && r.days && r.days.length) return { days: r.days };
+        /* 서버에 없거나 못 받으면 — 마스터만, 정적 암호문(offering-enc.js)을 관리자 키로 열어 본다 */
+        if(sess.role === 'master' && pass){
+          return loadScript('admin-data/offering-enc.js').then(function(){ return decryptOffering(normKey(pass)); }).catch(function(){ return { days: [] }; });
+        }
+        return { days: [] };
+      });
+    }).then(function(off){ initData(off); openApp(); });
   }
 
-  function tryUnlock(){
-    var k = normKey(keyIn.value);
-    if(k !== KEY_NORM){ errEl.textContent = '관리자 키가 맞지 않습니다.'; keyIn.select(); return; }
+  function doLogin(payload){
     errEl.textContent = '';
-    goBtn.disabled = true; goBtn.textContent = '여는 중…';
-    boot(k).then(function(){
-      goBtn.disabled = false; goBtn.textContent = '들어가기'; keyIn.value = '';
+    busyGate(true);
+    api('login', payload).then(function(r){
+      if(!r || !r.ok){ errEl.textContent = (r && r.message) || '들어오지 못했습니다.'; return; }
+      if(r.role !== 'master' && !r.adminAccess){
+        errEl.textContent = '관리자 페이지는 「교육자」 등급을 받은 회원만 들어올 수 있습니다. (현재 등급: ' + (r.grade || '일반성도') + ')';
+        api('logout', { token: r.token }).catch(function(){});
+        return;
+      }
+      saveSess({ token: r.token, role: r.role, name: r.name, loginId: r.loginId || '', grade: r.grade, authorName: r.authorName });
+      return boot(state.sess, payload.pw).then(function(){
+        keyIn.value = ''; memId.value = ''; memPw.value = '';
+      });
     }).catch(function(e){
-      goBtn.disabled = false; goBtn.textContent = '들어가기';
-      errEl.textContent = (e && e.message) ? e.message : '자료를 열지 못했습니다.';
-    });
+      saveSess(null);
+      errEl.textContent = (e && e.message) ? e.message : '들어가지 못했습니다.';
+    }).then(function(){ busyGate(false); });
   }
-  $('#admForm').addEventListener('submit', function(e){ e.preventDefault(); tryUnlock(); });
+  $('#admForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!keyIn.value){ errEl.textContent = '관리자 키를 넣어 주세요.'; keyIn.focus(); return; }
+    doLogin({ id: '', pw: keyIn.value });
+  });
+  $('#memForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!memId.value.trim() || !memPw.value){ errEl.textContent = '아이디와 비밀번호를 넣어 주세요.'; return; }
+    doLogin({ id: memId.value.trim(), pw: memPw.value });
+  });
   $('#admLock').addEventListener('click', function(){
-    app.hidden = true; gate.hidden = false; keyIn.value = ''; errEl.textContent = '';
+    if(state.sess && state.sess.token){ api('logout', { token: state.sess.token }).catch(function(){}); }
+    saveSess(null);
+    app.hidden = true; gate.hidden = false; keyIn.value = ''; memId.value = ''; memPw.value = ''; errEl.textContent = '';
     window.scrollTo(0, 0); keyIn.focus();
   });
 
@@ -257,21 +364,39 @@
     arr.push(d);
   }
 
+  function applyRoleUI(){
+    var s = state.sess || {};
+    var isMaster = s.role === 'master';
+    var el = $('#admSess');
+    if(el){
+      el.innerHTML = isMaster
+        ? '<span class="adm-role master">마스터</span>' + esc(s.name || '박재용 목사') + ' · 작성자 표기 「관리자」'
+        : '<span class="adm-role edu">교육자</span>' + esc(s.name || '') + ' · 작성자 표기 「' + esc(s.authorName || s.name || '') + '」';
+    }
+    var accBtn = $('#atabAccountBtn');
+    if(accBtn) accBtn.hidden = !isMaster;
+    if(!isMaster && state.tab === 'account') setTab('jubo');
+  }
   function openApp(){
     gate.hidden = true; app.hidden = false;
+    if(state.tab !== 'account' || !state.sess || state.sess.role !== 'master') state.tab = 'jubo';
+    applyRoleUI(); setTab(state.tab);
     renderYears(); renderList(); renderDetail();
     renderOffer();
     window.scrollTo(0, 0);
   }
 
   /* ---------------- 탭 ---------------- */
+  var TAB_PANEL = { jubo: 'atabJubo', offer: 'atabOffer', account: 'atabAccount' };
+  function setTab(n){
+    if(!TAB_PANEL[n]) n = 'jubo';
+    state.tab = n;
+    $$('.ms-tab[data-atab]').forEach(function(x){ var on = x.getAttribute('data-atab') === n; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    Object.keys(TAB_PANEL).forEach(function(k){ var p = $('#' + TAB_PANEL[k]); if(p) p.classList.toggle('on', k === n); });
+    if(n === 'account') loadMembers();
+  }
   $$('.ms-tab[data-atab]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var n = b.getAttribute('data-atab'); state.tab = n;
-      $$('.ms-tab[data-atab]').forEach(function(x){ var on = x.getAttribute('data-atab') === n; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
-      $('#atabJubo').classList.toggle('on', n === 'jubo');
-      $('#atabOffer').classList.toggle('on', n === 'offer');
-    });
+    b.addEventListener('click', function(){ setTab(b.getAttribute('data-atab')); });
   });
 
   /* ---------------- 주보 자료실 : 연도 칩 · 목록 ---------------- */
@@ -343,6 +468,7 @@
       + '<h2 class="jbd-title">' + esc(it.sermon || '') + '</h2>'
       + '<p class="jbd-sub">' + esc(it.scripture || '') + (it.preacher ? ' · ' + esc(it.preacher) : '') + (it.time ? ' · ' + esc(it.time) : '') + (it.place ? ' · ' + esc(it.place) : '') + '</p>'
       + '<p class="jbd-motto">표어 · ' + esc((it.motto || [])[0] || '') + ' <span>' + esc((it.motto || [])[1] || '') + '</span></p>'
+      + '<p class="jbd-by">작성자 · <b>' + esc(it.by || '관리자') + '</b></p>'
       + '<div class="jbd-acts"><button type="button" class="adm-btn line sm" id="jbEdit">이 주보 불러와 고치기</button>'
       + (it._draft ? '<button type="button" class="adm-btn line sm" id="jbDrop">임시 주보 지우기</button>' : '') + '</div>'
       + '</header>';
@@ -514,7 +640,8 @@
       order: parseOrder($('#nwOrder').value), note: '※ 표시는 일어서서 예배에 참여하여 주십시오.',
       notices: parseNotices($('#nwNotices').value),
       uupg: { t: $('#nwUupgT').value.trim(), en: '', b: $('#nwUupgB').value.split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean) },
-      cat: cat, intro: $('#nwIntro').value.trim(), post: '', _draft: true
+      cat: cat, intro: $('#nwIntro').value.trim(), post: '', _draft: true,
+      by: (state.sess && state.sess.authorName) || '관리자'
     };
     return { issue: it, offering: parseOffering($('#nwOffer').value, w) };
   }
@@ -623,8 +750,120 @@
     renderOfferDetail();
   });
 
-  /* 첫 화면: 키 입력칸에 포커스 */
-  window.addEventListener('load', function(){ try{ keyIn.focus(); }catch(e){} });
+  /* ---------------- 계정 관리 (마스터만) ---------------- */
+  function gradeLabel(k){ for(var i = 0; i < GRADES.length; i++) if(GRADES[i].key === k) return GRADES[i].label; return k || ''; }
+  function gradeOptions(sel){ return GRADES.map(function(g){ return '<option value="' + esc(g.key) + '"' + (g.key === sel ? ' selected' : '') + '>' + esc(g.label) + (g.admin ? ' (관리자 페이지 허용)' : '') + '</option>'; }).join(''); }
+  function fmtDay(ms){ if(!ms) return ''; var d = new Date(ms); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate(); }
+
+  var membersData = null;
+  function loadMembers(){
+    var box = $('#acList'); if(!box) return;
+    if(!state.sess || state.sess.role !== 'master'){ box.innerHTML = ''; return; }
+    $('#acErr').textContent = '';
+    api('members', { token: state.sess.token }).then(function(r){
+      if(!r || !r.ok){ box.innerHTML = '<p class="jlist-empty">' + esc((r && r.message) || '회원 목록을 불러오지 못했습니다.') + '</p>'; return; }
+      membersData = r; renderMembers(r);
+    }).catch(function(e){ box.innerHTML = '<p class="jlist-empty">' + esc((e && e.message) || '회원 목록을 불러오지 못했습니다.') + '</p>'; });
+  }
+  function renderMembers(r){
+    var me = $('#acMe');
+    if(me){
+      me.innerHTML = '<span class="ac-badge master">마스터</span><b>' + esc((r.master && r.master.name) || '박재용 목사') + '</b>'
+        + '<span class="s">내 계정 · 관리자 키로 로그인 · 작성자 표기 「관리자」 · 모든 관리 기능(주보·헌금·계정·홈 편집)</span>';
+    }
+    var gs = $('#acGrade');
+    if(gs && !gs.options.length) gs.innerHTML = gradeOptions('일반성도');
+    var box = $('#acList');
+    var list = (r.members || []).slice();
+    if(!list.length){
+      box.innerHTML = '<p class="jlist-empty">아직 추가한 회원이 없습니다. 위에서 회원을 추가해 주세요.</p>';
+      $('#acCap').textContent = '회원 0명 · 회원가입한 성도는 자동으로 「일반 성도」가 됩니다.';
+      return;
+    }
+    var h = '';
+    list.forEach(function(m){
+      var isEdu = m.grade === ADMIN_GRADE;
+      h += '<div class="ac-row" data-id="' + esc(m.id) + '">'
+        + '<div class="ac-who"><b>' + esc(m.name) + '</b><span>아이디 ' + esc(m.loginId) + ' · ' + esc(m.grade ? gradeLabel(m.grade) : '') + (m.createdAt ? ' · ' + esc(fmtDay(m.createdAt)) + ' 추가' : '') + '</span></div>'
+        + '<select class="ac-grade" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 등급">' + gradeOptions(m.grade) + '</select>'
+        + '<span class="ac-badge ' + (isEdu ? 'ok' : 'no') + '">' + (isEdu ? '관리자 페이지 허용' : '관리자 페이지 못 들어옴') + '</span>'
+        + '<div class="ac-btns"><button type="button" class="adm-btn line sm" data-act="pw" data-id="' + esc(m.id) + '">비밀번호 변경</button>'
+        + '<button type="button" class="adm-btn line sm" data-act="del" data-id="' + esc(m.id) + '">삭제</button></div>'
+        + '</div>';
+    });
+    box.innerHTML = h;
+    $('#acCap').textContent = '회원 ' + list.length + '명 · 교육자 ' + list.filter(function(m){ return m.grade === ADMIN_GRADE; }).length + '명 (관리자 페이지에 들어올 수 있음)';
+  }
+  function acMsg(ok, text){ var o = $('#acOk'), e = $('#acErr'); if(e) e.textContent = ok ? '' : (text || ''); if(o) o.textContent = ok ? (text || '') : ''; }
+  function acFind(id){ var l = (membersData && membersData.members) || []; for(var i = 0; i < l.length; i++) if(l[i].id === id) return l[i]; return null; }
+
+  var acAddForm = $('#acAddForm');
+  if(acAddForm){
+    acAddForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!state.sess || state.sess.role !== 'master') return;
+      var payload = { token: state.sess.token, name: $('#acName').value.trim(), loginId: $('#acLogin').value.trim(), pw: $('#acPw').value, grade: $('#acGrade').value };
+      acMsg(false, ''); acMsg(true, '');
+      $('#acAddBtn').disabled = true;
+      api('memberAdd', payload).then(function(r){
+        $('#acAddBtn').disabled = false;
+        if(!r || !r.ok){ acMsg(false, (r && r.message) || '회원을 추가하지 못했습니다.'); return; }
+        $('#acName').value = ''; $('#acLogin').value = ''; $('#acPw').value = ''; $('#acGrade').value = '일반성도';
+        acMsg(true, '「' + r.member.name + '」 회원을 ' + gradeLabel(r.member.grade) + ' 등급으로 추가했습니다. 아이디 「' + r.member.loginId + '」 → 관리자 페이지 ' + (r.member.grade === ADMIN_GRADE ? '에 들어올 수 있습니다.' : '에는 들어올 수 없습니다.'));
+        loadMembers();
+      }).catch(function(err){ $('#acAddBtn').disabled = false; acMsg(false, (err && err.message) || '회원을 추가하지 못했습니다.'); });
+    });
+  }
+  var acListEl = $('#acList');
+  if(acListEl){
+    acListEl.addEventListener('change', function(e){
+      var sel = e.target.closest('.ac-grade'); if(!sel || !state.sess) return;
+      var id = sel.getAttribute('data-id'), m = acFind(id);
+      var grade = sel.value;
+      acMsg(false, ''); acMsg(true, '');
+      api('memberUpdate', { token: state.sess.token, id: id, grade: grade }).then(function(r){
+        if(!r || !r.ok){ acMsg(false, (r && r.message) || '등급을 바꾸지 못했습니다.'); loadMembers(); return; }
+        acMsg(true, '「' + r.member.name + '」 회원을 ' + gradeLabel(r.member.grade) + ' 등급으로 바꿨습니다. ' + (r.member.grade === ADMIN_GRADE ? '이제 관리자 페이지에 들어올 수 있습니다.' : '관리자 페이지에는 들어올 수 없습니다.'));
+        loadMembers();
+      }).catch(function(err){ acMsg(false, (err && err.message) || '등급을 바꾸지 못했습니다.'); loadMembers(); });
+    });
+    acListEl.addEventListener('click', function(e){
+      var btn = e.target.closest('button[data-act]'); if(!btn || !state.sess) return;
+      var id = btn.getAttribute('data-id'), act = btn.getAttribute('data-act'), m = acFind(id);
+      if(!m) return;
+      if(act === 'pw'){
+        var np = window.prompt('「' + m.name + '」 회원의 새 비밀번호(4자 이상)를 넣어 주세요.\n비밀번호를 바꾸면 그 회원은 새 비밀번호로만 들어올 수 있습니다.', '');
+        if(np == null) return;
+        np = String(np).trim();
+        if(np.length < 4){ acMsg(false, '비밀번호는 4자 이상이어야 합니다.'); return; }
+        api('memberUpdate', { token: state.sess.token, id: id, pw: np }).then(function(r){
+          if(!r || !r.ok){ acMsg(false, (r && r.message) || '비밀번호를 바꾸지 못했습니다.'); return; }
+          acMsg(true, '「' + m.name + '」 회원의 비밀번호를 바꿨습니다.');
+        }).catch(function(err){ acMsg(false, (err && err.message) || '비밀번호를 바꾸지 못했습니다.'); });
+      } else if(act === 'del'){
+        if(!window.confirm('「' + m.name + '」 회원(' + m.loginId + ')을 지울까요?\n지우면 이 회원은 더 이상 들어올 수 없습니다.')) return;
+        api('memberDelete', { token: state.sess.token, id: id }).then(function(r){
+          if(!r || !r.ok){ acMsg(false, (r && r.message) || '회원을 지우지 못했습니다.'); return; }
+          acMsg(true, '「' + m.name + '」 회원을 지웠습니다.');
+          loadMembers();
+        }).catch(function(err){ acMsg(false, (err && err.message) || '회원을 지우지 못했습니다.'); });
+      }
+    });
+  }
+
+  /* 첫 화면: 키 입력칸에 포커스 · 이 창에서 앞서 들어왔던 로그인이 살아 있으면 바로 연다 */
+  window.addEventListener('load', function(){
+    try{ keyIn.focus(); }catch(e){}
+    var s = readSess();
+    if(!s || !s.token) return;
+    api('me', { token: s.token }).then(function(r){
+      if(r && r.ok && (r.role === 'master' || r.adminAccess)){
+        saveSess({ token: s.token, role: r.role, name: r.name, loginId: r.loginId || '', grade: r.grade, authorName: r.authorName });
+        return boot(state.sess);
+      }
+      saveSess(null);
+    }).catch(function(){ /* 서버에 연결되지 않으면 잠금 화면 그대로 */ });
+  });
 })();
 </script>
 </body>
