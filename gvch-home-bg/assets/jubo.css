@@ -297,6 +297,8 @@
 .jb-mtabs{display:flex;gap:8px;margin-bottom:10px;}
 .jb-mtab{flex:1;padding:11px 0;border-radius:10px;border:1px solid #cdd7d4;background:#f7fbf9;font-weight:800;font-size:15px;color:#3b5a50;cursor:pointer;}
 .jb-mtab.on{background:var(--green);border-color:var(--green);color:#fff;}
+.jb-mppt{display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;background:#fff;border:1.5px solid var(--green);color:var(--green);}
+.jb-mppt[hidden],.jv-btn[hidden]{display:none !important;}
 .jb-mimg{display:block;width:100%;padding:0;border:1px solid #dde3e6;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(12,30,60,.14);cursor:zoom-in;}
 .jb-mimg img{display:block;width:100%;height:auto;aspect-ratio:1588 / 832;}
 .jb-mhint{margin:9px 0 0;font-size:13px;color:#7d8794;text-align:center;letter-spacing:-.2px;}
