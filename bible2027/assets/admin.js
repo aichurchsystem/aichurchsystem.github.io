@@ -53,6 +53,7 @@
     uid: '', route: 'board', q: '', role: '', missOnly: false,
     sex: '', age: '', chat: [],
     upload: null, editing: null, manualQ: '', pwQ: '', addOpen: false,
+    dupKey: '', dupAll: false,
     tries: 0, lockUntil: 0, ready: false, conn: 'connecting', connText: '연결 중',
     db: null, busy: false, dirty: false
   };
@@ -149,7 +150,110 @@
   function docList() {
     var hid = hiddenIds();
     return Object.keys(A.members).map(function (id) { var m = A.members[id]; m.id = id; return m; })
-      .filter(function (m) { return m && m.name && hid.indexOf(m.id) < 0; });
+      .filter(function (m) { return m && m.name && !m.mergedInto && hid.indexOf(m.id) < 0; });
+  }
+  /* 2026-12-27 — 같은 사람(이름·직분·나이대·성별 모두 같음) 중복 기록 찾기.
+     앱(app.js personKey)과 같은 기준: 이름 + (직분|역할) + 나이대 + 성별. */
+  function dupKeyOf(m) {
+    return normName(m && m.name) + '|' + ((m && (m.role || m.dept)) || '') + '|' + ((m && m.ageBand) || '') + '|' + ((m && m.sex) || '');
+  }
+  function dupJoinedAt(m) { var t = Date.parse((m && m.joinedAt) || ''); return isNaN(t) ? 9e15 : t; }
+  function dupScore(m) { return +((m && m.scores && m.scores.total) || 0); }
+  function dupGroups() {
+    var by = {}, out = [];
+    Object.keys(A.members).forEach(function (id) {
+      var m = A.members[id];
+      if (!m || !m.name || m.mergedInto) return;
+      var k = dupKeyOf(m);
+      (by[k] = by[k] || []).push(Object.assign({ id: id }, m));
+    });
+    Object.keys(by).forEach(function (k) {
+      if (by[k].length < 2) return;
+      /* 먼저 들어온 기록이 대표 — 앱의 이어 붙이기와 같은 순서 */
+      by[k].sort(function (a, b) {
+        var ja = dupJoinedAt(a), jb = dupJoinedAt(b);
+        if (ja !== jb) return ja - jb;
+        return dupScore(b) - dupScore(a) || String(a.id).localeCompare(String(b.id));
+      });
+      out.push({ key: k, docs: by[k] });
+    });
+    out.sort(function (a, b) {
+      return b.docs.length - a.docs.length || String(a.docs[0].name).localeCompare(String(b.docs[0].name), 'ko');
+    });
+    return out;
+  }
+  /* b 문서의 기록을 a 로 합친다 — 읽음·나중에·아멘·나눔·응원은 합집합, 퀴즈·독수는 높은 쪽, 점수는 항목별 큰 값 */
+  function mergeDupData(a, b) {
+    ['done', 'later', 'amens', 'talk', 'cheer'].forEach(function (f) {
+      var x = Object.assign({}, a[f] || {}), y = b[f] || {};
+      for (var k in y) { if (y[k] && !x[k]) x[k] = y[k]; }
+      a[f] = x;
+    });
+    var aq = Object.assign({}, a.quiz || {}), bq = b.quiz || {};
+    for (var k in bq) {
+      var r = bq[k]; if (!r || !r.t) continue;
+      var cur = aq[k];
+      if (!cur || (r.c / r.t) > (cur.c / (cur.t || 1))) aq[k] = r;
+    }
+    a.quiz = aq;
+    var ar = Object.assign({}, a.dayRounds || {}), br = b.dayRounds || {};
+    for (var k2 in br) { var v = Math.round(+br[k2] || 0); if (v > Math.round(+ar[k2] || 0)) ar[k2] = v; }
+    a.dayRounds = ar;
+    ['comments', 'cheers'].forEach(function (f) {
+      var x = Array.isArray(a[f]) ? a[f].slice() : [], seen = {};
+      x.forEach(function (c) { if (c && c.id) seen[c.id] = 1; });
+      (Array.isArray(b[f]) ? b[f] : []).forEach(function (c) { if (c && c.id && !seen[c.id]) { seen[c.id] = 1; x.push(c); } });
+      a[f] = x;
+    });
+    var as = a.scores || {}, bs = b.scores || {}, sc = {};
+    ['read', 'med', 'talk', 'cheer', 'quiz'].forEach(function (f) { sc[f] = Math.max(+as[f] || 0, +bs[f] || 0); });
+    var at = +as.total || 0, bt = +bs.total || 0;
+    sc.total = Math.max(at, bt);
+    a.scores = sc;
+    a.rounds = Math.max(Math.round(+(a.rounds || 1)), Math.round(+(b.rounds || 1)));
+    a.quizDays = Math.max(+a.quizDays || 0, +b.quizDays || 0);
+    if (!(+a.avatar || 0) && +b.avatar) a.avatar = +b.avatar;
+    if (b.joinedAt && (!a.joinedAt || String(b.joinedAt) < String(a.joinedAt))) a.joinedAt = b.joinedAt;
+    if (b.lastSeen && (!a.lastSeen || String(b.lastSeen) > String(a.lastSeen))) a.lastSeen = b.lastSeen;
+    var av = Array.isArray(a.visits) ? a.visits.slice() : [], bv = Array.isArray(b.visits) ? b.visits : [], seenV = {};
+    av.forEach(function (v) { if (v && v.in) seenV[v.in] = 1; });
+    bv.forEach(function (v) { if (v && v.in && !seenV[v.in]) { seenV[v.in] = 1; av.push(v); } });
+    av.sort(function (p, q) { return String(p.in || '') < String(q.in || '') ? -1 : 1; });
+    a.visits = av.slice(-80);
+    return a;
+  }
+  /* 실제 합치기 — 대표 문서(먼저 들어온 것)에 합치고, 나머지 문서는 지우지 않고 mergedInto 표시만 남긴다 */
+  function doDupMerge(keys) {
+    if (!A.db || A.busy) return;
+    var groups = dupGroups().filter(function (g) { return keys.indexOf(g.key) >= 0; });
+    if (!groups.length) { toast('합칠 중복 기록이 없습니다'); return; }
+    A.busy = true;
+    var now = nowISO();
+    var jobs = [], loserN = 0;
+    groups.forEach(function (g) {
+      var canonId = g.docs[0].id;
+      var canon = Object.assign({}, g.docs[0]); delete canon.id;
+      canon.uids = Array.isArray(canon.uids) ? canon.uids.slice() : [];
+      if (canon.uids.indexOf(canonId) < 0) canon.uids.push(canonId);
+      g.docs.slice(1).forEach(function (d) {
+        var b = Object.assign({}, d); delete b.id;
+        mergeDupData(canon, b);
+        if (canon.uids.indexOf(d.id) < 0) canon.uids.push(d.id);
+        loserN++;
+      });
+      canon.dupMergedAt = now;
+      jobs.push(A.db.doc('bible2027/' + ROOM + '/members/' + canonId).set(canon, { merge: true }));
+      g.docs.slice(1).forEach(function (d) {
+        jobs.push(A.db.doc('bible2027/' + ROOM + '/members/' + d.id).set({ mergedInto: canonId, mergedAt: now }, { merge: true }));
+      });
+    });
+    Promise.all(jobs).then(function () {
+      A.busy = false; closeSheet(); render();
+      toast(groups.length + '명의 중복 기록 ' + loserN + '건을 하나로 합쳤습니다', true);
+    }).catch(function () {
+      A.busy = false;
+      toast('합치지 못했습니다. 연결을 확인해 주세요');
+    });
   }
   function buildPerson(r, m) {
     var uidv = m ? m.id : '';
@@ -850,6 +954,25 @@
         '<div class="cfoot">앱에서 「내 기록 초기화」를 누른 직전 기록을 여기서 되돌립니다. 되돌리면 초기화 전 기록(완료·묵상·아멘·점수)이 그대로 돌아오고, 30일이 지난 백업은 이 단추가 사라집니다.</div></div></section>';
     }
 
+    /* 2026-12-27 — 같은 사람 중복 기록 묶기. 같은 이름·직분·나이대·성별(personKey) 문서가 둘 이상이면
+       먼저 들어온 기록 하나로 합치고, 나머지는 지우지 않고 합쳐짐(mergedInto) 표시만 남긴다. */
+    var dups = dupGroups();
+    var dupN = 0; dups.forEach(function (g) { dupN += g.docs.length - 1; });
+    var mergedCnt = 0; Object.keys(A.members).forEach(function (k) { if (A.members[k] && A.members[k].mergedInto) mergedCnt++; });
+    var hidD = hiddenIds();
+    html += '<section class="card" style="margin-bottom:9px"><div class="chd"><h3>같은 사람 중복 기록</h3><span class="right">' +
+      (dups.length ? dups.length + '묶음 · ' + dupN + '건 합칠 수 있음' : '중복 없음') +
+      (mergedCnt ? ' · 합침 보관 ' + mergedCnt + '건' : '') + '</span></div>' +
+      '<div class="cbody" style="padding-top:4px">' +
+      (dups.length ? dups.map(function (g) {
+        var c0 = g.docs[0];
+        return '<div class="roster-row2"><div class="nm"><b>' + esc(c0.name) + (hidD.indexOf(c0.id) >= 0 ? ' <span style="font-weight:650;color:#98A0AC">숨김</span>' : '') + '</b>' +
+          '<span>' + esc(personMeta(c0)) + ' · ' + g.docs.length + '건 → 1건</span></div>' +
+          '<div class="go"><button class="btn btn-line" data-act="dup-merge" data-key="' + esc(g.key) + '">합치기</button></div></div>';
+      }).join('') + '<div class="actions" style="margin-top:7px"><button class="btn btn-gold" data-act="dup-merge-all">중복 전부 합치기</button></div>'
+        : '<div style="padding:8px 2px;font-size:11px;color:var(--muted);font-weight:650">같은 이름·직분·나이대·성별인 기록이 모두 하나로 정리되어 있습니다.</div>') +
+      '<div class="cfoot">같은 이름·직분·나이대·성별이 모두 같은 기록을 가장 먼저 들어온 기록 하나로 합칩니다(읽음·점수·퀴즈·나눔·응원·출입 기록). 나머지 문서는 지우지 않고 합쳐짐 표시만 남깁니다. 그 문서를 쓰던 기기로 다시 들어오면 자동으로 대표 기록으로 이어집니다.</div></div></section>';
+
     html += '<div class="grid"><div class="colL">';
 
     /* 체크 이력 */
@@ -1481,6 +1604,27 @@
         render();
         toast((bnv || bsv) ? '맨 위 이름·부제를 저장했습니다' : '기본값으로 되돌렸습니다', true);
       }).catch(function () { A.busy = false; toast('저장하지 못했습니다. 연결을 확인해 주세요'); });
+      return;
+    }
+    if (act === 'dup-merge') {
+      var dkey = t.getAttribute('data-key') || '';
+      var dg = dupGroups().filter(function (g) { return g.key === dkey; })[0];
+      if (!dg || dg.docs.length < 2) { toast('합칠 중복 기록이 없습니다'); return; }
+      A.dupKey = dkey; A.dupAll = false;
+      confirmSheet('같은 사람 기록을 합칠까요?', '‘' + esc(dg.docs[0].name) + '’(' + esc(personMeta(dg.docs[0])) + ') 기록 ' + dg.docs.length + '건을 가장 먼저 들어온 기록 하나로 합칩니다. 나머지는 지우지 않고 합쳐짐 표시만 남깁니다.', '합치기', 'dup-merge-do');
+      return;
+    }
+    if (act === 'dup-merge-all') {
+      var allG = dupGroups();
+      if (!allG.length) { toast('합칠 중복 기록이 없습니다'); return; }
+      A.dupAll = true; A.dupKey = '';
+      confirmSheet('중복 기록을 전부 합칠까요?', allG.length + '명(' + allG.reduce(function (n, g) { return n + g.docs.length - 1; }, 0) + '건)의 중복 기록을 각각 먼저 들어온 기록 하나로 합칩니다. 나머지는 지우지 않고 합쳐짐 표시만 남깁니다.', '전부 합치기', 'dup-merge-do');
+      return;
+    }
+    if (act === 'dup-merge-do') {
+      var dKeys = A.dupAll ? dupGroups().map(function (g) { return g.key; }) : (A.dupKey ? [A.dupKey] : []);
+      A.dupAll = false; A.dupKey = '';
+      doDupMerge(dKeys);
       return;
     }
     if (act === 'restore-backup') {

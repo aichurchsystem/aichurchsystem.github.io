@@ -412,6 +412,9 @@
     var set = {};
     S.meds.forEach(function (m) { if (m && m.day) set[+m.day] = 1; });
     S.myMeds.forEach(function (m) { if (m && m.day) set[+m.day] = 1; });
+    /* 같은 사람으로 묶인 다른 기기로 남긴 공개 묵상도 내 묵상 */
+    var ids = myOwnerIds();
+    S.feed.forEach(function (m) { if (m && m.day && m.owner && ids.indexOf(m.owner) >= 0) set[+m.day] = 1; });
     return set;
   }
   function dayScoreOf(day, medSet) {
@@ -469,9 +472,46 @@
     if ((b.rounds || 1) > (a.rounds || 1)) a.rounds = b.rounds;
     return a;
   }
+  /* 2026-12-27 — 한 사람의 기록 문서 열쇠.
+     기기를 새로 깔면 익명 열쇠(FB.uid)가 새로 생겨 같은 사람이 방에 새 기록으로 또 들어오던 문제를 고친다.
+     이름·직분·나이대·성별(personKey)이 같은 기존 기록이 있으면 새 문서를 만들지 않고
+     가장 먼저 들어온 그 기록 문서로 이어 쓴다(S.me.id 가 내 기록 문서 열쇠가 된다). */
+  function myDocId() { return (S.me && S.me.id) || FB.uid || ''; }
+  function personJoinedAt(m) { var t = Date.parse((m && m.joinedAt) || ''); return isNaN(t) ? 9e15 : t; }
+  function personWeight(m) {
+    var c = 0, d = (m && m.done) || {};
+    for (var k in d) if (d[k]) c++;
+    return c * 1000 + ((m && m.scores && +m.scores.total) || 0);
+  }
+  /* 같은 personKey 의 다른 기록들 — 관리자가 합쳐 둔 문서(mergedInto)는 뺀다 */
+  function samePersonDocs() {
+    var nk = personKey(S.me), out = [];
+    if (!S.me.name) return out;
+    Object.keys(S.members).forEach(function (id) {
+      var mm = S.members[id];
+      if (!mm || !mm.name || mm.mergedInto) return;
+      if (personKey(mm) !== nk) return;
+      out.push({ id: id, m: mm });
+    });
+    return out;
+  }
+  /* 같은 사람으로 묶인 기기(문서 열쇠)들 — 그 기기가 남긴 묵상도 '내 묵상'으로 본다 */
+  function myOwnerIds() {
+    var ids = [], nk = S.me.name ? personKey(S.me) : '';
+    if (FB.uid) ids.push(FB.uid);
+    if (S.me.id && ids.indexOf(S.me.id) < 0) ids.push(S.me.id);
+    if (!nk) return ids;
+    Object.keys(S.members).forEach(function (id) {
+      var mm = S.members[id];
+      if (!mm || !mm.name) return;
+      if (personKey(mm) === nk && ids.indexOf(id) < 0) ids.push(id);
+    });
+    return ids;
+  }
+  function isMyOwner(owner) { return !!owner && myOwnerIds().indexOf(owner) >= 0; }
   function memberList() {
     var out = [];
-    var myKey = isOpenEntry() ? personKey(S.me) : '';
+    var myKey = S.me.name ? personKey(S.me) : '';
     if (S.me.name) {
       out.push({ id: S.me.id, name: S.me.name, dept: S.me.dept, role: S.me.role || '', sex: S.me.sex || '', ageBand: S.me.ageBand || '',
         rosterId: S.me.rosterId || '', avatar: S.me.avatar || '', done: S.done, later: S.later,
@@ -479,7 +519,7 @@
     }
     var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
     Object.keys(S.members).forEach(function (id) {
-      var m = S.members[id]; if (!m || !m.name) return;
+      var m = S.members[id]; if (!m || !m.name || m.mergedInto) return;
       if (m.id === S.me.id || m.id === FB.uid || hid.indexOf(id) >= 0) return;
       if (myKey && personKey(m) === myKey) return;   /* 이름·직분·나이대·성별이 모두 같은 한 사람 — 내 기록으로 이어져 있으므로 한 줄만 */
       var ent = { id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '', avatar: m.avatar || '',
@@ -488,11 +528,10 @@
         cheers: Array.isArray(m.cheers) ? m.cheers : [], me: false,
         scores: m.scores || null, rounds: Math.max(1, Math.round(+m.rounds || 1)),
         roundsInfo: m.roundsInfo || null, quizDays: +m.quizDays || 0 };
-      if (isOpenEntry()) {
-        var same = null;
-        for (var i = 0; i < out.length; i++) { if (!out[i].me && personKey(out[i]) === personKey(m)) { same = out[i]; break; } }
-        if (same) { mergeMemberInto(same, ent); return; }
-      }
+      /* 같은 이름·직분·나이대·성별의 기록이 여럿이면 한 줄로 합쳐 보여 준다(공개 방·교회 방 모두) */
+      var same = null;
+      for (var i = 0; i < out.length; i++) { if (!out[i].me && personKey(out[i]) === personKey(m)) { same = out[i]; break; } }
+      if (same) { mergeMemberInto(same, ent); return; }
       out.push(ent);
     });
     return out;
@@ -584,7 +623,7 @@
     var now = Date.now();
     if (now - HB.at < 300000) return;                     // 5분에 한 번만
     HB.at = now;
-    FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid)
+    FB.db.doc('bible2027/' + S.room + '/members/' + myDocId())
       .set({ lastSeen: new Date().toISOString() }, { merge: true })
       .catch(function () {});
   }
@@ -626,11 +665,63 @@
     });
   }
 
+  /* 내 기록 문서(myDocId) 구독과 입장 직후 한 번의 이어 붙이기.
+     2026-12-27 — 스냅샷을 받을 때마다 쓰지 않는다(무한 쓰기 방지). 입장 직후와 다른 기기 스냅샷이
+     새로 도착했을 때만 adoptSamePerson() 한 번 → pushMine() 한 번. */
+  var myDoc = null, myDocUnsub = null, membersLoaded = false, joinSyncT = null, joinSynced = false;
+  function subscribeMyDoc() {
+    if (myDocUnsub) { try { myDocUnsub(); } catch (e) {} myDocUnsub = null; }
+    myDoc = null;
+    var id = myDocId(); if (!id) return;
+    var base = FB.db.doc('bible2027/' + S.room + '/members/' + id);
+    var un = base.onSnapshot(function (snap) {
+      var wasReady = FB.ready;
+      FB.ready = true;
+      var d = snap.exists ? snap.data() : null;
+      myDoc = d;
+      /* 관리자가 이 기록을 다른 기록 하나로 합쳐 두었으면(mergedInto) 그 대표 문서로 따라간다 */
+      if (d && d.mergedInto && d.mergedInto !== S.me.id) {
+        S.me.id = d.mergedInto; saveLocal();
+        joinSynced = false;
+        subscribeMyDoc();
+        scheduleJoinSync();
+        setTimeout(pushMine, 1500);
+        return;
+      }
+      var changed = d ? mergeRemote(d) : false;
+      setConn('live', '실시간 연결');
+      /* 스냅샷에 반응해 내 문서를 다시 쓰지 않는다.
+         입장 직후 첫 연결이면(이름은 있고 아직 확인 전) 같은 사람 기록을 이어 붙이는 한 번의 동작만 예약한다. */
+      if (!wasReady && S.me.name) scheduleJoinSync();
+      flushMeds();
+      /* 돌아온 스냅샷이 새로 더한 내용이 없으면 화면을 다시 그리지 않는다. */
+      if (changed || !wasReady) scheduleRender();
+    }, function () { setConn('error', '연결 안 됨'); });
+    myDocUnsub = un;
+    FB.unsub.push(function () { try { if (myDocUnsub === un) { un(); myDocUnsub = null; } } catch (e) {} });
+  }
+  /* 입장 직후: 다른 사람 기록 목록이 도착할 때까지 잠깐(최대 2.5초) 기다렸다가
+     같은 사람(personKey)의 기존 기록이 있으면 그 문서로 이어 붙이고, 그 뒤 한 번만 내 문서를 올린다. */
+  function scheduleJoinSync() {
+    if (joinSyncT || joinSynced) return;
+    var started = Date.now();
+    joinSyncT = setInterval(function () {
+      var waited = Date.now() - started;
+      if (!S.me.name) { if (waited > 8000) { clearInterval(joinSyncT); joinSyncT = null; } return; }
+      if (!FB.ready || !(membersLoaded || waited > 2500)) { if (waited <= 8000) return; clearInterval(joinSyncT); joinSyncT = null; return; }
+      clearInterval(joinSyncT); joinSyncT = null;
+      joinSynced = true;
+      adoptSamePerson();
+      pushMine();
+      scheduleRender();
+    }, 120);
+  }
+
   function onSignedIn() {
-    S.me.id = FB.uid;
+    /* 2026-12-27 — 이미 이어 쓸 기록 문서 열쇠(S.me.id)가 있으면 그대로 둔다. 없을 때만 이 기기의 익명 열쇠 */
+    if (!S.me.id) S.me.id = FB.uid;
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
     saveLocal();
-    var base = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
     // 방 정보(최초 1회, 쓰기 권한 있는 사용자면 무해)
     /* 방 정보 — 처음 열 때 만들고, 주소에 교회 이름(?name=)이 있으면 그 이름으로 맞춥니다.
        이미 이름이 있는 방을 나중에 들어온 성도가 '공동체 방 …'으로 덮어쓰지 않게 합니다. */
@@ -643,36 +734,25 @@
       return roomRef.set(roomDoc, { merge: true });
     }).catch(function () {});
 
-    FB.unsub.push(base.onSnapshot(function (snap) {
-      var wasReady = FB.ready;
-      FB.ready = true;
-      var d = snap.data();
-      var changed = d ? mergeRemote(d) : false;
-      setConn('live', '실시간 연결');
-      /* 스냅샷에 반응해 내 문서를 다시 쓰지 않는다(pushMine 제거).
-         내가 바꾼 내용은 저장 동작 쪽에서 이미 pushMine 을 직접 부른다.
-         다만 첫 연결이 늦어 입장 직후 FB.ready 가 아직 false 이던 경우를 위해,
-         첫 스냅샷 때 이름이 이미 있으면 그 한 번만 올린다. */
-      if (!wasReady && S.me.name) { if (adoptSamePerson()) scheduleRender(); pushMine(); }
-      flushMeds();
-      /* 돌아온 스냅샷이 새로 더한 내용이 없으면 화면을 다시 그리지 않는다. */
-      if (changed || !wasReady) scheduleRender();
-    }, function () { setConn('error', '연결 안 됨'); }));
+    subscribeMyDoc();
 
     FB.unsub.push(FB.db.collection('bible2027/' + S.room + '/members').onSnapshot(function (snap) {
       var m = {};
       snap.forEach(function (doc) {
-        if (doc.id === FB.uid) return;
+        if (doc.id === myDocId()) return;
         var d = doc.data() || {}; d.id = doc.id;
         delete d.lastSeen; delete d.updatedAt;   // 화면에 쓰지 않는 값 — 하트비트만으로는 다시 그리지 않는다
         m[doc.id] = d;
       });
+      membersLoaded = true;
       var sig = JSON.stringify(m);
       if (sig === membersSig) return;
       membersSig = sig;
       S.members = m;
+      /* 같은 사람의 기존 기록이 뒤늦게 도착했으면 이어 붙인다(입장 직후 이미 이름이 있을 때) */
+      if (S.me.name && FB.uid && !joinSynced) scheduleJoinSync();
       scheduleRender();
-    }, function () {}));
+    }, function () { membersLoaded = true; }));
 
     // 관리자가 올린 명부·설정·대신 체크한 기록 (방 문서)
     FB.unsub.push(FB.db.doc('bible2027/' + S.room).onSnapshot(function (snap) {
@@ -694,7 +774,7 @@
       var changed = false;
       S.adminChecks.forEach(function (c) {
         if (!c || !c.day) return;
-        var mine = (c.uid && c.uid === FB.uid) || (c.rid && S.me.rosterId && c.rid === S.me.rosterId);
+        var mine = (c.uid && (c.uid === FB.uid || c.uid === S.me.id)) || (c.rid && S.me.rosterId && c.rid === S.me.rosterId);
         if (mine && !S.done[c.day]) { S.done[c.day] = c.at || new Date().toISOString(); changed = true; }
       });
       if (changed) saveLocal();
@@ -822,7 +902,7 @@
       if (S.me.avatar) payload.avatar = +S.me.avatar || 1; else payload.avatar = 0;
       payload.talk = S.talkDays;
       payload.cheer = S.cheerDays;
-      FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid).set(payload, { merge: true })
+      FB.db.doc('bible2027/' + S.room + '/members/' + myDocId()).set(payload, { merge: true })
         .catch(function () { setConn('offline', '저장 대기'); });
     }, 350);
   }
@@ -1253,7 +1333,7 @@
     if (VIS.done || !FB.ready || !FB.uid || !S.me.name) return;
     VIS.done = true;
     var iso = new Date().toISOString(); VIS.at = iso;
-    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
+    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + myDocId());
     ref.get().then(function (snap) {
       var d = (snap && snap.data()) || {};
       var v = Array.isArray(d.visits) ? d.visits.slice() : [];
@@ -1265,7 +1345,7 @@
   function logVisitOut() {
     if (!VIS.done || !FB.uid || !VIS.at) return;
     var iso = new Date().toISOString();
-    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + FB.uid);
+    var ref = FB.db.doc('bible2027/' + S.room + '/members/' + myDocId());
     ref.get().then(function (snap) {
       var d = (snap && snap.data()) || {};
       var v = Array.isArray(d.visits) ? d.visits.slice() : [];
@@ -1566,7 +1646,10 @@
   function myMedForDay(day) {
     var local = S.meds.filter(function (m) { return +m.day === day; })[0];
     if (local) return local;
-    return S.myMeds.filter(function (m) { return +m.day === day; })[0] || null;
+    var mine = S.myMeds.filter(function (m) { return +m.day === day; })[0];
+    if (mine) return mine;
+    /* 같은 사람으로 묶인 다른 기기에서 남긴 공개 묵상 */
+    return S.feed.filter(function (m) { return +m.day === day && isMyOwner(m.owner); })[0] || null;
   }
 
   /* ---------------------------------------------------------------- 통독표 */
@@ -1666,7 +1749,7 @@
     var base = today.length ? today : all;
     var list = base.filter(function (m) {
       if (S.filter === 'amen') return !!S.amens[m.id];
-      if (S.filter === 'mine') return m.owner === (FB.uid || S.me.id);
+      if (S.filter === 'mine') return isMyOwner(m.owner);
       if (S.filter === 'comment') return S.comments.some(function (c) { return c.medId === m.id; });
       return true;
     });
@@ -1683,7 +1766,7 @@
       '<div style="font-size:11px;color:#93A3B8;font-weight:650;letter-spacing:.04em;margin-top:3px">아멘 ' + aN + '</div></div></div></section>';
 
     var filters = [['all', '전체', base.length], ['amen', '아멘한 글', base.filter(function (m) { return S.amens[m.id]; }).length],
-      ['mine', '내 묵상', base.filter(function (m) { return m.owner === (FB.uid || S.me.id); }).length],
+      ['mine', '내 묵상', base.filter(function (m) { return isMyOwner(m.owner); }).length],
       ['comment', '댓글 단 글', base.filter(function (m) { return S.comments.some(function (c) { return c.medId === m.id; }); }).length]];
     html += '<div class="hscroll">' + filters.map(function (f) {
       return '<button class="tabchip' + (S.filter === f[0] ? ' on' : '') + '" data-act="filter" data-f="' + f[0] + '">' + f[1] + '<span class="n">' + f[2] + '</span></button>';
@@ -1696,7 +1779,7 @@
     }
 
     list.forEach(function (m) {
-      var mine = m.owner === (FB.uid || S.me.id);
+      var mine = isMyOwner(m.owner);
       var amen = !!S.amens[m.id], cnt = amenCount(m.id);
       var cmts = commentsFor(m.id);
       var open = S.commentOpen === m.id;
@@ -2627,25 +2710,36 @@
       '<input class="inp" id="obPw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="비밀번호 4자리">' +
       '<label class="ob-keep"><input type="checkbox" id="obKeep" checked> 이 기기에서 30일 동안 기억</label></div>';
   }
-  /* 2026-12-25 목사님 지시 — 이름·직분·나이대·성별이 모두 같은 기록이 있으면 이 기기로 이어받는다 */
+  /* 2026-12-25 목사님 지시 — 이름·직분·나이대·성별이 모두 같은 기록이 있으면 이 기기로 이어받는다.
+     2026-12-27 — 이어받기만 하고 새 문서를 또 만들던 것을 고침: 같은 personKey의 기존 기록 중
+     가장 먼저 들어온 문서(대표) 하나로 내 기록 문서 열쇠(S.me.id)를 옮겨 그 문서에 이어 쓴다.
+     새 문서를 만들지 않으므로 다시 들어와도 같은 사람이 한 줄로 남는다. 공개 방·교회 방 모두. */
   function adoptSamePerson() {
-    if (!isOpenEntry() || !S.me.name) return false;
-    var nk = personKey(S.me), best = null;
-    Object.keys(S.members).forEach(function (id) {
-      var mm = S.members[id]; if (!mm || !mm.name || id === FB.uid) return;
-      if (personKey(mm) !== nk) return;
-      if (!best || ((mm.scores && +mm.scores.total) || 0) > ((best.scores && +best.scores.total) || 0)) best = mm;
+    if (!S.me.name || !FB.uid) return false;
+    var cur = myDocId();
+    var cands = samePersonDocs();
+    if (myDoc && myDoc.name && !myDoc.mergedInto) {
+      var has = false;
+      for (var i = 0; i < cands.length; i++) if (cands[i].id === cur) { has = true; break; }
+      if (!has) cands.push({ id: cur, m: myDoc });
+    }
+    if (!cands.length) return false;                         /* 같은 사람 기록 없음 — 이 기기 기록만 그대로 */
+    if (cands.length === 1 && cands[0].id === cur) return false;  /* 내가 유일한 기록 */
+    cands.sort(function (a, b) {
+      var ja = personJoinedAt(a.m), jb = personJoinedAt(b.m);
+      if (ja !== jb) return ja - jb;                        /* 먼저 들어온 기록이 대표 */
+      return personWeight(b.m) - personWeight(a.m) || String(a.id).localeCompare(String(b.id));
     });
-    if (!best) return false;
-    if (best.done) S.done = Object.assign({}, best.done);
-    if (best.later) S.later = Object.assign({}, best.later);
-    if (best.quiz) S.dayQuiz = Object.assign({}, best.quiz);
-    if (best.dayRounds) S.rounds = Object.assign({}, best.dayRounds);
-    if (best.talk) S.talkDays = Object.assign({}, best.talk);
-    if (best.cheer) S.cheerDays = Object.assign({}, best.cheer);
-    if (!S.me.avatar && best.avatar) S.me.avatar = +best.avatar || '';
-    S.me.linkedFrom = best.id || '';
+    var best = cands[0];
+    if (best.id === cur) return false;                       /* 이미 대표 기록에 이어져 있음 */
+    mergeRemote(best.m);                                      /* 기존 기록(완료·점수·퀴즈·나눔·응원·아멘·댓글)을 이 기기로 */
+    if (!S.me.avatar && best.m.avatar) S.me.avatar = +best.m.avatar || 0;
+    if (best.m.joinedAt && (!S.me.joinedAt || String(best.m.joinedAt) < String(S.me.joinedAt))) S.me.joinedAt = best.m.joinedAt;
+    S.me.id = best.id;
+    S.me.linkedFrom = best.id;
+    if (S.members[best.id]) delete S.members[best.id];       /* 이제 그 문서는 내 문서 — 목록에서 뺌 */
     saveLocal();
+    subscribeMyDoc();                                         /* 대표 문서를 내 문서로 구독한다 */
     return true;
   }
   function obJoin(name, dept, verified, extra) {
@@ -2663,14 +2757,15 @@
         else localStorage.removeItem('bible2027.verified');
       } catch (e) {}
     }
-    S.me.id = S.me.id || uid();
+    if (!S.me.id && FB.uid) S.me.id = FB.uid;
     S.me.joinedAt = S.me.joinedAt || new Date().toISOString();
-    adoptSamePerson();
+    joinSynced = false;
     saveLocal();
     var el = $('#onboard'); if (el) el.hidden = true;
     document.body.classList.remove('ob-open');
     document.body.style.overflow = '';
-    if (FB.uid && FB.ready) pushMine(); else if (FB.auth && FB.auth.currentUser) { FB.uid = FB.auth.currentUser.uid; }
+    if (FB.uid && FB.ready) scheduleJoinSync();
+    else if (FB.auth && FB.auth.currentUser) { FB.uid = FB.auth.currentUser.uid; if (!S.me.id) S.me.id = FB.uid; }
     render();
     toast(name + '님, 함께 걷겠습니다', true);
   }
@@ -2842,15 +2937,28 @@
   }
   function obMembers() {
     var hid = (S.admin && Array.isArray(S.admin.hidden)) ? S.admin.hidden : [];
-    var out = [];
+    var out = [], byKey = {};
     Object.keys(S.members).forEach(function (id) {
       var m = S.members[id];
-      if (!m || !m.name || hid.indexOf(id) >= 0) return;
-      var d = m.done || {}, days = 0, ch = 0;
-      for (var k in d) { if (d[k]) { var pk = planOf(+k); if (pk) { if (isReadDay(+k)) days++; ch += pk.chapters; } } }
+      if (!m || !m.name || m.mergedInto || hid.indexOf(id) >= 0) return;
+      var d = m.done || {};
       var sc = obScore(m);
-      out.push({ id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '',
-        days: days, ch: ch, read: sc.read, med: sc.med, talk: sc.talk, cheer: sc.cheer, quiz: sc.quiz, total: sc.total, has: sc.has });
+      /* 2026-12-27 — 같은 이름·직분·나이대·성별(personKey)의 기록이 여럿이면 입장 화면도 한 사람 한 줄로 합친다 */
+      var pk2 = personKey(m), same = byKey[pk2];
+      if (same) {
+        for (var k2 in d) { if (d[k2] && !same._d[k2]) { same._d[k2] = d[k2]; } }
+        if (sc.total > same.total) { same.read = sc.read; same.med = sc.med; same.talk = sc.talk; same.cheer = sc.cheer; same.quiz = sc.quiz; same.total = sc.total; same.has = same.has || sc.has; }
+        return;
+      }
+      var ent = { id: id, name: m.name, dept: m.dept || '', role: m.role || '', sex: m.sex || '', ageBand: m.ageBand || '',
+        days: 0, ch: 0, read: sc.read, med: sc.med, talk: sc.talk, cheer: sc.cheer, quiz: sc.quiz, total: sc.total, has: sc.has,
+        _d: Object.assign({}, d) };
+      byKey[pk2] = ent; out.push(ent);
+    });
+    out.forEach(function (o) {
+      var days = 0, ch = 0;
+      for (var k in o._d) { if (o._d[k]) { var pk = planOf(+k); if (pk) { if (isReadDay(+k)) days++; ch += pk.chapters; } } }
+      o.days = days; o.ch = ch; delete o._d;
     });
     out.sort(function (a, b) {
       if (b.total !== a.total) return b.total - a.total;
@@ -3168,13 +3276,14 @@
       if (!FB.ready || !FB.uid) { toast('지금은 연결되지 않아 초기화할 수 없습니다. 잠시 후 다시 시도해 주세요'); return; }
       RESET_BUSY = true;
       var oldMeds = allMyMeds();
-      var uidNow = FB.uid;
+      var uidNow = myDocId();          /* 내 기록 문서 열쇠(이어 쓴 대표 문서일 수 있음) */
+      var ownerNow = FB.uid;           /* 묵상 문서의 주인은 이 기기의 익명 열쇠 */
       var roomBase = 'bible2027/' + S.room;
       var mref = FB.db.doc(roomBase + '/members/' + uidNow);
       var mcol = FB.db.collection(roomBase + '/meditations');
       mref.get().then(function (msnap) {
         var memberData = (msnap && msnap.exists) ? (msnap.data() || {}) : {};
-        return mcol.where('owner', '==', uidNow).get().then(function (qs) {
+        return mcol.where('owner', '==', ownerNow).get().then(function (qs) {
           var meds = {};
           qs.forEach(function (doc) { meds[doc.id] = doc.data() || {}; });
           var extra = oldMeds.filter(function (m) { return m && m.id && !meds[m.id]; });
@@ -3183,7 +3292,7 @@
           })).then(function () {
             extra.forEach(function (m) {
               if (meds[m.id]) return;
-              meds[m.id] = { owner: uidNow, day: m.day, text: m.text, public: !!m.public, tags: m.tags || [], at: m.at || '' };
+              meds[m.id] = { owner: ownerNow, day: m.day, text: m.text, public: !!m.public, tags: m.tags || [], at: m.at || '' };
             });
             return FB.db.doc(roomBase + '/resetBackup/' + uidNow).set({
               at: new Date().toISOString(), name: S.me.name || '', uid: uidNow, member: memberData, meds: meds
@@ -3341,7 +3450,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261226student2').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261227sameperson').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
