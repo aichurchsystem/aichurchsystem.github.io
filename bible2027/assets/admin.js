@@ -1116,7 +1116,7 @@
       '<div class="sumrow"><span class="k">하루 퀴즈 배점</span><span class="v">200/365 = 0.5479점</span></div>' +
       '<div class="sumrow"><span class="k">2독 표시한 날</span><span class="v">그날 점수 × 2</span></div>' +
       '<div class="sumrow"><span class="k">읽기 · 묵상</span><span class="v">600 · 200점</span></div>' +
-      '<div class="sumrow"><span class="k">1독 만점</span><span class="v g">1,000점</span></div>' +
+      '<div class="sumrow"><span class="k">1독 만점</span><span class="v g">1,500점</span></div>' +
       '<div class="cfoot" style="margin:10px -14px -14px;padding-left:14px;padding-right:14px">본문 문제가 모자라는 날은 <b>같은 책 → 같은 약속(구약·신약)</b> 순서로 복습 문제를 붙여 최대 10문제를 채웁니다. 문항 수가 적은 날은 그 문항만으로 하루 배점을 나누므로, 다 맞히면 하루 만점은 같습니다.</div></div></section>';
 
     html += '<section class="card"><div class="chd"><h3>본문 맞춤이 빈 날</h3><span class="right">여기에 문제를 채우면 좋습니다</span></div>' +
