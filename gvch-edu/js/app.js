@@ -1,6 +1,6 @@
 /* =====================================================================
    글로벌비전교회 교육자 사역 앱 — app.js (1차본, 2026-12-27)
-   · 저장: js/store.js (지금은 이 기기 localStorage)
+   · 저장: js/store.js (이 기기 localStorage + 교회 공유 저장 Firebase Firestore · gd27/gvch-edu-state)
    · 웹주보·UUPG: 열릴 때마다 gvch-home-bg의 jubo-data.js · uupg-data.js를 직접 읽음
                   (네트워크가 없을 때만 저장해 둔 마지막 사본 / 내장 사본)
    ===================================================================== */
@@ -56,13 +56,15 @@ var CHECK_ALL = CHECK_MAIN.concat(CHECK_EXTRA);
 /* ---------- 예배 정의 ---------- */
 /* 설교 구분 (2026-12-27 목사님): 주일 예배 = 절기 따라 주제 설교 / 수요·금요 철야 = 한 책을 이어 가는 강해(강의) 설교 */
 var SVC = {
-  sunday: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach'] },
-  sunday_last: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'communion', 'cup', 'bread'] },
-  dream: { name: '꿈이있는 예배', time: '오후 2:00', kind: '', fields: ['preach', 'prayer', 'title', 'scripture'] },
+  /* 2026-12-27 09:05~ 목사님 지시 — 빠진 담당 칸을 다 넣음: 설거지 담당(dishes)·강단 물(water)·주방 담당(kitchen),
+     주일 성찬(성찬·분잔·분병 담당), 수요·철야에도 예배 인도·기도 */
+  sunday: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'water', 'kitchen', 'dishes'] },
+  sunday_last: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'communion', 'cup', 'bread', 'water', 'kitchen', 'dishes'] },
+  dream: { name: '꿈이있는 예배', time: '오후 2:00', kind: '', fields: ['lead', 'prayer', 'title', 'scripture', 'preach'] },
   hc: { name: '현천식품 준비 예배', time: '오후 2:00', kind: '', fields: [] },
   site: { name: '현천식품 사업장 예배', time: '오후 5:00', kind: '', fields: [] },
-  wed: { name: '수요 예배', time: '오후 7:00', kind: '강해', fields: ['series', 'scripture', 'title', 'preach'] },
-  fri: { name: '금요 심야 예배', time: '오후 8:00', kind: '강해', fields: ['series', 'scripture', 'title', 'preach', 'prayer'] }
+  wed: { name: '수요 예배', time: '오후 7:00', kind: '강해', fields: ['lead', 'prayer', 'series', 'scripture', 'title', 'preach'] },
+  fri: { name: '금요 심야 예배', time: '오후 8:00', kind: '강해', fields: ['lead', 'prayer', 'series', 'scripture', 'title', 'preach'] }
 };
 var FLABEL = {
   lead: '예배 인도', prayer: '기도', uupg: 'UUPG', offering: '헌금 위원', preach: '설교',
@@ -342,7 +344,7 @@ function makeDefaultDB(isBase) {
     rosterMeta: {},    /* 예배 담당 수정 기록: { 'W:2026-12-27:sunday|uupg': { by, at } } */
     visits: [],        /* 심방 보고 */
     regular: {},       /* 정기 심방 (주간 키 = 그 주일 날짜) */
-    checklist: {},     /* 날짜별 체크: { '2026-12-27': { m1:{by,at} } } */
+    checklist: {},     /* 날짜별 체크·비고: { '2026-12-27': { m1:{by,at,note,noteBy,noteAt} } } */
     diary: [],         /* 사역 다이어리 */
     diaryCats: ['설교', '심방', '전도', '상담', '행사'],
     minutes: [],       /* 교육자 회의록 */
@@ -907,7 +909,7 @@ function svcCard(code, date, w) {
   if (def.kind === '강해') { chips += '<span class="chip navy">강해 설교</span>'; note = (note ? note : '') + '<p class="note" style="margin-top:8px"><b>강해(강의) 설교</b> — 한 책을 이어 갑니다. 본문은 한 번에 한 단락(대략 10~15절 이내).' + (code === 'wed' ? ' 수요 강해는 지금 <b>여호수아 강해</b>를 이어 가고 있습니다.' : '') + '</p>'; }
   if (code === 'hc') { chips += '<span class="chip gold">매월 마지막 주일</span>'; note = '<p class="note" style="margin-top:8px">꿈이있는 예배 대신 드리는 현천식품 준비 예배입니다 — 일정만 표시합니다.</p>'; }
   if (code === 'site') { chips += '<span class="chip gold">매월 첫째 주 금요일</span>'; note = '<p class="note" style="margin-top:8px">현천식품 사업장 예배 — 현천식품 (포천) · 오후 5:00–6:30.</p>'; }
-  if (code === 'fri') { chips += '<span class="chip orange">항목 확인 중</span>'; note += '<p class="note" style="margin-top:8px">금요 심야 예배는 <b>기도</b> 담당만 열어 두었습니다.</p>'; }
+  if (code === 'fri') { chips += '<span class="chip orange">항목 확인 중</span>'; note += '<p class="note" style="margin-top:8px">금요 심야 예배는 <b>예배 인도 · 기도</b> 담당과 강해 설교(시리즈 · 제목 · 본문 · 설교)를 적습니다. 이 밖의 항목은 목사님 확인을 기다립니다.</p>'; }
   var head = '<div class="svc-date">' + mdnLabel(date) + ' ' + WD_KO[wdOf(date)] + ' · ' + def.time + '</div>'
     + '<div class="svc-h"><b>' + esc(def.name) + '</b>' + chips + '</div>';
   var rows = def.fields.map(function (f) { return fieldRow(rk, code, f, w); }).join('');
@@ -1247,11 +1249,44 @@ function visitBody() {
 
 /* =====================================================================
    예배 준비 체크리스트
+   ---------------------------------------------------------------------
+   저장 모양: db.checklist[날짜][항목id] = { by, at, note?, noteBy?, noteAt? }
+     · by · at  : 체크한 사람(표시 이름)과 시각 — by 가 빈 문자열이면 "체크 안 함"(해제 흔적)
+     · note     : 비고 한 줄 (문자열) — 이상이 있을 때 적는 메모
+     · noteBy · noteAt : 비고를 쓴 사람과 시각
+   · 2026-12-27 목사님 지시로 항목마다 비고 칸을 더했습니다(체크하지 않은 항목에도 쓸 수 있음).
+   · 상단 진행률 ·「모두 확인했습니다」는 지금처럼 체크(by)만 셉니다.
    ===================================================================== */
+function chkDone(r) { return !!(r && r.by); }
+function chkNoteMeta(r) {
+  if (!r || !r.note) return '';
+  var a = [];
+  if (r.noteBy) a.push(r.noteBy);
+  if (r.noteAt) a.push(fmtWhen(r.noteAt));
+  return a.join(' · ');
+}
+function chkNoteHTML(id, r, can) {
+  var note = (r && r.note) || '';
+  var meta = chkNoteMeta(r);
+  if (can) {
+    return '<div class="chk-note"><label class="chk-note-k" for="chkNote_' + esc(id) + '">비고</label>'
+      + '<input type="text" class="chk-note-in" id="chkNote_' + esc(id) + '" data-chk-note="' + esc(id) + '" value="' + esc(note) + '" placeholder="이상 있으면 메모" maxlength="200" autocomplete="off" enterkeyhint="done"></div>'
+      + '<div class="chk-note-meta" data-chk-note-meta="' + esc(id) + '"' + (meta ? '' : ' hidden') + '>' + esc(meta) + '</div>';
+  }
+  if (!note) return '';
+  return '<div class="chk-note ro"><span class="chk-note-k">비고</span><span class="chk-note-v">' + esc(note) + '</span></div>'
+    + (meta ? '<div class="chk-note-meta" data-chk-note-meta="' + esc(id) + '">' + esc(meta) + '</div>' : '');
+}
+function syncLineHTML() {
+  var st = (Store.syncState && Store.syncState()) || { state: 'local' };
+  var txt = (Store.syncLineText && Store.syncLineText()) || '이 기기에만 저장';
+  return '<div class="sync-line st-' + esc(st.state || 'local') + '" data-sync data-state="' + esc(st.state || 'local') + '"><i aria-hidden="true"></i><span>' + esc(txt) + '</span></div>';
+}
+
 function checkBody() {
   var d = state.checkDate;
   var rec = Store.get().checklist[d] || {};
-  var mainDone = CHECK_MAIN.filter(function (i) { return rec[i.id]; }).length;
+  var mainDone = CHECK_MAIN.filter(function (i) { return chkDone(rec[i.id]); }).length;
   var can = canCheck();
   var pct = Math.round(mainDone / CHECK_MAIN.length * 100);
   var html = '';
@@ -1260,16 +1295,21 @@ function checkBody() {
   html += '<div class="chiprow" style="padding:0 2px">' + svcsDay.map(function (x) { return '<span class="chip navy">' + x.time + ' ' + esc(x.name) + (x.tags && x.tags.length ? ' · ' + esc(x.tags[0]) : '') + '</span>'; }).join('') + '</div>';
   html += '<div class="progress"><div class="progress-num">' + mainDone + '<small> / ' + CHECK_MAIN.length + '</small></div>'
     + '<div style="flex:1"><div class="progress-bar"><i style="width:' + pct + '%"></i></div><div class="progress-label" style="margin-top:5px">' + (mainDone === CHECK_MAIN.length ? '모두 확인했습니다' : (CHECK_MAIN.length - mainDone) + '개 남았습니다') + '</div></div></div>';
-  html += '<p class="note chk-permit">예배 준비 체크는 <b>박재용 목사 · 신창목 전도사</b>만 할 수 있습니다.' + (can ? ' 누가 언제 확인했는지 남습니다.' : ' 지금은 보기만 됩니다.') + '</p>';
+  html += '<p class="note chk-permit">예배 준비 체크와 비고는 <b>박재용 목사 · 신창목 전도사</b>가 함께 씁니다.' + (can ? ' 누가 언제 확인·기록했는지 남습니다.' : ' 지금은 보기만 됩니다.') + '</p>';
+  html += syncLineHTML();
+  html += '<p class="note chk-guide">항목 옆 <b>비고</b> 칸에는 이상이 있을 때 메모를 적습니다. 체크하지 않은 항목에도 쓸 수 있고, 함께 보는 분에게 바로 보입니다.</p>';
 
   function group(title, list, extraCls) {
     var out = '<div class="chk-group"><h3>' + title + '</h3>';
     list.forEach(function (it) {
-      var r = rec[it.id];
+      var r = rec[it.id] || {};
+      var done = chkDone(r);
       var inner = '<span class="chk-box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + '<span class="chk-txt"><b>' + esc(it.label) + '</b>' + (r ? '<small>' + esc(r.by) + ' · ' + fmtWhen(r.at) + '</small>' : '<small>아직 확인 전</small>') + '</span>';
-      if (can) out += '<button type="button" class="chk-row' + (r ? ' done' : '') + '" data-act="chk" data-id="' + it.id + '" aria-pressed="' + (r ? 'true' : 'false') + '">' + inner + '</button>';
-      else out += '<div class="chk-row readonly' + (r ? ' done' : '') + '">' + inner + '</div>';
+        + '<span class="chk-txt"><b>' + esc(it.label) + '</b>' + (done ? '<small>' + esc(r.by) + ' · ' + fmtWhen(r.at) + '</small>' : '<small>아직 확인 전</small>') + '</span>';
+      var row;
+      if (can) row = '<button type="button" class="chk-row' + (done ? ' done' : '') + '" data-act="chk" data-id="' + it.id + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + inner + '</button>';
+      else row = '<div class="chk-row readonly' + (done ? ' done' : '') + '">' + inner + '</div>';
+      out += '<div class="chk-item" data-chk-item="' + it.id + '">' + row + chkNoteHTML(it.id, r, can) + '</div>';
     });
     return out + '</div>';
   }
@@ -1746,7 +1786,7 @@ function weekAlerts(w) {
   var emp = rosterEmptyCount(w);
   if (emp) out.push({ ic: 'book', t: '예배 담당 빈칸 ' + emp + '곳', s: '주일 · 꿈이있는 · 수요 · 금요 심야 예배', go: 'worship' });
   var ck = db.checklist[todayISO()] || {};
-  var done = CHECK_MAIN.filter(function (i) { return ck[i.id]; }).length;
+  var done = CHECK_MAIN.filter(function (i) { return chkDone(ck[i.id]); }).length;
   if (done < CHECK_MAIN.length) out.push({ ic: 'check', t: '오늘 예배 준비 체크 ' + done + ' / ' + CHECK_MAIN.length, s: '아직 ' + (CHECK_MAIN.length - done) + '개 확인 전', go: 'check' });
   return out;
 }
@@ -2017,11 +2057,12 @@ function admAccounts() {
 }
 
 function admData() {
-  var html = '<div class="adm-sec"><h3>자료 (이 기기에 저장)</h3><p class="adm-lead">기기를 바꾸거나 설치 앱을 지우기 전에 JSON으로 내려받아 두세요. 불러오기로 되돌릴 수 있습니다.</p>'
+  var html = '<div class="adm-sec"><h3>자료 (이 기기에 저장 · 공유 저장)</h3><p class="adm-lead">기기를 바꾸거나 설치 앱을 지우기 전에 JSON으로 내려받아 두세요. 불러오기로 되돌릴 수 있습니다.</p>'
+    + syncLineHTML()
     + '<div class="btnrow" style="margin-top:10px"><button type="button" class="btn" data-act="export-json">JSON 내보내기</button><button type="button" class="btn line" data-act="import-json">JSON 불러오기</button></div>'
     + '<input type="file" id="importFile" accept="application/json,.json" hidden>'
     + '<div class="btnrow" style="margin-top:8px"><button type="button" class="btn danger" data-act="reset-db">처음 상태로 되돌리기</button></div>'
-    + '<p class="note" style="margin-top:8px">저장 계층은 js/store.js 한 곳에 분리해 두었습니다 — 2차에 교회 공유 저장(Firebase Firestore 등)으로 옮겨도 화면 코드는 그대로입니다.'
+    + '<p class="note" style="margin-top:8px">저장 계층은 js/store.js 한 곳에 분리해 두었습니다 — 이 기기(localStorage)에 먼저 저장하고, 교회 공유 저장(Firebase Firestore · 문서 gd27/gvch-edu-state)으로 바뀐 항목만 올립니다. 연결이 안 되면 이 기기에만 저장합니다.'
     + '<br>※ 성도 전화번호는 내보내기 창에서 「전화번호 포함」을 고를 때만 들어갑니다 (기본은 빼고 내보냄).</p></div>';
   return html;
 }
@@ -2695,9 +2736,9 @@ function vWorshipTab() {
   var bmTitle = (+bm.slice(5, 7)) + '월 예배 설교자';
   var kick = view === 'assign' ? 'WORSHIP · 예배 설교자' : 'WORSHIP · 예배';
   var title = view === 'assign' ? bmTitle : '예배';
-  var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크는 박재용 목사 · 신창목 전도사만 합니다.'
+  var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사 · 신창목 전도사가 함께 씁니다.'
     : view === 'assign' ? '월별 다이어리 — 주일 오전 · 꿈이있는 예배 · 수요 · 금요 심야 · 새벽의 설교자를 적습니다. 설교자 · 시리즈 · 제목 · 본문은 2027 설교 계획에서 날짜로 자동으로 채워집니다.'
-    : '예배마다 맡은 사람을 적는 곳입니다. 주일 예배는 인도·기도·UUPG·헌금 위원·설교, 마지막 주일에는 성찬 담당까지 함께 봅니다.';
+    : '예배마다 맡은 사람을 적는 곳입니다. 주일 예배는 인도·기도·UUPG·헌금 위원·설교, 강단 물·주방·설거지 담당, 마지막 주일에는 성찬 담당·분잔 담당·분병 담당까지 함께 봅니다.';
   var html = '<section class="page">' + pageHead(kick, title, lead);
   html += '<div class="page-body">';
   html += segBar('예배 안 메뉴', [
@@ -2879,8 +2920,11 @@ function onClick(ev) {
     if (!canCheck()) { toast('예배 준비 체크는 박재용 목사 · 신창목 전도사만 할 수 있습니다'); return; }
     var d = state.checkDate;
     db.checklist[d] = db.checklist[d] || {};
-    if (db.checklist[d][id]) delete db.checklist[d][id];
-    else db.checklist[d][id] = { by: isAdmin() ? '박재용 목사' : displayName(), at: Store.nowISO() };
+    var cur = db.checklist[d][id] || {};
+    var whoC = isAdmin() ? '박재용 목사' : displayName();
+    if (chkDone(cur)) { cur.by = ''; cur.at = Store.nowISO(); }          /* 해제 — 비고가 있으면 남긴다 */
+    else { cur.by = whoC; cur.at = Store.nowISO(); }
+    db.checklist[d][id] = cur;
     Store.save(); render(); return;
   }
   if (a === 'new-visit') {
@@ -3038,7 +3082,7 @@ function onClick(ev) {
   if (a === 'import-json') { pickImport(); return; }
   if (a === 'reset-db') {
     if (!isAdmin()) return;
-    if (!window.confirm('처음 상태로 되돌릴까요? 이 기기에 적어 둔 내용이 모두 지워집니다. (먼저 JSON으로 내보내 두세요)')) return;
+    if (!window.confirm('처음 상태로 되돌릴까요? 적어 둔 내용이 모두 지워집니다. 공유 저장에 연결되어 있으면 다른 기기에도 함께 적용됩니다. (먼저 JSON으로 내보내 두세요)')) return;
     Store.reset(function () { return makeDefaultDB(false); });
     state.visitWho = 'park'; render(); toast('처음 상태로 되돌렸어요'); return;
   }
@@ -3047,6 +3091,32 @@ function onClick(ev) {
 function onChange(ev) {
   if (!session()) return;
   var t = ev.target;
+  /* 예배 준비 비고 — change(blur) 때 저장. 입력 중 화면을 통째로 다시 그리지 않는다(포커스를 잃지 않게) */
+  if (t.hasAttribute && t.hasAttribute('data-chk-note')) {
+    if (!canCheck()) { toast('비고는 박재용 목사 · 신창목 전도사만 쓸 수 있습니다'); render(); return; }
+    var cid = t.getAttribute('data-chk-note');
+    var cd = state.checkDate;
+    var val = String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    var dbc = Store.get();
+    dbc.checklist[cd] = dbc.checklist[cd] || {};
+    var rr = dbc.checklist[cd][cid] || {};
+    var whoN = isAdmin() ? '박재용 목사' : displayName();
+    if (val !== (rr.note || '')) {
+      rr.note = val; rr.noteBy = whoN; rr.noteAt = Store.nowISO();
+      dbc.checklist[cd][cid] = rr;
+      Store.save();
+      toast(val ? '비고를 저장했어요' : '비고를 지웠어요');
+    }
+    t.value = val;
+    /* 누가 언제 적었는지 — 그 자리 글자만 바꿔 입력칸 포커스를 그대로 둔다 */
+    var metaEl = document.querySelector('[data-chk-note-meta="' + cid + '"]');
+    if (metaEl) {
+      var mt = rr.note ? chkNoteMeta(rr) : '';
+      metaEl.textContent = mt;
+      if (mt) metaEl.removeAttribute('hidden'); else metaEl.setAttribute('hidden', '');
+    }
+    return;
+  }
   /* 예배 설교자 다이어리 — 칸 저장 (권한: 꿈이있는 예배는 교육자 모두, 나머지는 전자옥 전도사 · 관리자) */
   if (t.hasAttribute && t.hasAttribute('data-bd-field')) {
     var bsvc = t.getAttribute('data-bd-svc');
@@ -3114,6 +3184,34 @@ function onInput(ev) {
   }
 }
 
+/* 다른 기기의 변화(공유 저장 onSnapshot)가 와서 db가 바뀌면 화면을 다시 그린다.
+   단, 입력칸에 커서가 있으면(타이핑 중) 미루었다가 포커스가 빠질 때 그린다. */
+function updateSyncLine() {
+  var st = (Store.syncState && Store.syncState()) || { state: 'local' };
+  var txt = (Store.syncLineText && Store.syncLineText()) || '';
+  document.querySelectorAll('[data-sync]').forEach(function (el) {
+    el.setAttribute('data-state', st.state);
+    el.className = 'sync-line st-' + st.state;
+    var sp = el.querySelector('span');
+    if (sp) sp.textContent = txt;
+  });
+}
+function onRemoteUpdate() {
+  if (!state.ready) return;
+  var ae = document.activeElement;
+  if (ae && main && main.contains(ae) && ae.matches && ae.matches('input, textarea, select')) { state.remotePending = true; return; }
+  render();
+}
+function flushRemoteUpdate() {
+  if (!state.remotePending) return;
+  setTimeout(function () {
+    var ae = document.activeElement;
+    if (ae && main && main.contains(ae) && ae.matches && ae.matches('input, textarea, select')) return;
+    state.remotePending = false;
+    if (state.ready) render();
+  }, 0);
+}
+
 /* =====================================================================
    시작
    ===================================================================== */
@@ -3127,6 +3225,8 @@ function boot() {
   toastEl = document.getElementById('toast');
 
   Store.init(makeDefaultDB);
+  Store.onRemote(onRemoteUpdate);
+  Store.onSync(updateSyncLine);
   buildWhoGrid();
 
   /* 로그인 탭 */
@@ -3163,6 +3263,7 @@ function boot() {
   document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.id === 'coverPlan') state.coverPlanOpen = !!ev.target.open; }, true);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
+  document.addEventListener('focusout', flushRemoteUpdate);
   window.addEventListener('hashchange', function () {
     if (!session()) return;
     state.route = routeFromHash() || 'cover';

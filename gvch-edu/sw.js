@@ -1,7 +1,8 @@
 /* 글로벌비전교회 교육자 사역 앱 — 서비스워커 (앱 껍데기만 캐시, 자료는 네트워크 우선) */
-var CACHE = 'gvch-edu-v11';
+var CACHE = 'gvch-edu-v12';
 var SHELL = [
-  './', './index.html', './css/app.css', './js/seed.js', './js/plan2027.js', './js/store.js', './js/app.js', './data/plan-2027.json',
+  './', './index.html', './css/app.css', './js/seed.js', './js/plan2027.js', './js/store.js', './js/app.js', './js/firebase-config.js', './data/plan-2027.json',
+  './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js',
   './manifest.json', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png', './assets/symbol-church-gold.png',
   './assets/pastor-official.jpg', './assets/빅픽처-표지.jpg'
 ];
@@ -20,7 +21,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; /* 웹주보·UUPG 자료(gvch-home-bg) 등은 그대로 네트워크로 */
+  if (url.origin !== self.location.origin) return; /* 웹주보·UUPG 자료(gvch-home-bg) · Firestore 등 외부 요청은 그대로 네트워크로 */
   e.respondWith(
     fetch(req).then(function (res) {
       var copy = res.clone();

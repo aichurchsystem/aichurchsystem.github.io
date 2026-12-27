@@ -453,6 +453,27 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 .chk-row.done .chk-txt b{color:var(--ink-2);}
 .chk-txt small{display:block; font-size:12.5px; font-weight:700; color:var(--ink-3); margin-top:1px;}
 .chk-row.readonly{cursor:default;}
+/* 체크 항목마다 한 줄 비고 칸 (2026-12-27 목사님 지시) — 이상 있을 때 멘트를 적는 곳 */
+.chk-item{border-top:1px solid #f0e8d6;}
+.chk-item .chk-row{border-top:0;}
+.chk-note{display:flex; align-items:center; gap:8px; padding:0 15px 9px 55px;}
+.chk-note-k{flex:0 0 auto; font-size:11.5px; font-weight:800; letter-spacing:.2px; color:#1f7c88; background:var(--teal-soft); border-radius:6px; padding:2px 6px; line-height:1.4;}
+.chk-note-in{flex:1; min-width:0; width:100%; border:1px solid var(--line-2); border-radius:10px; background:#fff; padding:7px 10px; font-size:14.5px; font-weight:600; line-height:1.35; color:var(--ink);}
+.chk-note-in::placeholder{color:#a6adbd; font-weight:600;}
+.chk-note-in:focus{outline:none; border-color:var(--teal); box-shadow:0 0 0 2px rgba(42,143,156,.16);}
+.chk-note.ro{padding-bottom:9px;}
+.chk-note-v{flex:1; min-width:0; font-size:14.5px; font-weight:700; color:var(--navy); word-break:break-word;}
+.chk-note-meta{padding:0 15px 8px 55px; margin-top:-4px; font-size:11.5px; font-weight:700; color:var(--ink-3); text-align:right;}
+.chk-guide{margin-top:2px;}
+/* 공유 저장 연결 상태 한 줄 */
+.sync-line{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800; color:var(--ink-3); background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:7px 11px; line-height:1.4;}
+.sync-line i{flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:#b7bdcb;}
+.sync-line.st-live{color:#0d6b56; background:#e8f6f0; border-color:#bfe3d5;}
+.sync-line.st-live i{background:#12a06f; box-shadow:0 0 0 3px rgba(18,160,111,.16);}
+.sync-line.st-connecting{color:#8a5a10; background:var(--gold-soft); border-color:#e8cf9e;}
+.sync-line.st-connecting i{background:#d99a3e;}
+.sync-line.st-offline{color:#8a4a36; background:#fbeee8; border-color:#ecd0c2;}
+.sync-line.st-offline i{background:#d97b5e;}
 .progress{display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 15px; box-shadow:var(--shadow);}
 .progress-num{font-size:29px; font-weight:800; color:var(--navy); line-height:1;}
 .progress-num small{font-size:15px; color:var(--ink-3); font-weight:800;}
