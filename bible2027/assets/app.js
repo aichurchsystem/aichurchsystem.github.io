@@ -1007,6 +1007,7 @@
   function quizListFor(day) { return BQ.pick(quizPlan(day), day, 10); }
   function quizInCount(list) { return list.filter(function (x) { return x.t === 'in'; }).length; }
   function quizStart(day) {
+    if (isBeforeStart()) { prelockShow(); return; }   /* 2026-12-28 — 오픈 전에는 문제를 풀 수 없다 */
     var list = quizListFor(day);
     if (!list.length) { toast('문제를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'); return; }
     S.quizRun = { day: day, mode: 'daily', list: list, idx: 0, ans: [], done: false };
@@ -1023,6 +1024,7 @@
     });
   }
   function freeQuizStart(mode, n) {
+    if (isBeforeStart()) { prelockShow(); return; }   /* 2026-12-28 — 오픈 전에는 문제를 풀 수 없다 */
     var cnt = (n == null) ? 10 : +n;
     if (!(cnt >= 0)) cnt = 10;
     freeQuizReady(function () {
@@ -3066,8 +3068,8 @@
     if (!isBeforeStart()) return;
     var c = e.target && e.target.closest ? e.target : null;
     if (c && c.closest('#prelock')) { var plk = $('#prelock'); if (plk) plk.hidden = true; return; }
-    /* 시작일 전 닫는 것은 두 가지 — «읽었다» 표시와 그날 성경 읽기. 회원가입·참여자 등록은 그대로 연다 */
-    if (c && c.closest('[data-act="toggle-done"], [data-act="toggle-done-sheet"], [data-act="day-open"]')) {
+    /* 시작일 전 닫는 것 — «읽었다» 표시, 그날 성경 읽기, 그리고 퀴즈(2026-12-28 목사님 지시: 오픈 전에는 문제를 못 풀게). 회원가입·참여자 등록·응원은 그대로 연다 */
+    if (c && c.closest('[data-act="toggle-done"], [data-act="toggle-done-sheet"], [data-act="day-open"], [data-act="quiz-open"], [data-act="qmode"], [data-act="qfree"], [data-act="quiz-retry"]')) {
       e.preventDefault(); e.stopPropagation();
       prelockShow();
     }
@@ -3454,7 +3456,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261227sameperson2').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20261228prelockquiz').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();

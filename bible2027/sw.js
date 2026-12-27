@@ -1,11 +1,11 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.69-sameperson';
+var VERSION = 'bible2027-v1.7.70-prelockquiz';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
-  'assets/app.js?v=20261227sameperson2',
+  'assets/app.js?v=20261228prelockquiz',
   'assets/btl-skin.css?v=20261226student2',
   'assets/bg/btl-badge.png',
   'assets/bg/btl-vine-h.png',
