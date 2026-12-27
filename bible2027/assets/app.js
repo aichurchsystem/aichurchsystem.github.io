@@ -55,10 +55,11 @@
   /* 챌린지 공개 방 직분 목록 — 잘 모르면 「성도」가 기본값 */
   var CH_ROLES = ['성도', '학생', '목사', '선교사', '강도사', '전도사', '장로', '안수집사', '집사', '권사'];
   var AGE_BANDS = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
-  /* 1독 만점 1,000점 배분. 챌린지 방은 묵상에서 나눔 50, 응원 25를 떼어 쓰고 퀴즈는 175다.
+  /* 1독 만점 배분. 챌린지 방은 묵상에서 나눔 50, 응원 195를 떼어 쓰고 퀴즈는 175다.
+     2026-12-28 목사님 지시 — 응원은 보낸 사람 0.25·받은 사람 0.5(하루 1명 보내기·1명 받기) → 0.75 × 260일 = 195점.
      ※ 배분을 바꿀 때는 CHALLENGE_SCORE 한 곳만 고치면 계산·표기가 함께 바뀐다. */
   var SCORE_DEFAULT = { read: 600, med: 200, talk: 0, cheer: 0, quiz: 200 };
-  var CHALLENGE_SCORE = { read: 600, med: 150, talk: 50, cheer: 25, quiz: 175 };
+  var CHALLENGE_SCORE = { read: 600, med: 150, talk: 50, cheer: 195, quiz: 175 };
   /* 2026-12-25 목사님 지시 — 1독을 끝까지 마치면 보너스 1,000점. 중간에 그친 사람은 못 받는다 */
   var FINISH_BONUS = 1000;
   function scoreScheme() {
@@ -232,7 +233,9 @@
     BQ.P.PER_DAY_READ = SCORE.read / p.readDays;
     BQ.P.PER_DAY_MED = SCORE.med / p.readDays;
     BQ.P.PER_DAY_TALK = SCORE.talk / p.readDays;
-    BQ.P.PER_DAY_CHEER = SCORE.cheer / p.readDays;
+    /* 2026-12-28 목사님 지시 — 응원: 보낸 사람 0.25, 받은 사람 0.5. 하루 한 명에게 보내고 한 명에게 받는 것만 점수 */
+    BQ.P.PER_DAY_CHEER = SCORE.cheer ? 0.25 : 0;
+    BQ.P.PER_DAY_CHEER_RECV = SCORE.cheer ? 0.5 : 0;
     BQ.P.PER_DAY_QUIZ = SCORE.quiz / p.readDays;
     BQ.P.PER_QUESTION = SCORE.quiz / p.readDays / 10;
     try {
@@ -417,26 +420,44 @@
     S.feed.forEach(function (m) { if (m && m.day && m.owner && ids.indexOf(m.owner) >= 0) set[+m.day] = 1; });
     return set;
   }
-  function dayScoreOf(day, medSet) {
+  /* 2026-12-28 목사님 지시 — 받은 응원. 하루에 처음 받은 한 사람의 응원만 점수(0.5)가 된다.
+     받은 응원은 다른 사람들 문서의 cheers[].to 가 내 문서 열쇠(myOwnerIds)인 것을 센다. */
+  function cheerRecvDays() {
+    var set = {}, ids = myOwnerIds();
+    if (!ids.length) return set;
+    Object.keys(S.members).forEach(function (id) {
+      var m = S.members[id]; if (!m) return;
+      (m.cheers || []).forEach(function (c) {
+        if (!c || !c.to || ids.indexOf(c.to) < 0 || !c.at) return;
+        var t = Date.parse(c.at); if (!t) return;
+        var d = dayOfDate(iso(new Date(t)));
+        if (d >= 1 && d <= TOTAL_DAYS && !set[d]) set[d] = c.at;
+      });
+    });
+    return set;
+  }
+  function dayScoreOf(day, medSet, recvSet) {
     var p = planOf(day) || {};
     var q = S.dayQuiz[day];
     /* 토 복습·주일 묵상 같은 선택일은 체크해도 점수에 넣지 않습니다(1독 1,000점 = 정독 260일 기준). */
     var opt = (p.kind && p.kind !== 'read');
     /* 2026-12-25 목사님 지시 — 묵상·나눔·응원은 그날 하루 한 번만. 지난날 것을 뒤에 채워 점수를 받지 못한다 */
     var isToday = (day === realDay());
+    var recv = recvSet || cheerRecvDays();
     return BQ.dayScore({
       done: !opt && !!S.done[day], med: !opt && isToday && !!(medSet ? medSet[day] : myMedForDay(day)),
       talk: !opt && isToday && !!S.talkDays[day],
       cheer: !opt && isToday && !!S.cheerDays[day],
+      cheerR: !opt && isToday && !!recv[day],
       quizC: opt ? 0 : (q ? q.c : 0), quizT: opt ? 0 : (q ? q.t : 0), rounds: roundsOf(day)
     });
   }
   function myScores() {
-    var medSet = medDaySet(), read = 0, med = 0, talk = 0, cheer = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0;
+    var medSet = medDaySet(), recvSet = cheerRecvDays(), read = 0, med = 0, talk = 0, cheer = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0;
     /* 누적 점수는 실제 날짜가 지난 날까지만 센다(미리보기로 앞날을 표시해도 총점은 그대로). */
     var limit = clamp(dayOfDate(todayISO()), 1, TOTAL_DAYS);
     for (var n = 1; n <= limit; n++) {
-      var s = dayScoreOf(n, medSet);
+      var s = dayScoreOf(n, medSet, recvSet);
       read += s.read; med += s.med; talk += (s.talk || 0); cheer += (s.cheer || 0); quiz += s.quiz;
       if (S.dayQuiz[n] && S.dayQuiz[n].t) qzDays++;
       if (S.done[n] && roundsOf(n) > 1) { days2++; if (roundsOf(n) > 2) days3++; }
@@ -668,7 +689,7 @@
   /* 내 기록 문서(myDocId) 구독과 입장 직후 한 번의 이어 붙이기.
      2026-12-27 — 스냅샷을 받을 때마다 쓰지 않는다(무한 쓰기 방지). 입장 직후와 다른 기기 스냅샷이
      새로 도착했을 때만 adoptSamePerson() 한 번 → pushMine() 한 번. */
-  var myDoc = null, myDocUnsub = null, membersLoaded = false, joinSyncT = null, joinSynced = false;
+  var myDoc = null, myDocUnsub = null, membersLoaded = false, joinSyncT = null, joinSynced = false, cheerRecvSig = '';
   function subscribeMyDoc() {
     if (myDocUnsub) { try { myDocUnsub(); } catch (e) {} myDocUnsub = null; }
     myDoc = null;
@@ -748,6 +769,9 @@
       if (sig === membersSig) return;
       membersSig = sig;
       S.members = m;
+      /* 2026-12-28 — 아침에 받은 응원이 늘면 내 점수도 바뀌므로 내 문서에 다시 올린다 */
+      var rsig = JSON.stringify(Object.keys(cheerRecvDays()).sort());
+      if (S.me.name && rsig !== cheerRecvSig) { cheerRecvSig = rsig; pushMine(); }
       /* 같은 사람의 기존 기록이 뒤늦게 도착했으면 이어 붙인다(입장 직후 이미 이름이 있을 때) */
       if (S.me.name && FB.uid && !joinSynced) scheduleJoinSync();
       scheduleRender();
@@ -882,7 +906,7 @@
     pushT = setTimeout(function () {
       var sc = myScores();
       HB.at = Date.now();   // 방금 lastSeen 을 썼으니 하트비트도 5분 뒤로 미룬다
-      var r1 = function (v) { return Math.round((+v || 0) * 10) / 10; };
+      var r1 = function (v) { return Math.round((+v || 0) * 100) / 100; };
       var payload = {
         name: S.me.name || '', dept: S.me.dept || '', rosterId: S.me.rosterId || '', joinedAt: S.me.joinedAt || new Date().toISOString(),
         done: S.done, later: S.later, amens: S.amens, comments: S.comments, cheers: S.cheers,
@@ -990,7 +1014,7 @@
     var firstCheer = isReadDay(day) && !S.cheerDays[day];
     if (firstCheer) S.cheerDays[day] = now;
     saveLocal(); pushMine();
-    if (firstCheer) toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다 · 오늘 첫 응원 +' + scoreText(BQ.P.PER_DAY_CHEER * roundsOf(day)) + '점', true);
+    if (firstCheer) toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다 · 오늘 첫 응원 +' + scoreText(BQ.P.PER_DAY_CHEER) + '점', true);
     else toast((emoji ? emoji + ' ' : '') + '응원을 보냈습니다', true);
   }
   /* 받은 응원 — 이모지별 개수 */
@@ -2266,7 +2290,7 @@
     if (isChallenge()) html += '<section class="card ch-notice">' +
       '<div class="ntc-hd"><span class="ntc-tag">공지</span><span class="ntc-t">순위는 이렇게 정해집니다</span></div>' +
       '<div class="ntc-body">' +
-      '<p><b>1등·2등·3등은 이 순서로 갈립니다.</b> 먼저 1독을 끝까지 마친 분이 위에 오릅니다. 그다음은 점수가 높은 순서예요. 읽기 600점, 묵상 150점, 나눔 50점, 응원 25점, 퀴즈 175점으로 하루 1,000점이고, 1독을 완주하면 보너스 1,000점이 더해집니다. 묵상·나눔·응원은 하루 한 번만 점수가 쌓입니다.</p>' +
+      '<p><b>1등·2등·3등은 이 순서로 갈립니다.</b> 먼저 1독을 끝까지 마친 분이 위에 오릅니다. 그다음은 점수가 높은 순서예요. 읽기 600점, 묵상 150점, 나눔 50점, 응원 195점, 퀴즈 175점으로 하루 1,170점이고, 1독을 완주하면 보너스 1,000점이 더해집니다. 묵상·나눔은 하루 한 번, 응원은 하루 한 명에게 보내면 0.25점·한 명에게 받으면 0.5점만 점수가 쌓입니다.</p>' +
       '<p>점수가 같으면 그 점수를 먼저 올린 분, 그것도 같으면 완료한 날이 많은 분, 그래도 같으면 이름 순서로 순위가 정해집니다.</p>' +
       '</div>' +
       '</section>';
@@ -2359,9 +2383,9 @@
       (sc.days3 ? '<span>3독 ' + sc.days3 + '일</span>' : '') +
       '<span>퀴즈 푼 날 ' + sc.quizDays + '일</span></div>' +
       '<div class="sc-note">' + (isChallenge()
-        ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 첫 응원 1건만 그날 들어갑니다. '
+        ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 한 명 보내면 0.25점·한 명 받으면 0.5점만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
-      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.' + (isChallenge() ? ' 1독을 끝까지 마치면 완주 보너스 ' + FINISH_BONUS.toLocaleString('ko-KR') + '점이 더해져 2,000점 만점이 됩니다.' : '') + '</div>' +
+      '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.' + (isChallenge() ? ' 1독을 끝까지 마치면 완주 보너스 ' + FINISH_BONUS.toLocaleString('ko-KR') + '점이 더해져 ' + (SCORE.total + FINISH_BONUS).toLocaleString('ko-KR') + '점 만점이 됩니다.' : '') + '</div>' +
       /* 2026-12-25 목사님 지시 — 1,000점 배점표를 점수 카드 아래에 한눈에 */
       '<div class="sc-table">' + (isChallenge()
         ? [['br', '읽기', SCORE.read], ['bm', '묵상', SCORE.med], ['bt', '나눔', SCORE.talk], ['bc', '응원', SCORE.cheer], ['bq', '퀴즈', SCORE.quiz]]

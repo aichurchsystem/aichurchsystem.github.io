@@ -24,7 +24,8 @@
     PER_DAY_READ: 600 / 365,     // 1.6438356…
     PER_DAY_MED: 200 / 365,      // 0.5479452…
     PER_DAY_TALK: 0,
-    PER_DAY_CHEER: 0,
+    PER_DAY_CHEER: 0,            // 보낸 응원(하루 첫 1명) — 챌린지 방 0.25
+    PER_DAY_CHEER_RECV: 0,       // 받은 응원(하루 첫 1명) — 챌린지 방 0.5
     PER_DAY_QUIZ: 200 / 365,     // 0.5479452…
     PER_QUESTION: 200 / 365 / 10 // 0.0547945… (하루 10문제 기준)
   };
@@ -256,12 +257,13 @@
     return P.PER_DAY_QUIZ * Math.max(0, Math.min(1, correct / total));
   }
   function dayScore(o) {
-    // o: { done:bool, med:bool, talk:bool, cheer:bool, quizC, quizT, rounds }
+    // o: { done:bool, med:bool, talk:bool, cheer:bool, cheerR:bool, quizC, quizT, rounds }
     var mult = Math.max(1, Math.round(+o.rounds || 1));
     var read = o.done ? P.PER_DAY_READ : 0;
     var med = o.med ? P.PER_DAY_MED : 0;
     var talk = o.talk ? P.PER_DAY_TALK : 0;
-    var cheer = o.cheer ? P.PER_DAY_CHEER : 0;   /* 2026-12-25 — 응원은 독수와 상관없이 하루 한 번, 1배 고정 */
+    /* 2026-12-28 목사님 지시 — 응원: 보낸 사람 0.25, 받은 사람 0.5. 하루 한 명에게 보낸 것·한 명에게 받은 것만, 독수와 상관없이 1배 고정 */
+    var cheer = (o.cheer ? P.PER_DAY_CHEER : 0) + (o.cheerR ? P.PER_DAY_CHEER_RECV : 0);
     var quiz = quizScore(o.quizC || 0, o.quizT || 0);
     return { mult: mult, read: read * mult, med: med * mult, talk: talk * mult, cheer: cheer, quiz: quiz * mult, total: (read + med + talk + quiz) * mult + cheer };
   }
