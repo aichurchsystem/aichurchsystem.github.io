@@ -1,0 +1,116 @@
+/* ═══════════════════════════════════════════════════════════════
+   목회 스토어 — 계좌이체 QR 결제 · 「바로 결제」 (2026-12-21)
+   store.css + store-gold.css + store-play.css + store-landscape.css 위에 얹는 한 겹.
+   색·글꼴은 흑금 토큰(--t-*) 그대로 쓴다.
+   · 첫 화면 상품 카드(.pl-card--buy)  : 본문 링크(.pl-card-main) + 아래 「바로 결제」 단추
+   · 결제 시트 결과 화면(.pl-qr)        : 계좌이체 QR · 금액 · 계좌 · [QR 저장] [계좌 복사]
+   · 360px 폰: QR 과 정보를 세로로 쌓고, QR 은 화면 안(200px)에 다 들어온다
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 첫 화면: 상품 카드에 「바로 결제」 ─────────────────── */
+.pl-card.pl-card--buy { flex-direction: column; align-items: stretch; gap: 0; }
+.pl-card-main {
+  display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;
+  color: inherit; text-decoration: none; outline: none;
+}
+.pl-card-main:focus-visible { outline: 2px solid #F6E6C0; outline-offset: 4px; border-radius: 12px; }
+.pl-card-acts { margin-top: 11px; }
+.pl-quickbuy {
+  width: 100%; min-height: 38px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-family: var(--sans); font-size: 12.5px; font-weight: 800; letter-spacing: .02em;
+  color: #1A1408; background: linear-gradient(172deg, #F2DFB4, #C9A96D);
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; cursor: pointer;
+  box-shadow: 0 12px 20px -14px rgba(201, 169, 109, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .15s ease, filter .15s ease;
+}
+.pl-quickbuy svg { width: 14px; height: 14px; }
+.pl-quickbuy:hover { filter: brightness(1.06); }
+.pl-quickbuy:active { transform: translateY(1px); }
+.pl-quickbuy:focus-visible { outline: 2px solid #F6E6C0; outline-offset: 2px; }
+.pl-quickbuy[disabled] { opacity: .55; cursor: default; }
+
+@media (max-width: 960px) {
+  .pl-card-main { gap: 15px; }
+}
+@media (max-width: 640px) {
+  .pl-card-main { gap: 14px; }
+  .pl-card-acts { margin-top: 10px; }
+  .pl-quickbuy { min-height: 40px; font-size: 13px; }
+}
+
+/* ── 결제 시트 — 계좌이체 QR 블록 ───────────────────────── */
+.pl-qr {
+  margin-top: 12px; padding: 14px 14px 13px; border-radius: 14px;
+  background: linear-gradient(178deg, #1F1911, #14110C);
+  border: 1px solid rgba(201, 169, 109, .5);
+  box-shadow: inset 0 1px 0 rgba(201, 169, 109, .12);
+}
+.pl-qr[hidden] { display: none; }
+.pl-qr-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pl-qr-hd b { font-family: var(--serif); font-size: 14.5px; font-weight: 800; color: var(--t-display); letter-spacing: -.01em; }
+.pl-qr-hd .chk {
+  font-size: 10.5px; font-weight: 800; white-space: nowrap;
+  color: #A9E6C0; background: rgba(63, 160, 110, .14);
+  border: 1px solid rgba(120, 200, 150, .4); border-radius: 999px; padding: 3px 8px;
+}
+.pl-qr-hd .chk.is-bad { color: #F0B9A6; background: rgba(200, 90, 60, .14); border-color: rgba(240, 185, 166, .5); }
+.pl-qr-body {
+  margin-top: 11px; display: grid; grid-template-columns: 184px minmax(0, 1fr);
+  gap: 14px; align-items: center;
+}
+.pl-qr-code {
+  width: 100%; max-width: 184px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 9px;
+  border-radius: 12px; background: #FFFFFF;
+  box-shadow: 0 14px 26px -18px #000;
+  display: grid; place-items: center; overflow: hidden;
+}
+.pl-qr-code:empty { background: rgba(255, 255, 255, .06); box-shadow: none; }
+.pl-qr-code svg { width: 100%; height: 100%; display: block; }
+.pl-qr-info { min-width: 0; }
+.pl-qr-info .amt {
+  font-family: var(--serif); font-size: 23px; font-weight: 800; line-height: 1.15;
+  color: var(--t-price-num); letter-spacing: -.02em;
+}
+.pl-qr-info .acct {
+  margin-top: 7px; font-size: 13px; line-height: 1.5; color: var(--t-note-strong);
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+.pl-qr-info .acct b { font-weight: 800; color: var(--t-card-title); }
+.pl-qr-info .holder { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--t-muted); }
+.pl-qr-btns { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pl-qr-btns .btn {
+  width: 100%; justify-content: center; min-height: 38px; height: 38px; padding: 0 6px;
+  font-size: 12px; white-space: nowrap;
+}
+.pl-qr-guide { margin-top: 11px; font-size: 11.5px; line-height: 1.65; color: var(--t-muted); }
+.pl-qr-guide b { color: var(--t-accent-text); font-weight: 700; }
+.pl-qr-bad { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: #F0B9A6; }
+.pl-qr-bad[hidden] { display: none; }
+/* QR 을 못 그릴 때(라이브러리 못 불러옴 등)만 보이는 계좌 안내 — 평소엔 숨김 */
+.pl-acct[hidden] { display: none; }
+.pl-result .pl-acct { margin-top: 10px; }
+
+/* 결과 화면의 「새 주문하기」 — 주문을 닫았다 다시 열어도 같은 주문번호를 보여 주므로, 새로 살 땐 이 단추 */
+.pl-neworder {
+  display: block; margin: 9px auto 0; padding: 6px 10px;
+  background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--t-accent-link);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.pl-neworder:hover { color: var(--t-card-title); }
+
+/* 360px 폰 — QR 과 정보를 세로로 쌓는다 */
+@media (max-width: 440px) {
+  .pl-qr { padding: 13px 12px 12px; }
+  .pl-qr-body { grid-template-columns: 1fr; gap: 10px; }
+  .pl-qr-code { max-width: 220px; width: 220px; }
+  .pl-qr-info { text-align: center; }
+  .pl-qr-info .amt { font-size: 22px; }
+  .pl-qr-btns { max-width: 264px; margin-left: auto; margin-right: auto; }
+  .pl-qr-guide { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-quickbuy { transition: none; }
+}

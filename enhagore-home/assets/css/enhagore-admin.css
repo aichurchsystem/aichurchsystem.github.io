@@ -1,0 +1,171 @@
+/* ═══════════════════════════════════════════════════════════════
+   엔학고레 홈페이지 — 관리자 화면 공용 테마 (2026-12-30)
+   ────────────────────────────────────────────────────────────────
+   목회 스토어의 관리자 화면(주문·실물주문·쿠폰·무료나눔·구독자)을
+   엔학고레 홈페이지의 유리/남색·금색 톤으로 입히는 겹침 스타일.
+   admin.css + 각 페이지 <style> 뒤에 읽는다.
+   ═══════════════════════════════════════════════════════════════ */
+
+html{background:#0c2a5e;}
+body,body.adm-body{margin:0;background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);background-color:#0a2454;background-attachment:fixed;color:#EAF2FF;}
+
+/* ── 엔학고레 유리 머리글 (통일 nav) ── */
+.eg-hd{position:relative;z-index:80;display:flex;align-items:center;height:66px;padding:0 22px;
+  background:linear-gradient(180deg,rgba(22,74,134,.97),rgba(15,56,116,.97));
+  border-bottom:1.5px solid rgba(255,255,255,.26);box-shadow:0 10px 30px rgba(4,18,44,.35);}
+.eg-hd .eg-brand{display:flex;align-items:center;text-decoration:none;}
+.eg-hd .eg-brand img{height:34px;width:auto;display:block;}
+.eg-hd nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;height:52px;padding:0 20px 0 26px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 14px 32px rgba(4,20,52,.35),inset 0 1px 0 rgba(255,255,255,.5);}
+.eg-hd nav a{font-size:14.5px;font-weight:700;letter-spacing:-.03em;color:#eaf2ff;text-decoration:none;}
+.eg-hd nav a:hover{color:#fff;}
+.eg-hd nav a.on{background:#fff;color:#12377e;padding:8px 18px;border-radius:999px;box-shadow:0 8px 18px rgba(4,20,54,.3);}
+.eg-hd nav a.acct{font-size:13px;font-weight:600;color:#cfe0ff;padding-left:16px;border-left:1.5px solid rgba(255,255,255,.35);}
+.eg-hd .eg-store{margin-left:auto;font-size:13.5px;font-weight:800;color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);padding:9px 18px;border-radius:999px;text-decoration:none;white-space:nowrap;}
+
+/* ── 레이아웃: 머리글 아래로 ── */
+.adm{min-height:calc(100vh - 66px);}
+.adm-rail{top:0;background:radial-gradient(340px 220px at 80% -10%,rgba(246,214,130,.16),transparent 60%),linear-gradient(180deg,rgba(22,58,108,.96),rgba(10,30,66,.97));border-right:1px solid rgba(255,255,255,.2);}
+.adm-top{background:rgba(14,44,92,.72);border-bottom:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);}
+.adm-crumb{color:rgba(220,234,255,.82);}
+.adm-crumb a{color:#F4D486;}
+.adm-crumb b{color:#fff;}
+.adm-menu{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.32);color:#fff;}
+.sync{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#EAF2FF;}
+.adm-in{background:transparent;}
+
+/* ── 제목·안내 ── */
+.adm-eyebrow{color:#F4D486;}
+.adm-head h1{color:#fff;}
+.adm-head h1 .count{color:#14233f;background:#F4D486;border-color:transparent;}
+.adm-lead{color:rgba(220,234,255,.85) !important;}
+.adm-note{color:#EAF2FF;background:rgba(246,214,130,.12);border-color:rgba(246,214,130,.45);}
+.adm-note b{color:#F4D486;}
+.adm-note svg{color:#F4D486;}
+.crumb{color:rgba(220,234,255,.82);}
+.crumb a{color:#F4D486;}
+
+/* ── 카드 (유리) ── */
+.card{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);color:#EAF2FF;
+  box-shadow:0 20px 46px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.42);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.card-head h2{color:#fff;}
+.card-head span{color:rgba(220,234,255,.78) !important;}
+.card-head .right{color:#EAF2FF;}
+
+/* ── 관리자 키 게이트 ── */
+.gate .lead{color:rgba(232,241,255,.9);}
+.gate .fine{color:rgba(220,234,255,.7) !important;}
+.gate-row input{background:rgba(8,28,64,.55);border:1.5px solid rgba(255,255,255,.32);color:#fff;}
+.gate-row input::placeholder{color:rgba(220,234,255,.45);}
+.gate-row input:focus{border-color:#F4D486;box-shadow:0 0 0 3px rgba(246,214,130,.18);}
+.fld label{color:rgba(232,241,255,.92);}
+.fld label .opt{color:rgba(220,234,255,.7);}
+.fld input,.fld select,.fld textarea{background:rgba(8,28,64,.55);border:1.5px solid rgba(255,255,255,.3);color:#fff;}
+.fld input::placeholder,.fld textarea::placeholder{color:rgba(220,234,255,.45) !important;}
+.fld input:focus,.fld select:focus{border-color:#F4D486;box-shadow:0 0 0 3px rgba(246,214,130,.18);}
+.fld select option{color:#12377e;background:#fff;}
+.api-field{border-top-color:rgba(246,214,130,.5);}
+
+/* ── 목록 도구 ── */
+.lst-tools .searchbox input,.searchbox input,.search{background:rgba(8,28,64,.55);border:1.5px solid rgba(255,255,255,.3);color:#fff;}
+.searchbox svg{color:rgba(220,234,255,.75);}
+.seg{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);}
+.seg button{color:rgba(232,241,255,.88);}
+.seg button b{color:#F4D486;}
+.seg button:hover{background:rgba(255,255,255,.1);}
+.seg button.is-on{background:#F4D486;color:#14233f;}
+.seg button.is-on b{color:#14233f;}
+.fsel{background:rgba(8,28,64,.55);border-color:rgba(255,255,255,.3);color:#fff;}
+.sw-wrap span{color:rgba(220,234,255,.8);}
+
+/* ── 표 ── */
+.ct-wrap{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);}
+table.ct thead th{background:rgba(255,255,255,.1);color:#F4D486;border-bottom:1px solid rgba(246,214,130,.4);}
+.ct tbody td{color:#EAF2FF;border-bottom-color:rgba(255,255,255,.14);}
+.ct tbody tr:hover{background:rgba(255,255,255,.08);}
+.ct .ord-no b,.ct .ch b,.ct .amt,.ct .pr b{color:#fff;}
+.ct .ord-no span,.ct .ch span,.ct .date span,.ct .when-mini,.ct .amt small{color:rgba(220,234,255,.72) !important;}
+.ct .ch .addr{color:rgba(220,234,255,.7);}
+.ct-note{background:rgba(8,28,64,.45);border-top:1px solid rgba(255,255,255,.14);color:rgba(220,234,255,.82) !important;}
+.ct tbody tr.cf-row td{background:rgba(8,28,64,.55);border-bottom-color:rgba(246,214,130,.4);}
+.cf p{color:#EAF2FF;}
+.cf p.sub{color:rgba(220,234,255,.82);}
+.cf .amt-in input{background:rgba(8,28,64,.55);border-color:rgba(255,255,255,.3);color:#fff;}
+
+/* ── 발급 대기 · 빈 목록 ── */
+.chk li{background:rgba(255,255,255,.08);border-color:rgba(246,214,130,.35);color:rgba(232,241,255,.9);}
+.chk li b{color:#fff;}
+.chk li::before{background:#F4D486;color:#14233f;}
+.wait{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);}
+.wait-h b{color:#fff;}
+.wait-h span{color:rgba(220,234,255,.82) !important;}
+.wait-h .lic-mini b{color:#F4D486;}
+.wait-row input{background:rgba(8,28,64,.55);border-color:rgba(255,255,255,.3);color:#fff;}
+.empty-box{background:rgba(255,255,255,.08);border-color:rgba(246,214,130,.5);}
+.empty-box b{color:#fff;}
+.empty-box p{color:rgba(220,234,255,.82) !important;}
+
+/* ── 버튼 (store.css 위 덧칠) ── */
+.btn-line-dark{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.42);color:#fff !important;}
+.btn-line-dark:hover{background:rgba(255,255,255,.22);}
+.btn-navy{background:linear-gradient(170deg,#1E4A7C,#143F65);color:#F4D486 !important;}
+.btn-line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.42);color:#EAF2FF !important;}
+
+/* ── 실물 주문·배송 (admin-physical) ── */
+.adm-top-in{background:transparent;}
+.adm-top .adm-brand{color:#fff;}
+.adm-top .adm-brand b{color:#fff;}
+.adm-top .adm-brand span{color:rgba(220,234,255,.7);}
+.adm-top .adm-rail a{color:rgba(232,241,255,.86);}
+.adm-top .adm-rail a.is-on{background:#F4D486;color:#14233f;}
+.po-card{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);}
+.po-head{background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.2);}
+.po-head .no{color:#fff;}
+.po-head .ts{color:rgba(220,234,255,.7);}
+.po-line{color:#EAF2FF;}
+.po-line b{color:rgba(220,234,255,.8);}
+.po-line .amt{color:#F4D486;}
+.po-line a{color:#F4D486;}
+.po-ctrl{border-top:1px dashed rgba(246,214,130,.45);}
+.po-row > span.lb{color:rgba(220,234,255,.8);}
+.po-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#EAF2FF;}
+.po-btn.is-on{background:#F4D486;border-color:#F4D486;color:#14233f;}
+.po-btn--gold.is-on{background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);border-color:#C19A4B;color:#14233f;}
+.po-row input{background:rgba(8,28,64,.55);border-color:rgba(255,255,255,.3);color:#fff;}
+.po-row .po-time{color:rgba(220,234,255,.7);}
+.po-counts span{background:rgba(255,255,255,.08);border-color:rgba(246,214,130,.4);color:#EAF2FF;}
+.po-counts b{color:#F4D486;}
+.note{background:rgba(246,214,130,.1);border-color:rgba(246,214,130,.36);color:#EAF2FF;}
+.empty-box{padding:30px 12px;text-align:center;color:rgba(220,234,255,.8);font-size:13.5px;border:1px dashed rgba(246,214,130,.5);border-radius:13px;margin-top:12px;}
+.toast{background:#1E4A7C;color:#fff;}
+
+/* ── 쿠폰·무료나눔 발급 카드 ── */
+.how{color:rgba(220,234,255,.85);}
+.how span b{color:#F4D486;}
+.issued{background:radial-gradient(520px 190px at 90% 0%,rgba(246,214,130,.2),transparent 62%),linear-gradient(158deg,#1E4A7C,#143F65);border-color:rgba(246,214,130,.5);color:#EAF2FF;}
+.issued .lead{color:#fff;}
+.issued .lead b{color:#F4D486;}
+.issued .code-row{background:rgba(9,20,33,.3);}
+.issued .code{color:#F4D486;}
+.issued .fine{color:rgba(220,234,255,.7);}
+.issued .btn-line{background:rgba(255,255,255,.08);border:1px solid rgba(246,214,130,.5);color:#F4D486 !important;}
+.issued .codes code,.issued .codes .code-chip{background:rgba(9,20,33,.35);color:#F4D486;border-color:rgba(246,214,130,.4);}
+.iss-err{color:#FFC2B0;}
+.ct .code-cell{color:#F4D486;}
+
+/* ── 구독자 명부 (admin-subscribers) ── */
+.sub-list{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);}
+.sub-row{border-bottom-color:rgba(255,255,255,.14);color:#EAF2FF;}
+.sub-row.head{background:rgba(255,255,255,.08);color:#F4D486;}
+.sub-row .id{color:rgba(220,234,255,.8);}
+.sub-row .del{color:#FFC2B0;}
+.bulk textarea{background:rgba(8,28,64,.55);border-color:rgba(255,255,255,.3);color:#fff;}
+
+/* ── 단계 안내 칩(쿠폰·무료나눔) ── */
+.how span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#EAF2FF;}
+.how span b{background:#F4D486;color:#14233f;}
+.how i{color:rgba(220,234,255,.55);}
+.fld label .req{color:#F4D486;}
+.adm-head h1{white-space:nowrap;}

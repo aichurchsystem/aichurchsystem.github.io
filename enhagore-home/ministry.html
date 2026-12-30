@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>무료 지원 — 엔학고레 목회지원센터</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/store-gold.css">
+<link rel="stylesheet" href="assets/css/store-play.css">
+<link rel="stylesheet" href="assets/css/pay-qr.css">
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:P,'Noto Sans KR',sans-serif;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body{width:1440px;margin:0 auto;min-height:1080px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);}
+body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 46px;}
+
+/* floating glass header */
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd .brand b{font-size:20px;font-weight:700;letter-spacing:-.04em;color:#fff;padding-top:4px;text-shadow:0 3px 12px rgba(4,20,52,.5);}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+/* title */
+.top{margin-top:112px;text-align:center;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:12px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:16.5px;color:rgba(224,236,255,.86);font-weight:500;margin-top:10px;}
+
+.group{margin-top:30px;}
+.ghd{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.ghd em{font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.16em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:5px 13px;border-radius:999px;}
+.ghd b{font-size:27px;font-weight:800;letter-spacing:-.04em;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.ghd hr{flex:1;border:0;border-top:1.5px dashed rgba(255,255,255,.32);}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+
+/* 사진 대신 앱 디자인·화면이 카드를 가득 채우는 카드 */
+.card{position:relative;display:block;height:280px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;background:#0b1e44;
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 20px 44px rgba(3,18,48,.36),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;}
+.card .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.2,.8,.2,1);}
+.card:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:21px;background:linear-gradient(150deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.025) 22%,rgba(255,255,255,0) 44%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4);}
+.card:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,13,34,0) 32%,rgba(4,13,34,.20) 48%,rgba(4,13,34,.80) 70%,rgba(4,11,28,.96) 100%);}
+.card:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(246,214,130,.85);
+  box-shadow:0 32px 66px rgba(2,12,36,.62),0 0 0 1.5px rgba(246,214,130,.45),inset 0 1px 0 rgba(255,255,255,.35);}
+.card:hover .bg{transform:scale(1.08);}
+.card .tag{position:absolute;left:14px;top:14px;z-index:3;font-size:12px;font-weight:800;background:rgba(255,255,255,.94);color:#12377e;padding:3px 10px;border-radius:999px;box-shadow:0 6px 14px rgba(2,12,36,.38);}
+.card .tx{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 20px 15px;display:flex;flex-direction:column;}
+.card h3{font-size:20px;font-weight:800;letter-spacing:-.035em;line-height:1.25;text-shadow:0 2px 12px rgba(2,10,28,.7);}
+.card .sub{font-size:13.5px;color:rgba(224,236,255,.9);font-weight:600;margin-top:6px;line-height:1.45;text-shadow:0 2px 8px rgba(2,10,28,.65);}
+.card .go{margin-top:11px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#eaf2ff;padding-top:9px;border-top:1px solid rgba(255,255,255,.24);}
+.card:hover .go{color:#f2ce7c;}
+.footline{flex:none;display:flex;justify-content:space-between;padding-top:26px;font-size:12.5px;color:rgba(213,228,255,.68);}
+
+/* 목회 스토어 카드 — 상세 보기 / 바로 구매 */
+.ghd .storelink{font-size:14px;font-weight:800;color:#f4d486;text-decoration:none;white-space:nowrap;}
+.ghd .storelink:hover{color:#fff;}
+.buycard{cursor:pointer;}
+.buycard .hit{position:absolute;inset:0;z-index:3;border-radius:22px;}
+.buycard .tx{z-index:4;pointer-events:none;}
+.buycard .tx .go{pointer-events:auto;}
+.buycard .go .more{font-size:13px;font-weight:800;color:#eaf2ff;text-decoration:none;}
+.buycard .go .more:hover{color:#f2ce7c;}
+.buycard .qbuy{height:32px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;font-family:P;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 8px 18px rgba(193,154,75,.35);}
+.buycard .qbuy:hover{filter:brightness(1.06);}
+</style></head>
+<body>
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="top"><em>MINISTRY SUPPORT</em><h1>목회 지원</h1><p>엔학고레가 교회와 함께 만드는 일 — 제작과 AI, 두 갈래입니다.</p></div>
+
+  <div class="group">
+    <div class="ghd"><em>DESIGN &amp; PRODUCTION</em><b>제작 지원</b><hr></div>
+    <div class="row">
+      <a class="card"><img class="bg" src="assets/ministry/web.jpg" alt=""><span class="tag">01</span>
+        <div class="tx"><h3>홈페이지 제작</h3><div class="sub">교회 홈페이지 · 웹주보 · 도메인</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card"><img class="bg" src="assets/ministry/logo.jpg" alt=""><span class="tag">02</span>
+        <div class="tx"><h3>로고 · 현수막 · 배너 제작</h3><div class="sub">로고 · 강단 현수막 · 행사 배너</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card"><img class="bg" src="assets/ministry/print.jpg" alt=""><span class="tag">03</span>
+        <div class="tx"><h3>인쇄 · 출판물 제작</h3><div class="sub">책 · 주보 · 순서지 · 명함 · 전단</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card"><img class="bg" src="assets/ministry/video.jpg" alt=""><span class="tag">04</span>
+        <div class="tx"><h3>영상 제작</h3><div class="sub">설교 영상 · 쇼츠 · 카드뉴스</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="ghd"><em>AI &amp; APPS</em><b>AI 제작 지원</b><hr><a class="storelink" href="store.html">목회 스토어 전체 보기 →</a></div>
+    <div class="row">
+      <div class="card buycard"><a class="hit" href="store-goldenbell.html" aria-label="성경 골든벨 상세 보기"></a><img class="bg" src="assets/ministry/goldenbell.jpg" alt=""><span class="tag">01</span>
+        <div class="tx"><h3>성경 골든벨</h3><div class="sub">퀴즈 앱 · 교회별 브랜드</div><div class="go"><a class="more" href="store-goldenbell.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="성경 골든벨" data-key="goldenbell" data-zip="성경-골든벨.zip" data-icon="assets/img/apps/03-goldenbell.svg" data-subtitle="1교회 1개 · 참가자 수 제한 없음" data-base="250000" data-ai="200000" data-self="150000" data-both="100000" data-hosting="1">바로 구매</button></div></div></div>
+      <div class="card buycard"><a class="hit" href="store-bible2027.html" aria-label="성경 1년 1독 상세 보기"></a><img class="bg" src="assets/ministry/bible2027.jpg" alt=""><span class="tag">02</span>
+        <div class="tx"><h3>성경 1년 1독</h3><div class="sub">1년 통독 챌린지 · 점수·방</div><div class="go"><a class="more" href="store-bible2027.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="성경 1년 1독" data-key="bible2027" data-zip="성경-1년-1독.zip" data-icon="assets/img/apps/04-bible2027.svg" data-subtitle="1교회 1라이선스 · 교인 수 제한 없음" data-base="300000" data-ai="250000" data-self="200000" data-both="150000" data-hosting="1">바로 구매</button></div></div></div>
+      <div class="card buycard"><a class="hit" href="store-directory.html" aria-label="교회 인명부 상세 보기"></a><img class="bg" src="assets/ministry/directory.jpg" alt=""><span class="tag">03</span>
+        <div class="tx"><h3>교회 인명부 앱</h3><div class="sub">온라인 인명부 · 검색 · 출력</div><div class="go"><a class="more" href="store-directory.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="교회 인명부" data-key="directory" data-zip="교회-인명부.zip" data-icon="assets/img/apps/05-directory.svg" data-subtitle="1교회 1라이선스 · 1년 호스팅 포함" data-base="400000" data-ai="300000" data-self="300000" data-both="200000" data-hosting="1">바로 구매</button></div></div></div>
+      <div class="card buycard"><a class="hit" href="store-snote.html" aria-label="설교 노트 상세 보기"></a><img class="bg" src="assets/ministry/snote.jpg" alt=""><span class="tag">04</span>
+        <div class="tx"><h3>설교 노트</h3><div class="sub">설교 노트 · 목회 일지</div><div class="go"><a class="more" href="store-snote.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="설교 노트" data-key="snote" data-zip="설교-노트.zip" data-icon="assets/img/apps/02-snote.svg" data-subtitle="1교회 1라이선스 · 본문·개요·원고" data-base="100000" data-ai="50000" data-self="80000" data-both="30000">바로 구매</button></div></div></div>
+      <div class="card buycard"><a class="hit" href="store-roulette.html" aria-label="경품 추첨기 상세 보기"></a><img class="bg" src="assets/ministry/roulette.jpg" alt=""><span class="tag">05</span>
+        <div class="tx"><h3>경품 추첨기</h3><div class="sub">룰렛 · 번호 추첨 · 16:9</div><div class="go"><a class="more" href="store-roulette.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="경품 추첨기" data-key="roulette" data-zip="경품-추첨기.zip" data-icon="assets/img/apps/01-roulette.svg" data-subtitle="행사 1라이선스 · 오프라인 파일 포함" data-base="100000" data-ai="50000" data-self="80000" data-both="30000">바로 구매</button></div></div></div>
+      <div class="card buycard"><a class="hit" href="store-mosaic.html" aria-label="모자이크 플레이어 상세 보기"></a><img class="bg" src="assets/ministry/mosaic.jpg" alt=""><span class="tag">06</span>
+        <div class="tx"><h3>모자이크 플레이어</h3><div class="sub">교회 스크린 사진 재생</div><div class="go"><a class="more" href="store-mosaic.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="모자이크 플레이어" data-key="mosaic" data-zip="모자이크-플레이어.zip" data-icon="assets/img/apps/06-mosaic.svg" data-subtitle="전광판 PC 1대 · 단일 HTML 파일 포함" data-base="200000" data-ai="100000" data-self="50000" data-both="30000">바로 구매</button></div></div></div>
+      <a class="card" href="https://aichurchsystem.github.io/Church/lecture-roster/" target="_blank"><img class="bg" src="assets/ministry/roster.jpg" alt=""><span class="tag">07</span>
+        <div class="tx"><h3>학생 명부 · 출석부</h3><div class="sub">학교 출석부처럼 한 장 · 1~5회차</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <div class="card buycard"><a class="hit" href="store-btlbanner.html" aria-label="2027 가족용 BTL 바이블 타임라인 배너 상세 보기"></a><img class="bg" src="assets/ministry/btl.jpg" alt=""><span class="tag">08</span>
+        <div class="tx"><h3>가족용 BTL 배너</h3><div class="sub">60×180cm · 30,000원</div><div class="go"><a class="more" href="store-btlbanner.html">상세 보기 →</a><button class="qbuy js-quickbuy" type="button" data-name="2027 가족용 BTL 바이블 타임라인 배너" data-key="btlbanner" data-icon="assets/img/apps/07-btlbanner.jpg" data-subtitle="60×180cm · 배송비 포함 · 무타공 기본" data-base="30000" data-ai="30000" data-self="30000" data-both="30000" data-physical="1" data-opt-eyelet="0" data-opt-stand="15000">바로 구매</button></div></div></div>
+      <a class="card" href="https://www.youtube.com/@aichurchsystem" target="_blank"><img class="bg" src="assets/ministry/youtube.jpg" alt=""><span class="tag">09</span>
+        <div class="tx"><h3>유튜브 채널 개설 · 운영</h3><div class="sub">채널 개설 · 설교 영상 · 쇼츠</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card" href="https://aichurchsystem.github.io/gvch-edu/" target="_blank"><img class="bg" src="assets/ministry/edu.jpg" alt=""><span class="tag">10</span>
+        <div class="tx"><h3>교육자 사역 앱</h3><div class="sub">웹주보 · 예배 담당 · 심방 · 설교 계획</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card" href="https://gvmission.org/reeds/" target="_blank"><img class="bg" src="assets/ministry/reeds.jpg" alt=""><span class="tag">11</span>
+        <div class="tx"><h3>대나무 숲 상담 앱</h3><div class="sub">청소년 익명 고민 상담</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+      <a class="card" href="https://aichurchsystem.github.io/Church/journal/" target="_blank"><img class="bg" src="assets/ministry/journal.jpg" alt=""><span class="tag">12</span>
+        <div class="tx"><h3>목회일지 앱</h3><div class="sub">매일성경 · 설교 노트 · 운동 · 연혁</div><div class="go"><span>열어 보기</span><span>→</span></div></div></a>
+    </div>
+  </div>
+
+  <div class="footline"><span>엔학고레 목회지원센터 · 목회 지원</span><span>의뢰와 견적은 동역 신청으로</span></div>
+</div>
+
+<div id="buySheet" hidden data-multi="1"></div>
+<script src="assets/js/order-lock.js?v=20261207c"></script>
+<script src="assets/js/config.js"></script>
+<script src="pg-config.js?v=20261226a"></script>
+<script src="assets/js/pay-portone.js?v=20261226a"></script>
+<script src="assets/js/vendor/qrcode.js?v=20261221a"></script>
+<script src="assets/js/pay-qr.js?v=20261221a"></script>
+<script src="assets/js/pay-nicepay.js?v=20261224a"></script>
+<script src="assets/js/buy-sheet.js?v=20261226a"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

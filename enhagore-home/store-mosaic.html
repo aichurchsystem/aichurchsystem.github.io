@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>교회 전광판 및 교회 게시판 — 목회 스토어 · 엔학고레 목회지원센터</title>
+<meta name="description" content="교회 밖 전광판에 사진을 모자이크로 계속. 인터넷 없이도 재생됩니다.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/store-gold.css">
+<link rel="stylesheet" href="assets/css/store-play.css">
+<link rel="stylesheet" href="assets/css/pay-qr.css">
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body.store-page{width:1440px;margin:0 auto;min-height:1080px;overflow-x:hidden;position:relative;color:#fff;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body.store-page:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+body.store-page:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+.crumb{margin-top:100px;font-size:14px;font-weight:700;color:rgba(220,234,255,.8);letter-spacing:-.01em;}
+.crumb a{color:#f4d486;text-decoration:none;}
+
+.hero{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:14px;padding:24px 28px;border-radius:26px;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);}
+.hico{width:96px;height:96px;border-radius:22px;display:block;object-fit:cover;background:#0b1e44;box-shadow:0 16px 34px rgba(2,12,36,.5);}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-.045em;line-height:1.12;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.seller{margin-top:6px;font-size:14px;font-weight:600;color:rgba(220,234,255,.82);}
+.tagline{margin-top:8px;font-size:16.5px;font-weight:600;color:rgba(232,241,255,.95);line-height:1.5;}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.chips span{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#eaf2ff;}
+.hcta{text-align:right;padding-left:8px;}
+.hcta .buy{height:56px;padding:0 32px;border-radius:999px;font-size:17px;font-weight:800;font-family:P;letter-spacing:-.02em;cursor:pointer;border:0;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 14px 30px rgba(193,154,75,.4);}
+.hcta .buy:hover{filter:brightness(1.05);}
+.hcta p{margin-top:8px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;}
+.stat{padding:15px 20px;border-radius:20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.stat span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.82);}
+
+.block{margin-top:26px;}
+.block>h2{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:800;letter-spacing:-.04em;margin-bottom:12px;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.block>h2:before{content:'';width:6px;height:22px;border-radius:3px;background:#C19A4B;box-shadow:0 0 14px rgba(193,154,75,.6);}
+.block>h2 small{font-size:13.5px;font-weight:600;color:rgba(220,234,255,.8);letter-spacing:0;}
+.panel{padding:22px 28px;border-radius:24px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);
+  box-shadow:0 18px 44px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.about p{font-size:15.5px;line-height:1.85;color:rgba(232,241,255,.93);font-weight:500;}
+.about p + p{margin-top:12px;}
+
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.shot{border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);box-shadow:0 18px 40px rgba(3,18,48,.3);}
+.shot .fr{aspect-ratio:16 / 9;display:grid;place-items:center;background:#0b1e44;overflow:hidden;}
+.shots.tall .shot .fr{height:460px;}
+.shot .fr img{width:100%;height:100%;object-fit:contain;display:block;}
+.shot figcaption{padding:10px 15px;font-size:13px;font-weight:600;color:rgba(226,238,255,.88);border-top:1px solid rgba(255,255,255,.2);line-height:1.45;}
+
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;}
+.feats li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14.5px;line-height:1.65;color:rgba(232,241,255,.9);font-weight:500;}
+.feats li:before{content:'';width:8px;height:8px;border-radius:50%;background:#f4d486;margin-top:9px;box-shadow:0 0 10px rgba(244,212,134,.6);}
+.feats li b{display:block;font-weight:800;color:#f4d486;}
+
+.rows .r{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:14.5px;line-height:1.6;}
+.rows .r:last-child{border-bottom:0;}
+.rows .r span{font-weight:700;color:rgba(220,234,255,.8);}
+.rows .r b{font-weight:600;color:#fff;}
+
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.tier{padding:17px 18px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.34);}
+.tier .t{font-size:13px;font-weight:800;color:rgba(220,234,255,.86);}
+.tier .was{margin-top:3px;font-size:12.5px;color:rgba(220,234,255,.55);text-decoration:line-through;font-weight:600;}
+.tier .v{margin-top:4px;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#fff;line-height:1.1;}
+.tier .v small{font-size:15px;font-weight:700;margin-left:3px;}
+.tier .s{margin-top:6px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);line-height:1.45;}
+.tier.final{border-color:rgba(246,214,130,.75);background:linear-gradient(160deg,rgba(19,62,138,.75),rgba(11,38,92,.85));}
+
+.guide{display:flex;align-items:center;gap:18px;padding:18px 24px;border-radius:22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);}
+.guide b{display:block;font-size:16.5px;font-weight:800;color:#fff;}
+.guide span{display:block;margin-top:4px;font-size:13px;color:rgba(220,234,255,.85);font-weight:500;line-height:1.5;}
+.guide a{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;text-decoration:none;font-size:14.5px;font-weight:800;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 10px 22px rgba(193,154,75,.35);}
+
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.opt{padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);}
+.opt b{display:block;font-size:15px;font-weight:800;color:#fff;}
+.opt b em{font-style:normal;font-size:12px;font-weight:800;color:#14233f;background:#f4d486;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;}
+.opt span{display:block;margin-top:4px;font-size:13px;line-height:1.55;color:rgba(226,238,255,.88);font-weight:500;}
+.faq{display:grid;gap:10px;}
+.faq details{border-radius:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);padding:12px 18px;}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;color:#fff;}
+.faq p{margin-top:8px;font-size:14px;line-height:1.7;color:rgba(232,241,255,.9);font-weight:500;}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;color:rgba(213,228,255,.75);}
+.foot a{color:rgba(246,214,130,.95);text-decoration:none;font-weight:700;}
+.foot .emblem{display:inline-block;width:22px;height:22px;border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px;opacity:.85;}
+.foot .emblem img{width:100%;height:100%;display:block;}
+
+</style></head>
+<body class="store-page">
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="crumb"><a href="store.html">목회 스토어</a> · · · 교회 전광판 및 교회 게시판</div>
+
+  <section class="hero"><img class="hico" src="assets/img/apps/06-mosaic.svg" alt=""><div class="hbody"><h1>교회 전광판 및 교회 게시판</h1><p class="seller">목회지원센터 엔학고레 · 교회용 목회 도구</p><p class="tagline">교회 밖 전광판에 사진을 모자이크로 계속. 인터넷 없이도 재생됩니다.</p><div class="chips"><span>3200×1920mm · 5:3</span><span>사진 끌어다 놓기</span><span>무한 반복</span><span>USB 오프라인 파일</span></div></div><div class="hcta"><button class="buy js-buy" type="button">바로 구매 · 20만 원</button><p>AI 목회 도구 구독자 10만 원부터</p></div></section>
+
+  <div class="stats"><div class="stat"><b>5:3</b><span>전광판 화면</span></div><div class="stat"><b>무한</b><span>반복 재생</span></div><div class="stat"><b>파일 하나</b><span>인터넷 없이</span></div></div>
+
+  <section class="block"><h2>미리보기</h2><div class="shots"><figure class="shot"><div class="fr"><img src="assets/img/mosaic-fullscreen.jpg" alt="전체화면 — 사진 모자이크와 자막·로고" loading="lazy"></div><figcaption>전체화면 — 사진 모자이크와 자막·로고</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/mosaic-studio.jpg" alt="편집 스튜디오 — 사진과 자막 맞추기" loading="lazy"></div><figcaption>편집 스튜디오 — 사진과 자막 맞추기</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/mosaic-pool.jpg" alt="사진 보관함 — 행사 사진 갈아 끼우기" loading="lazy"></div><figcaption>사진 보관함 — 행사 사진 갈아 끼우기</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/mosaic-play.jpg" alt="재생 — 로고만 얹은 화면" loading="lazy"></div><figcaption>재생 — 로고만 얹은 화면</figcaption></figure></div></section>
+
+  <section class="block"><h2>소개</h2><div class="panel about"><p>교회 밖 전광판에 띄울 사진을 모자이크로 이어 붙여, 하루 종일 같은 자리에서 계속 재생하는 프로그램입니다. 사진을 끌어다 놓으면 크고 작은 칸으로 자동 배치되고, 3200×1920mm(5:3) 화면을 채워 흐릅니다.</p><p>사진은 서버로 올라가지 않고 그 컴퓨터 안에만 저장됩니다. 재생 설정 맨 아래에서 USB 파일 저장을 누르면 지금 화면에 맞춘 사진·배치·자막·로고·설정을 통째로 담은 HTML 파일 하나를 내려받습니다.</p><p>인터넷이 없는 전광판 PC에서는 그 파일을 USB에 담아 열면 됩니다. 파일을 열 때 바깥으로 나가는 요청이 없고, 처음 시작 암호는 1004이며 편집 스튜디오에서 바꿀 수 있습니다. 암호도 그 PC 안에만 남습니다.</p></div></section>
+
+  <section class="block"><h2>주요 기능 <small>사진을 넣고, 켜 두면 됩니다</small></h2><div class="panel"><ul class="feats"><li><div><b>끌어다 놓으면 모자이크</b>사진을 넣으면 3~6장씩 묶여 크고 작은 칸으로 자동 배치됩니다. 모자이크 자동 재배치를 누르면 순서와 배치가 새로 섞입니다.</div></li><li><div><b>큰 사진도 한 번에</b>넣을 때 긴 변 1920px JPEG로 줄여 보관합니다. 24MP 사진 80장을 한꺼번에 넣어도 한 장씩 차례로 처리합니다.</div></li><li><div><b>끝없이 반복 재생</b>전체화면으로 두면 5:3·16:9 화면을 채우고 계속 반복합니다. 장이 넘어갈 때 깜박이지 않게 다음 장을 미리 준비합니다.</div></li><li><div><b>자막 네 단계 · 로고 네 곳</b>행사 부제와 주제 자막을 작게·보통·크게·아주 크게로 맞추고, 투명 PNG 로고를 네 모서리 중 원하는 곳에 얹습니다.</div></li><li><div><b>사진 보관함</b>가로·세로로 걸러 보고, 고른 사진만 선택 삭제, 보관함 전체를 전체 비우기. 한 화면에 몇 장씩 넣을지도 직접 정합니다.</div></li><li><div><b>전광판 PC용 한 파일</b>사진·자막·로고·설정까지 담은 HTML 파일 하나로 내보냅니다. USB에 담아 인터넷이 없는 전광판 PC에서 열어도 그대로 재생됩니다.</div></li></ul></div></section>
+
+  <section class="block"><h2>정보</h2><div class="panel rows"><div class="r"><span>형태</span><b>웹앱(PWA) · 전광판 PC용 단일 HTML 파일</b></div><div class="r"><span>화면</span><b>3200×1920mm(5:3) · 16:9 대응</b></div><div class="r"><span>사진 보관</span><b>서버로 올라가지 않고 그 컴퓨터 안에만</b></div><div class="r"><span>판매자</span><b>목회지원센터 엔학고레 (대표 박재용)</b></div><div class="r"><span>문의</span><b>pjy53283683@gmail.com</b></div><div class="r"><span>결제</span><b>무통장 입금 · QR 결제 · 카드·간편결제(테스트 모드)</b></div></div></section>
+
+  <section class="block"><h2>가격</h2><div class="tiers"><div class="tier"><div class="t">정가</div><div class="v">20<small>만 원</small></div><div class="s">전광판 PC 1대 · 단일 HTML 파일 포함</div></div><div class="tier"><div class="t">AI 목회 도구 구독자</div><div class="was">20만 원</div><div class="v">10<small>만 원</small></div><div class="s">구독 확인 뒤 적용</div></div><div class="tier"><div class="t">미자립·개척 교회</div><div class="was">20만 원</div><div class="v">5<small>만 원</small></div><div class="s">미자립 교회 구매자 할인 15만 원</div></div><div class="tier final"><div class="t">구독자 + 미자립</div><div class="was">20만 원</div><div class="v">3<small>만 원</small></div><div class="s">두 할인을 함께 적용</div></div></div></section>
+
+  <section class="block"><h2>설치 안내서</h2><div class="guide"><div><b>모자이크 플레이어 설치 안내서 (PDF)</b><span>내려받기부터 압축 풀기·실행·홈 화면 추가까지, 실제 화면 사진을 따라 단계별로 안내합니다. (A4 3장)</span></div><a href="downloads/00-설치안내서/모자이크-플레이어-설치안내서.pdf" target="_blank" rel="noopener">PDF 열기</a></div></section>
+
+  <section class="block"><h2>이용 조건</h2><div class="panel rows"><div class="r"><span>라이선스</span><b>전광판 PC 1대 기준 · 사진과 설정은 그 PC 안에만 저장되고 서버로 올라가지 않습니다</b></div><div class="r"><span>결제</span><b>무통장 입금 · QR 결제(카카오뱅크 계좌이체) · 카드·간편결제(지금은 테스트 모드 — 실제 청구 없음)</b></div><div class="r"><span>할인</span><b>AI 목회 도구 구독자는 유튜브 아이디로, 미자립·개척 교회는 할인 코드로 확인합니다 — 구매 창 맨 아래 「할인 받기」에서</b></div><div class="r"><span>문의</span><b>pjy53283683@gmail.com</b></div></div></section>
+
+  <div class="foot">
+    <span><span class="emblem eg-admin-tap"><img src="assets/enhagore-logo-gold.svg" alt=""></span>엔학고레 목회지원센터 · 목회 스토어 · 사업자등록번호 842-05-03541 · 02-429-1318 · 서울특별시 광진구 구의강변로3가길 33, 2층</span>
+    <span><a href="store.html">목회 스토어</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></span>
+  </div>
+</div>
+
+<div id="buySheet" hidden data-name="모자이크 플레이어" data-key="mosaic" data-zip="모자이크-플레이어.zip" data-icon="assets/img/apps/06-mosaic.svg" data-subtitle="전광판 PC 1대 · 단일 HTML 파일 포함" data-base="200000" data-ai="100000" data-self="50000" data-both="30000"></div>
+<script src="assets/js/order-lock.js?v=20261207c"></script>
+<script src="assets/js/config.js"></script>
+<script src="pg-config.js?v=20261226a"></script>
+<script src="assets/js/pay-portone.js?v=20261226a"></script>
+<script src="assets/js/vendor/qrcode.js?v=20261221a"></script>
+<script src="assets/js/pay-qr.js?v=20261221a"></script>
+<script src="assets/js/pay-nicepay.js?v=20261224a"></script>
+<script src="assets/js/buy-sheet.js?v=20261226a"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

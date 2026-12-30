@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>개인정보 처리방침 — 엔학고레 목회지원센터</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body{width:1440px;margin:0 auto;min-height:1080px;overflow-x:hidden;position:relative;color:#fff;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;display:flex;flex-direction:column;padding:0 56px 40px;}
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+.crumb{margin-top:100px;font-size:14px;font-weight:700;color:rgba(220,234,255,.8);}
+.crumb a{color:#f4d486;text-decoration:none;}
+.top{margin-top:10px;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:52px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:12px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:16.5px;color:rgba(224,236,255,.86);font-weight:500;margin-top:10px;}
+.docgrid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;margin-top:26px;align-items:start;}
+.toc{padding:20px 18px;border-radius:22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:20px;}
+.toc p{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.14em;color:#f4d486;}
+.toc a{display:block;padding:6px 4px;font-size:13.5px;font-weight:600;color:rgba(232,241,255,.88);text-decoration:none;border-radius:8px;}
+.toc a:hover{color:#fff;background:rgba(255,255,255,.1);}
+.doc{padding:30px 38px 34px;border-radius:24px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.38);box-shadow:0 20px 46px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.doc .meta{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(8,28,64,.5);border:1px solid rgba(255,255,255,.24);font-size:13px;font-weight:600;color:rgba(220,234,255,.85);}
+.doc h2{margin:28px 0 8px;font-size:21px;font-weight:800;letter-spacing:-.03em;color:#fff;scroll-margin-top:20px;}
+.doc h2:first-of-type{margin-top:12px;}
+.doc p{margin:8px 0;font-size:15px;line-height:1.8;color:rgba(232,241,255,.92);font-weight:500;}
+.doc ol,.doc ul{margin:8px 0 8px 0;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.8;color:rgba(232,241,255,.92);font-weight:500;margin:4px 0;}
+.doc li ul{margin:4px 0 4px 4px;}
+.doc strong{color:#f4d486;font-weight:800;}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;color:rgba(213,228,255,.75);}
+.foot a{color:rgba(246,214,130,.95);text-decoration:none;font-weight:700;}
+.foot .emblem{display:inline-block;width:22px;height:22px;border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px;opacity:.85;}
+.foot .emblem img{width:100%;height:100%;display:block;}
+
+</style></head>
+<body>
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="crumb"><a href="store.html">목회 스토어</a> · 이용 안내</div>
+  <div class="top"><em>LEGAL · PRIVACY</em><h1>개인정보 처리방침</h1><p>문의와 계약 과정에서 받는 정보, 그리고 교회가 맡긴 교인 명단을 어떻게 다루는지 적었습니다.</p></div>
+
+  <div class="docgrid">
+    <nav class="toc" aria-label="목차"><p>목차</p><a href="#p1">1. 수집하는 정보</a><a href="#p2">2. 이용 목적</a><a href="#p3">3. 보유 기간</a><a href="#p4">4. 교인 명단</a><a href="#p5">5. 제3자 제공</a><a href="#p6">6. 처리 위탁</a><a href="#p7">7. 파기</a><a href="#p8">8. 이용자의 권리</a><a href="#p9">9. 쿠키·분석</a><a href="#p10">10. 문의처</a></nav>
+    <article class="doc">
+<p class="meta">시행일 2026년 12월 31일 · 판매자 박재용 · 문의 pjy53283683@gmail.com</p>
+<h2 id="p1">1. 수집하는 정보</h2>
+<ul>
+<li>문의·신청: 이름, 교회명, 직분, 연락처, 이메일, 희망 프로그램, 문의 내용</li>
+<li>계약·결제: 입금자명, 입금일, 결제 금액 (계좌번호는 받지 않습니다)</li>
+<li>카드·간편결제: 카드사·결제대행사(포트원·카카오페이)의 결제 승인·취소 정보(승인번호, 승인 시각, 결제 금액)</li>
+<li>실물 배송: 수령인 이름, 연락처, 주소, 요청 메모</li>
+<li>발급·운영: 교회 정보(교회명·교단·담당자·주소·로고), 교인 명단, 관리자 계정</li>
+<li>구독자 확인: 구글 계정 이메일, 휴대폰 번호, 교회명(선택) — AI 목회 도구 구독 여부를 명단과 대조하는 데만 씁니다</li>
+</ul>
+<h2 id="p2">2. 이용 목적</h2>
+<ul>
+<li>문의 응대와 견적·일정 안내</li>
+<li>전용 주소·관리자 계정 발급과 세팅</li>
+<li>호스팅 갱신 안내와 서비스 공지</li>
+<li>AI 목회 도구 구독자 확인과 10만 원 할인 적용</li>
+</ul>
+<p>위 목적과 관계없는 광고성 연락이나 명단 판매는 하지 않습니다.</p>
+<h2 id="p3">3. 보유 기간</h2>
+<p>구독자 확인을 위해 받은 이메일과 휴대폰 번호는 확인 결과를 안내한 뒤 90일 안에 파기하며, 확인요청 기록에는 가린 값(010-****-3683)만 남깁니다.</p>
+<p>문의 정보는 응대가 끝나면 6개월 안에 파기합니다. 계약 정보는 계약 종료 후 1년까지 보관하며, 전자상거래법 등 관계 법령이 정한 기록은 해당 기간 동안 보관합니다.</p>
+<h2 id="p4">4. 교인 명단은 교회가 관리자입니다</h2>
+<ul>
+<li>교인 명단의 정확성, 최신 상태, 공개 범위에 대한 동의 확보는 <strong>이용 교회</strong>가 책임지는 관리 사항입니다.</li>
+<li>명단 원본은 교회가 지정한 구글 시트에 저장되고, 판매자는 프로그램이 그것을 읽고 쓰도록 연결만 제공합니다.</li>
+<li>판매자는 명단을 열람·복제·판매하지 않으며, 점검 등 부득이한 경우에도 교회의 요청 범위 안에서만 봅니다.</li>
+<li>교회는 성도에게 명단 사용 목적과 범위를 알리고 동의를 받아야 합니다.</li>
+</ul>
+<h2 id="p5">5. 제3자 제공</h2>
+<p>수집한 정보를 제3자에게 제공하지 않습니다. 다만 법령에 따라 요구되는 경우에는 그 범위에서 제공할 수 있습니다.</p>
+<h2 id="p6">6. 처리 위탁</h2>
+<p>프로그램 게시와 파일 보관을 위해 호스팅 사업자의 서비스를 이용합니다. 위탁하는 정보는 교회 정보와 프로그램 파일이며, 교인 명단은 교회 구글 시트에 남습니다. 카드·간편결제 승인과 취소 처리를 위해 결제대행사(포트원·카카오페이)에 결제 처리를 위탁하며, 위탁하는 정보는 결제 금액과 승인·취소에 필요한 정보입니다.</p>
+<h2 id="p7">7. 파기</h2>
+<p>보유 기간이 지나면 전자 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄합니다.</p>
+<h2 id="p8">8. 이용자의 권리</h2>
+<p>본인 정보의 열람·정정·삭제·처리 정지를 요청할 수 있습니다. 문의처로 알려 주시면 확인 후 처리합니다. 교인 명단에 대한 요청은 해당 교회 관리자에게 하셔야 합니다.</p>
+<h2 id="p9">9. 쿠키·분석 도구</h2>
+<p>이 사이트는 쿠키를 사용하지 않으며, 방문자 분석 도구를 넣지 않았습니다.</p>
+<h2 id="p10">10. 문의처</h2>
+<p>이름: 박재용 · 전화: 02-429-1318 · 이메일: pjy53283683@gmail.com · 개인정보 보호책임자: 박재용</p>
+<p class="meta" style="margin-top:26px;border-bottom:0;border-top:1px solid var(--line);padding-top:12px">부칙 · 이 방침은 2026년 12월 31일부터 적용합니다(2026년 12월 24일 개정·공고).</p>
+</article>
+  </div>
+
+  <div class="foot">
+    <span><span class="emblem eg-admin-tap"><img src="assets/enhagore-logo-gold.svg" alt=""></span>목회지원센터 엔학고레 · 대표 박재용 · 사업자등록번호 842-05-03541 · 통신판매업 신고번호 제2026-서울강동-1973호 · 서울특별시 광진구 구의강변로3가길 33, 2층 · 02-429-1318</span>
+    <span><a href="store.html">목회 스토어</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></span>
+  </div>
+</div>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

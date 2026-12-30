@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0D8A8"/><stop offset="1" stop-color="#BA8F4F"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2B45"/><stop offset="1" stop-color="#101A2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="url(#g)" stroke-width="1.4" opacity=".85"/>
+  <g fill="url(#g)">
+    <!-- 본당 -->
+    <path d="M14 34.5 32 22.5l18 12z"/>
+    <rect x="17" y="34" width="30" height="15"/>
+    <!-- 종탑 -->
+    <rect x="28.5" y="18" width="7" height="31"/>
+    <path d="M27 19.5 32 10.5l5 9z"/>
+    <!-- 십자가 -->
+    <rect x="31.3" y="7" width="1.4" height="5"/>
+    <rect x="29.4" y="8" width="5.2" height="1.4"/>
+    <!-- 지반 -->
+    <rect x="21" y="48" width="22" height="2" rx="1"/>
+  </g>
+  <g fill="#101A2B">
+    <path d="M29 49v-6a3 3 0 0 1 6 0v6z"/>
+    <path d="M20 43v-4a2.2 2.2 0 0 1 4.4 0v4z"/>
+    <path d="M39.6 43v-4a2.2 2.2 0 0 1 4.4 0v4z"/>
+    <circle cx="32" cy="21" r="1.2"/>
+  </g>
+</svg>

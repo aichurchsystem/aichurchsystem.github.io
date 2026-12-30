@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>2027 가족용 BTL 바이블 타임라인 배너 — 목회 스토어 · 엔학고레 목회지원센터</title>
+<meta name="description" content="시간 순서대로 읽는 1년 연대기 통독표를, 온 가족이 벽에 걸고 함께.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/store-gold.css">
+<link rel="stylesheet" href="assets/css/store-play.css">
+<link rel="stylesheet" href="assets/css/pay-qr.css">
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body.store-page{width:1440px;margin:0 auto;min-height:1080px;overflow-x:hidden;position:relative;color:#fff;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body.store-page:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+body.store-page:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+.crumb{margin-top:100px;font-size:14px;font-weight:700;color:rgba(220,234,255,.8);letter-spacing:-.01em;}
+.crumb a{color:#f4d486;text-decoration:none;}
+
+.hero{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:14px;padding:24px 28px;border-radius:26px;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);}
+.hico{width:96px;height:96px;border-radius:22px;display:block;object-fit:cover;background:#0b1e44;box-shadow:0 16px 34px rgba(2,12,36,.5);}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-.045em;line-height:1.12;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.seller{margin-top:6px;font-size:14px;font-weight:600;color:rgba(220,234,255,.82);}
+.tagline{margin-top:8px;font-size:16.5px;font-weight:600;color:rgba(232,241,255,.95);line-height:1.5;}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.chips span{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#eaf2ff;}
+.hcta{text-align:right;padding-left:8px;}
+.hcta .buy{height:56px;padding:0 32px;border-radius:999px;font-size:17px;font-weight:800;font-family:P;letter-spacing:-.02em;cursor:pointer;border:0;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 14px 30px rgba(193,154,75,.4);}
+.hcta .buy:hover{filter:brightness(1.05);}
+.hcta p{margin-top:8px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px;}
+.stat{padding:15px 20px;border-radius:20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.stat span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.82);}
+
+.block{margin-top:26px;}
+.block>h2{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:800;letter-spacing:-.04em;margin-bottom:12px;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.block>h2:before{content:'';width:6px;height:22px;border-radius:3px;background:#C19A4B;box-shadow:0 0 14px rgba(193,154,75,.6);}
+.block>h2 small{font-size:13.5px;font-weight:600;color:rgba(220,234,255,.8);letter-spacing:0;}
+.panel{padding:22px 28px;border-radius:24px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);
+  box-shadow:0 18px 44px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.about p{font-size:15.5px;line-height:1.85;color:rgba(232,241,255,.93);font-weight:500;}
+.about p + p{margin-top:12px;}
+
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.shot{border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);box-shadow:0 18px 40px rgba(3,18,48,.3);}
+.shot .fr{aspect-ratio:auto;display:grid;place-items:center;background:#0b1e44;overflow:hidden;}
+.shots.tall .shot .fr{height:460px;}
+.shot .fr img{width:100%;height:100%;object-fit:contain;display:block;}
+.shot figcaption{padding:10px 15px;font-size:13px;font-weight:600;color:rgba(226,238,255,.88);border-top:1px solid rgba(255,255,255,.2);line-height:1.45;}
+
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;}
+.feats li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14.5px;line-height:1.65;color:rgba(232,241,255,.9);font-weight:500;}
+.feats li:before{content:'';width:8px;height:8px;border-radius:50%;background:#f4d486;margin-top:9px;box-shadow:0 0 10px rgba(244,212,134,.6);}
+.feats li b{display:block;font-weight:800;color:#f4d486;}
+
+.rows .r{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:14.5px;line-height:1.6;}
+.rows .r:last-child{border-bottom:0;}
+.rows .r span{font-weight:700;color:rgba(220,234,255,.8);}
+.rows .r b{font-weight:600;color:#fff;}
+
+.tiers{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;}
+.tier{padding:17px 18px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.34);}
+.tier .t{font-size:13px;font-weight:800;color:rgba(220,234,255,.86);}
+.tier .was{margin-top:3px;font-size:12.5px;color:rgba(220,234,255,.55);text-decoration:line-through;font-weight:600;}
+.tier .v{margin-top:4px;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#fff;line-height:1.1;}
+.tier .v small{font-size:15px;font-weight:700;margin-left:3px;}
+.tier .s{margin-top:6px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);line-height:1.45;}
+.tier.final{border-color:rgba(246,214,130,.75);background:linear-gradient(160deg,rgba(19,62,138,.75),rgba(11,38,92,.85));}
+
+.guide{display:flex;align-items:center;gap:18px;padding:18px 24px;border-radius:22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);}
+.guide b{display:block;font-size:16.5px;font-weight:800;color:#fff;}
+.guide span{display:block;margin-top:4px;font-size:13px;color:rgba(220,234,255,.85);font-weight:500;line-height:1.5;}
+.guide a{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;text-decoration:none;font-size:14.5px;font-weight:800;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 10px 22px rgba(193,154,75,.35);}
+
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.opt{padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);}
+.opt b{display:block;font-size:15px;font-weight:800;color:#fff;}
+.opt b em{font-style:normal;font-size:12px;font-weight:800;color:#14233f;background:#f4d486;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;}
+.opt span{display:block;margin-top:4px;font-size:13px;line-height:1.55;color:rgba(226,238,255,.88);font-weight:500;}
+.faq{display:grid;gap:10px;}
+.faq details{border-radius:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);padding:12px 18px;}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;color:#fff;}
+.faq p{margin-top:8px;font-size:14px;line-height:1.7;color:rgba(232,241,255,.9);font-weight:500;}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;color:rgba(213,228,255,.75);}
+.foot a{color:rgba(246,214,130,.95);text-decoration:none;font-weight:700;}
+.foot .emblem{display:inline-block;width:22px;height:22px;border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px;opacity:.85;}
+.foot .emblem img{width:100%;height:100%;display:block;}
+
+</style></head>
+<body class="store-page">
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="crumb"><a href="store.html">목회 스토어</a> · · · 2027 가족용 BTL 바이블 타임라인 배너</div>
+
+  <section class="hero"><img class="hico" src="assets/img/apps/07-btlbanner.jpg" alt=""><div class="hbody"><h1>2027 가족용 BTL 바이블 타임라인 배너</h1><p class="seller">목회지원센터 엔학고레 · 실물 상품 · 배송비 포함</p><p class="tagline">시간 순서대로 읽는 1년 연대기 통독표를, 온 가족이 벽에 걸고 함께.</p><div class="chips"><span>60×180cm</span><span>실내용 페트 210µ</span><span>52주 260일</span><span>가족 참여자 A·B·C·D</span></div></div><div class="hcta"><button class="buy js-buy" type="button">바로 구매 · 30,000원</button><p>1장 30,000원 · 배송비 포함 · 수량 선택 가능</p></div></section>
+
+  <div class="stats"><div class="stat"><b>60×180</b><span>세로 실내용 배너(cm)</span></div><div class="stat"><b>260일</b><span>52주 · 66권 1,189장</span></div><div class="stat"><b>A·B·C·D</b><span>가족 4명 체크박스</span></div><div class="stat"><b>30,000원</b><span>배송비 포함</span></div></div>
+
+  <section class="block"><h2>미리보기</h2><div class="shots tall"><figure class="shot"><div class="fr"><img src="assets/img/btl-banner-full.jpg" alt="전체 모습 — 60×180cm 세로 배너 (2027년 1월 4일~12월 31일 · 52주 260일)" loading="lazy"></div><figcaption>전체 모습 — 60×180cm 세로 배너 (2027년 1월 4일~12월 31일 · 52주 260일)</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/btl-banner-top.jpg" alt="상단 — 가족 참여자 A·B·C·D 이름 칸과 읽는 방법, 유튜브 낭독 영상 QR" loading="lazy"></div><figcaption>상단 — 가족 참여자 A·B·C·D 이름 칸과 읽는 방법, 유튜브 낭독 영상 QR</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/btl-banner-body.jpg" alt="본문 — 요일별 본문, 왼쪽 A·B·C·D 체크박스, 토·주일 복습 칸" loading="lazy"></div><figcaption>본문 — 요일별 본문, 왼쪽 A·B·C·D 체크박스, 토·주일 복습 칸</figcaption></figure></div></section>
+
+  <section class="block"><h2>소개</h2><div class="panel about"><p>2027 가족용 BTL 바이블 타임라인 배너 는 2027년 한 해 동안 성경을 시간 순서대로 읽는 연대기 통독표 를 한 장의 세로 배너(60×180cm)에 담은 실물 상품입니다. 1월 4일(월)부터 12월 31일(금)까지 52주 260일, 66권 1,189장을 하루 4~5장씩 월요일부터 금요일까지 읽고 토·주일에는 복습합니다.</p><p>상단에는 가족 참여자 A·B·C·D 이름 칸 이 있어 온 가족이 각자 자기 칸에 이름을 적고, 모든 본문 칸 왼쪽의 A·B·C·D 칸에 읽은 날마다 체크할 수 있습니다. 52주마다 그 주의 핵심 장면을 3D 장면으로 넣어 지루하지 않게 읽어 갑니다.</p><p>GV청소년선교회 청소년 사역 현장에서 만들었습니다. 민수기·신명기에서 멈추는 아이들 곁에서, 조금 버거워도 성경 전체의 연대적 맥을 잡아 주려고 만들었습니다. 그 통독표를 가정에서도 함께 쓸 수 있게 크게 펼친 것이 이 가족용 배너입니다.</p><p>1월 1일(금)~3일(주일)은 준비 기간이고, 첫 월요일인 1월 4일(월)에 시작합니다. 상단 QR을 찍으면 유튜브에서 「BTL 바이블 타임라인」 낭독 영상을 보며 따라 읽을 수 있습니다.</p></div></section>
+
+  <section class="block"><h2>사양</h2><div class="panel rows"><div class="r"><span>상품명</span><b>2027 가족용 BTL 바이블 타임라인 배너</b></div><div class="r"><span>크기</span><b>60 × 180cm (600 × 1800mm) 세로 · 실내용</b></div><div class="r"><span>재질</span><b>실내용 페트(PET) 210µ</b></div><div class="r"><span>구성</span><b>2027년 1월 4일~12월 31일 52주 260일 연대기 통독표 · 가족 참여자 A·B·C·D 이름 칸 · 모든 칸 왼쪽 A·B·C·D 체크박스 · 토·주일 복습 칸 · 52주 핵심 장면 · 유튜브 낭독 영상 QR</b></div><div class="r"><span>마감</span><b>기본 무타공(출력물 단품) · 4면 타공(아일렛) 무료 옵션</b></div><div class="r"><span>거치대</span><b>실내용 X배너 거치대 +15,000원 (선택 · 배너와 각각 도착할 수 있음)</b></div><div class="r"><span>가격</span><b>1장 30,000원 · 배송비 포함 · 수량 × 30,000원</b></div><div class="r"><span>판매자</span><b>목회지원센터 엔학고레 (대표 박재용)</b></div><div class="r"><span>문의</span><b>pjy53283683@gmail.com · 02-429-1318</b></div></div></section>
+
+  <section class="block"><h2>옵션 · 배송</h2><div class="opts"><div class="opt"><b>마감 — 무타공 (출력물 단품)<em>기본 · +0원</em></b><span>타공 없이 출력합니다.</span></div><div class="opt"><b>마감 — 4면 타공 (아일렛)<em>무료 · +0원</em></b><span>네 귀퉁이에 타공을 넣어 끈이나 거치대에 걸 수 있습니다.</span></div><div class="opt"><b>거치대 — 선택 안 함<em>+0원</em></b><span>벽에 붙이거나 다른 방법으로 걸어 쓰실 때.</span></div><div class="opt"><b>거치대 — 실내용 X배너 거치대 추가<em>+15,000원</em></b><span>배너 + 거치대 1세트 45,000원 (배송비 포함). 거치대에 걸 수 있도록 4면 타공(무료)으로 제작합니다. 배너와 거치대는 업체 직배송으로 각각 도착할 수 있습니다.</span></div></div><div class="panel rows" style="margin-top:12px"><div class="r"><span>배송비</span><b>포함 (무료배송) · 수량과 상관없이 배송비 포함</b></div><div class="r"><span>배송</span><b>입금 확인 후 2~3영업일 이내 발송 · 발송이 끝나면 송장번호를 안내드립니다.</b></div><div class="r"><span>결제</span><b>무통장 입금 · QR 결제(카카오뱅크 계좌이체) · 카드·간편결제(지금은 테스트 모드 — 실제 청구 없음)</b></div><div class="r"><span>주문서</span><b>받으실 분 이름 · 연락처 · 우편번호 · 주소 · 상세주소 · 수량 · 요청 메모</b></div><div class="r"><span>취소·환불</span><b>발송 전 취소 시 전액 환불 · 수령 후 7일 이내 단순 변심 시 왕복 배송비 공제 환불 · 인쇄 오류·파손 시 재제작 또는 전액 환불 (약관 제9조)</b></div></div></section>
+
+  <section class="block"><h2>자주 묻는 질문</h2><div class="faq"><details open><summary>배송비가 따로 있나요?</summary><p>아니요. 30,000원에 배송비가 포함되어 있습니다. 수량이 늘어도 수량 × 30,000원에 배송비가 포함됩니다.</p></details><details><summary>거치대는 포함인가요?</summary><p>기본은 배너 출력물 단품입니다. 실내용 X배너 거치대를 원하시면 주문서에서 「실내용 X배너 거치대 추가」를 고르시면 됩니다(+15,000원, 세트 45,000원). 거치대를 고르시면 4면 타공(무료)으로 제작합니다.</p></details><details><summary>4면 타공(아일렛)은 얼마인가요?</summary><p>무료입니다. 주문서에서 마감 옵션을 「4면 타공 (아일렛)」으로 고르시면 추가금 없이 타공해 보내 드립니다.</p></details><details><summary>가족 참여자 칸은 어떻게 쓰나요?</summary><p>배너 상단의 A·B·C·D 칸에 각자 이름을 적고, 본문 모든 칸 왼쪽의 A·B·C·D 네모에 읽은 날마다 체크합니다. 한 사람만 읽어도 되고, 온 가족이 각자 체크해도 됩니다.</p></details><details><summary>어떤 순서로 읽나요?</summary><p>성경을 시간 순서대로 읽는 연대기 통독입니다. 2027년 1월 4일(월) 창세기 1~5장으로 시작해 12월 31일(금) 요한계시록까지, 주 5일(월~금) 하루 4~5장을 읽고 토·주일에는 그 주의 본문을 복습합니다.</p></details></div></section>
+
+  <div class="foot">
+    <span><span class="emblem eg-admin-tap"><img src="assets/enhagore-logo-gold.svg" alt=""></span>엔학고레 목회지원센터 · 목회 스토어 · 사업자등록번호 842-05-03541 · 02-429-1318 · 서울특별시 광진구 구의강변로3가길 33, 2층</span>
+    <span><a href="store.html">목회 스토어</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></span>
+  </div>
+</div>
+
+<div id="buySheet" hidden data-name="2027 가족용 BTL 바이블 타임라인 배너" data-key="btlbanner" data-physical="1" data-icon="assets/img/apps/07-btlbanner.jpg" data-subtitle="60×180cm · 배송비 포함 · 무타공 기본" data-base="30000" data-ai="30000" data-self="30000" data-both="30000" data-opt-eyelet="0" data-opt-stand="15000"></div>
+<script src="assets/js/order-lock.js?v=20261207c"></script>
+<script src="assets/js/config.js"></script>
+<script src="pg-config.js?v=20261226a"></script>
+<script src="assets/js/pay-portone.js?v=20261226a"></script>
+<script src="assets/js/vendor/qrcode.js?v=20261221a"></script>
+<script src="assets/js/pay-qr.js?v=20261221a"></script>
+<script src="assets/js/pay-nicepay.js?v=20261224a"></script>
+<script src="assets/js/buy-sheet.js?v=20261226a"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

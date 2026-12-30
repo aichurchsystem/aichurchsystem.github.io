@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>무료 지원 — 엔학고레 목회지원센터</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:P,'Noto Sans KR',sans-serif;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body{width:1440px;margin:0 auto;min-height:1080px;color:#fff;position:relative;overflow:hidden;
+  background:#164a86 url('assets/city-day.jpg') center 38%/cover no-repeat;}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);}
+body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 46px;}
+
+/* floating glass header */
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd .brand b{font-size:20px;font-weight:700;letter-spacing:-.04em;color:#fff;padding-top:4px;text-shadow:0 3px 12px rgba(4,20,52,.5);}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+/* title */
+.top{margin-top:124px;text-align:center;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:66px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:14px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:17px;color:rgba(224,236,255,.86);font-weight:500;margin-top:12px;}
+
+/* glass tiles */
+.grid{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,1fr);gap:18px;margin-top:34px;min-height:0;}
+.grid .tile{grid-column:span 3;}
+.grid .tile:nth-child(n+5){grid-column:span 4;}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;padding:26px 30px 24px;border-radius:26px;overflow:hidden;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .22s ease,background .22s ease,box-shadow .22s ease;}
+.tile:hover,.tile.on{transform:scale(1.045) translateY(-4px);z-index:5;
+  background:linear-gradient(160deg,rgba(19,62,138,.96) 0%,rgba(11,38,92,.97) 100%);
+  border-color:rgba(246,214,130,.75);
+  box-shadow:0 34px 70px rgba(2,12,36,.62),0 0 0 1.5px rgba(246,214,130,.45),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);}
+.tile:hover .no,.tile.on .no{color:#f2ce7c;}
+.tile:hover .go,.tile.on .go{background:#f6d682;color:#11316c;border-color:#f6d682;}
+.tile:hover .sub,.tile.on .sub{color:#e8d3a2;}
+.tile:hover h3,.tile.on h3{text-shadow:0 8px 26px rgba(1,10,32,.7);}
+.tile .no{position:absolute;left:30px;top:24px;font-size:15px;font-weight:800;letter-spacing:.08em;color:rgba(226,239,255,.75);}
+.tile .go{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#eaf2ff;border:1.5px solid rgba(255,255,255,.4);padding:7px 14px;border-radius:999px;}
+.tile h3{font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1.06;text-shadow:0 6px 22px rgba(3,18,48,.45);}
+.tile .sub{font-size:15.5px;font-weight:600;color:rgba(220,234,255,.84);margin-top:10px;letter-spacing:-.01em;}
+.tile:after{content:'';position:absolute;right:-80px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none;}
+
+.footline{flex:none;display:flex;justify-content:space-between;padding-top:22px;font-size:12.5px;color:rgba(213,228,255,.68);}
+</style></head>
+<body>
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a class="on" href="share.html">무료 지원</a><a href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="top">
+    <em>FREE SUPPORT</em>
+    <h1>무료 지원</h1>
+    <p>값없이, 필요한 만큼 가져가세요. 누르면 각 페이지로 열립니다.</p>
+  </div>
+
+  <div class="grid">
+    <a class="tile" href="share-video.html"><span class="no">01</span><span class="go">열어 보기 →</span>
+      <h3>동영상</h3><div class="sub">설교 영상 · 쇼츠 · 자막 · 썸네일</div></a>
+    <a class="tile" href="#"><span class="no">02</span><span class="go">열어 보기 →</span>
+      <h3>주보 디자인</h3><div class="sub">A4 3단 주보 표지 · 내지 템플릿</div></a>
+    <a class="tile" href="#"><span class="no">03</span><span class="go">열어 보기 →</span>
+      <h3>현수막 디자인</h3><div class="sub">강단 현수막 · 행사 배너</div></a>
+    <a class="tile" href="#"><span class="no">04</span><span class="go">열어 보기 →</span>
+      <h3>포스터 · 카드뉴스</h3><div class="sub">행사 포스터 · 카드뉴스 5장 세트</div></a>
+    <a class="tile" href="https://gvmission.org/toon" target="_blank"><span class="no">05</span><span class="go">열어 보기 →</span>
+      <h3>웹툰</h3><div class="sub">전도용 웹툰 「빛을 삼킨 소년」 182화</div></a>
+    <a class="tile" href="#"><span class="no">06</span><span class="go">열어 보기 →</span>
+      <h3>설교 자료</h3><div class="sub">본문 묵상 · 설교문 틀 · 설교 노트</div></a>
+    <a class="tile" href="#"><span class="no">07</span><span class="go">열어 보기 →</span>
+      <h3>목회 사무 서식</h3><div class="sub">심방 · 신청 · 공문 서식 · 출석부</div></a>
+
+  </div>
+
+  <div class="footline"><span>엔학고레 목회지원센터 · 무료 지원</span><span>필요한 자료가 있으면 말씀해 주십시오</span></div>
+</div>
+</body></html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>엔학고레 소개 — 엔학고레 목회지원센터</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:P,'Noto Sans KR',sans-serif;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body{width:1440px;margin:0 auto;min-height:1080px;color:#fff;position:relative;overflow-x:hidden;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+.top{margin-top:108px;text-align:center;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:12px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:16.5px;color:rgba(224,236,255,.86);font-weight:500;margin-top:10px;}
+
+.main{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;margin-top:26px;align-items:stretch;}
+.quote{border-radius:26px;color:#fff;padding:32px 34px;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:linear-gradient(165deg,rgba(19,62,138,.92),rgba(11,38,92,.94));border:1.5px solid rgba(246,214,130,.55);
+  box-shadow:0 22px 50px rgba(2,12,36,.5),inset 0 1px 0 rgba(255,255,255,.28);}
+.quote:after{content:'';position:absolute;right:-70px;bottom:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);}
+.quote .big{font-size:54px;font-weight:800;letter-spacing:-.05em;line-height:1.05;}
+.quote .ko{font-size:19px;font-weight:700;color:#f4d486;margin-top:8px;letter-spacing:-.01em;}
+.quote hr{border:0;border-top:1px solid rgba(255,255,255,.25);margin:22px 0 18px;}
+.quote .vs{font-size:16.5px;line-height:1.7;font-weight:600;color:#e8f0ff;}
+.quote .ref{margin-top:10px;font-size:14px;font-weight:800;color:#f4d486;letter-spacing:.04em;}
+.quote .src{margin-top:auto;padding-top:14px;font-size:13px;color:rgba(220,234,255,.8);line-height:1.6;}
+
+.text{border-radius:26px;padding:30px 38px;display:flex;flex-direction:column;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);}
+.text h2{font-size:28px;font-weight:800;letter-spacing:-.035em;color:#fff;text-shadow:0 4px 18px rgba(3,18,48,.4);}
+.text .lead{font-size:18px;line-height:1.7;color:rgba(232,241,255,.95);margin-top:12px;font-weight:600;}
+.text p{font-size:15.5px;line-height:1.8;color:rgba(226,238,255,.9);margin-top:12px;font-weight:500;}
+.text p b{color:#f4d486;font-weight:800;}
+.prin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:auto;padding-top:20px;border-top:1.5px dashed rgba(255,255,255,.28);}
+.prin div{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.32);border-radius:18px;padding:16px 18px;}
+.prin em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#f4d486;letter-spacing:.04em;}
+.prin b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;color:#fff;margin-top:2px;}
+.prin span{display:block;font-size:12.5px;color:rgba(220,234,255,.82);font-weight:600;margin-top:6px;line-height:1.5;}
+
+.partners{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px;}
+.ad{display:flex;align-items:center;gap:18px;text-decoration:none;border-radius:22px;padding:16px 20px;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);box-shadow:0 18px 40px rgba(3,18,48,.3);
+  transition:transform .2s ease,border-color .2s ease;}
+.ad:hover{transform:translateY(-3px);border-color:rgba(246,214,130,.75);}
+.ad .art{flex:none;width:180px;height:74px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#0f2f78,#1f5fd0);padding:0 12px;overflow:hidden;}
+.ad.b2 .art{background:linear-gradient(140deg,#123a86,#2a74e0);}
+.ad .art img{max-width:100%;max-height:52px;object-fit:contain;display:block;}
+.ad .cap b{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.ad .cap span{display:block;font-size:13px;color:rgba(220,234,255,.82);font-weight:600;margin-top:3px;line-height:1.45;}
+.ad .cap i{display:inline-block;font-style:normal;margin-top:6px;font-size:13px;font-weight:800;color:#f4d486;}
+
+.story{margin-top:18px;border-radius:24px;padding:20px 26px 22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.38);
+  box-shadow:0 18px 44px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.shd{display:flex;align-items:center;gap:12px;}
+.shd em{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:5px 12px;border-radius:999px;}
+.shd b{font-size:21px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.shd span{margin-left:auto;font-size:13.5px;font-weight:600;color:rgba(220,234,255,.82);}
+.shd span b{font-size:15px;color:#f4d486;margin-left:8px;letter-spacing:-.02em;}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px;}
+.tl div{position:relative;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 14px;}
+.tl div:after{content:'›';position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:18px;color:rgba(246,214,130,.7);font-weight:800;z-index:2;}
+.tl div:last-child:after{display:none;}
+.tl div.on{background:linear-gradient(160deg,rgba(19,62,138,.92),rgba(11,38,92,.94));border-color:rgba(246,214,130,.75);box-shadow:0 12px 26px rgba(2,12,36,.4);}
+.tl i{display:block;font-style:normal;font-size:12px;font-weight:800;color:#f4d486;letter-spacing:.04em;}
+.tl b{display:block;font-size:15px;font-weight:800;margin-top:3px;letter-spacing:-.03em;color:#fff;line-height:1.3;}
+.tl span{display:block;font-size:12px;color:rgba(220,234,255,.8);margin-top:4px;font-weight:600;line-height:1.45;}
+.tl div.on i{color:#f4d486;}
+
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.tc{display:flex;align-items:center;gap:14px;border-radius:20px;padding:14px 20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.32);}
+.tc .no{font-size:15px;font-weight:800;color:#f4d486;letter-spacing:.04em;}
+.tc b{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.tc span{font-size:13px;color:rgba(220,234,255,.82);font-weight:600;}
+
+.footline{flex:none;display:flex;justify-content:space-between;padding-top:22px;font-size:12.5px;color:rgba(213,228,255,.7);}
+</style></head>
+<body>
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a class="on" href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="top">
+    <em>ABOUT ENHAGORE</em>
+    <h1>엔학고레 소개</h1>
+    <p>하나님이 열어 주신 샘, 그 곁에 목회자를 세웁니다.</p>
+  </div>
+
+  <div class="main">
+    <div class="quote">
+      <div class="big">엔학고레</div>
+      <div class="ko">‘당신은 나를 보시는 하나님’</div>
+      <hr>
+      <div class="vs">하갈이 여호와께서 자기에게 말씀하시는 하나님의 이름을 이르시되 “주는 나를 감찰하시는 하나님이라” 하였더니</div>
+      <div class="ref">창세기 16:13</div>
+      <div class="src">광야를 지나던 한 사람에게 하나님이 샘을 열어 주신 자리.<br>목회로 지친 이들 곁에 작은 샘 하나를 열어 두려 합니다.</div>
+    </div>
+
+    <div class="text">
+      <h2>목회에 필요한 일을 대신 짊어지는 동역자</h2>
+      <div class="lead">목회지원센터 엔학고레는 목회에 도움이 되는 자료와 도구를 만들어 값없이 나누는 자리입니다.</div>
+      <p>설교 준비, 목회 사무, 디자인, 영상까지 목사님이 홀로 부담해야 했던 일을 하나씩 덜어 드립니다.</p>
+      <p><b>값은 받지 않습니다.</b> 다만 교회와 목회의 현실을 데이터로 함께 내다볼 수 있도록, 주요 통계를 매달 새로 정리해 올립니다. 숫자 자체가 목회의 방향을 잡는 데 쓰이기 바랍니다.</p>
+      <p>필요한 것이 있으면 언제든 문을 두드려 주십시오.</p>
+      <div class="prin">
+        <div><em>값없이</em><b>받지 않습니다</b><span>자료와 도구는 모두 무료로 나눕니다.</span></div>
+        <div><em>매달</em><b>새로 고칩니다</b><span>교회 통계는 매달 최신으로 올립니다.</span></div>
+        <div><em>끝까지</em><b>함께합니다</b><span>맡긴 일은 될 때까지 책임집니다.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="partners">
+    <a class="ad b1" href="https://gvch.kr" target="_blank" rel="noopener">
+      <div class="art"><img src="assets/gvch-logo.png" alt="글로벌비전교회"></div>
+      <div class="cap"><b>글로벌비전교회</b><span>대한예수교 장로회 · 구의강변로3가길 33</span><i>홈페이지 가기 →</i></div>
+    </a>
+    <a class="ad b2" href="https://gvmission.org" target="_blank" rel="noopener">
+      <div class="art"><img src="assets/gvmission-logo.png" alt="GV청소년선교회"></div>
+      <div class="cap"><b>GV청소년선교회</b><span>1998년부터 청소년 곁에 서 온 선교회</span><i>홈페이지 가기 →</i></div>
+    </a>
+  </div>
+
+  <div class="story">
+    <div class="shd"><em>STORY</em><b>엔학고레가 여기까지 온 길</b><span>대표<b>박재용 목사</b></span></div>
+    <div class="tl">
+      <div><i>1998</i><b>청소년 사역 시작</b><span>GV청소년선교회로 청소년을 만납니다.</span></div>
+      <div><i>이어서</i><b>교사 사역</b><span>청소년을 섬기는 교사들을 세웁니다.</span></div>
+      <div><i>이어서</i><b>교회 지도자 사역</b><span>교회의 지도자들을 돕습니다.</span></div>
+      <div><i>이어서</i><b>목회 사역</b><span>현장 목회자의 곁으로 갑니다.</span></div>
+      <div class="on"><i>지금</i><b>엔학고레 목회지원센터</b><span>목회를 돕는 자리로 사역을 넓혔습니다.</span></div>
+    </div>
+  </div>
+
+  <div class="trio">
+    <div class="tc"><div class="no">01</div><div><b>데이터 통계</b><span>한국 교회와 복음화의 현실을 숫자로</span></div></div>
+    <div class="tc"><div class="no">02</div><div><b>무료 지원</b><span>설교·사무·디자인·영상 네 갈래</span></div></div>
+    <div class="tc"><div class="no">03</div><div><b>목회 지원</b><span>제작 지원과 AI 지원 · 목회 스토어</span></div></div>
+  </div>
+
+  <div class="footline"><span>엔학고레 목회지원센터 · 엔학고레 소개</span><span>창세기 16:13</span></div>
+</div>
+</body></html>

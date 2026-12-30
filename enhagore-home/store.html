@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>목회 스토어 — 엔학고레 목회지원센터</title>
+<meta name="description" content="엔학고레 목회 스토어 — 경품 추첨기, 설교 노트, 성경 골든벨, 성경 1년 1독, 교회 인명부, 모자이크 플레이어, 2027 가족용 BTL 배너. 상품 카드에서 바로 구매 창이 열립니다.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/store-gold.css">
+<link rel="stylesheet" href="assets/css/store-play.css">
+<link rel="stylesheet" href="assets/css/pay-qr.css">
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body.store-page{width:1440px;margin:0 auto;min-height:1080px;overflow-x:hidden;position:relative;color:#fff;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body.store-page:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+body.store-page:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+
+/* ── glass header (다른 페이지와 같은 모양) ── */
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+/* ── 제목 ── */
+.top{margin-top:108px;text-align:center;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:12px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:16.5px;color:rgba(224,236,255,.86);font-weight:500;margin-top:10px;}
+.top p b{color:#f4d486;font-weight:700;}
+
+/* ── 상품 카드 ── */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px;}
+.pc{position:relative;display:flex;flex-direction:column;border-radius:22px;padding:22px 20px 18px;overflow:hidden;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 20px 44px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;}
+.pc:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:21px;background:linear-gradient(150deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 22%,rgba(255,255,255,0) 44%);}
+.pc:hover{transform:translateY(-6px) scale(1.015);border-color:rgba(246,214,130,.75);box-shadow:0 32px 66px rgba(2,12,36,.62),0 0 0 1.5px rgba(246,214,130,.45);}
+.pc .row1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.pc .ico{width:76px;height:76px;border-radius:18px;display:block;object-fit:cover;background:#0b1e44;box-shadow:0 14px 30px rgba(2,12,36,.45);}
+.pc .no{font-size:13px;font-weight:800;letter-spacing:.1em;color:rgba(246,214,130,.82);}
+.pc .cat{font-size:11.5px;font-weight:800;color:#12377e;background:rgba(255,255,255,.94);padding:3px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px rgba(2,12,36,.3);}
+.pc h3 a{color:inherit;text-decoration:none;}
+.pc h3 a:hover{color:#f4d486;}
+.pc h3{margin-top:14px;font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.25;color:#fff;}
+.pc .sub{margin-top:6px;font-size:13.5px;line-height:1.5;color:rgba(224,236,255,.88);font-weight:600;min-height:40px;}
+.pc .price{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.24);}
+.pc .price b{font-size:21px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.pc .price small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);}
+.pc .acts{display:flex;gap:8px;margin-top:14px;}
+.pc .acts a,.pc .acts button{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;text-decoration:none;cursor:pointer;font-family:P;border:0;transition:transform .18s ease,background .18s ease,filter .18s ease;}
+.pc .acts .detail{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);color:#fff;}
+.pc .acts .detail:hover{background:rgba(255,255,255,.26);}
+.pc .acts .buy{background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);color:#14233f;box-shadow:0 10px 22px rgba(193,154,75,.35);}
+.pc .acts .buy:hover{filter:brightness(1.06);}
+.pc .acts button:disabled{cursor:default;opacity:.6;filter:none;}
+.pc.soon{opacity:.9;}
+.pc.soon .acts .ask{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);color:#fff;}
+.pc .badge{position:absolute;left:20px;top:20px;z-index:2;display:none;}
+.pc.soon .badge{display:block;font-size:11.5px;font-weight:800;color:#12377e;background:#f4d486;padding:3px 10px;border-radius:999px;}
+
+/* ── 안내 띠 ── */
+.info{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px;align-items:stretch;margin-top:26px;}
+.ibox{border-radius:18px;padding:16px 20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.32);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.ibox b{display:block;font-size:15px;font-weight:800;color:#f4d486;letter-spacing:-.02em;}
+.ibox span{display:block;margin-top:5px;font-size:13px;line-height:1.55;color:rgba(224,236,255,.88);font-weight:500;}
+.asklink{display:flex;align-items:center;justify-content:center;padding:0 26px;border-radius:18px;text-decoration:none;font-size:15.5px;font-weight:800;color:#12377e;background:#fff;box-shadow:0 14px 30px rgba(4,20,54,.35);white-space:nowrap;}
+.asklink:hover{background:#f4f8ff;}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;color:rgba(213,228,255,.75);}
+.foot a{color:rgba(246,214,130,.95);text-decoration:none;font-weight:700;}
+.foot .emblem{display:inline-block;width:22px;height:22px;border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px;opacity:.85;cursor:default;}
+.foot .emblem img{width:100%;height:100%;display:block;}
+</style></head>
+<body class="store-page">
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="top">
+    <em>MINISTRY STORE</em>
+    <h1>목회 스토어</h1>
+    <p>교회 현장에서 쓰는 목회 도구 — 카드의 <b>「바로 구매」</b>를 누르면 이 자리에서 주문·입금 안내가 열립니다.</p>
+  </div>
+
+  <div class="grid" id="grid">
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/01-roulette.svg" alt=""><div style="text-align:right"><span class="cat">행사·예배</span><div class="no" style="margin-top:6px">01</div></div></div>
+      <h3><a href="store-roulette.html">경품 추첨기</a></h3>
+      <div class="sub">행사 화면에 16:9 경품 추첨</div>
+      <div class="price"><b>10만 원</b><small>구독자 5만 · 미자립 8만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-roulette.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="경품 추첨기" data-key="roulette" data-zip="경품-추첨기.zip" data-icon="assets/img/apps/01-roulette.svg" data-subtitle="행사 1라이선스 · 오프라인 파일 포함" data-base="100000" data-ai="50000" data-self="80000" data-both="30000">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/02-snote.svg" alt=""><div style="text-align:right"><span class="cat">설교·묵상</span><div class="no" style="margin-top:6px">02</div></div></div>
+      <h3><a href="store-snote.html">설교 노트</a></h3>
+      <div class="sub">본문에서 원고까지 설교 한 편</div>
+      <div class="price"><b>10만 원</b><small>구독자 5만 · 미자립 8만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-snote.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="설교 노트" data-key="snote" data-zip="설교-노트.zip" data-icon="assets/img/apps/02-snote.svg" data-subtitle="1교회 1라이선스 · 본문·개요·원고" data-base="100000" data-ai="50000" data-self="80000" data-both="30000">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/03-goldenbell.svg" alt=""><div style="text-align:right"><span class="cat">성경·교육</span><div class="no" style="margin-top:6px">03</div></div></div>
+      <h3><a href="store-goldenbell.html">성경 골든벨</a></h3>
+      <div class="sub">교회 화면에 문제, 휴대폰으로 답</div>
+      <div class="price"><b>25만 원</b><small>구독자 20만 · 미자립 15만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-goldenbell.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="성경 골든벨" data-key="goldenbell" data-zip="성경-골든벨.zip" data-icon="assets/img/apps/03-goldenbell.svg" data-subtitle="1교회 1개 · 참가자 수 제한 없음" data-base="250000" data-ai="200000" data-self="150000" data-both="100000" data-hosting="1">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/04-bible2027.svg" alt=""><div style="text-align:right"><span class="cat">성경·교육</span><div class="no" style="margin-top:6px">04</div></div></div>
+      <h3><a href="store-bible2027.html">성경 1년 1독</a></h3>
+      <div class="sub">365일, 1,189장 함께 읽기</div>
+      <div class="price"><b>30만 원</b><small>구독자 25만 · 미자립 20만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-bible2027.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="성경 1년 1독" data-key="bible2027" data-zip="성경-1년-1독.zip" data-icon="assets/img/apps/04-bible2027.svg" data-subtitle="1교회 1라이선스 · 교인 수 제한 없음" data-base="300000" data-ai="250000" data-self="200000" data-both="150000" data-hosting="1">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/05-directory.svg" alt=""><div style="text-align:right"><span class="cat">교회 관리</span><div class="no" style="margin-top:6px">05</div></div></div>
+      <h3><a href="store-directory.html">교회 인명부</a></h3>
+      <div class="sub">교회 주소 하나, 엑셀 명단 하나</div>
+      <div class="price"><b>40만 원</b><small>구독자 30만 · 미자립 30만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-directory.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="교회 인명부" data-key="directory" data-zip="교회-인명부.zip" data-icon="assets/img/apps/05-directory.svg" data-subtitle="1교회 1라이선스 · 1년 호스팅 포함" data-base="400000" data-ai="300000" data-self="300000" data-both="200000" data-hosting="1">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/06-mosaic.svg" alt=""><div style="text-align:right"><span class="cat">영상·전광판</span><div class="no" style="margin-top:6px">06</div></div></div>
+      <h3><a href="store-mosaic.html">모자이크 플레이어</a></h3>
+      <div class="sub">전광판에 사진 모자이크 재생</div>
+      <div class="price"><b>20만 원</b><small>구독자 10만 · 미자립 5만</small></div>
+      <div class="acts">
+        <a class="detail" href="store-mosaic.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="모자이크 플레이어" data-key="mosaic" data-zip="모자이크-플레이어.zip" data-icon="assets/img/apps/06-mosaic.svg" data-subtitle="전광판 PC 1대 · 단일 HTML 파일 포함" data-base="200000" data-ai="100000" data-self="50000" data-both="30000">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc">
+      <div class="row1"><img class="ico" src="assets/img/apps/07-btlbanner.jpg" alt=""><div style="text-align:right"><span class="cat">성경·교육</span><div class="no" style="margin-top:6px">07</div></div></div>
+      <h3><a href="store-btlbanner.html">가족용 BTL 배너</a></h3>
+      <div class="sub">2027 연대기 통독표 · 60×180cm</div>
+      <div class="price"><b>3만 원</b><small>수량 × 3만 · 배송비 포함 · 실물</small></div>
+      <div class="acts">
+        <a class="detail" href="store-btlbanner.html">상세 보기</a>
+        <button class="buy js-quickbuy" type="button" data-name="2027 가족용 BTL 바이블 타임라인 배너" data-key="btlbanner" data-physical="1" data-icon="assets/img/apps/07-btlbanner.jpg" data-subtitle="60×180cm · 배송비 포함 · 무타공 기본" data-base="30000" data-ai="30000" data-self="30000" data-both="30000" data-opt-eyelet="0" data-opt-stand="15000">바로 구매</button>
+      </div>
+    </article>
+    <article class="pc soon">
+      <span class="badge">준비 중</span>
+      <div class="row1"><img class="ico" src="assets/img/apps/05-directory.svg" alt="" style="filter:grayscale(.35)"><div style="text-align:right"><span class="cat">교회 관리</span><div class="no" style="margin-top:6px">08</div></div></div>
+      <h3>노회 인명부</h3>
+      <div class="sub">노회 회원 명단·교회 현황 · 판매 준비 중</div>
+      <div class="price"><b>준비 중</b><small>문의는 구매 문의로 받습니다</small></div>
+      <div class="acts">
+        <a class="ask" href="apply.html">문의하기</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="info">
+    <div class="ibox"><b>무통장 입금</b><span>카카오뱅크 3333-39-2548341<br>예금주 박재용(목회지원센터 엔학고레)</span></div>
+    <div class="ibox"><b>QR 결제</b><span>카카오뱅크 계좌이체 QR을 찍어 입금 — 구매 창에서 바로</span></div>
+    <div class="ibox"><b>할인</b><span>AI 목회 도구 구독자 · 미자립·개척 교회 — 구매 창 ①에서 고르고 확인</span></div>
+    <a class="asklink" href="apply.html">구매 문의 →</a>
+  </div>
+
+  <div class="foot">
+    <span><span class="emblem eg-admin-tap" title=""><img src="assets/enhagore-logo-gold.svg" alt=""></span>엔학고레 목회지원센터 · 목회 스토어 · 사업자등록번호 842-05-03541 · 02-429-1318 · 서울특별시 광진구 구의강변로3가길 33, 2층</span>
+    <span><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a> · <a href="share.html">무료 나눔</a></span>
+  </div>
+</div>
+
+<div id="buySheet" hidden data-multi="1"></div>
+<script src="assets/js/order-lock.js?v=20261207c"></script>
+<script src="assets/js/config.js"></script>
+<script src="pg-config.js?v=20261226a"></script>
+<script src="assets/js/pay-portone.js?v=20261226a"></script>
+<script src="assets/js/vendor/qrcode.js?v=20261221a"></script>
+<script src="assets/js/pay-qr.js?v=20261221a"></script>
+<script src="assets/js/pay-nicepay.js?v=20261224a"></script>
+<script src="assets/js/buy-sheet.js?v=20261226a"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

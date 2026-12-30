@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12263C">
+<meta name="robots" content="noindex, nofollow">
+<title>주문 목록 — 목회도구 관리자</title>
+<meta name="description" content="주문서로 들어온 주문을 보고 입금을 확인하면 라이선스 발급과 안내까지 이어집니다.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+<style>
+/* ── 주문 목록 · 입금 확인 화면 ─────────────────────────── */
+/* admin.css 의 흐린 회색(#7E8E9E·#93A1AE)은 작은 글씨에서 AA(4.5:1)에 못 미쳐,
+   이 화면 안에서만 조금 진한 색으로 바꿔 씁니다. (공통 파일은 그대로) */
+.adm-in { max-width: 1180px; }
+.adm-lead, .card-head span, .empty-box p, .ct-note, .wait-h span { color: #5E6D7A !important; }
+.ct .ch span, .ct .date span, .ct .when-mini, .gate .fine, .fld label .opt, .ct .ord-no span { color: #5E6D7A; }
+.fld input::placeholder { color: #66757F; }
+.adm-head { margin-top: 14px; }
+
+.card { background: #FFFDF8; border: 1px solid rgba(27, 53, 85, .13); border-radius: 15px; box-shadow: var(--shadow-1); padding: 16px 18px 17px; margin-top: 14px; }
+.card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card-head h2 { font-family: var(--serif); font-size: 18px; font-weight: 800; color: #17293C; letter-spacing: -.02em; }
+.card-head span { font-size: 12px; color: #7E8E9E; }
+.card-head .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* 목록 도구 */
+.lst-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.lst-tools .searchbox { flex: 0 1 230px; max-width: 230px; }
+.ct-wrap { margin-top: 11px; background: #FFFDF8; border: 1px solid rgba(27, 53, 85, .13); border-radius: 13px; box-shadow: var(--shadow-1); overflow: hidden; }
+table.ct { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ct thead th { background: linear-gradient(180deg, #F8F2E4, #F1E8D4); color: #6B5427; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-align: left; padding: 8px 10px; white-space: nowrap; border-bottom: 1px solid rgba(201, 169, 109, .38); }
+.ct thead th:first-child { padding-left: 16px; }
+.ct tbody td { padding: 9px 10px; border-bottom: 1px solid rgba(27, 53, 85, .09); vertical-align: middle; color: #33475A; }
+.ct tbody td:first-child { padding-left: 16px; }
+.ct tbody tr:last-child td { border-bottom: 0; }
+.ct tbody tr:hover { background: #FDF7E9; }
+.ct .ord-no b { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; color: #17293C; white-space: nowrap; }
+.ct .ord-no span, .ct .ch span { display: block; font-size: 11.5px; color: #93A1AE; font-variant-numeric: tabular-nums; }
+.ct .ch b { display: block; font-weight: 700; color: #17293C; }
+.ct .ch .addr { display: block; font-size: 11px; color: #7C8A96; margin-top: 1px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct .ch .warn { display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #8A3B27; background: #FBEAE4; border: 1px solid #E5C2B8; border-radius: 5px; padding: 2px 6px; }
+.ct .ch .self-ok { display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 700; color: #2F6B4A; background: #EDF6F0; border: 1px solid #C9E2D3; border-radius: 5px; padding: 2px 6px; }
+.ct tbody tr.is-selfwarn { background: #FEF8F5; }
+.st--special { margin-left: 4px; color: #8A4B12; background: #FDEFD9; border: 1px solid #EBCB9C; }
+.ct .tel { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ct .pr b { display: block; font-weight: 600; color: #2A3E51; }
+.ct .amt { text-align: right; font-weight: 700; color: #17293C; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ct .amt small { display: block; font-weight: 500; font-size: 11px; color: #93A1AE; }
+.ct .act { text-align: right; white-space: nowrap; }
+.ct .act .btn { min-height: 36px; padding: 0 13px; font-size: 13px; }
+.ct .act .none { color: #8E9AA6; font-size: 12px; }
+.ct-note { padding: 10px 16px; border-top: 1px solid rgba(27, 53, 85, .1); background: #FBF7EC; font-size: 12px; color: #7E8E9E; }
+
+/* 확인 줄 */
+.ct tbody tr.cf-row td { background: #FBF5E6; border-bottom: 1px solid rgba(201, 169, 109, .45); padding: 13px 16px; }
+.cf p { font-size: 13.5px; color: #2A3E51; line-height: 1.6; }
+.cf p.sub { font-size: 12.5px; color: #5E6D7A; margin-top: 2px; }
+.cf .amt-in { margin-top: 9px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cf .amt-in input { font: inherit; font-size: 15px; font-weight: 700; color: #17293C; background: #FFF; border: 1px solid rgba(27, 53, 85, .2); border-radius: 8px; padding: 9px 11px; min-height: 44px; max-width: 200px; font-variant-numeric: tabular-nums; }
+.cf .amt-in input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 169, 109, .18); }
+.cf .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+.cf .acts .btn { min-height: 44px; }
+
+/* 입금 확인 결과 — 안내 문구를 크게 */
+.done { display: none; margin-top: 14px; border: 1px solid rgba(201, 169, 109, .5); border-radius: 14px; padding: 16px 18px 15px; color: #F6EEDC;
+  background: radial-gradient(520px 190px at 90% 0%, rgba(201, 169, 109, .24), transparent 62%), linear-gradient(158deg, #1D3A57, #12263C); }
+.done.is-on { display: block; }
+.done .lead { font-size: 15px; font-weight: 700; color: #FDF3DC; }
+.done .lead b { color: #F6E3B4; }
+.done .meta { margin-top: 5px; font-size: 12.5px; color: rgba(246, 238, 220, .82); line-height: 1.6; }
+.done .meta b { color: #F6E3B4; font-weight: 700; }
+.done .lic { margin-top: 8px; font-size: 12.5px; color: rgba(246, 238, 220, .82); }
+.done .room { margin-top: 12px; padding: 12px 14px; border-radius: 11px; background: rgba(9, 20, 33, .3); border: 1px solid rgba(201, 169, 109, .4); }
+.done .room .lbl { margin-top: 0; }
+.done .room-url { margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; line-height: 1.5; color: #F8E7BC; word-break: break-all; user-select: all; }
+.done .room-code { margin-top: 3px; font-size: 12.5px; color: rgba(246, 238, 220, .82); }
+.done .lic span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 19px; font-weight: 800; letter-spacing: .05em; color: #F8E7BC;
+  display: inline-block; margin-left: 6px; user-select: all; }
+.done .lbl { margin-top: 13px; font-size: 12.5px; font-weight: 700; color: #F2E4C4; }
+.done pre { margin-top: 7px; padding: 13px 15px; border-radius: 11px; background: rgba(9, 20, 33, .34); border: 1px solid rgba(201, 169, 109, .34);
+  font-family: inherit; font-size: 15px; line-height: 1.75; font-weight: 500; color: #FBF3E2; white-space: pre-wrap; word-break: break-word; user-select: all; }
+.done .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.done .btn { min-height: 44px; }
+.done .btn-line { background: rgba(255, 255, 255, .06); border: 1px solid rgba(201, 169, 109, .5); color: #F2E4C4 !important; }
+.done .fine { margin-top: 9px; font-size: 11.5px; color: rgba(246, 238, 220, .62); line-height: 1.6; }
+
+/* 발급 대기 */
+.chk { margin: 11px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; counter-reset: c; }
+.chk li { position: relative; font-size: 12px; line-height: 1.55; color: #4A5C6E; background: #FBF7EC; border: 1px solid rgba(201, 169, 109, .42); border-radius: 10px; padding: 9px 11px 9px 34px; counter-increment: c; }
+.chk li::before { content: counter(c); position: absolute; left: 10px; top: 9px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 800; color: #1A1408; background: #E4CB93; }
+.chk li b { color: #17293C; }
+.wait-list { margin-top: 11px; display: grid; gap: 9px; }
+.wait { border: 1px solid rgba(27, 53, 85, .13); border-radius: 12px; padding: 11px 13px; background: #FFFDF8; }
+.wait-h { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.wait-h b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: #17293C; }
+.wait-h span { font-size: 12px; color: #5E6D7A; }
+.wait-h .lic-mini { margin-left: auto; font-size: 11.5px; color: #6E6151; }
+.wait-h .lic-mini b { font-family: ui-monospace, Menlo, monospace; color: #17293C; }
+.wait-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.wait-row input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 14px; font-weight: 600; color: #17293C; background: #FFF; border: 1px solid rgba(27, 53, 85, .18); border-radius: 8px; padding: 10px 11px; min-height: 44px; }
+.wait-row input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 169, 109, .18); }
+.wait-row .btn { min-height: 44px; }
+
+.empty-box { display: none; margin-top: 11px; padding: 34px 18px; text-align: center; background: #FFFDF8; border: 1px dashed rgba(201, 169, 109, .55); border-radius: 13px; }
+.empty-box.is-on { display: block; }
+.empty-box b { display: block; font-family: var(--serif); font-size: 16px; color: #2A3E51; margin-bottom: 4px; }
+.empty-box p { font-size: 12.5px; color: #7E8E9E; line-height: 1.6; }
+
+/* 관리자 키 */
+.gate { display: none; }
+.gate.is-on { display: block; }
+.gate .lead { font-size: 13px; color: #4A5C6E; line-height: 1.65; margin-top: 4px; }
+.gate-row { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+.gate-row[hidden] { display: none; }
+.gate-row input { flex: 1 1 240px; min-width: 0; font: inherit; font-size: 15px; color: #17293C; background: #FFF; border: 1px solid rgba(27, 53, 85, .18); border-radius: 9px; padding: 11px 12px; min-height: 48px; font-family: ui-monospace, Menlo, monospace; }
+.gate-row input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 169, 109, .18); }
+.gate .fine { margin-top: 9px; font-size: 11.5px; color: #93A1AE; line-height: 1.6; }
+.gate .err { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #A8422F; display: none; }
+.gate .err.is-on { display: block; }
+.api-field { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(201, 169, 109, .5); }
+.fld label { display: block; font-size: 12px; font-weight: 700; color: #4A5C6E; margin-bottom: 5px; }
+.fld input { width: 100%; font: inherit; font-size: 13px; color: #17293C; background: #FFF; border: 1px solid rgba(27, 53, 85, .18); border-radius: 9px; padding: 11px 12px; min-height: 48px; font-family: ui-monospace, Menlo, monospace; }
+
+@media (max-width: 1000px) { .chk { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .done .lic span { font-size: 17px; display: block; margin: 3px 0 0; }
+  .done .acts .btn, .done .acts a { flex: 1 1 46%; text-align: center; justify-content: center; }
+  .lst-tools { width: 100%; margin-left: 0; }
+  .lst-tools .searchbox { flex: 1 1 100%; max-width: none; }
+  .card-head .right { width: 100%; margin-left: 0; }
+  .chk { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .ct-wrap { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  table.ct { font-size: 12.5px; }
+  .ct thead { display: none; }
+  .ct, .ct tbody { display: block; width: 100%; }
+  .ct tbody tr { display: block; background: #FFFDF8; border: 1px solid rgba(27, 53, 85, .13); border-radius: 12px; box-shadow: var(--shadow-1); padding: 11px 13px 9px; margin-bottom: 9px; }
+  .ct tbody td { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border: 0; padding: 3px 0; text-align: right; }
+  .ct tbody td::before { content: attr(data-l); font-size: 11.5px; color: #5E6D7A; font-weight: 600; flex: 0 0 auto; }
+  .ct tbody td:first-child { padding-left: 0; }
+  .ct .ord-no, .ct .ch { display: block; text-align: left; padding: 4px 0 6px; }
+  .ct .ord-no::before, .ct .ch::before { display: block; margin-bottom: 2px; }
+  .ct .ord-no b { font-size: 13.5px; }
+  .ct .ch b { font-size: 15px; }
+  .ct .amt { justify-content: flex-end; }
+  .ct .act { justify-content: flex-end; margin-top: 6px; }
+  .ct .act::before { content: none; }
+  .ct .act .btn { min-height: 42px; }
+  .ct tbody tr.cf-row { padding: 0; }
+  .ct tbody tr.cf-row td { display: block; text-align: left; background: #FBF5E6; padding: 12px 13px; }
+  .ct tbody tr.cf-row td::before { content: none; }
+  .cf .acts .btn { flex: 1 1 46%; }
+  .ct-note { background: transparent; border: 0; padding: 2px; }
+}
+</style>
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+<link rel="stylesheet" href="assets/css/enhagore-admin.css">
+</head>
+<body class="adm-body">
+<header class="eg-hd" id="egHd"><a class="eg-brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a><nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav><a class="eg-store" href="store.html">목회 스토어 →</a></header>
+
+<div class="adm">
+  <aside class="adm-rail" id="admRail">
+    <a class="adm-brand" href="admin-orders.html">
+      <span class="seal"><img src="assets/img/store-symbol.png?v=20261222b" alt="" width="38" height="38" loading="lazy"></span>
+      <span><b>목회도구</b><i>관리자</i></span>
+    </a>
+    <p class="adm-rail-label">관리</p>
+    <a class="adm-nav is-on" href="admin-orders.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.2 3.6h7.4l4.2 4.2v12.6H6.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 3.8v4.2h4.2M9 12.4h6M9 16h4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>주문 목록<b class="cnt" id="navOrders">0</b></a>
+    <a class="adm-nav" href="admin-physical.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 7h10v9h-10zM13.5 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="17" r="1.6" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17" r="1.6" stroke="currentColor" stroke-width="1.6"/></svg>실물 주문·배송</a>
+    <a class="adm-nav" href="admin-coupons.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.6 8.6V6.4h16.8v2.2a2 2 0 0 0 0 4v2.2H3.6v-2.2a2 2 0 0 0 0-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.4 10.2h5.2M9.4 13.4h3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>미자립 할인 코드</a>
+    <a class="adm-nav" href="admin-free.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.6h16v3.2a1.6 1.6 0 0 0 0 3.2v2.4H4V14a1.6 1.6 0 0 0 0-3.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7.6v1.6M12 12v1.6M12 15.6v.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>무료 나눔 코드</a>
+    <a class="adm-nav" href="admin-subscribers.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.4" cy="8.6" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 19.2c.5-3.1 2.7-5 5.6-5s5.1 1.9 5.6 5M16 7.6a2.6 2.6 0 1 1 0 5.2M17.4 14.6c1.8.5 2.9 1.9 3.1 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>AI 구독자 명부</a>
+    <a class="adm-nav" href="store.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.4V20h16V9.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 9.4 5.4 4h13.2L21 9.4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 20v-5.4h4.8V20" stroke="currentColor" stroke-width="1.5"/></svg>구매 창(바로 구매)</a>
+    <a class="adm-nav" href="store.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.4V20h16V9.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 9.4 5.4 4h13.2L21 9.4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 20v-5.4h4.8V20" stroke="currentColor" stroke-width="1.5"/></svg>스토어로</a>
+    <p class="adm-rail-label">처리 대기</p>
+    <a class="adm-mini" href="#listCard" id="railWait">입금 확인 <b id="miniWait">0</b></a>
+    <a class="adm-mini" href="#waitCard" id="railIssue">발급 대기 <b id="miniIssue">0</b></a>
+    <div class="adm-rail-foot">
+      <div class="who"><span class="av">박</span><div><b>박재용 목사</b><i>관리자</i></div></div>
+      <a class="out" href="#" id="keyReset">키 다시 넣기</a>
+    </div>
+  </aside>
+  <div class="adm-main">
+    <div class="adm-top">
+      <button class="adm-menu" id="admMenu" aria-label="메뉴 열기" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <p class="adm-crumb">목회도구 관리자 / <b>주문 목록</b></p>
+      <div class="adm-top-right">
+        <span class="sync" id="syncChip"><i></i>시트 연결 확인 중</span>
+        <button type="button" class="btn btn-line-dark btn-sm" id="reloadBtn">새로 고침</button>
+      </div>
+    </div>
+    <div class="adm-in">
+
+      <div class="adm-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6v.2M12 11v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span><b>입금은 통장에서 확인하신 뒤 눌러 주세요.</b> 카카오뱅크 개인 계좌는 입금 내역을 자동으로 읽을 수 없습니다. 주문 목록에서 <b>입금 확인</b>을 한 번 누르면 라이선스가 만들어지고, 카카오톡에 그대로 붙일 안내 문구와 (성경 1년 1독은) 교회 방 주소가 아래에 크게 뜹니다. 이메일은 자동으로 보내지 않습니다.</span>
+      </div>
+
+      <div class="adm-head">
+        <div>
+          <p class="adm-eyebrow">주문 · 입금 · 발급</p>
+          <h1>주문 목록 <span class="count" id="cntAll">0건</span></h1>
+          <p class="adm-lead">주문서로 들어온 주문을 최신 순으로 봅니다. 입금이 확인된 주문은 <b>발급 대기</b>로 넘어갑니다.</p>
+        </div>
+      </div>
+
+      <section class="gate card" id="gate">
+        <div class="card-head"><h2>관리자 키</h2><span>이 화면은 목사님만 씁니다</span></div>
+        <p class="lead">비밀번호 하나로 들어갑니다. 처음 한 번은 서버 키(32자리)도 함께 넣어 주세요. 둘 다 이 기기에만 남고 화면에 다시 보이지 않습니다.</p>
+        <div class="gate-row">
+          <label class="sronly" for="keyInput" style="position:absolute;left:-9999px">관리자 키</label>
+          <input type="password" id="keyInput" placeholder="비밀번호" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-navy btn-sm" id="keySave" style="min-height:48px;padding:0 20px">들어가기</button>
+        </div>
+        <div class="gate-row" id="serverKeyRow" hidden>
+          <label class="sronly" for="serverKeyInput" style="position:absolute;left:-9999px">서버 키</label>
+          <input type="password" id="serverKeyInput" placeholder="서버 키 32자리 (처음 한 번만)" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="api-field" id="apiField" hidden>
+          <div class="fld">
+            <label for="apiInput">웹앱 주소 <span class="opt">앱스크립트 /exec 주소</span></label>
+            <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <p class="err" id="keyErr">비밀번호가 맞지 않습니다.</p>
+        <p class="fine">비밀번호와 서버 키는 이 브라우저에만 저장되고, 서버로는 확인 요청 때만 함께 갑니다. 공용 컴퓨터에서는 쓰신 뒤 [키 다시 넣기]를 눌러 지워 주세요.</p>
+      </section>
+
+      <div class="done" id="done" aria-live="polite">
+        <p class="lead" id="doneLead">—</p>
+        <p class="meta" id="doneMeta">—</p>
+        <p class="lic">라이선스 <span id="doneLic">—</span></p>
+        <div class="room" id="doneRoom" hidden>
+          <p class="lbl">교회 방 주소 · 방 코드</p>
+          <p class="room-url" id="doneRoomUrl">—</p>
+          <p class="room-code">방 코드 <span id="doneRoomCode">—</span> · 라이선스 <span id="doneRoomLic">—</span></p>
+          <div class="acts">
+            <button type="button" class="btn btn-line btn-sm" id="roomCopy">방 주소 복사</button>
+            <button type="button" class="btn btn-line btn-sm" id="codeCopy">방 코드 복사</button>
+          </div>
+        </div>
+        <p class="lbl">카카오톡으로 보낼 안내 — 아래 문구를 복사해 그대로 붙여넣으세요</p>
+        <pre id="doneSms">—</pre>
+        <div class="acts">
+          <button type="button" class="btn btn-gold btn-sm" id="smsCopy">안내 문구 복사</button>
+          <a class="btn btn-line btn-sm" id="smsGo" href="#">문자 앱으로 열기</a>
+          <button type="button" class="btn btn-line btn-sm" id="doneClose">닫기</button>
+        </div>
+        <p class="fine">이메일은 자동으로 나가지 않습니다. 위 문구를 카톡으로 보내 주세요.</p>
+      </div>
+
+      <section class="card" id="waitCard" hidden>
+        <div class="card-head">
+          <h2>발급 대기 <span id="waitCnt">0건</span></h2>
+          <span>입금은 확인됐고, 전용 주소를 아직 만들지 않은 주문입니다</span>
+        </div>
+        <p class="adm-lead" style="margin-top:6px">아래 네 가지만 하면 발급이 끝납니다.</p>
+        <ol class="chk">
+          <li>교회 <b>전용 주소</b> 만들기 <span>(예: 목회도구.kr/c/○○)</span></li>
+          <li><b>관리자 계정</b> 만들기</li>
+          <li>교회 <b>명단·로고</b> 받기</li>
+          <li>주소를 넣고 <b>발급 완료</b> 누르기</li>
+        </ol>
+        <div class="wait-list" id="waitList"></div>
+      </section>
+
+      <section class="card" id="listCard" hidden>
+        <div class="card-head">
+          <h2>주문 <span id="cntList">0건</span></h2>
+          <div class="lst-tools">
+            <label class="searchbox">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4" stroke="currentColor" stroke-width="1.8"/><path d="m15.6 15.6 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input type="search" id="q" placeholder="교회 · 담당자 · 주문번호 검색" aria-label="교회·담당자·주문번호·연락처 검색">
+            </label>
+            <div class="seg" id="segSt" role="group" aria-label="상태">
+              <button type="button" class="is-on" data-st="all">전체 <b>0</b></button>
+              <button type="button" data-st="received">접수 <b>0</b></button>
+              <button type="button" data-st="paid">입금확인 <b>0</b></button>
+              <button type="button" data-st="issued">발급 완료 <b>0</b></button>
+              <button type="button" data-st="canceled">취소 <b>0</b></button>
+            </div>
+          </div>
+        </div>
+        <div class="ct-wrap">
+          <table class="ct">
+            <thead><tr>
+              <th>주문번호 · 접수</th><th>교회 · 담당자</th><th>연락처</th><th>상품</th>
+              <th style="text-align:right">금액</th><th>입금자명</th><th>상태</th><th style="text-align:right">할 일</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="ct-note" id="listNote">금액은 주문서에서 계산된 값입니다. 금액이 빈 주문(가격 문의)은 입금 확인 때 금액을 적어 주세요. <b>1만원 발급</b> — 어려운 교회나 목사님이 대납하실 때 씁니다. 상품·수량과 상관없이 10,000원으로 발급되고 [되돌리기]로 취소할 수 있습니다.</p>
+        </div>
+        <div class="empty-box" id="emptyBox">
+          <b>아직 주문이 없습니다</b>
+          <p>주문서로 주문이 들어오면 이 목록에 바로 쌓입니다.<br>새로 고침을 눌러 확인해 보세요.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/orders-admin.js"></script>
+</body>
+</html>

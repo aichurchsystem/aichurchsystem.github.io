@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════════
+   엔학고레 홈페이지 — 목회 스토어 공용 테마 (2026-12-30)
+   ────────────────────────────────────────────────────────────────
+   목회 스토어(work/Church/store)의 기능 자산(구매 창·QR·관리자 JS)을
+   엔학고레 홈페이지의 유리/남색·금색 톤으로 입히는 겹침 스타일.
+   store.css · store-gold.css · store-play.css · pay-qr.css 뒤에 읽는다.
+   · 남색 #143F65 ~ #1B3D5F · 금색 #C19A4B / #F4D486 · 유리 rgba(255,255,255,.11)
+   ═══════════════════════════════════════════════════════════════ */
+
+@font-face{font-family:P;src:url('../fonts/Pretendard.woff2') format('woff2');font-weight:100 900;font-display:swap;}
+
+:root{
+  color-scheme: dark;
+
+  /* store.css 의미 변수 */
+  --paper:#0a2454; --cream:#123258; --ink:#F2F8FF; --ink-2:#D8E7FB;
+  --muted:rgba(219,233,255,.82); --line:rgba(255,255,255,.22); --line-gold:rgba(246,214,130,.55);
+  --navy-700:#FFFFFF;
+  --shadow-1:0 18px 40px -28px rgba(0,0,0,.45);
+  --shadow-2:0 26px 50px -30px rgba(0,0,0,.55);
+  --gold:#C19A4B; --gold-soft:#F4D486; --gold-pale:#F6E3B4;
+  --sans:'P','Pretendard',system-ui,sans-serif;
+  --serif:'P','Pretendard',system-ui,sans-serif;
+
+  /* store-gold.css 흑금 토큰 → 엔학고레 유리 남색·금색 */
+  --t-page-bg:#0a2454;
+  --t-page-bg-img:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);
+  --t-text:#F2F8FF; --t-text-2:#D8E7FB; --t-muted:rgba(219,233,255,.82); --t-title:#FFFFFF;
+  --t-hair:rgba(255,255,255,.24); --t-hair-strong:rgba(246,214,130,.62);
+  --t-accent:#C19A4B; --t-accent-text:#F4D486; --t-accent-link:#F2CE7C; --t-accent-ghost:rgba(246,214,130,.15);
+  --t-gold-grad:linear-gradient(96deg,#C19A4B,#F4D486 30%,#C19A4B 55%,#F6E3B4 78%,#C19A4B);
+
+  --t-head-bg:rgba(16,48,100,.86); --t-head-bg-solid:#143F65;
+  --t-head-text:#FFFFFF; --t-head-sub:rgba(220,234,255,.7); --t-head-link:rgba(234,242,255,.9);
+  --t-head-hover:rgba(255,255,255,.12); --t-head-border:rgba(255,255,255,.25);
+  --t-ribbon-bg:linear-gradient(90deg,#143F65,#1B4F86 55%,#143F65); --t-ribbon-text:#DCE8FA;
+
+  --t-hero-bg:linear-gradient(180deg,#164a86,#0f3874);
+  --t-hero-text:#FFFFFF; --t-hero-lead:rgba(232,241,255,.88); --t-hero-note:rgba(220,234,255,.72);
+  --t-display:#FFFFFF; --t-eyebrow:#F4D486;
+  --t-spec-bg:rgba(8,28,64,.45); --t-spec-dt:#F4D486; --t-spec-dd:#F2F8FF;
+  --t-caption:rgba(220,234,255,.8); --t-caption-strong:#FFFFFF; --t-caption-faint:rgba(220,234,255,.7);
+  --t-texture:rgba(255,255,255,.05);
+
+  --t-card-bg:rgba(255,255,255,.11); --t-card-border:rgba(255,255,255,.42);
+  --t-card-title:#FFFFFF; --t-card-body:rgba(232,241,255,.9); --t-price:#F4D486; --t-tagline:#F4D486;
+  --t-media-bg:#0b1e44; --t-media-no:rgba(246,214,130,.85);
+  --t-band-bg:linear-gradient(180deg,#123a6c,#0f2f5c);
+  --t-dark-bg:linear-gradient(160deg,#143F65,#0f2f55 70%);
+  --t-dark-text:#F2F8FF; --t-dark-title:#FFFFFF; --t-dark-muted:rgba(232,241,255,.85);
+  --t-dark-eyebrow:#F4D486; --t-dark-accent:#F4D486;
+  --t-dark-soft:rgba(255,255,255,.08); --t-dark-hair:rgba(255,255,255,.24);
+  --t-feat-bg:rgba(255,255,255,.08);
+  --t-chip-bg:rgba(255,255,255,.10); --t-chip-border:rgba(255,255,255,.34); --t-chip-text:#EAF2FF;
+  --t-who-bg:rgba(255,255,255,.10); --t-who-text:#EAF2FF;
+
+  --t-price-bg:linear-gradient(150deg,rgba(19,62,138,.6),rgba(11,38,92,.75));
+  --t-price-text:#FFFFFF; --t-price-muted:rgba(232,241,255,.82); --t-price-num:#FFFFFF; --t-price-accent:#F4D486;
+  --t-price-hair:rgba(255,255,255,.3);
+  --t-price-copy-bg:radial-gradient(420px 200px at 10% 0%,rgba(246,214,130,.18),transparent 70%);
+  --t-price-row-bg:rgba(255,255,255,.06);
+  --t-note-bg:rgba(8,28,64,.5); --t-note-text:#E6F0FF; --t-note-strong:#F4D486;
+  --t-cta-bg:radial-gradient(600px 260px at 88% 10%,rgba(246,214,130,.18),transparent 62%),linear-gradient(152deg,#1B4F86,#0f2f55 70%);
+  --t-foot-bg:#08203f; --t-foot-text:rgba(234,242,255,.82); --t-foot-muted:rgba(220,234,255,.75);
+  --t-foot-faint:rgba(220,234,255,.62); --t-foot-head:#F4D486; --t-foot-link:rgba(246,231,194,.9);
+  --t-foot-title:#F4D486; --t-foot-rule:rgba(255,255,255,.14);
+
+  --t-btn-bg:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B); --t-btn-text:#14233f;
+  --t-btn-shadow:0 12px 24px -16px rgba(193,154,75,.85);
+  --t-btn2-bg:linear-gradient(170deg,#1E4A7C,#143F65); --t-btn2-text:#F4D486;
+  --t-btnline-bg:rgba(255,255,255,.08); --t-btnline-border:rgba(255,255,255,.42); --t-btnline-text:#EAF2FF;
+  --t-btnlight-bg:#F6E9CC; --t-btnlight-text:#1B3D5F;
+  --t-frame-bar:linear-gradient(180deg,#1B4474,#143F65); --t-frame-bar-text:rgba(232,241,255,.7);
+  --t-prep-bg:rgba(255,255,255,.07); --t-prep-hover:rgba(255,255,255,.13);
+
+  --t-input-bg:rgba(8,28,64,.5); --t-input-border:rgba(255,255,255,.32); --t-input-text:#FFFFFF;
+  --t-danger:#FFB4A0; --t-danger-bg:rgba(190,70,50,.18);
+  --t-ok:#9CE8BE; --t-warn:#F6D682;
+  --t-phone-frame:linear-gradient(160deg,#F6E3B4,#C19A4B 38%,#F6E3B4 62%,#8F6B34);
+}
+
+/* ── 구매 창(pl-sheet) — store-play.css 의 단단하게 박힌 어두운 값 덮기 ── */
+.pl-veil{background:rgba(4,14,36,.66);}
+.pl-panel{
+  background:linear-gradient(178deg,#1E4A7C 0%,#143F65 55%,#0F2F55 100%);
+  border:1.5px solid rgba(255,255,255,.42); border-bottom:0;
+  box-shadow:0 -30px 80px -40px #000, inset 0 1px 0 rgba(255,255,255,.45);
+  backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+}
+.pl-grab{background:rgba(255,255,255,.42);}
+.pl-panel-head .t{color:#FFFFFF;}
+.pl-panel-head .s{color:rgba(219,233,255,.82);}
+.pl-close{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.4); color:#EAF2FF;}
+.pl-close:hover{color:#fff; border-color:#F4D486;}
+.pl-preview-note{color:#14233f; background:linear-gradient(172deg,#F6E6C0,#D3B075);}
+.pl-cardwin{background:rgba(8,28,64,.55);}
+.pl-done .ck{background:radial-gradient(circle at 34% 26%, rgba(246,230,192,.34), rgba(193,154,75,.12) 62%, transparent 72%); border-color:rgba(246,214,130,.7);}
+.pl-done .ck svg{color:#F4D486;}
+.pl-fld input{background:rgba(8,28,64,.55);}
+.pl-fld input::placeholder{color:rgba(220,234,255,.45);}
+.pl-opt-row .pl b, .pl-deliv-card .tx b, .pl-term .tx b{color:#fff;}
+.pl-deliv-card .tx span{color:rgba(232,241,255,.86);}
+.pl-sec-k{color:#F4D486;}
+.pl-type-chip{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.32);}
+.pl-acct{background:rgba(8,28,64,.55); border:1px dashed rgba(246,214,130,.62);}
+.pl-acct b{color:#F4D486;}
+.pl-pay-item{background:rgba(255,255,255,.08);}
+.pl-receipt .r b{color:#fff;}
+.pl-buy-msg{color:#FFC2B0;}
+.pl-sheet-foot{color:rgba(219,233,255,.78);}
+.pl-sheet-foot a{color:#F4D486;}
+.pl-result .pl-sheet-foot a{color:#F4D486;}
+.pl-hostnote, .pl-hosting-note{color:rgba(219,233,255,.8);}
+.pl-ship, .pl-ship-grid, .pl-ship-opts{}
+.pl-prog .bar{background:rgba(255,255,255,.16);}
+.pl-total{border-color:rgba(255,255,255,.34);}
+.pl-total b{color:#fff;}
+.pl-pick label{background:rgba(8,28,64,.45); border-color:rgba(255,255,255,.3);}
+.pl-more-body, .pl-more{color:inherit;}
+
+/* QR (pay-qr.css) */
+.pl-qr{background:rgba(8,28,64,.55); border-color:rgba(255,255,255,.3);}
+.pl-qr .pl-qr-code{background:#fff;}
+
+/* ── 페이지 공통 — store.css 의 바탕을 엔학고레 유리 톤으로 ── */
+body.store-page{background-color:#0a2454; background-image:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%); color:#F2F8FF;}
+body.store-page .gold, body.store-page .gold--deep{background:var(--t-gold-grad); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;}
+
+/* 스크롤 등장 애니메이션이 꺼지지 않게 — 자바스크립트가 없어도 보이게 */
+.js-reveal .rv{opacity:1; transform:none;}
+
+/* 엔학고레 머리글과 겹치지 않게 상단 여백 */
+.store-page main{padding-top:0;}

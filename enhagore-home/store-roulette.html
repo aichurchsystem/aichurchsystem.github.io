@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>경품 추첨기 — 목회 스토어 · 엔학고레 목회지원센터</title>
+<meta name="description" content="행사장 노트북에 띄우는 16:9 추첨기. 이름·노회·교회를 세 줄로 보여 줍니다.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/store.css">
+<link rel="stylesheet" href="assets/css/store-gold.css">
+<link rel="stylesheet" href="assets/css/store-play.css">
+<link rel="stylesheet" href="assets/css/pay-qr.css">
+<link rel="stylesheet" href="assets/css/enhagore-store.css">
+<style>
+@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body.store-page{width:1440px;margin:0 auto;min-height:1080px;overflow-x:hidden;position:relative;color:#fff;
+  background:linear-gradient(180deg,#164a86 0%,#0f3874 42%,#0a2454 78%,#071a3c 100%);}
+body.store-page:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);pointer-events:none;}
+body.store-page:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:70px;padding:0 26px 0 34px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:11px 24px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.hd nav a.acct{font-size:15px;font-weight:600;color:#cfe0ff;padding-left:22px;border-left:1.5px solid rgba(255,255,255,.35);}
+
+.crumb{margin-top:100px;font-size:14px;font-weight:700;color:rgba(220,234,255,.8);letter-spacing:-.01em;}
+.crumb a{color:#f4d486;text-decoration:none;}
+
+.hero{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:14px;padding:24px 28px;border-radius:26px;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);}
+.hico{width:96px;height:96px;border-radius:22px;display:block;object-fit:cover;background:#0b1e44;box-shadow:0 16px 34px rgba(2,12,36,.5);}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-.045em;line-height:1.12;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.seller{margin-top:6px;font-size:14px;font-weight:600;color:rgba(220,234,255,.82);}
+.tagline{margin-top:8px;font-size:16.5px;font-weight:600;color:rgba(232,241,255,.95);line-height:1.5;}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.chips span{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#eaf2ff;}
+.hcta{text-align:right;padding-left:8px;}
+.hcta .buy{height:56px;padding:0 32px;border-radius:999px;font-size:17px;font-weight:800;font-family:P;letter-spacing:-.02em;cursor:pointer;border:0;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 14px 30px rgba(193,154,75,.4);}
+.hcta .buy:hover{filter:brightness(1.05);}
+.hcta p{margin-top:8px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;}
+.stat{padding:15px 20px;border-radius:20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.stat span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.82);}
+
+.block{margin-top:26px;}
+.block>h2{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:800;letter-spacing:-.04em;margin-bottom:12px;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.block>h2:before{content:'';width:6px;height:22px;border-radius:3px;background:#C19A4B;box-shadow:0 0 14px rgba(193,154,75,.6);}
+.block>h2 small{font-size:13.5px;font-weight:600;color:rgba(220,234,255,.8);letter-spacing:0;}
+.panel{padding:22px 28px;border-radius:24px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);
+  box-shadow:0 18px 44px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.about p{font-size:15.5px;line-height:1.85;color:rgba(232,241,255,.93);font-weight:500;}
+.about p + p{margin-top:12px;}
+
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.shot{border-radius:20px;overflow:hidden;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);box-shadow:0 18px 40px rgba(3,18,48,.3);}
+.shot .fr{aspect-ratio:16 / 9;display:grid;place-items:center;background:#0b1e44;overflow:hidden;}
+.shots.tall .shot .fr{height:460px;}
+.shot .fr img{width:100%;height:100%;object-fit:contain;display:block;}
+.shot figcaption{padding:10px 15px;font-size:13px;font-weight:600;color:rgba(226,238,255,.88);border-top:1px solid rgba(255,255,255,.2);line-height:1.45;}
+
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;}
+.feats li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14.5px;line-height:1.65;color:rgba(232,241,255,.9);font-weight:500;}
+.feats li:before{content:'';width:8px;height:8px;border-radius:50%;background:#f4d486;margin-top:9px;box-shadow:0 0 10px rgba(244,212,134,.6);}
+.feats li b{display:block;font-weight:800;color:#f4d486;}
+
+.rows .r{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:14.5px;line-height:1.6;}
+.rows .r:last-child{border-bottom:0;}
+.rows .r span{font-weight:700;color:rgba(220,234,255,.8);}
+.rows .r b{font-weight:600;color:#fff;}
+
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.tier{padding:17px 18px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.34);}
+.tier .t{font-size:13px;font-weight:800;color:rgba(220,234,255,.86);}
+.tier .was{margin-top:3px;font-size:12.5px;color:rgba(220,234,255,.55);text-decoration:line-through;font-weight:600;}
+.tier .v{margin-top:4px;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#fff;line-height:1.1;}
+.tier .v small{font-size:15px;font-weight:700;margin-left:3px;}
+.tier .s{margin-top:6px;font-size:12.5px;font-weight:600;color:rgba(220,234,255,.8);line-height:1.45;}
+.tier.final{border-color:rgba(246,214,130,.75);background:linear-gradient(160deg,rgba(19,62,138,.75),rgba(11,38,92,.85));}
+
+.guide{display:flex;align-items:center;gap:18px;padding:18px 24px;border-radius:22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.36);}
+.guide b{display:block;font-size:16.5px;font-weight:800;color:#fff;}
+.guide span{display:block;margin-top:4px;font-size:13px;color:rgba(220,234,255,.85);font-weight:500;line-height:1.5;}
+.guide a{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;text-decoration:none;font-size:14.5px;font-weight:800;
+  color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);box-shadow:0 10px 22px rgba(193,154,75,.35);}
+
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.opt{padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);}
+.opt b{display:block;font-size:15px;font-weight:800;color:#fff;}
+.opt b em{font-style:normal;font-size:12px;font-weight:800;color:#14233f;background:#f4d486;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;}
+.opt span{display:block;margin-top:4px;font-size:13px;line-height:1.55;color:rgba(226,238,255,.88);font-weight:500;}
+.faq{display:grid;gap:10px;}
+.faq details{border-radius:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);padding:12px 18px;}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;color:#fff;}
+.faq p{margin-top:8px;font-size:14px;line-height:1.7;color:rgba(232,241,255,.9);font-weight:500;}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;color:rgba(213,228,255,.75);}
+.foot a{color:rgba(246,214,130,.95);text-decoration:none;font-weight:700;}
+.foot .emblem{display:inline-block;width:22px;height:22px;border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px;opacity:.85;}
+.foot .emblem img{width:100%;height:100%;display:block;}
+
+</style></head>
+<body class="store-page">
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a class="on" href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+
+  <div class="crumb"><a href="store.html">목회 스토어</a> · · · 경품 추첨기</div>
+
+  <section class="hero"><img class="hico" src="assets/img/apps/01-roulette.svg" alt=""><div class="hbody"><h1>경품 추첨기</h1><p class="seller">목회지원센터 엔학고레 · 교회용 목회 도구</p><p class="tagline">행사장 노트북에 띄우는 16:9 추첨기. 이름·노회·교회를 세 줄로 보여 줍니다.</p><div class="chips"><span>웹앱(PWA)</span><span>행사 1라이선스</span><span>오프라인 지원</span><span>엑셀 · CSV</span></div></div><div class="hcta"><button class="buy js-buy" type="button">바로 구매 · 10만 원</button><p>AI 목회 도구 구독자 5만 원부터</p></div></section>
+
+  <div class="stats"><div class="stat"><b>1교회 1</b><span>라이선스</span></div><div class="stat"><b>16:9</b><span>행사 화면</span></div><div class="stat"><b>오프라인</b><span>파일 함께 드림</span></div></div>
+
+  <section class="block"><h2>미리보기</h2><div class="shots"><figure class="shot"><div class="fr"><img src="assets/img/roulette-169-win.png" alt="당첨 장면 · 공과 당첨자 세 줄" loading="lazy"></div><figcaption>당첨 장면 · 공과 당첨자 세 줄</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/roulette-169-admin.png" alt="관리자 · 무대 제목과 명단" loading="lazy"></div><figcaption>관리자 · 무대 제목과 명단</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/roulette-169-idle.png" alt="대기 화면 · 행사 시작 전" loading="lazy"></div><figcaption>대기 화면 · 행사 시작 전</figcaption></figure><figure class="shot"><div class="fr"><img src="assets/img/roulette-169-win-crop.png" alt="확대 · 당첨자 세 줄" loading="lazy"></div><figcaption>확대 · 당첨자 세 줄</figcaption></figure></div></section>
+
+  <section class="block"><h2>소개</h2><div class="panel about"><p>행사장 노트북에 그대로 띄우는 16:9 추첨기입니다. 빔프로젝터와 스크린 비율에 맞춰 두었고, 이름·노회·교회를 세 줄로 보여 주어 여러 교회가 모인 자리에서도 당첨자가 누구인지 바로 보입니다.</p><p>쓰시던 명단 엑셀을 올리고 어느 열이 이름·노회·교회인지 지정하면 참가자가 들어옵니다. 인터넷이 약한 행사장을 위해 오프라인 파일을 함께 드리고, 당첨자는 CSV로 내려받아 기록으로 남깁니다.</p><p>무대 제목과 교회 이름은 관리자 화면에서 바꿉니다. 참가자가 화면에서 명단이나 설정을 건드리지 못하도록 잠글 수 있고, 뽑힘 정도를 조정하는 숨은 배수 규칙은 관리자만 볼 수 있습니다.</p></div></section>
+
+  <section class="block"><h2>주요 기능 <small>행사에서 바로 쓰는 것</small></h2><div class="panel"><ul class="feats"><li><div><b>16:9 노트북 화면</b>1440×810 기준으로 맞춰 두어 빔프로젝터·스크린에 그대로 띄웁니다.</div></li><li><div><b>이름 · 노회 · 교회 세 줄</b>당첨자가 누구인지 한 번에 보입니다. 동명이인도 교회로 구분됩니다.</div></li><li><div><b>엑셀 · CSV 그대로 연결</b>쓰시던 명단 파일을 올리고 어느 열이 이름·노회·교회인지 지정합니다. 양식도 내려받습니다.</div></li><li><div><b>숨은 배수 규칙</b>관리자 화면에서만 보이는 규칙으로, 특정 인원이 더 자주 나오게 조정할 수 있습니다.</div></li><li><div><b>관리자 잠금</b>참가자가 화면에서 명단이나 설정을 건드리지 못합니다. 조작은 관리자 화면에서만 합니다.</div></li><li><div><b>오프라인 저장 · 결과 파일</b>인터넷이 약한 행사장에서도 열리도록 저장해 두고, 당첨자는 CSV로 내려받습니다.</div></li></ul></div></section>
+
+  <section class="block"><h2>정보</h2><div class="panel rows"><div class="r"><span>형태</span><b>웹앱(PWA) · 16:9 1440×810 · 오프라인 파일 함께</b></div><div class="r"><span>이용 단위</span><b>행사 단위 1개 · 1교회 1라이선스</b></div><div class="r"><span>판매자</span><b>목회지원센터 엔학고레 (대표 박재용)</b></div><div class="r"><span>문의</span><b>pjy53283683@gmail.com</b></div><div class="r"><span>결제</span><b>무통장 입금 · QR 결제 · 카드·간편결제(테스트 모드)</b></div></div></section>
+
+  <section class="block"><h2>가격</h2><div class="tiers"><div class="tier"><div class="t">정가</div><div class="v">10<small>만 원</small></div><div class="s">행사 1라이선스 · 오프라인 파일 포함</div></div><div class="tier"><div class="t">AI 목회 도구 구독자</div><div class="was">10만 원</div><div class="v">5<small>만 원</small></div><div class="s">구독 확인 뒤 적용</div></div><div class="tier"><div class="t">미자립·개척 교회</div><div class="was">10만 원</div><div class="v">8<small>만 원</small></div><div class="s">미자립 교회 구매자 할인 2만 원</div></div><div class="tier final"><div class="t">구독자 + 미자립</div><div class="was">10만 원</div><div class="v">3<small>만 원</small></div><div class="s">두 할인을 함께 적용</div></div></div></section>
+
+  <section class="block"><h2>설치 안내서</h2><div class="guide"><div><b>경품 추첨기 설치 안내서 (PDF)</b><span>내려받기부터 압축 풀기·실행·홈 화면 추가까지, 실제 화면 사진을 따라 단계별로 안내합니다. (A4 3장)</span></div><a href="downloads/00-설치안내서/경품-추첨기-설치안내서.pdf" target="_blank" rel="noopener">PDF 열기</a></div></section>
+
+  <section class="block"><h2>이용 조건</h2><div class="panel rows"><div class="r"><span>라이선스</span><b>행사 단위 1개 · 행사장에서 인터넷 없이 쓰는 오프라인 파일을 함께 드립니다</b></div><div class="r"><span>결제</span><b>무통장 입금 · QR 결제(카카오뱅크 계좌이체) · 카드·간편결제(지금은 테스트 모드 — 실제 청구 없음)</b></div><div class="r"><span>할인</span><b>AI 목회 도구 구독자는 유튜브 아이디로, 미자립·개척 교회는 할인 코드로 확인합니다 — 구매 창 맨 아래 「할인 받기」에서</b></div><div class="r"><span>문의</span><b>pjy53283683@gmail.com</b></div></div></section>
+
+  <div class="foot">
+    <span><span class="emblem eg-admin-tap"><img src="assets/enhagore-logo-gold.svg" alt=""></span>엔학고레 목회지원센터 · 목회 스토어 · 사업자등록번호 842-05-03541 · 02-429-1318 · 서울특별시 광진구 구의강변로3가길 33, 2층</span>
+    <span><a href="store.html">목회 스토어</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></span>
+  </div>
+</div>
+
+<div id="buySheet" hidden data-name="경품 추첨기" data-key="roulette" data-zip="경품-추첨기.zip" data-icon="assets/img/apps/01-roulette.svg" data-subtitle="행사 1라이선스 · 오프라인 파일 포함" data-base="100000" data-ai="50000" data-self="80000" data-both="30000"></div>
+<script src="assets/js/order-lock.js?v=20261207c"></script>
+<script src="assets/js/config.js"></script>
+<script src="pg-config.js?v=20261226a"></script>
+<script src="assets/js/pay-portone.js?v=20261226a"></script>
+<script src="assets/js/vendor/qrcode.js?v=20261221a"></script>
+<script src="assets/js/pay-qr.js?v=20261221a"></script>
+<script src="assets/js/pay-nicepay.js?v=20261224a"></script>
+<script src="assets/js/buy-sheet.js?v=20261226a"></script>
+<script src="assets/js/admin-auth.js?v=20261223a"></script>
+<script src="assets/js/admin-gate.js?v=20261223a"></script>
+</body></html>

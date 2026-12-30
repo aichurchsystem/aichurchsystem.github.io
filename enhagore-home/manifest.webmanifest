@@ -1,0 +1,25 @@
+{
+  "name": "목회 스토어",
+  "short_name": "목회 스토어",
+  "description": "박재용 목사가 교회 현장에서 쓰는 목회 프로그램 — 교회 인명부, 성경 1년 1독, 성경 골든벨, 경품 추첨기, 설교 노트.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12100C",
+  "theme_color": "#12100C",
+  "categories": ["productivity", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "교회 인명부", "url": "./directory.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "성경 1년 1독", "url": "./bible2027.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "주문서", "url": "./order.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

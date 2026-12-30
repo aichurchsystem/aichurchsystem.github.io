@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100C">
+<title>카드 결제 — 목회 스토어</title>
+<meta name="description" content="목회 스토어 카드·간편결제 결제. 포트원 V2 결제창으로 KG이니시스 카드 결제를 엽니다. 지금은 PG 입점 심사용 테스트 모드로 운영하며 실제 금액은 청구되지 않습니다.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/store.css">
+<link rel="stylesheet" href="../assets/css/store-gold.css">
+<link rel="stylesheet" href="../assets/css/store-play.css?v=20261216a">
+<link rel="stylesheet" href="download.css?v=20261218a">
+<link rel="stylesheet" href="../assets/css/enhagore-store.css">
+<style>
+.eg-hd{position:relative;z-index:80;display:flex;align-items:center;height:66px;padding:0 22px;background:linear-gradient(180deg,rgba(22,74,134,.97),rgba(15,56,116,.97));border-bottom:1.5px solid rgba(255,255,255,.26);box-shadow:0 10px 30px rgba(4,18,44,.35)}
+.eg-hd .eg-brand{display:flex;align-items:center;text-decoration:none}.eg-hd .eg-brand img{height:34px;width:auto;display:block}
+.eg-hd nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;height:52px;padding:0 20px 0 26px;border-radius:999px;white-space:nowrap;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.eg-hd nav a{font-size:14.5px;font-weight:700;letter-spacing:-.03em;color:#eaf2ff;text-decoration:none}
+.eg-hd nav a.on{background:#fff;color:#12377e;padding:8px 18px;border-radius:999px}
+.eg-hd nav a.acct{font-size:13px;font-weight:600;color:#cfe0ff;padding-left:16px;border-left:1.5px solid rgba(255,255,255,.35)}
+.eg-hd .eg-store{margin-left:auto;font-size:13.5px;font-weight:800;color:#14233f;background:linear-gradient(172deg,#F6E6C0,#D3B075 46%,#C19A4B);padding:9px 18px;border-radius:999px;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body class="pl-page dl-page">
+<a class="pl-skip" href="#main">본문으로</a>
+
+<header class="eg-hd"><a class="eg-brand" href="../index.html"><img src="../assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a><nav><a href="../about.html">엔학고레 소개</a><a href="../share.html">무료 지원</a><a class="on" href="../ministry.html">목회 지원</a><a href="../news.html">소식</a><a href="../gathering.html">정기 모임</a><a href="../lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav><a class="eg-store" href="../store.html">목회 스토어 →</a></header>
+
+<main id="main">
+<section class="dl-pay"><div class="shell">
+  <p class="crumb"><a href="../store.html">목회 스토어</a> <span aria-hidden="true">·</span> <a href="../store.html">다운로드</a> <span aria-hidden="true">·</span> 결제</p>
+  <p class="eyebrow" style="margin-top:16px">PAYMENT · 카드·간편결제 (테스트 모드)</p>
+  <h1>카드로 결제하고<br><span class="gold">바로 내려받습니다</span></h1>
+  <p class="lead">카드 결제창에서 결제하시면, 승인을 확인한 뒤 내려받기 안내가 이 자리에 열립니다. 지금은 결제대행사(PG사) 입점 심사를 위해 <b>테스트 모드</b>로 열려 있어 <b>실제 금액은 청구되지 않습니다</b>(테스트 결제는 자동 취소). 정식 결제는 가맹 승인 뒤에 열고, 그동안은 무통장 입금으로 라이선스 코드를 받아 내려받으실 수 있습니다.</p>
+
+  <div class="dl-pay-grid">
+    <section class="dl-panel" aria-labelledby="orderTitle">
+      <h2 id="orderTitle">주문 내용</h2>
+      <p class="s">정가 기준입니다. AI 목회 도구 구독자·미자립·개척 교회 할인은 주문서(<a href="../store.html" style="color:var(--t-accent-link)">무통장 입금</a>)에서 적용합니다.</p>
+
+      <label class="dl-field" for="payProduct"><span>프로그램</span>
+        <select id="payProduct">
+          <option value="directory" data-name="교회 인명부" data-amount="400000">교회 인명부 — 400,000원</option>
+          <option value="bible2027" data-name="성경 1년 1독" data-amount="300000">성경 1년 1독 — 300,000원</option>
+          <option value="goldenbell" data-name="성경 골든벨" data-amount="250000">성경 골든벨 — 250,000원</option>
+          <option value="roulette" data-name="경품 추첨기" data-amount="100000">경품 추첨기 — 100,000원</option>
+          <option value="snote" data-name="설교 노트" data-amount="100000">설교 노트 — 100,000원</option>
+          <option value="mosaic" data-name="모자이크 플레이어" data-amount="200000">모자이크 플레이어 — 200,000원</option>
+          <option value="presbytery" data-name="노회 인명부" data-amount="400000" disabled>노회 인명부 — 판매 준비 중</option>
+        </select>
+      </label>
+
+      <label class="dl-field" for="payBuyerName"><span>주문자 이름 (선택)</span>
+        <input id="payBuyerName" type="text" autocomplete="name" placeholder="홍길동" maxlength="30">
+      </label>
+      <label class="dl-field" for="payBuyerTel"><span>휴대폰 (카드 결제 시 필수 — 영수증·안내용)</span>
+        <input id="payBuyerTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" maxlength="20">
+      </label>
+      <label class="dl-field" for="payBuyerEmail"><span>이메일 (카드 결제 시 필수 — 영수증·안내용)</span>
+        <input id="payBuyerEmail" type="email" autocomplete="email" placeholder="name@example.com" maxlength="60">
+      </label>
+      <p class="s" style="margin:-2px 0 10px">입력하신 이름·연락처는 결제창에 미리 채우는 데만 쓰고, 화면 주소나 이 기기에 남기지 않습니다. 휴대폰과 이메일은 KG이니시스 결제창의 필수 항목입니다.</p>
+
+      <label class="dl-agree" for="payAgree" style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--t-text-2);margin:2px 0 12px">
+        <input id="payAgree" type="checkbox" style="margin-top:3px;accent-color:#C9A74E">
+        <span><a href="../terms.html" style="color:var(--t-accent-link)">이용약관</a>과 <a href="../privacy.html" style="color:var(--t-accent-link)">개인정보 처리방침</a>에 동의합니다. (전자상거래법상 청약철회 조건이 약관에 있습니다)</span>
+      </label>
+
+      <div class="dl-total"><span>결제 금액</span><b id="payAmountLabel">400,000원</b></div>
+      <p class="s" style="margin-top:8px">결제가 끝나면 그 프로그램의 압축 파일을 바로 내려받습니다. 무통장 입금으로 하시면 확인 뒤 라이선스 코드를 보내 드리고, 그 코드를 <a href="../store.html" style="color:var(--t-accent-link);text-decoration:underline;text-underline-offset:2px">다운로드 페이지</a>에 넣으시면 됩니다.</p>
+    </section>
+
+    <section class="dl-panel" aria-labelledby="npTitle">
+      <h2 id="npTitle">카드·간편결제 결제창</h2>
+      <p class="s">결제대행사(포트원)의 V2 결제창으로 KG이니시스 카드 결제를 엽니다. 지금은 테스트 채널(공용 MID INIpayTest)이라 <b>실제 대금은 청구되지 않습니다</b>.</p>
+
+      <div class="dl-toss" aria-hidden="true">
+        <div class="dl-toss-head"><span>카드·간편결제 결제창</span><span class="dl-toss-badge" id="npBadge">테스트 모드</span></div>
+        <p class="dl-toss-amt" id="npAmount">400,000원</p>
+        <div class="dl-toss-lines">
+          <div class="dl-toss-ln">카드사 선택</div>
+          <div class="dl-toss-ln">카드번호 · 유효기간 · 비밀번호</div>
+          <div class="dl-toss-ln">할부 · 무이자 선택</div>
+        </div>
+      </div>
+
+      <div class="dl-pay-actions">
+        <button class="btn btn-gold" type="button" id="payBtn" disabled>결제창 열기</button>
+        <a class="btn btn-line" href="../store.html">다운로드 페이지로</a>
+      </div>
+
+      <div class="dl-mockbox" id="mockBox" hidden>
+        <p class="s" style="margin:0 0 8px"><b>모의 결제 시험</b> — 승인 서버가 모의 모드입니다. 실제 돈은 나가지 않습니다.</p>
+        <div class="dl-mock-actions">
+          <button class="btn btn-gold btn-sm" type="button" id="mockOk">모의 결제 성공</button>
+          <button class="btn btn-line btn-sm" type="button" id="mockNo">모의 결제 실패</button>
+        </div>
+      </div>
+
+      <p class="dl-notice" id="payNotice" role="status" aria-live="polite">결제 연결 설정을 확인하고 있습니다…</p>
+
+      <ul class="dl-status" id="pgStatus" aria-label="결제 연결 설정 상태"></ul>
+    </section>
+  </div>
+
+  <section class="dl-panel" id="resultPanel" aria-labelledby="resultTitle" hidden style="margin-top:16px">
+    <h2 id="resultTitle">결제 결과</h2>
+    <div id="resultBody" style="margin-top:12px"></div>
+  </section>
+
+  <p class="dl-footnote" style="margin-top:16px">카드·간편결제는 결제대행사(포트원·KG이니시스)를 통해 처리하며, 사업자 정보는 <a href="../terms.html">이용약관</a>과 화면 아래에 표시합니다. 결제·환불 문의: <a href="mailto:pjy53283683@gmail.com">pjy53283683@gmail.com</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot"><div class="shell">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="../store.html">
+        <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M6.4 9.4h11.2" stroke="#1B2E44" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9.2" stroke="#1B2E44" stroke-width="1.1" opacity=".45"/></svg></span>
+        <span><span class="brand-name">목회 스토어</span></span>
+      </a>
+      <p>박재용 목사가 교회 현장에서 쓰려고 만들고, 함께 쓰고 있는 목회 프로그램입니다. 경품 추첨기 · 설교 노트 · 성경 골든벨 · 성경 1년 1독 · 교회 인명부 · 모자이크 플레이어 · 노회 인명부.</p>
+      <div class="foot-biz">
+        <b>상호</b> 목회지원센터 엔학고레 · <b>대표</b> 박재용<br>
+        <b>사업자등록번호</b> 842-05-03541 · <b>통신판매업 신고번호</b> 제2026-서울강동-1973호<br>
+        <b>주소</b> 서울특별시 광진구 구의강변로3가길 33, 2층 · <b>전화</b> 02-429-1318<br>
+        <b>입금 계좌</b> 카카오뱅크 3333-39-2548341 · 예금주 박재용(목회지원센터 엔학고레)
+      </div>
+    </div>
+    <div>
+      <h4>프로그램</h4>
+      <div class="foot-links">
+        <a href="../store-roulette.html">경품 추첨기</a><a href="../store-snote.html">설교 노트</a><a href="../store-goldenbell.html">성경 골든벨</a><a href="../store-bible2027.html">성경 1년 1독</a><a href="../store-directory.html">교회 인명부</a><a href="../store-mosaic.html">모자이크 플레이어</a>
+        <a href="../store.html">요금 안내</a>
+      </div>
+    </div>
+    <div>
+      <h4>이용 안내</h4>
+      <div class="foot-links">
+        <a href="../apply.html">구매 문의</a>
+        <a href="../store.html">주문서 작성</a>
+        <a href="../store.html">다운로드</a>
+        <a href="pay.html">결제</a>
+        <a href="../terms.html">이용약관</a>
+        <a href="../privacy.html">개인정보 처리방침</a>
+        <a href="../store.html#free">무료 나눔</a>
+      </div>
+    </div>
+    <div class="foot-contact">
+      <h4>문의</h4>
+      <div class="foot-links">
+        <a href="mailto:pjy53283683@gmail.com">pjy53283683@gmail.com</a>
+        <a href="../apply.html">문의 폼으로 보내기</a>
+      </div>
+      <p style="margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--t-foot-faint)">
+        문의는 폼으로 받습니다. 접수 순서대로 담당(에스더)이 확인해 답을 드립니다.
+      </p>
+    </div>
+  </div>
+  <div class="foot-bar">
+    <span>© 2026 박재용. 목회 스토어.</span>
+    <span>무료 데모 화면의 인물은 가상 인물입니다.</span>
+  </div>
+</div></footer>
+
+<script src="../assets/js/store.js"></script>
+<script src="../pg-config.js?v=20261226a"></script>
+<script src="../assets/js/pay-portone.js?v=20261226a"></script>
+<script src="pay.js?v=20261226a"></script>
+</body>
+</html>

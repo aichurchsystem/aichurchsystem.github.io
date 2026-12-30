@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>AI 강의 — 엔학고레 목회지원센터</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>@font-face{font-family:P;src:url('assets/fonts/Pretendard.woff2') format('woff2');font-weight:100 900;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:P,'Noto Sans KR',sans-serif;}
+html{background:#0c2a5e;overflow-x:hidden;}
+body{width:1440px;margin:0 auto;min-height:1080px;color:#fff;position:relative;overflow:hidden;
+  background:#164a86 url('assets/city-day.jpg') center 38%/cover no-repeat;}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,78,146,.16) 0%,rgba(14,52,108,.30) 30%,rgba(12,44,96,.55) 48%,rgba(7,24,56,.84) 100%);}
+body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height:700px;background:radial-gradient(closest-side,rgba(70,140,255,.34),rgba(70,140,255,0) 72%);pointer-events:none;}
+.bgc{position:absolute;left:0;top:0;width:1440px;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,0) 96%);}
+.bgc img{width:100%;display:block;}
+.bgc:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,38,86,.34) 0%,rgba(10,38,86,.55) 55%,rgba(9,32,72,.9) 100%);}
+.wrap{position:relative;z-index:2;min-height:1080px;display:flex;flex-direction:column;padding:0 56px 40px;}
+.hd{position:relative;height:0;z-index:10;}
+.hd .brand{position:absolute;left:0;top:20px;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.hd .brand img{height:44px;width:auto;display:block;}
+.hd nav{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;height:70px;padding:0 20px 0 26px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 18px 40px rgba(4,20,52,.38),inset 0 1px 0 rgba(255,255,255,.55);}
+.hd nav a{font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#eaf2ff;text-decoration:none;transition:color .2s,background .2s;}
+.hd nav a:hover{color:#fff;}
+.hd nav a.on{background:#fff;color:#12377e;padding:10px 20px;border-radius:999px;box-shadow:0 10px 22px rgba(4,20,54,.34);}
+.top{margin-top:112px;text-align:center;}
+.top em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:6px 15px;border-radius:999px;}
+.top h1{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:12px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
+.top p{font-size:16.5px;color:rgba(224,236,255,.86);font-weight:500;margin-top:10px;}
+.group{margin-top:28px;}
+.ghd{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.ghd em{font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.16em;color:#dbe9ff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);padding:5px 13px;border-radius:999px;}
+.ghd b{font-size:27px;font-weight:800;letter-spacing:-.04em;text-shadow:0 6px 20px rgba(3,18,48,.5);}
+.ghd span{font-size:14.5px;font-weight:600;color:rgba(226,238,255,.82);}
+.ghd hr{flex:1;border:0;border-top:1.5px dashed rgba(255,255,255,.32);}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.card{position:relative;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:#fff;border-radius:20px;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 18px 40px rgba(3,18,48,.3),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s,border-color .3s;}
+.card:hover{transform:translateY(-6px) scale(1.03);background:linear-gradient(160deg,rgba(19,62,138,.96),rgba(11,38,92,.97));border-color:rgba(246,214,130,.75);box-shadow:0 30px 60px rgba(2,12,36,.6),0 0 0 1.5px rgba(246,214,130,.45);}
+.card .ph{position:relative;aspect-ratio:16/9;overflow:hidden;flex:none;background:#0d2148;}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;}
+.card:hover .ph img{transform:scale(1.07);}
+.card .ph:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,62,0) 55%,rgba(8,26,62,.55));}
+.card .num{position:absolute;left:12px;top:12px;z-index:2;font-size:13.5px;font-weight:800;letter-spacing:.02em;color:#12377e;background:rgba(255,255,255,.94);padding:4px 11px;border-radius:999px;box-shadow:0 6px 14px rgba(4,20,54,.35);}
+.card .pl{position:absolute;left:50%;top:50%;z-index:2;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.24);border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;transition:background .25s,transform .25s;}
+.card .pl:after{content:'';border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px;}
+.card:hover .pl{background:rgba(255,60,60,.9);transform:scale(1.08);}
+.card .tx{padding:13px 16px 14px;display:flex;flex-direction:column;flex:1;}
+.card h3{font-size:16.5px;font-weight:800;letter-spacing:-.03em;line-height:1.35;}
+.card .sub{font-size:13.5px;color:rgba(219,233,255,.84);font-weight:600;margin-top:5px;line-height:1.4;}
+.footline{display:flex;justify-content:space-between;padding-top:26px;font-size:12.5px;color:rgba(213,228,255,.68);}
+</style></head>
+<body>
+<div class="bgc"><img src="assets/hero-church.png" alt=""></div>
+<div class="wrap">
+  <header class="hd">
+    <a class="brand" href="index.html"><img src="assets/enhagore-logo-white.svg" alt="엔학고레 목회지원센터"></a>
+    <nav><a href="about.html">엔학고레 소개</a><a href="share.html">무료 지원</a><a href="ministry.html">목회 지원</a><a href="news.html">소식</a><a href="gathering.html">정기 모임</a><a class="on" href="lecture.html">AI 강의</a><a href="#">동역 신청</a><a class="acct" href="#">회원가입 · 로그인</a></nav>
+  </header>
+  <div class="top"><em>AI LECTURES</em><h1>AI 강의</h1><p>목회 현장에서 바로 쓰는 AI 활용 — 유튜브 「AI 목회 도구」에 올린 강의를 모았습니다.</p></div>
+  <div class="group">
+    <div class="ghd"><em>AI MINISTRY ASSISTANT</em><b>AI 목회 비서</b><span>설교 준비 여덟 단계, AI 비서에게 맡기는 법 · 14편</span><hr></div>
+    <div class="row">
+      <a class="card" href="https://www.youtube.com/watch?v=OX091uuw-jg" target="_blank"><div class="ph"><img src="assets/yt/01-비서.jpg" alt=""><span class="num">01강</span><span class="pl"></span></div><div class="tx"><h3>챗지피티 안에 들어온 비서, 닷츠</h3><div class="sub">내 캘린더와 메일을 여는 AI</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=RWnYDnAhmK0" target="_blank"><div class="ph"><img src="assets/yt/02-비서.jpg" alt=""><span class="num">02강</span><span class="pl"></span></div><div class="tx"><h3>설교 준비를 맡기는 법</h3><div class="sub">닷츠로 본문에서 전달까지</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=B2pEvYGcKc4" target="_blank"><div class="ph"><img src="assets/yt/03-비서.jpg" alt=""><span class="num">03강</span><span class="pl"></span></div><div class="tx"><h3>제미나이 노트북으로 주해하기</h3><div class="sub">내 자료 안에서만</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=I0PLhnq4psU" target="_blank"><div class="ph"><img src="assets/yt/04-비서.jpg" alt=""><span class="num">04강</span><span class="pl"></span></div><div class="tx"><h3>자료 출처형 도구로 검수하기</h3><div class="sub">링크를 열어 보는 일</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=vN28qzNjSxk" target="_blank"><div class="ph"><img src="assets/yt/05-비서.jpg" alt=""><span class="num">05강</span><span class="pl"></span></div><div class="tx"><h3>질문 설계 — P-C-T-C</h3><div class="sub">어떻게 묻는가</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=OhfQtQX7kVc" target="_blank"><div class="ph"><img src="assets/yt/06-비서.jpg" alt=""><span class="num">06강</span><span class="pl"></span></div><div class="tx"><h3>여덟 단계 지도</h3><div class="sub">어느 단계에 무엇을 앉힐까</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=u7A8U9l6Ot4" target="_blank"><div class="ph"><img src="assets/yt/07-비서.jpg" alt=""><span class="num">07강</span><span class="pl"></span></div><div class="tx"><h3>본문 선택 · 1단계</h3><div class="sub">왜 이 본문인가</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=z7ko_pKWZ0M" target="_blank"><div class="ph"><img src="assets/yt/08-비서.jpg" alt=""><span class="num">08강</span><span class="pl"></span></div><div class="tx"><h3>정경 맥락 · 2단계</h3><div class="sub">이 본문이 서 있는 자리</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=QPGqSqxTWXk" target="_blank"><div class="ph"><img src="assets/yt/09-비서.jpg" alt=""><span class="num">09강</span><span class="pl"></span></div><div class="tx"><h3>주해 · 3단계</h3><div class="sub">네 개의 창을 여는 법</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=Dl6mOC6IfXk" target="_blank"><div class="ph"><img src="assets/yt/10-비서.jpg" alt=""><span class="num">10강</span><span class="pl"></span></div><div class="tx"><h3>구조 · 4단계</h3><div class="sub">이해한 것을 들리게 하는 일</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=0hlH_goQG20" target="_blank"><div class="ph"><img src="assets/yt/11-비서.jpg" alt=""><span class="num">11강</span><span class="pl"></span></div><div class="tx"><h3>예화 · 5단계</h3><div class="sub">최신성보다 근접성</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=x99hKZHegsE" target="_blank"><div class="ph"><img src="assets/yt/12-비서.jpg" alt=""><span class="num">12강</span><span class="pl"></span></div><div class="tx"><h3>초안 · 6단계</h3><div class="sub">화면을 닫고 손으로 먼저</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=9qypYW03WBc" target="_blank"><div class="ph"><img src="assets/yt/13-비서.jpg" alt=""><span class="num">13강</span><span class="pl"></span></div><div class="tx"><h3>검증 · 7단계</h3><div class="sub">같은 질문, 두 개의 답</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=VbzoW7o2ey0" target="_blank"><div class="ph"><img src="assets/yt/14-비서.jpg" alt=""><span class="num">14강</span><span class="pl"></span></div><div class="tx"><h3>전달 · 8단계</h3><div class="sub">쓰는 글에서 듣는 말로</div></div></a>
+    </div>
+  </div>
+  <div class="group">
+    <div class="ghd"><em>MCP & API</em><b>MCP · API</b><span>주소 하나로 AI에 내 도구를 연결하기 · 3편</span><hr></div>
+    <div class="row">
+      <a class="card" href="https://www.youtube.com/watch?v=9EOxV84aMBU" target="_blank"><div class="ph"><img src="assets/yt/01-mcp.jpg" alt=""><span class="num">01강</span><span class="pl"></span></div><div class="tx"><h3>개념편 — MCP·API가 뭔가</h3><div class="sub">&nbsp;</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=sJVD7VXW7Cc" target="_blank"><div class="ph"><img src="assets/yt/02-mcp.jpg" alt=""><span class="num">02강</span><span class="pl"></span></div><div class="tx"><h3>챗지피티에 MCP</h3><div class="sub">주소 하나만 넣으면 됩니다</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=24GZnva0viA" target="_blank"><div class="ph"><img src="assets/yt/03-mcp.jpg" alt=""><span class="num">03강</span><span class="pl"></span></div><div class="tx"><h3>클로드에 MCP</h3><div class="sub">같은 주소로 그대로 연결됩니다</div></div></a>
+    </div>
+  </div>
+  <div class="group">
+    <div class="ghd"><em>MANUAL</em><b>설명서</b><span>만든 화면과 강의를 건네는 법 · 4편</span><hr></div>
+    <div class="row">
+      <a class="card" href="https://www.youtube.com/watch?v=kzjcVDYyIBQ" target="_blank"><div class="ph"><img src="assets/yt/01-설명서.jpg" alt=""><span class="num">01강</span><span class="pl"></span></div><div class="tx"><h3>PPT를 대체할 HTML</h3><div class="sub">성경공부 준비, 이렇게 바뀌었습니다</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=4Ok1WV4TECA" target="_blank"><div class="ph"><img src="assets/yt/02-설명서.jpg" alt=""><span class="num">02강</span><span class="pl"></span></div><div class="tx"><h3>말로 시키면, 화면이 됩니다</h3><div class="sub">성경공부 화면 만들기</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=DmZCKaTU5rk" target="_blank"><div class="ph"><img src="assets/yt/03-설명서.jpg" alt=""><span class="num">03강</span><span class="pl"></span></div><div class="tx"><h3>만든 화면, 한 과로 묶기</h3><div class="sub">성경공부 다섯 장, 한 번에 넘기기</div></div></a>
+      <a class="card" href="https://www.youtube.com/watch?v=3tceblz7jnU" target="_blank"><div class="ph"><img src="assets/yt/04-설명서.jpg" alt=""><span class="num">04강</span><span class="pl"></span></div><div class="tx"><h3>성경 세미나, 강의로 나누기</h3><div class="sub">링크와 파일로 건네기</div></div></a>
+    </div>
+  </div>
+  <div class="footline"><span>엔학고레 목회지원센터 · AI 강의</span><span>유튜브 「AI 목회 도구」 @aichurchsystem</span></div>
+</div>
+</body></html>
