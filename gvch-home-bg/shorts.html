@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>쇼츠 — 글로벌비전교회</title>
+<meta name="description" content="글로벌비전교회 쇼츠 — 짧게 듣는 새벽예배와 설교 (유튜브 「박재용 목사 설교」 쇼츠)">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
+<link rel="stylesheet" href="assets/sub.css?v=20261230a">
+<style>
+  /* 2026-12-30 — 쇼츠 갤러리 (뚝섬교회 포토앨범 결: 4열 · 모바일 2열 · 카드 hover 확대 · 누르면 큰 화면에서 영상) */
+  .sh-lead{font-size:16px;color:#5f6670;letter-spacing:-.3px;}
+  .sh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 18px;margin-top:26px;}
+  .sc{display:block;position:relative;border-radius:12px;overflow:hidden;background:#0d1220;box-shadow:0 4px 16px rgba(15,25,45,.14);transition:transform .2s ease,box-shadow .2s ease;color:#fff;}
+  .sc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,25,45,.28);}
+  .sc-im{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#000;}
+  .sc-im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.7,.2,1);}
+  .sc:hover .sc-im img{transform:scale(1.06);}
+  .sc-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s;}
+  .sc:hover .sc-play{background:#0aa653;transform:translate(-50%,-50%) scale(1.1);}
+  .sc-play svg{width:19px;height:19px;color:#fff;margin-left:3px;}
+  .sc-tx{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 11px;background:linear-gradient(0deg,rgba(4,10,22,.9) 0%,rgba(4,10,22,.4) 55%,rgba(4,10,22,0) 100%);text-align:left;pointer-events:none;}
+  .sc-tx b{display:block;font-size:15px;font-weight:800;letter-spacing:-.4px;line-height:1.34;text-shadow:0 1px 8px rgba(0,0,0,.55);}
+  .sc-tx em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.82);margin-top:5px;letter-spacing:-.1px;line-height:1.45;}
+  .sc-tx .sc-go{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:11.5px;font-weight:800;color:#ffe0a8;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;}
+  .sc:hover .sc-tx .sc-go{opacity:1;transform:none;}
+  .sh-foot{margin-top:26px;text-align:center;font-size:14px;color:#858b94;}
+  .sh-foot a{color:#0b8a54;font-weight:700;}
+
+  /* 큰 화면 — 9:16 세로 영상 */
+  .shm{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 30px;background:rgba(4,10,20,.94);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;}
+  .shm.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s;}
+  .shm-box{position:relative;width:min(390px,86vw);aspect-ratio:9/16;max-height:calc(100vh - 130px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);}
+  .shm-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}
+  .shm-cap{color:#e9eef4;font-size:15px;font-weight:700;margin-top:12px;text-align:center;letter-spacing:-.2px;}
+  .shm-cap em{display:block;font-style:normal;font-weight:500;font-size:12.5px;color:#9fb0c2;margin-top:3px;}
+  .shm-cap a{display:inline-block;margin-top:6px;color:#7fe0a9;font-weight:800;font-size:13px;}
+  .shm-close{position:absolute;right:22px;top:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;}
+  .shm-close:hover{background:rgba(255,255,255,.26);}
+  .shm-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;padding-bottom:4px;line-height:1;}
+  .shm-nav:hover{background:rgba(255,255,255,.28);}
+  .shm-nav.prev{left:18px;}
+  .shm-nav.next{right:18px;}
+  @media (max-width:1080px){
+    .sh-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+  @media (max-width:760px){
+    .sh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;}
+    .sc-tx b{font-size:13.5px;}
+    .sc-tx em{font-size:11px;}
+    .shm{padding:26px 12px 20px;}
+    .shm-nav{width:40px;height:40px;font-size:24px;}
+    .shm-nav.prev{left:4px;}
+    .shm-nav.next{right:4px;}
+  }
+</style>
+</head>
+<body>
+<header class="subhead">
+  <div class="sh-top">
+    <a class="sh-home" href="index.html">← 홈으로</a>
+    <a class="sh-logo" href="index.html" aria-label="글로벌비전교회 홈으로"><img src="assets/logo.png" alt="대한예수교 장로회 글로벌비전교회 Global Vision Presbyterian Church"></a>
+    <span class="sh-spacer"></span>
+  </div>
+  <nav class="sh-nav" aria-label="주메뉴">
+    <ul>
+      <li><a href="index.html#intro">교회소개/안내</a></li>
+      <li><a href="index.html#dawn">새벽예배</a></li>
+      <li><a href="jubo.html">교회 주보</a></li>
+      <li><a href="uupg.html">선교 소식</a></li>
+      <li><a href="index.html#books">목사님 저서</a></li>
+      <li><a href="index.html#news">포토앨범</a></li>
+      <li><a href="shorts.html" class="on">쇼츠</a></li>
+      <li><a href="index.html#map">오시는 길</a></li>
+    </ul>
+  </nav>
+</header>
+<section class="phero">
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">홈</a><span>›</span> 쇼츠</p>
+    <h1>쇼츠 <b>— 1분 말씀</b></h1>
+    <p class="plead">짧게 듣는 새벽예배와 설교 — 카드를 누르면 이 자리에서 9:16 영상이 열립니다.</p>
+  </div>
+</section>
+<main class="pwrap wrap">
+  <div class="pblock-head"><span class="num">쇼츠</span><h2>최신 쇼츠 8편</h2><p>유튜브 「박재용 목사 설교」 채널에 올라온 쇼츠(9:16) 가운데 최근 편입니다.</p></div>
+  <div class="sh-grid" id="shGrid">
+    <a class="sc" href="https://www.youtube.com/shorts/-2aw8wxkOB0" data-yt="-2aw8wxkOB0" data-title="새 하늘과 새 땅을 바라보십시오" data-meta="12.30 · 새벽예배 · 이사야 65:17-25">
+      <span class="sc-im"><img src="assets/yt/s--2aw8wxkOB0.jpg" alt="쇼츠 — 새 하늘과 새 땅을 바라보십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>새 하늘과 새 땅을 바라보십시오</b><em>12.30 · 새벽예배 · 이사야 65:17-25</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/eqAguAu6iWE" data-yt="eqAguAu6iWE" data-title="먼저 찾아오신 그분께 응답하십시오" data-meta="12.29 · 새벽예배 · 이사야 65:1-16">
+      <span class="sc-im"><img src="assets/yt/s-eqAguAu6iWE.jpg" alt="쇼츠 — 먼저 찾아오신 그분께 응답하십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>먼저 찾아오신 그분께 응답하십시오</b><em>12.29 · 새벽예배 · 이사야 65:1-16</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/lCmjFDwjPHs" data-yt="lCmjFDwjPHs" data-title="BTL 바이블 타임라인 — 2027 연대기 성경 통독" data-meta="12.28 · BTL 홍보 쇼츠">
+      <span class="sc-im"><img src="assets/yt/s-lCmjFDwjPHs.jpg" alt="쇼츠 — BTL 바이블 타임라인 2027 연대기 성경 통독" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>BTL 바이블 타임라인 — 2027 연대기 성경 통독</b><em>12.28 · BTL 홍보 쇼츠</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/qE_JDdnwEsM" data-yt="qE_JDdnwEsM" data-title="토기장이의 손에 맡기십시오" data-meta="12.28 · 새벽예배 · 이사야 63:15-64:12">
+      <span class="sc-im"><img src="assets/yt/s-qE_JDdnwEsM.jpg" alt="쇼츠 — 토기장이의 손에 맡기십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>토기장이의 손에 맡기십시오</b><em>12.28 · 새벽예배 · 이사야 63:15-64:12</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/CbBov6h9r7A" data-yt="CbBov6h9r7A" data-title="자비하신 기억을 붙드십시오" data-meta="12.27 · 새벽예배 · 이사야 63:1-14">
+      <span class="sc-im"><img src="assets/yt/s-CbBov6h9r7A.jpg" alt="쇼츠 — 자비하신 기억을 붙드십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>자비하신 기억을 붙드십시오</b><em>12.27 · 새벽예배 · 이사야 63:1-14</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/T3sDiUve8Gk" data-yt="T3sDiUve8Gk" data-title="새 이름을 받으십시오" data-meta="12.26 · 새벽예배 · 이사야 62:1-12">
+      <span class="sc-im"><img src="assets/yt/s-T3sDiUve8Gk.jpg" alt="쇼츠 — 새 이름을 받으십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>새 이름을 받으십시오</b><em>12.26 · 새벽예배 · 이사야 62:1-12</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/Ku_pbOnZek0" data-yt="Ku_pbOnZek0" data-title="아름다운 소식을 전하십시오" data-meta="12.25 · 새벽예배 · 이사야 61:1-11">
+      <span class="sc-im"><img src="assets/yt/s-Ku_pbOnZek0.jpg" alt="쇼츠 — 아름다운 소식을 전하십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>아름다운 소식을 전하십시오</b><em>12.25 · 새벽예배 · 이사야 61:1-11</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+    <a class="sc" href="https://www.youtube.com/shorts/hxQ4OlZnrPo" data-yt="hxQ4OlZnrPo" data-title="일어나 빛을 발하십시오" data-meta="12.24 · 새벽예배 · 이사야 60:1-22">
+      <span class="sc-im"><img src="assets/yt/s-hxQ4OlZnrPo.jpg" alt="쇼츠 — 일어나 빛을 발하십시오" loading="lazy"><i class="sc-play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></i></span>
+      <span class="sc-tx"><b>일어나 빛을 발하십시오</b><em>12.24 · 새벽예배 · 이사야 60:1-22</em><span class="sc-go">▶ 누르면 여기서 재생</span></span>
+    </a>
+  </div>
+  <p class="sh-foot">쇼츠 전체는 <a href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng/shorts" target="_blank" rel="noopener">유튜브 「박재용 목사 설교」 쇼츠 ↗</a> 에서 이어서 보실 수 있습니다.</p>
+</main>
+
+<div class="shm" id="shm" role="dialog" aria-modal="true" aria-label="쇼츠 크게 보기" aria-hidden="true">
+  <button class="shm-close" id="shmClose" type="button" aria-label="닫기">✕</button>
+  <button class="shm-nav prev" id="shmPrev" type="button" aria-label="이전 쇼츠">‹</button>
+  <div class="shm-box" id="shmBox"></div>
+  <p class="shm-cap"><span id="shmCap"></span><em id="shmMeta"></em><a id="shmLink" href="#" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></p>
+  <button class="shm-nav next" id="shmNext" type="button" aria-label="다음 쇼츠">›</button>
+</div>
+
+<div class="legal">
+  <ul>
+    <li><a href="index.html">개인정보처리방침</a></li>
+    <li><a href="index.html">홈페이지이용약관</a></li>
+    <li><a href="index.html">이메일무단수집거부</a></li>
+  </ul>
+</div>
+<footer class="sfoot">
+  <div class="wrap sf-grid">
+    <div>
+      <h3>글로벌비전교회</h3>
+      <p>
+        <b>주소</b> : 서울 광진구 구의강변로3가길 39, 2층 (우 05048)<br>
+        <b>담임목사</b> : 박재용　<b>대표전화</b> : 02-429-1318<br>
+        <b>소속</b> : 대한예수교 장로회 백석총회 · 서울강동노회
+      </p>
+    </div>
+    <div>
+      <h3>쇼츠 · 1분 말씀</h3>
+      <p>
+        유튜브 「박재용 목사 설교」 채널의 쇼츠(9:16)를 모았습니다.<br>
+        매일 아침 새벽예배 · 주일 · 수요 설교와 성경 강해.
+      </p>
+    </div>
+  </div>
+  <div class="copy">
+    COPYRIGHT © 글로벌비전교회 ALL RIGHTS RESERVED.
+    <div class="line2">새 홈페이지 시안 · 2026-12-30</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.sc'));
+  var shm = document.getElementById('shm'), box = document.getElementById('shmBox'),
+      cap = document.getElementById('shmCap'), meta = document.getElementById('shmMeta'),
+      link = document.getElementById('shmLink');
+  var cur = 0, prevFocus = null;
+  function draw(){
+    var c = cards[cur], id = c.getAttribute('data-yt');
+    box.innerHTML = '';
+    var ifr = document.createElement('iframe');
+    ifr.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    ifr.title = c.getAttribute('data-title') || '쇼츠';
+    ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    ifr.setAttribute('allowfullscreen', '');
+    box.appendChild(ifr);
+    cap.textContent = c.getAttribute('data-title') || '';
+    meta.textContent = c.getAttribute('data-meta') || '';
+    link.href = 'https://www.youtube.com/shorts/' + id;
+  }
+  function open(i){
+    cur = (i + cards.length) % cards.length;
+    prevFocus = document.activeElement;
+    draw();
+    shm.classList.add('on'); shm.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    shm.classList.remove('on'); shm.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    box.innerHTML = '';
+    if(prevFocus) prevFocus.focus();
+  }
+  cards.forEach(function(c, i){
+    c.addEventListener('click', function(e){ e.preventDefault(); open(i); });
+  });
+  document.getElementById('shmClose').addEventListener('click', close);
+  document.getElementById('shmPrev').addEventListener('click', function(){ cur = (cur - 1 + cards.length) % cards.length; draw(); });
+  document.getElementById('shmNext').addEventListener('click', function(){ cur = (cur + 1) % cards.length; draw(); });
+  shm.addEventListener('click', function(e){ if(e.target === shm || e.target === box) close(); });
+  document.addEventListener('keydown', function(e){
+    if(!shm.classList.contains('on')) return;
+    if(e.key === 'Escape') close();
+    else if(e.key === 'ArrowLeft'){ cur = (cur - 1 + cards.length) % cards.length; draw(); }
+    else if(e.key === 'ArrowRight'){ cur = (cur + 1) % cards.length; draw(); }
+  });
+})();
+</script>
+</body>
+</html>

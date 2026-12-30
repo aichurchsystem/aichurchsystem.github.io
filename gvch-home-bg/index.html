@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap">
 <style>
+@font-face{font-family:'Pretendard';src:url('assets/fonts/PretendardVariable.ttf') format('truetype');font-weight:100 900;font-display:swap}
+
   :root{
     --green:#0aa653;
     --green-2:#2e9e57;
@@ -27,7 +29,7 @@
     --line:#e3e5e6;
     --orange:#e8735a;
     --red:#f00;
-    --font:'NanumSquare','Nanum Square','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    --font:'Pretendard','NanumSquare','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
   }
   *,*::before,*::after{box-sizing:border-box;}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
@@ -374,19 +376,55 @@
   .qt .series{font-size:10.5px;color:#c0392b;margin-top:10px;letter-spacing:-.2px;}
   .dawn-note{text-align:center;font-size:12px;color:#999;margin-top:26px;}
 
-  /* ============================================================ MAP ============================================================ */
+  /* ============================================================ MAP (2026-12-30 — 뚝섬교회 결: 정보표·지도 링크 → 본문 폭 큰 지도 → 찾아오시는 길 설명) ============================================================ */
   .mapsec{padding:70px 0 80px;background:#fff;border-top:1px solid #ececec;}
-  .map-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;margin-top:40px;}
-  .map-img{border-radius:8px;overflow:hidden;box-shadow:0 3px 16px rgba(0,0,0,.12);border:1px solid #e6e6e6;}
-  .map-img img{width:100%;height:auto;}
-  .map-info dl{margin:0;}
-  .map-info .row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #ececec;font-size:15px;letter-spacing:-.3px;}
-  .map-info .row:first-child{border-top:1px solid #ececec;}
-  .map-info dt{flex:0 0 96px;color:#0b8a54;font-weight:800;font-size:14px;}
-  .map-info dd{margin:0;color:#333;}
-  .map-info .ph{color:#9a9a9a;}
-  .map-info .wtimes{display:grid;grid-template-columns:1fr;gap:2px;}
-  .map-note{font-size:12px;color:#999;margin-top:12px;}
+  .mp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-top:30px;padding:15px 20px;border:1px solid #e2e6e9;border-top:2px solid #0b3b66;border-radius:10px;background:#fafbfb;}
+  .mp-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;margin:0;}
+  .mp-info .cell{display:flex;align-items:baseline;gap:9px;font-size:15.5px;letter-spacing:-.3px;}
+  .mp-info dt{color:#0b3b66;font-weight:800;font-size:13.5px;white-space:nowrap;}
+  .mp-info dd{margin:0;color:#2c3540;font-weight:600;}
+  .mp-info .ph{color:#9a9a9a;font-weight:500;}
+  .mp-links{display:flex;gap:9px;flex-wrap:wrap;}
+  .mp-link{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:22px;border:1.5px solid #d7dde2;background:#fff;font-size:14px;font-weight:800;color:#37424f;letter-spacing:-.2px;box-shadow:0 2px 8px rgba(15,35,60,.07);transition:transform .15s,box-shadow .15s;}
+  .mp-link:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,35,60,.14);}
+  .mp-link svg{width:17px;height:17px;}
+  .mp-link.naver{color:#1e8e37;border-color:#bfe3c7;}
+  .mp-link.kakao{color:#2f6fe0;border-color:#c1d4ff;}
+  .mp-link.google{color:#d1432f;border-color:#f1c9c1;}
+
+  .kmap{position:relative;width:100%;height:490px;margin:20px 0 0;border-radius:10px;overflow:hidden;border:1px solid #e6e6e6;background:#e9edf0;box-shadow:0 10px 28px rgba(15,35,60,.10);}
+  .kmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;}
+  .kmap-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-100% - 30px));z-index:4;pointer-events:none;}
+  .customoverlay{position:relative;display:block;background:#fff;border:1px solid #cfd6dc;border-bottom:2px solid #c2cad1;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.24);padding:9px 17px;font-size:14px;font-weight:800;color:#111;white-space:nowrap;letter-spacing:-.3px;}
+  .customoverlay:after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-9px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:11px solid #fff;}
+  .kmap-type{position:absolute;right:14px;top:14px;z-index:6;display:flex;background:#fff;border:1px solid #cfd6dc;border-radius:6px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  .kmap-type button{padding:7px 13px;font-size:13px;font-weight:800;color:#4b5560;letter-spacing:-.2px;}
+  .kmap-type button+button{border-left:1px solid #e2e6e9;}
+  .kmap-type button.on{background:#0b3b66;color:#fff;}
+  .kmap-zoom{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;background:#fff;border:1px solid #cfd6dc;border-radius:6px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  .kmap-zoom button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#37424f;line-height:1;}
+  .kmap-zoom button+button{border-top:1px solid #e2e6e9;}
+  .kmap-zoom button:hover,.kmap-type button:hover{background:#f1f5f8;}
+  .map-overlay-btns{position:absolute;left:14px;bottom:14px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;}
+  .map-overlay-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;background:#fff;border:1.5px solid #d0d0d0;border-radius:20px;font-size:13.5px;font-weight:700;color:#333;cursor:pointer;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:box-shadow .15s,background .15s;white-space:nowrap;}
+  .map-overlay-btn:hover{background:#f5f5f5;box-shadow:0 3px 10px rgba(0,0,0,.2);color:#333;}
+  .map-overlay-btn.btn-navi{border-color:#2ecc71;color:#1aaa58;}
+  .map-overlay-btn.btn-navi:hover{background:#f0fdf5;color:#1aaa58;}
+  .map-overlay-btn.btn-roadview{border-color:#4a90d9;color:#2272c3;}
+  .map-overlay-btn.btn-roadview:hover{background:#eef5fd;color:#2272c3;}
+  .map-overlay-btn svg{width:14px;height:14px;}
+
+  .mp-below{display:grid;grid-template-columns:1.05fr .95fr;gap:26px 36px;margin-top:30px;}
+  .mp-block{border-top:2px solid #0b3b66;padding-top:15px;}
+  .mp-block h3{font-size:21px;font-weight:800;letter-spacing:-.6px;color:#16212e;}
+  .mp-block h3 small{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#8a949e;margin-left:8px;}
+  .mp-block dl{margin:10px 0 0;}
+  .mp-block .row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #ececec;font-size:15px;letter-spacing:-.3px;}
+  .mp-block .row:first-child{border-top:1px solid #ececec;}
+  .mp-block dt{flex:0 0 96px;color:#0b8a54;font-weight:800;font-size:14px;}
+  .mp-block dd{margin:0;color:#333;}
+  .mp-block .wtimes{display:grid;grid-template-columns:1fr;gap:2px;}
+  .map-note{font-size:12.5px;color:#999;margin-top:12px;}
 
   /* ============================================================ PARTNER STRIP ============================================================ */
   .partners{border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;background:#fff;padding:24px 0;overflow:hidden;}
@@ -583,9 +621,44 @@
   .book p{margin-top:5px;font-size:12px;color:#666;letter-spacing:-.2px;line-height:1.5;}
   .book .buy{margin-top:9px;font-size:11px;color:#888;border:1px solid #cfcfcf;border-radius:12px;padding:2px 10px;background:#fff;}
 
-  /* ============================================================ NEW : NEWS ============================================================ */
+  /* ============================================================ PHOTO ALBUM (2026-12-30 — 뚝섬교회 결 4열 Masonry · 더보기 · 큰 사진 창) ============================================================ */
   .newswrap{padding:62px 0 68px;background:#fff;border-top:1px solid #ececec;}
-  .newsbox{max-width:1000px;margin:0 auto;background:#fff;border:1px solid #e6e9ea;border-radius:12px;padding:24px 30px 30px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+  .pa-head{text-align:center;}
+  .pa-head .sec-title{margin-top:4px;}
+  .pa-lead{margin-top:10px;font-size:16px;color:#5f6a78;letter-spacing:-.2px;}
+  .pa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:4px;column-gap:16px;row-gap:0;margin-top:30px;align-items:start;}
+  .pa-card{position:relative;display:block;overflow:hidden;border-radius:10px;background:#dfe4e8;margin:0;color:#fff;box-shadow:0 3px 12px rgba(15,35,60,.10);opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease,box-shadow .22s ease;align-self:start;}
+  .pa-card.in{opacity:1;transform:none;}
+  .pa-card:hover{box-shadow:0 12px 26px rgba(15,35,60,.22);}
+  .pa-card.pa-hidden{display:none;}
+  .pa-th{display:block;position:relative;overflow:hidden;}
+  .pa-th img{width:100%;height:auto;display:block;transition:transform .45s cubic-bezier(.2,.7,.2,1);}
+  .pa-card:hover .pa-th img{transform:scale(1.06);}
+  .pa-cap{position:absolute;left:0;right:0;bottom:0;padding:36px 14px 12px;background:linear-gradient(0deg,rgba(6,14,26,.84) 0%,rgba(6,14,26,.34) 55%,rgba(6,14,26,0) 100%);text-align:left;pointer-events:none;}
+  .pa-cap b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.4px;line-height:1.35;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+  .pa-cap em{display:block;font-style:normal;font-size:12.5px;color:rgba(255,255,255,.84);margin-top:3px;letter-spacing:0;}
+  .pa-cap .pa-zoom{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:800;color:#ffe0a8;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;}
+  .pa-card:hover .pa-cap .pa-zoom{opacity:1;transform:none;}
+  .pa-morewrap{text-align:center;margin-top:26px;}
+  .pa-more{display:inline-flex;align-items:center;gap:8px;padding:13px 34px;border-radius:28px;border:1.5px solid #0aa653;background:#fff;color:#0b8a54;font-size:16px;font-weight:800;letter-spacing:-.2px;box-shadow:0 4px 14px rgba(10,166,83,.16);transition:background .2s,color .2s,transform .15s;}
+  .pa-more:hover{background:#0aa653;color:#fff;transform:translateY(-2px);}
+  .pa-more[hidden]{display:none;}
+  .pa-count{display:block;font-size:12.5px;color:#98a2ac;margin-top:10px;}
+
+  /* 큰 사진 창 (라이트박스) */
+  .lb{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:56px 76px;background:rgba(4,10,20,.92);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;}
+  .lb.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s;}
+  .lb-fig{margin:0;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;}
+  .lb-fig img{max-width:100%;max-height:calc(100vh - 170px);width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#111;}
+  .lb-fig figcaption{color:#e9eef4;text-align:center;margin-top:14px;font-size:15.5px;font-weight:700;letter-spacing:-.3px;}
+  .lb-fig figcaption em{display:inline-block;font-style:normal;color:#9fb0c2;font-weight:500;font-size:13.5px;margin-left:10px;}
+  .lb-fig .lb-num{display:block;color:#8fa0b3;font-size:12.5px;font-weight:600;margin-top:4px;}
+  .lb-close{position:absolute;right:22px;top:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;}
+  .lb-close:hover{background:rgba(255,255,255,.26);}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;padding-bottom:4px;}
+  .lb-nav:hover{background:rgba(255,255,255,.28);}
+  .lb-nav.prev{left:18px;}
+  .lb-nav.next{right:18px;}
 
   /* card link + sub */
   .card-hit{display:flex;flex-direction:column;flex:1 1 auto;color:inherit;text-decoration:none;}
@@ -628,7 +701,6 @@
     .book h3{font-size:14px;}
     .book p{font-size:11.5px;}
     .newswrap{padding:40px 0 44px;}
-    .newsbox{padding:16px 16px 20px;}
   }
 
 
@@ -807,9 +879,12 @@
   .vside{display:flex;flex-direction:column;gap:12px;}
   .vcard{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border:1px solid #e2e8ec;border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(15,35,60,.08);color:inherit;text-decoration:none;flex:1 1 0;position:relative;overflow:hidden;}
   .vcard:hover{border-color:#a9d3bf;box-shadow:0 10px 24px rgba(15,50,35,.14);}
-  .vcard.playing{display:block;padding:0;background:#000;}
+  .vcard.playing{display:block;padding:0;background:#000;flex:0 0 auto;height:auto;overflow:visible;cursor:default;}
   .vcard.playing .vthumb-w,.vcard.playing .vtxt{display:none;}
-  .vcard iframe{display:block;width:100%;aspect-ratio:16/9;border:0;}
+  .vcard iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;}
+  .vclose{position:absolute;right:10px;top:10px;z-index:3;background:rgba(0,0,0,.62);color:#fff;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:16px;letter-spacing:-.2px;line-height:1.2;}
+  .vclose:hover{background:rgba(0,0,0,.85);}
+  .vside:has(.vcard.playing) .vcard:not(.playing){min-height:96px;}
   .vthumb-w{position:relative;display:block;border-radius:9px;overflow:hidden;aspect-ratio:16/9;background:#0b1830;}
   .vthumb-w img{width:100%;height:100%;object-fit:cover;display:block;}
   .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;}
@@ -923,11 +998,6 @@
   .th-btns a:hover{border-color:#fff;background:rgba(255,255,255,.1);}
   .th-btns a.gold{background:linear-gradient(180deg,#FBE7AE 0%,#ECC970 42%,#D2A63C 100%);color:#1a1406;border-color:transparent;}
 
-  /* --- 오시는 길 교회 외관 --- */
-  .map-exterior{position:relative;border-radius:14px;overflow:hidden;margin-top:26px;max-height:340px;box-shadow:0 12px 30px rgba(15,45,30,.14);}
-  .map-exterior img{width:100%;height:340px;object-fit:cover;object-position:center 22%;}
-  .map-exterior figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 22px 14px;color:#fff;font-weight:800;font-size:16.5px;background:linear-gradient(0deg,rgba(8,20,34,.82),rgba(8,20,34,0));}
-
   @media (max-width:1080px){
     .vgrid{grid-template-columns:1fr;}
     .vmain{min-height:320px;aspect-ratio:16/9;}
@@ -976,8 +1046,6 @@
     .th-lead{font-size:15.5px;}
     .th-minis{gap:5px;}
     .th-btns a{padding:11px 18px;font-size:14.5px;}
-    .map-exterior img{height:230px;}
-    .map-exterior figcaption{font-size:14.5px;}
   }
 
   /* ============================================================ 2026-12-26 hero 2번 슬라이드 — 찬양·예배 모자이크 (히어로 전체 꽉 채움 · 찬양 클립이 중심 큰 창) ============================================================ */
@@ -1097,43 +1165,104 @@
     .wm-next{font-size:11.5px;}
     .wm-next b{font-size:13px;}
   }
-  /* 3번 슬라이드 — 관리자 페이지에서 문구·사진을 넣는 편집 칸 (2026-12-27) */
-  .hero-slide-custom{overflow:hidden;}
-  .hs3-bg{position:absolute;inset:0;z-index:0;}
-  .hs3-bg img,.hs3-bg video{width:100%;height:100%;object-fit:cover;display:block;}
-  .hs3-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,26,46,.58),rgba(8,26,46,.40) 45%,rgba(8,26,46,.68));}
-  .hero-slide-custom .hs3-text{position:relative;z-index:2;}
-  /* 성도 나눔 — 글·댓글·회원가입 (2026-12-27) */
-  .bw-wrap{padding:62px 0 68px;background:#f4f9f9;border-top:1px solid #e3ecec;}
-  .bw-kicker{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#2a8b96;}
-  .bw-head h2{font-size:30px;font-weight:800;letter-spacing:-.8px;color:#17384d;margin-top:2px;}
-  .bw-lead{margin-top:6px;font-size:15.5px;color:#48545c;}
-  .bw-auth{margin-top:14px;font-size:14px;color:#48545c;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;}
-  .bw-auth .fld{display:flex;flex-direction:column;font-size:12px;font-weight:800;color:#48545c;gap:3px;}
-  .bw-auth input{border:1px solid #c8d5d8;border-radius:10px;padding:8px 11px;font-size:14.5px;font-family:inherit;outline:none;background:#fff;min-width:120px;}
-  .bw-auth button{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;font-family:inherit;background:#1b6f7d;color:#fff;cursor:pointer;}
-  .bw-auth button.line{background:#fff;color:#1b6f7d;border:1px solid #b9cfd4;}
-  .bw-auth .bw-msg{color:#b3472f;font-weight:700;font-size:13.5px;}
-  .bw-auth .bw-who{font-weight:800;color:#17384d;}
-  .bw-posts{margin-top:16px;display:grid;gap:12px;}
-  .bw-post{background:#fff;border:1px solid #dbe5e2;border-radius:16px;padding:16px 18px;}
-  .bw-post h3{font-size:19px;font-weight:800;color:#17384d;letter-spacing:-.3px;}
-  .bw-post .meta{font-size:12.5px;color:#8a9aa1;margin-top:2px;}
-  .bw-post .body{margin-top:8px;font-size:15.5px;line-height:1.75;color:#2a3a43;white-space:pre-wrap;}
-  .bw-post .cmts{margin-top:14px;border-top:1px solid #edf2f2;padding-top:10px;display:grid;gap:6px;}
-  .bw-cmt{font-size:14.5px;color:#22313a;}
-  .bw-cmt b{color:#1b6f7d;margin-right:6px;}
-  .bw-cmt small{color:#93a2a9;margin-left:6px;}
-  .bw-cmt button{border:0;background:none;color:#b3472f;font-size:12.5px;cursor:pointer;margin-left:4px;}
-  .bw-cform{display:flex;gap:6px;margin-top:8px;}
-  .bw-cform input{flex:1;border:1px solid #c8d5d8;border-radius:10px;padding:8px 11px;font-size:14.5px;font-family:inherit;}
-  .bw-cform button{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;background:#1b6f7d;color:#fff;cursor:pointer;}
-  .bw-empty{color:#7b8b93;font-size:15px;}
-  /* 관리자로그인 단추 — 마스터·교육자로 이 기기에서 로그인한 사람에게만 보인다 (2026-12-27) */
-  .adm-only-link{display:none !important;}
-  body.adm-seen .adm-only-link{display:flex !important;}
-  .dr-foot a.adm-only-link{display:none !important;}
-  body.adm-seen .dr-foot a.adm-only-link{display:block !important;}
+
+  /* ============================================================ 2026-12-30 #dawn — AI 목회 도구 + 웨스트민스터 반반 합친 카드 · 쇼츠 카드 ============================================================ */
+  .duo-mix{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;background:#fff;border:1px solid #dfe6ec;}
+  .mx-half{display:flex;flex-direction:column;min-width:0;padding:18px 18px 16px;color:#17223a;}
+  .mx-ai{background:linear-gradient(150deg,#ffffff 0%,#f1f8f4 60%,#e4f1e9 100%);border-right:1px solid #e2ebe6;}
+  .mx-wm{background:linear-gradient(150deg,#ffffff 0%,#eff5fc 60%,#e3edf9 100%);}
+  .mx-head{display:flex;align-items:center;gap:9px;}
+  .mx-head .yt-badge{width:38px;height:29px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .mx-head .yt-badge svg{width:18px;height:18px;color:#fff;}
+  .mx-ai .yt-badge{background:#0b8a54;box-shadow:0 4px 12px rgba(11,138,84,.28);}
+  .mx-wm .yt-badge{background:#1c3f7a;box-shadow:0 4px 12px rgba(28,63,122,.26);}
+  .mx-tt{min-width:0;}
+  .mx-half .duo-kicker{font-size:12px;font-weight:800;letter-spacing:.02em;margin:0;line-height:1.3;}
+  .mx-ai .duo-kicker{color:#0b8a54;}
+  .mx-wm .duo-kicker{color:#1c3f7a;}
+  .mx-title{font-size:19px;font-weight:800;letter-spacing:-.7px;line-height:1.22;margin-top:2px;color:#16213a;}
+  .mx-thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+  .mx-half .thumb{background:#fff;border:1px solid #dbe5ec;box-shadow:0 2px 8px rgba(20,50,80,.07);}
+  .mx-half .th-t{padding:6px 8px 2px;font-size:12px;}
+  .mx-half .th-t em{font-size:11.5px;color:#5a6b82;}
+  .mx-half .th-d{padding:0 8px 7px;font-size:11.5px;}
+  .mx-ai .th-d{color:#0b8a54;}
+  .mx-wm .th-d{color:#1c3f7a;}
+  .mx-note{font-size:12px;color:#5a6b82;margin-top:9px;line-height:1.45;}
+  .mx-go{display:inline-flex;align-items:center;align-self:flex-start;padding:8px 13px;border-radius:18px;font-size:12.5px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.25;}
+  .mx-ai .mx-go{background:#0b8a54;margin-top:auto;}
+  .mx-wm .mx-go{background:#1c3f7a;margin-top:auto;}
+  .mx-ai .mx-go:hover{background:#097a4a;}
+  .mx-wm .mx-go:hover{background:#163362;}
+  .duo-mix .mx-go{margin-top:auto;}
+
+  .duo-shorts{background:linear-gradient(160deg,#141423 0%,#1d1b33 55%,#2a2347 100%);color:#fff;}
+  .duo-shorts .yt-badge{width:46px;height:34px;border-radius:10px;background:#e62117;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 4px 12px rgba(230,33,23,.3);}
+  .duo-shorts .yt-badge svg{width:22px;height:22px;color:#fff;}
+  .duo-shorts .duo-kicker{color:#ffb4ab;}
+  .duo-shorts .duo-sub{color:#c8cbe6;}
+  .duo-shorts .duo-go{background:#e62117;border-color:#e62117;color:#fff;}
+  .duo-shorts .duo-go:hover{background:#c71b12;border-color:#c71b12;}
+  .duo-shorts .duo-title{font-size:30px;}
+  .duo-shorts .duo-note{color:#c3c7e4;}
+  .shstrip{display:flex;gap:9px;margin-top:16px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:thin;}
+  .shstrip::-webkit-scrollbar{height:6px;}
+  .shstrip::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:3px;}
+  .shcard{flex:0 0 calc((100% - 27px)/4);min-width:0;position:relative;display:block;border-radius:9px;overflow:hidden;background:#000;aspect-ratio:9/16;box-shadow:0 4px 12px rgba(0,0,0,.35);scroll-snap-align:start;transition:transform .18s,box-shadow .18s;}
+  .shcard:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,.45);}
+  .shcard img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;}
+  .shcard:hover img{transform:scale(1.05);}
+  .shcard i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;}
+  .shcard i svg{width:13px;height:13px;color:#fff;margin-left:2px;}
+  .shcard span{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 7px;font-size:11.5px;font-weight:700;line-height:1.3;background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,0));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  @media (max-width:760px){
+    .duo-mix{grid-template-columns:1fr;}
+    .mx-ai{border-right:0;border-bottom:1px solid #e2ebe6;}
+    .mx-title{font-size:20px;}
+    .duo-shorts .duo-title{font-size:24px;}
+    .shcard{flex:0 0 calc((100% - 18px)/3);}
+    .shcard span{font-size:10.5px;}
+  }
+
+  /* ============================================================ 2026-12-30 반응형 — 오시는 길 큰 지도 · 포토앨범(2열) ============================================================ */
+  @media (max-width:900px){
+    .mp-below{grid-template-columns:1fr;gap:22px;}
+  }
+  @media (max-width:760px){
+    .mp-top{padding:12px 14px;gap:10px;}
+    .mp-info{gap:4px 14px;}
+    .mp-info .cell{font-size:14px;gap:7px;}
+    .mp-info dt{font-size:12.5px;}
+    .mp-links{gap:6px;}
+    .mp-link{padding:7px 12px;font-size:13px;}
+    .mp-link svg{width:15px;height:15px;}
+    .kmap{height:400px;margin-top:14px;}
+    .kmap-pin{transform:translate(-50%,calc(-100% - 24px));}
+    .customoverlay{font-size:12.5px;padding:7px 12px;}
+    .kmap-type{right:8px;top:8px;}
+    .kmap-type button{padding:6px 10px;font-size:12px;}
+    .kmap-zoom{right:8px;}
+    .kmap-zoom button{width:32px;height:32px;font-size:18px;}
+    .map-overlay-btns{left:8px;bottom:8px;gap:4px;}
+    .map-overlay-btn{padding:6px 9px;font-size:11.5px;gap:4px;}
+    .map-overlay-btn svg{width:12px;height:12px;}
+    .mp-block h3{font-size:19px;}
+    .mp-block .row{font-size:14px;gap:10px;padding:9px 0;}
+    .mp-block dt{flex-basis:74px;font-size:12.5px;}
+    .pa-lead{font-size:14.5px;}
+    .pa-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;margin-top:20px;}
+    .pa-cap{padding:26px 10px 9px;}
+    .pa-cap b{font-size:13.5px;}
+    .pa-cap em{font-size:11.5px;}
+    .pa-cap .pa-zoom{display:none;}
+    .pa-more{padding:11px 26px;font-size:15px;}
+    .lb{padding:52px 10px;}
+    .lb-close{right:10px;top:10px;width:38px;height:38px;font-size:20px;}
+    .lb-nav{width:40px;height:40px;font-size:24px;}
+    .lb-nav.prev{left:4px;}
+    .lb-nav.next{right:4px;}
+    .lb-fig figcaption{font-size:14px;}
+  }
 </style>
 <link rel="stylesheet" href="assets/jubo.css">
 </head>
@@ -1185,7 +1314,7 @@
         <a class="rnd yt" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener" aria-label="유튜브"><svg><use href="#i-youtube"/></svg></a>
       </div>
       <div class="hd-btns">
-        <a class="hd-btn adm-only-link" href="admin.html"><svg><use href="#i-key"/></svg>관리자로그인</a>
+        <a class="hd-btn" href="admin.html"><svg><use href="#i-key"/></svg>관리자로그인</a>
         <a class="hd-btn" href="#"><svg><use href="#i-tv"/></svg>온라인예배</a>
       </div>
       <button class="burger" id="burger" aria-label="전체메뉴 열기" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -1229,8 +1358,8 @@
   <div class="hero-slides" id="heroSlides">
     <article class="hero-slide active">
       <div class="hero-small">2027</div>
-      <h1 class="hero-title">한 영혼을 향해 <span class="tw">전력하는 교회!</span></h1>
-      <p class="hero-verse">For the Son of Man came to seek and to save the lost.<span class="hero-ref">누가복음 19:10</span></p>
+      <h1 class="hero-title">한 영혼의 눈물이 <span class="tw">기쁨이 되는 교회</span></h1>
+      <p class="hero-verse">눈물을 흘리며 씨를 뿌리는 자는 기쁨으로 거두리로다.<span class="hero-ref">시편 126:5-6</span></p>
     </article>
     <article class="hero-slide hero-slide-mosaic" aria-label="찬양과 예배 모자이크">
       <div class="hm-mosaic" role="img" aria-label="글로벌비전교회 아이들이 찬양하고 예배하며 함께하는 모습을 모은 모자이크">
@@ -1258,15 +1387,6 @@
         <span class="hm-rule" aria-hidden="true"></span>
       </div>
     </article>
-    <article class="hero-slide hero-slide-custom" id="heroSlide3" aria-label="새 슬라이드">
-      <div class="hs3-bg" id="hs3Bg" aria-hidden="true"></div>
-      <div class="hs3-shade" aria-hidden="true"></div>
-      <div class="hs3-text">
-        <div class="hero-small hs3-kicker" id="hs3Kicker"></div>
-        <h1 class="hero-title hs3-title" id="hs3Title"></h1>
-        <p class="hero-verse hs3-verse" id="hs3Verse"><span class="hero-ref hs3-ref" id="hs3Ref"></span></p>
-      </div>
-    </article>
   </div>
 
   <div class="hero-ctrl">
@@ -1289,7 +1409,8 @@
     <li><a href="jubo.html">교회 주보</a></li>
     <li><a href="uupg.html">선교 소식</a></li>
     <li><a href="#books">목사님 저서</a></li>
-    <li><a href="#news">교회 소식</a></li>
+    <li><a href="#news">포토앨범</a></li>
+    <li><a href="shorts.html">쇼츠</a></li>
     <li><a href="#map">오시는 길</a></li>
     <li><a href="#" class="allmenu" id="allMenu"><svg><use href="#i-list"/></svg>전체메뉴</a></li>
   </ul>
@@ -1427,52 +1548,73 @@
         </div>
         <a class="duo-go" href="https://www.youtube.com/channel/UCrI-ZEvslejdMfQlIOCE_ng" target="_blank" rel="noopener">채널 바로가기 <b>↗</b></a>
       </div>
-      <a class="dawn-hero" href="https://www.youtube.com/watch?v=Lth6PtxrGJ4" target="_blank" rel="noopener">
-        <img src="assets/yt/Lth6PtxrGJ4.jpg" alt="웨스트민스터 소요리문답 107문 — 이 문답은 어디서 왔나? 서론 00">
-        <span class="dh-cap"><b>최근 설교</b> 웨스트민스터 소요리문답 107문 — 서론 00</span>
+      <a class="dawn-hero" href="https://www.youtube.com/watch?v=lhPMWK0cpxU" target="_blank" rel="noopener">
+        <img src="assets/yt/lhPMWK0cpxU.jpg" alt="성전 없는 성도들에게 1편 — 무슨 일이 있었습니까 | 박재용 목사">
+        <span class="dh-cap"><b>최근 설교</b> 성전 없는 성도들에게 1편 — 무슨 일이 있었습니까</span>
       </a>
       <div class="vthumbs yt-thumbs">
-        <a class="thumb" href="https://www.youtube.com/watch?v=lhPMWK0cpxU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/lhPMWK0cpxU.jpg" alt="설교 영상 — 성전 없는 성도들에게 1편" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>성전 없는 성도들에게 1편</b><em>무슨 일이 있었습니까</em></span><span class="th-d">12.13</span></a>
-        <a class="thumb" href="https://www.youtube.com/watch?v=8hfijJVs4uI" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/8hfijJVs4uI.jpg" alt="설교 영상 — 대림절은 그리스도의 오심을 기다리는 날입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>대림절은 그리스도의 오심을 기다리는 날입니다</b><em>박재용 목사</em></span><span class="th-d">2주 전</span></a>
-        <a class="thumb" href="https://www.youtube.com/watch?v=EzGMzxs9q8A" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/EzGMzxs9q8A.jpg" alt="설교 영상 — 구원은 예배하는 게 아닙니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>구원은 예배하는 게 아닙니다</b><em>박재용 목사</em></span><span class="th-d">2주 전</span></a>
-        <a class="thumb" href="https://www.youtube.com/watch?v=5xTfH7yRWDs" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/5xTfH7yRWDs.jpg" alt="설교 영상 — 교회의 본질은 기도하는 곳입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>교회의 본질은 기도하는 곳입니다</b><em>박재용 목사</em></span><span class="th-d">3주 전</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=EzGMzxs9q8A" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/EzGMzxs9q8A.jpg" alt="설교 영상 — 구원은 예배하는 게 아닙니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>구원은 예배하는 게 아닙니다</b><em>박재용 목사</em></span><span class="th-d">12.09</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=8hfijJVs4uI" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/8hfijJVs4uI.jpg" alt="설교 영상 — 대림절은 그리스도의 오심을 기다리는 날입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>대림절은 그리스도의 오심을 기다리는 날입니다</b><em>박재용 목사</em></span><span class="th-d">12.06</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=5xTfH7yRWDs" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/5xTfH7yRWDs.jpg" alt="설교 영상 — 교회의 본질은 기도하는 곳입니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>교회의 본질은 기도하는 곳입니다</b><em>박재용 목사</em></span><span class="th-d">12.05</span></a>
+        <a class="thumb" href="https://www.youtube.com/watch?v=bvCj_nZAmCA" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/bvCj_nZAmCA.jpg" alt="설교 영상 — 교회 밖에서 크리스천인 게 더 중요합니다" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>교회 밖에서 크리스천인 게 더 중요합니다</b><em>박재용 목사</em></span><span class="th-d">12.03</span></a>
       </div>
     </div>
-    <div class="duo-card duo-ai">
-      <div class="ai-left">
+
+    <!-- 2026-12-30 — AI 목회 도구 + 웨스트민스터 소요리문답 107문: 한 칸에 반반 -->
+    <div class="duo-card duo-mix">
+      <div class="mx-half mx-ai">
+        <div class="mx-head">
+          <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
+          <div class="mx-tt">
+            <p class="duo-kicker">YouTube · AI 목회 도구</p>
+            <h2 class="mx-title">AI 목회 도구</h2>
+          </div>
+        </div>
+        <div class="vthumbs mx-thumbs">
+          <a class="thumb" href="https://www.youtube.com/watch?v=sJVD7VXW7Cc" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/sJVD7VXW7Cc.jpg" alt="AI 목회 도구 챗지피티에 MCP — 주소 하나만 넣으면 됩니다 | MCP·API 02" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 02</b><em>챗지피티에 MCP — 주소 하나만</em></span><span class="th-d">12.25</span></a>
+          <a class="thumb" href="https://www.youtube.com/watch?v=9EOxV84aMBU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/9EOxV84aMBU.jpg" alt="AI 목회 도구 개념편 — MCP·API가 뭔가 | MCP·API 01" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 01</b><em>개념편 — MCP·API가 뭐냐</em></span><span class="th-d">12.22</span></a>
+        </div>
+        <a class="mx-go" href="https://www.youtube.com/@aichurchsystem/videos" target="_blank" rel="noopener">AI 목회 도구 채널 ↗</a>
+      </div>
+      <div class="mx-half mx-wm">
+        <div class="mx-head">
+          <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
+          <div class="mx-tt">
+            <p class="duo-kicker">YouTube · 성경 강해 시리즈</p>
+            <h2 class="mx-title">웨스트민스터 소요리문답 107문</h2>
+          </div>
+        </div>
+        <div class="vthumbs mx-thumbs">
+          <a class="thumb" href="https://www.youtube.com/watch?v=Lth6PtxrGJ4" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/Lth6PtxrGJ4.jpg" alt="웨스트민스터 소요리문답 107문 — 이 문답은 어디서 왔나? 서론 00" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>서론 00</b><em>이 문답은 어디서 왔나?</em></span><span class="th-d">12.23</span></a>
+          <a class="thumb" href="https://www.youtube.com/watch?v=TU3GhtKF0qg" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/TU3GhtKF0qg.jpg" alt="웨스트민스터 소요리문답 107문 — 사람의 제일 되는 목적 | 제1문 01" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>제1문 01</b><em>사람의 제일 되는 목적</em></span><span class="th-d">12.27</span></a>
+        </div>
+        <p class="mx-note">서론 00 · 제1문 공개 — 매주 토요일 두 편씩</p>
+        <a class="mx-go" href="https://www.youtube.com/playlist?list=PLMHQA0525vFw" target="_blank" rel="noopener">다음 편 — 제2문 · 1월 2일 토요일 · 재생목록 ↗</a>
+      </div>
+    </div>
+
+    <!-- 2026-12-30 — #dawn 넷째 칸: 쇼츠(9:16) 미리보기 -->
+    <div class="duo-card duo-shorts">
       <div class="duo-head">
         <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
         <div class="duo-hd-txt">
-          <p class="duo-kicker">YouTube · AI 목회 도구</p>
-          <h2 class="duo-title">AI 목회 도구</h2>
-          <p class="duo-sub">목회의 일을 AI로 덜어 내는 법 — 쓰는 법을 화면으로 하나씩 보여 드립니다.</p>
+          <p class="duo-kicker">YouTube Shorts · 9:16</p>
+          <h2 class="duo-title">쇼츠 — 1분 말씀</h2>
+          <p class="duo-sub">짧게 듣는 새벽예배와 설교</p>
         </div>
-        <a class="duo-go" href="https://www.youtube.com/@aichurchsystem/videos" target="_blank" rel="noopener">채널 바로가기 <b>↗</b></a>
+        <a class="duo-go" href="shorts.html">쇼츠 전체 보기 <b>→</b></a>
       </div>
-      <p class="duo-note">최근 영상 2편 — 매일 아침 새 영상이 올라오면 썸네일을 바꿔 띄웁니다.</p>
+      <div class="shstrip" aria-label="최신 쇼츠">
+        <a class="shcard" href="https://www.youtube.com/shorts/eqAguAu6iWE" target="_blank" rel="noopener" aria-label="쇼츠 — 먼저 찾아오신 그분께 응답하십시오"><img src="assets/yt/s-eqAguAu6iWE.jpg" alt="쇼츠 — 먼저 찾아오신 그분께 응답하십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>먼저 찾아오신 그분께 응답하십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/-2aw8wxkOB0" target="_blank" rel="noopener" aria-label="쇼츠 — 새 하늘과 새 땅을 바라보십시오"><img src="assets/yt/s--2aw8wxkOB0.jpg" alt="쇼츠 — 새 하늘과 새 땅을 바라보십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>새 하늘과 새 땅을 바라보십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/lCmjFDwjPHs" target="_blank" rel="noopener" aria-label="쇼츠 — BTL 바이블 타임라인"><img src="assets/yt/s-lCmjFDwjPHs.jpg" alt="쇼츠 — BTL 바이블 타임라인" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>BTL 바이블 타임라인</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/qE_JDdnwEsM" target="_blank" rel="noopener" aria-label="쇼츠 — 토기장이의 손에 맡기십시오"><img src="assets/yt/s-qE_JDdnwEsM.jpg" alt="쇼츠 — 토기장이의 손에 맡기십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>토기장이의 손에 맡기십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/CbBov6h9r7A" target="_blank" rel="noopener" aria-label="쇼츠 — 자비하신 기억을 붙드십시오"><img src="assets/yt/s-CbBov6h9r7A.jpg" alt="쇼츠 — 자비하신 기억을 붙드십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>자비하신 기억을 붙드십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/T3sDiUve8Gk" target="_blank" rel="noopener" aria-label="쇼츠 — 새 이름을 받으십시오"><img src="assets/yt/s-T3sDiUve8Gk.jpg" alt="쇼츠 — 새 이름을 받으십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>새 이름을 받으십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/Ku_pbOnZek0" target="_blank" rel="noopener" aria-label="쇼츠 — 아름다운 소식을 전하십시오"><img src="assets/yt/s-Ku_pbOnZek0.jpg" alt="쇼츠 — 아름다운 소식을 전하십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>아름다운 소식을 전하십시오</span></a>
+        <a class="shcard" href="https://www.youtube.com/shorts/hxQ4OlZnrPo" target="_blank" rel="noopener" aria-label="쇼츠 — 일어나 빛을 발하십시오"><img src="assets/yt/s-hxQ4OlZnrPo.jpg" alt="쇼츠 — 일어나 빛을 발하십시오" loading="lazy"><i><svg><use href="#i-play"/></svg></i><span>일어나 빛을 발하십시오</span></a>
       </div>
-      <div class="vthumbs ai-thumbs">
-        <a class="thumb" href="https://www.youtube.com/watch?v=sJVD7VXW7Cc" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/sJVD7VXW7Cc.jpg" alt="AI 목회 도구 챗지피티에 MCP — 주소 하나만 넣으면 됩니다 | MCP·API 02" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 02</b><em>챗지피티에 MCP — 주소 하나만</em></span><span class="th-d">12.25</span></a>
-        <a class="thumb" href="https://www.youtube.com/watch?v=9EOxV84aMBU" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/9EOxV84aMBU.jpg" alt="AI 목회 도구 개념편 — MCP·API가 뭔가 | MCP·API 01" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>MCP·API 01</b><em>개념편 — MCP·API가 뭐냐</em></span><span class="th-d">12.22</span></a>
-      </div>
-    </div>
-    <div class="duo-card duo-wm">
-      <div class="wm-left">
-      <div class="duo-head">
-        <span class="yt-badge"><svg><use href="#i-youtube"/></svg></span>
-        <div class="duo-hd-txt">
-          <p class="duo-kicker">YouTube · 성경 강해 시리즈</p>
-          <h2 class="duo-title">웨스트민스터 소요리문답 107문</h2>
-          <p class="duo-sub">107문을 하나씩 풀어 드리는 시리즈 — 서론 00부터 차례로 올라갑니다.</p>
-        </div>
-        <a class="duo-go" href="https://www.youtube.com/playlist?list=PLMHQA0525vFw" target="_blank" rel="noopener">시리즈 보기 <b>↗</b></a>
-      </div>
-      <p class="duo-note">서론 00 공개 — 새 편이 올라오면 이 자리에 이어서 겁니다.</p>
-      </div>
-      <div class="vthumbs ai-thumbs wm-thumbs">
-        <a class="thumb" href="https://www.youtube.com/watch?v=Lth6PtxrGJ4" target="_blank" rel="noopener"><span class="th-im"><img src="assets/yt/Lth6PtxrGJ4.jpg" alt="웨스트민스터 소요리문답 107문 — 이 문답은 어디서 왔나? 서론 00" loading="lazy"><i class="th-play"><svg><use href="#i-play"/></svg></i></span><span class="th-t"><b>서론 00</b><em>이 문답은 어디서 왔나?</em></span><span class="th-d">12.23</span></a>
-        <a class="wm-next" href="https://www.youtube.com/playlist?list=PLMHQA0525vFw" target="_blank" rel="noopener"><b>다음 편 준비 중</b>재생목록에서 이어 보기 ↗</a>
-      </div>
+      <p class="duo-note">최신 쇼츠 8편 — 옆으로 넘겨 보시고, 누르면 유튜브에서 바로 재생됩니다.</p>
     </div>
   </div>
   <div class="snsban">
@@ -1495,6 +1637,52 @@
         <a href="https://www.facebook.com/bagjaeyong.932612" target="_blank" rel="noopener">FACEBOOK · 박재용</a>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============================================================ JUBO : 교회 주보 (최근 한 장 미리보기 → 전용 주보 페이지) ============================================================ -->
+<section class="jubo" id="jubo">
+  <div class="wrap">
+    <div class="jubo-head">
+      <div>
+        <h2 class="sec-title">교회 <b>주보</b></h2>
+        <p class="jubo-issue" id="juboIssue">제17권 52호 · 제52주 · 2026. 12. 27</p>
+      </div>
+      <div class="jubo-tools">
+        <a class="jubo-btn primary" href="jubo.html">교회 주보 보기</a>
+        <a class="jubo-btn" href="jubo.html#list">목록 보기</a>
+      </div>
+    </div>
+    <a class="jubo-preview" href="jubo.html?w=2026-12-27" aria-label="이번 주 주보 펼침면 — 주보 페이지에서 크게 보기">
+      <div class="sp-fit" id="juboHomeFit">
+<div class="sp sp-front"><div class="sp-panel p-news">
+  <div class="sp-mast"><span>글로벌비전교회</span><span>제52주 · 2026. 12. 27</span></div>
+  <h3 class="pn-title">알립니다 <em>· 교우소식</em></h3>
+  <div class="pn-news"><div class="ng"><h4>교회 공통 기도제목</h4><ul><li>담임목사님의 <b>성령충만함</b>과 가정과 사역의 기름부음을 위해</li><li>현재 교회를 출석하지 못하는 지체들의 <b>신앙 회복</b>을 위해</li><li>하나님의 영광을 위한 <b>글로벌비전교회 건축과 교육센터 설립</b>을 위해</li></ul></div><div class="ng"><h4>담임목사</h4><ul><li>박재용 목사님의 영육간의 강건함을 위해, 사모님과 자녀들을 위해 기도해 주시기 바랍니다.</li><li><b>12월 강단기도제목</b>을 작성하시어 헌금함에 넣어 주세요. (&quot;강단기도&quot;는 매일 새벽마다 강단에서 부르짖을 기도입니다.)</li></ul></div><div class="ng"><h4>예배 · 전도 · 기도회 · 행사</h4><ul><li>매주 <b>금요일 오후 2시~4시</b> 노방전도를 진행합니다.</li><li>매주 <b>금요일 오후 8시</b> 철야예배를 드립니다.</li><li><b>31일 송구 영신예배</b>는 저녁 11:00에 있습니다.</li></ul></div><div class="ng"><h4>행정 · 방송 · 디자인</h4><ul><li><b>2027년 표어</b> &quot;한 영혼의 눈물이 기쁨이 되는 교회&quot; [시편 126:5-6] · <b>지표</b> &quot;말씀으로 무장하고 무릎으로 승부하자!&quot; [행 6:4]</li><li>준비하신 예물은 뒷편에 준비되어 있는 헌금함에 미리 넣어 주시기 바랍니다.</li></ul></div><div class="ng"><h4>교육</h4><ul><li>신앙 기초 말씀 훈련 <b>성경맥잡기</b>가 매주 토요일 오후 4시에 개설되었습니다.</li></ul></div></div>
+  <p class="pn-motto">표어 · 한 영혼의 눈물이 기쁨이 되는 교회 <span>(시편 126:5-6)</span></p>
+</div><div class="sp-panel p-guide">
+  <p class="pg-kicker">교회안내 <em>· 상담사역</em></p>
+  <h3 class="pg-motto">한 영혼의 눈물이 기쁨이 되는 교회</h3>
+  <p class="pg-intro">글로벌비전교회는 <b>대한예수교 장로회 백석총회</b>에 소속되어 있으며, 장로 교회의 전통과 개혁 정신에 따라 영원한 소망이신 예수그리스도를 소개하고, 복음을 땅끝까지 증거하여 성숙한 제자로서의 삶을 이루어가는 감동과 치유, 축복의 예배가 있는 교회입니다.</p>
+  <div class="pg-times">
+    <h4 class="pg-h">예배 시간 안내 <small>WORSHIP TIMES</small></h4>
+    <ul><li><b>새벽예배</b><span>매일 새벽 5:30</span></li><li><b>주일예배</b><span>주일 오전 10:45</span></li><li><b>꿈이있는예배</b><span>주일 오후 2:00</span></li><li><b>금요심야예배</b><span>금요일 오후 8:00</span></li><li><b>수요예배</b><span>수요일 오후 7:00</span></li><li><b>유·초등부</b><span>주일 오후 1:30</span></li><li><b>중·고등부</b><span>주일 오후 2:00</span></li><li><b>청년부</b><span>주일 오후 2:00</span></li></ul>
+  </div>
+  <div class="pg-place">
+    <h4 class="pg-h">오시는 길 <small>DIRECTIONS</small></h4>
+    <p>서울 광진구 구의강변로3가길 39, 2층 (현대7차아파트 상가)</p>
+    <p>대한예수교 장로회 백석총회 · 서울강동노회 · www.gvch.kr</p>
+  </div>
+</div><div class="sp-panel p-order">
+  <p class="po-kicker">Order of Worship</p>
+  <h3 class="po-title">주일예배</h3>
+  <p class="po-meta">주일 오전 10:45 · 본당</p>
+  <div class="po-sermon"><b>남아 있는 숯불을 끄고</b><em>사무엘하 14:1-10 · 박재용 목사</em></div>
+  <ul class="po-list"><li class="po-grp">예배로의 부름</li><li class="po-it"><span class="n">01</span><span class="tt"><b>묵상</b><small>자리에서 묵상기도하며 예배를 준비합시다</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">·</span><span class="tt"><b>예배의 부르심</b></span><span class="by">인도자</span></li><li class="po-it"><span class="n">·</span><span class="tt"><b>사도신경</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">02</span><span class="tt"><b>경배와 찬양 [452장 내 모든 소원 기도의 제목 · 445장 태산을 넘어 험곡에 가도]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">03</span><span class="tt"><b>찬송 9장 [4절]</b><small>하늘에 가득 찬 영광의 하나님</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">04</span><span class="tt"><b>교독문 87번 [요한계시록 14장]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">05</span><span class="tt"><b>찬양 [하나님의 부르심]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">06</span><span class="tt"><b>참회의 기도</b></span><span class="by">다같이</span></li><li class="po-grp">말씀</li><li class="po-it"><span class="n">07</span><span class="tt"><b>찬송 452장 [내 모든 소원 기도의 제목]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">08</span><span class="tt"><b>예배기도</b></span><span class="by">교역자</span></li><li class="po-it"><span class="n">09</span><span class="tt"><b>성경봉독</b></span><span class="by">사무엘하 14:1-10</span></li><li class="po-it hi"><span class="n">10</span><span class="tt"><b>설교 [남아 있는 숯불을 끄고]</b></span><span class="by">박재용 목사</span></li><li class="po-grp">응답과 파송</li><li class="po-it"><span class="n">11</span><span class="tt"><b>성찬</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">12</span><span class="tt"><b>봉헌</b></span><span class="by">성도</span></li><li class="po-it"><span class="n">13</span><span class="tt"><b>봉헌찬송 [보혈을 지나]</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">14</span><span class="tt"><b>봉헌기도</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">15</span><span class="tt"><b>성도의 교제</b></span><span class="by">다같이</span></li><li class="po-it"><span class="n">16</span><span class="tt"><b>찬송 [만복의 근원 하나님]</b><small>찬 1장</small></span><span class="by">다같이</span></li><li class="po-it"><span class="n">17</span><span class="tt"><b>축도</b></span><span class="by">박재용 목사</span></li></ul>
+</div></div>
+      </div>
+      <span class="jubo-preview-cap"><b>이번 주 주보 앞면</b> · 알립니다 · 교회안내 · 주일예배 순서 — 누르면 양쪽 펼침면으로 열립니다</span>
+    </a>
   </div>
 </section>
 
@@ -1606,68 +1794,172 @@
   </div>
 </section>
 
-<!-- ============================================================ SOFT : 교회 소식 (기존 모양 그대로) ============================================================ -->
-<section class="newswrap" id="news">
+<!-- ============================================================ PHOTO ALBUM (2026-12-30 — 뚝섬교회 결: 4열 Masonry · 더보기 · 큰 사진 창. 교회 소식 탭 제거) ============================================================ -->
+<section class="newswrap" id="news" aria-label="교회 포토앨범">
   <div class="wrap">
-    <div class="newsbox">
-      <div class="tabwrap">
-        <div class="tabs" role="tablist" aria-label="교회 소식 분류">
-          <button class="tab on" role="tab" aria-selected="true" data-tab="news">교회 소식</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="photo">포토앨범</button>
-          <button class="tabplus" data-toast="더보기 페이지는 픽스 후 연결됩니다 (시안 자리표)" aria-label="더보기"><svg><use href="#i-plus"/></svg></button>
-        </div>
-
-        <div class="tabpanels">
-          <div class="tabpanel on" data-panel="news" role="tabpanel">
-            <article class="post">
-              <h4>2027년 신년 감사예배 안내<span class="date">2026.12.26</span></h4>
-              <p>새해 첫 예배로 드리는 신년 감사예배 안내입니다. (시안 자리표)</p>
-            </article>
-            <article class="post">
-              <h4>겨울 청소년부 수련회 소식<span class="date">2026.12.20</span></h4>
-              <p>다음 세대와 함께한 겨울 수련회 소식을 전해 드립니다. (시안 자리표)</p>
-            </article>
-            <article class="post">
-              <h4>선교사 기도편지 — 일본 · 캄보디아<span class="date">2026.12.18</span></h4>
-              <p>선교지에서 전해 온 기도편지 소식입니다. (시안 자리표)</p>
-            </article>
-          </div>
-
-          <div class="tabpanel" data-panel="photo" role="tabpanel">
-            <article class="post">
-              <h4>주일예배 사진<span class="date">2026.12.21</span></h4>
-              <p>함께 드린 주일예배 사진이 이 자리에 올라옵니다. (시안 자리표)</p>
-            </article>
-            <article class="post">
-              <h4>성탄 감사예배<span class="date">2026.12.25</span></h4>
-              <p>성탄 감사예배의 감사와 기쁨을 담은 사진입니다. (시안 자리표)</p>
-            </article>
-            <article class="post">
-              <h4>청소년부 겨울 행사<span class="date">2026.12.20</span></h4>
-              <p>청소년부 겨울 행사 사진입니다. (시안 자리표)</p>
-            </article>
-          </div>
-        </div>
-      </div>
+    <div class="pa-head">
+      <p class="pa-kicker" style="font-size:13.5px;font-weight:800;letter-spacing:.14em;color:var(--green);">PHOTO · 교회 사진</p>
+      <h2 class="sec-title">교회 <b>포토앨범</b></h2>
+      <p class="pa-lead">예배와 찬양, 수련회와 성탄, 세례 — 함께한 순간들을 사진으로 모았습니다. 사진을 누르면 크게 보실 수 있습니다.</p>
+    </div>
+    <div class="pa-grid" id="paGrid">
+      <a class="pa-card" href="assets/hero2/20-church-group-2024.jpg" data-title="교회 가족 단체사진" data-date="2024" data-alt="함께 모인 글로벌비전교회 식구들">
+        <span class="pa-th"><img src="assets/hero2/20-church-group-2024.jpg" alt="함께 모인 글로벌비전교회 식구들" loading="lazy"></span>
+        <span class="pa-cap"><b>교회 가족 단체사진</b><em>2024</em><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/worship-hero.jpg" data-title="주일예배 — 예배당에 모인 성도들" data-date="" data-alt="주일예배를 드리는 예배당 풍경">
+        <span class="pa-th"><img src="assets/worship-hero.jpg" alt="주일예배를 드리는 예배당 풍경" loading="lazy"></span>
+        <span class="pa-cap"><b>주일예배 — 예배당에 모인 성도들</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/hero2/05-praise-kids.jpg" data-title="찬양하는 다음 세대" data-date="" data-alt="찬양하며 손을 든 다음 세대">
+        <span class="pa-th"><img src="assets/hero2/05-praise-kids.jpg" alt="찬양하며 손을 든 다음 세대" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양하는 다음 세대</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/hero2/hero-baptism-poster.jpg" data-title="세례식 — 새 생명의 고백" data-date="" data-alt="세례를 받는 장면">
+        <span class="pa-th"><img src="assets/hero2/hero-baptism-poster.jpg" alt="세례를 받는 장면" loading="lazy"></span>
+        <span class="pa-cap"><b>세례식 — 새 생명의 고백</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/hero2/14-retreat-forest.jpg" data-title="수련회 — 숲속에서 함께" data-date="" data-alt="야외 수련회 단체사진">
+        <span class="pa-th"><img src="assets/hero2/14-retreat-forest.jpg" alt="야외 수련회 단체사진" loading="lazy"></span>
+        <span class="pa-cap"><b>수련회 — 숲속에서 함께</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/hero2/11-drums.jpg" data-title="찬양팀 — 드럼" data-date="" data-alt="찬양팀 드럼 연주">
+        <span class="pa-th"><img src="assets/hero2/11-drums.jpg" alt="찬양팀 드럼 연주" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양팀 — 드럼</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/church-exterior.jpg" data-title="교회가 있는 곳" data-date="" data-alt="글로벌비전교회 건물 외관">
+        <span class="pa-th"><img src="assets/church-exterior.jpg" alt="글로벌비전교회 건물 외관" loading="lazy"></span>
+        <span class="pa-cap"><b>교회가 있는 곳</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card" href="assets/hero2/19-praise-hands.jpg" data-title="손을 들고 찬양" data-date="" data-alt="예배 가운데 손을 들고 찬양하는 모습">
+        <span class="pa-th"><img src="assets/hero2/19-praise-hands.jpg" alt="예배 가운데 손을 들고 찬양하는 모습" loading="lazy"></span>
+        <span class="pa-cap"><b>손을 들고 찬양</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/09-seated-worship.jpg" data-title="예배를 기다리며" data-date="" data-alt="예배당에 앉아 예배를 기다리는 성도들">
+        <span class="pa-th"><img src="assets/hero2/09-seated-worship.jpg" alt="예배당에 앉아 예배를 기다리는 성도들" loading="lazy"></span>
+        <span class="pa-cap"><b>예배를 기다리며</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/04-praise-leader.jpg" data-title="찬양 인도" data-date="" data-alt="찬양을 인도하는 모습">
+        <span class="pa-th"><img src="assets/hero2/04-praise-leader.jpg" alt="찬양을 인도하는 모습" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양 인도</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/15-christmas-group.jpg" data-title="성탄 감사예배" data-date="" data-alt="성탄 감사예배 단체사진">
+        <span class="pa-th"><img src="assets/hero2/15-christmas-group.jpg" alt="성탄 감사예배 단체사진" loading="lazy"></span>
+        <span class="pa-cap"><b>성탄 감사예배</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/12-guitar-bass.jpg" data-title="찬양팀 — 기타와 베이스" data-date="" data-alt="찬양팀 악기 연주">
+        <span class="pa-th"><img src="assets/hero2/12-guitar-bass.jpg" alt="찬양팀 악기 연주" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양팀 — 기타와 베이스</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/main-video-poster.jpg" data-title="예배당에서 함께 찬양하는 아이들" data-date="" data-alt="예배당에서 함께 찬양하는 다음 세대">
+        <span class="pa-th"><img src="assets/main-video-poster.jpg" alt="예배당에서 함께 찬양하는 다음 세대" loading="lazy"></span>
+        <span class="pa-cap"><b>예배당에서 함께 찬양하는 아이들</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/13-band-practice.jpg" data-title="찬양팀 연습" data-date="" data-alt="찬양팀 연습 장면">
+        <span class="pa-th"><img src="assets/hero2/13-band-practice.jpg" alt="찬양팀 연습 장면" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양팀 연습</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/06-control.jpg" data-title="미디어·방송 사역" data-date="" data-alt="예배 방송과 음향을 섬기는 자리">
+        <span class="pa-th"><img src="assets/hero2/06-control.jpg" alt="예배 방송과 음향을 섬기는 자리" loading="lazy"></span>
+        <span class="pa-cap"><b>미디어·방송 사역</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/welcome-study.jpg" data-title="함께 말씀을 나누며" data-date="" data-alt="말씀을 함께 나누는 시간">
+        <span class="pa-th"><img src="assets/welcome-study.jpg" alt="말씀을 함께 나누는 시간" loading="lazy"></span>
+        <span class="pa-cap"><b>함께 말씀을 나누며</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/16-parasol-group.jpg" data-title="파라솔 아래에서 함께" data-date="" data-alt="야외 파라솔 아래에 모인 성도들">
+        <span class="pa-th"><img src="assets/hero2/16-parasol-group.jpg" alt="야외 파라솔 아래에 모인 성도들" loading="lazy"></span>
+        <span class="pa-cap"><b>파라솔 아래에서 함께</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/01-sanctuary.jpg" data-title="예배당 음향·영상 자리" data-date="" data-alt="예배당 음향과 영상을 섬기는 자리">
+        <span class="pa-th"><img src="assets/hero2/01-sanctuary.jpg" alt="예배당 음향과 영상을 섬기는 자리" loading="lazy"></span>
+        <span class="pa-cap"><b>예배당 음향·영상 자리</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/clip-r1-praise-poster.jpg" data-title="찬양하는 청소년부" data-date="" data-alt="청소년부 찬양 시간">
+        <span class="pa-th"><img src="assets/hero2/clip-r1-praise-poster.jpg" alt="청소년부 찬양 시간" loading="lazy"></span>
+        <span class="pa-cap"><b>찬양하는 청소년부</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+      <a class="pa-card pa-hidden" href="assets/hero2/hero-poster.jpg" data-title="함께 찬양하는 예배" data-date="" data-alt="함께 찬양하는 예배 모습">
+        <span class="pa-th"><img src="assets/hero2/hero-poster.jpg" alt="함께 찬양하는 예배 모습" loading="lazy"></span>
+        <span class="pa-cap"><b>함께 찬양하는 예배</b><span class="pa-zoom">＋ 크게 보기</span></span>
+      </a>
+    </div>
+    <div class="pa-morewrap">
+      <button class="pa-more" id="paMore" type="button">더보기 <span aria-hidden="true">＋</span></button>
+      <span class="pa-count" id="paCount"></span>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ MAP ============================================================ -->
+<!-- 큰 사진 창 -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기" aria-hidden="true">
+  <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <button class="lb-nav prev" id="lbPrev" type="button" aria-label="이전 사진">‹</button>
+  <figure class="lb-fig">
+    <img id="lbImg" src="" alt="">
+    <figcaption><span id="lbCap"></span><span class="lb-num" id="lbNum"></span></figcaption>
+  </figure>
+  <button class="lb-nav next" id="lbNext" type="button" aria-label="다음 사진">›</button>
+</div>
+
+<!-- ============================================================ MAP (2026-12-30 — 뚝섬교회 결: 정보표·지도 링크 → 본문 폭 큰 지도 → 찾아오시는 길) ============================================================ -->
 <section class="mapsec" id="map">
   <div class="wrap">
     <h2 class="sec-title">오시는 <b>길</b></h2>
-    <figure class="map-exterior"><img src="assets/church-exterior.jpg" alt="글로벌비전교회 건물 외관 — 붉은 십자가 첨탑과 글로벌비전교회 간판" loading="lazy"><figcaption>글로벌비전교회 · 서울 광진구 구의강변로3가길 39, 2층 (현대7차아파트 상가)</figcaption></figure>
-    <div class="map-grid">
-      <div class="map-img">
-        <img src="assets/map.jpg" alt="글로벌비전교회 약도 — 구의역 3번 출구, 강변역 4번 출구">
+
+    <div class="mp-top">
+      <dl class="mp-info">
+        <div class="cell"><dt>교회명</dt><dd>글로벌비전교회</dd></div>
+        <div class="cell"><dt>주소</dt><dd>서울 광진구 구의강변로3가길 39, 2층</dd></div>
+        <div class="cell"><dt>대표전화</dt><dd class="ph">02-429-1318</dd></div>
+        <div class="cell"><dt>이메일</dt><dd class="ph">이메일 자리표</dd></div>
+      </dl>
+      <div class="mp-links">
+        <a class="mp-link naver" href="http://map.naver.com?query=%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%9D%98%EA%B0%95%EB%B3%80%EB%A1%9C3%EA%B0%80%EA%B8%B8%2039" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg>네이버맵</a>
+        <a class="mp-link kakao" href="https://map.kakao.com/?q=%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%9D%98%EA%B0%95%EB%B3%80%EB%A1%9C3%EA%B0%80%EA%B8%B8%2039" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg>카카오맵</a>
+        <a class="mp-link google" href="https://www.google.com/maps/search/?api=1&query=%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%9D%98%EA%B0%95%EB%B3%80%EB%A1%9C3%EA%B0%80%EA%B8%B8%2039" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg>구글맵</a>
       </div>
-      <div class="map-info">
+    </div>
+
+    <!-- 지도: 카카오 지도 JS 키가 없어 지금은 키 없는 구글 지도 임베드로 채움 (좌표 37.53674, 127.09180 · 구의동 587-54) -->
+    <div class="kmap" id="kmap" aria-label="글로벌비전교회 약도">
+      <iframe id="kmapFrame" title="글로벌비전교회 약도 — 서울 광진구 구의강변로3가길 39" src="https://maps.google.com/maps?hl=ko&ll=37.53674,127.09180&q=37.53674,127.09180&z=17&t=m&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="kmap-pin"><span class="customoverlay">글로벌비전교회</span></div>
+      <div class="kmap-type" role="group" aria-label="지도 종류">
+        <button type="button" data-mtype="m" class="on">지도</button>
+        <button type="button" data-mtype="k">위성</button>
+      </div>
+      <div class="kmap-zoom" role="group" aria-label="지도 확대 축소">
+        <button type="button" data-mzoom="1" aria-label="확대">+</button>
+        <button type="button" data-mzoom="-1" aria-label="축소">−</button>
+      </div>
+      <div class="map-overlay-btns">
+        <a class="map-overlay-btn btn-roadview" href="https://map.kakao.com/link/roadview/37.53674,127.09180" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          로드뷰
+        </a>
+        <a class="map-overlay-btn btn-navi" href="https://map.kakao.com/link/to/%EA%B8%80%EB%A1%9C%EB%B2%8C%EB%B9%84%EC%A0%84%EA%B5%90%ED%9A%8C,37.53674,127.09180" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          길찾기
+        </a>
+        <a class="map-overlay-btn" href="https://map.kakao.com/link/map/%EA%B8%80%EB%A1%9C%EB%B2%8C%EB%B9%84%EC%A0%84%EA%B5%90%ED%9A%8C,37.53674,127.09180" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          지도 크게 보기
+        </a>
+      </div>
+    </div>
+
+    <div class="mp-below">
+      <div class="mp-block">
+        <h3>찾아오시는 <b>길</b><small>DIRECTIONS</small></h3>
         <dl>
-          <div class="row"><dt>주소</dt><dd>서울 광진구 구의강변로3가길 39, 2층</dd></div>
-          <div class="row"><dt>대표전화</dt><dd class="ph">02-429-1318</dd></div>
-          <div class="row"><dt>이메일</dt><dd class="ph">이메일 자리표</dd></div>
+          <div class="row"><dt>주소</dt><dd>서울 광진구 구의강변로3가길 39, 2층 (현대7차아파트 상가)</dd></div>
           <div class="row"><dt>찾아오시는 길</dt><dd>지하철 2호선 <b>구의역 3번 출구</b> → 도보 8분 (약 500m)<br>지하철 2호선 <b>강변역 4번 출구</b> → 도보 11분 (약 600m)</dd></div>
+        </dl>
+      </div>
+      <div class="mp-block">
+        <h3>예배 <b>시간</b><small>WORSHIP TIMES</small></h3>
+        <dl>
           <div class="row"><dt>예배 시간</dt><dd>
             <div class="wtimes">
               <span>주일예배 · 주일 오전 10:45 · 꿈이있는예배 주일 오후 2:00</span>
@@ -1696,19 +1988,6 @@
     </div>
   </div>
   <p class="partners-note">※ 협력 기관 표기는 시안 자리표입니다.</p>
-</section>
-
-<!-- ============================================================ 성도 나눔 (회원가입 · 글 · 댓글) ============================================================ -->
-<section class="bw-wrap" id="board">
-  <div class="wrap">
-    <div class="bw-head">
-      <p class="bw-kicker">COMMUNITY · 성도 나눔</p>
-      <h2>교회 소식과 나눔</h2>
-      <p class="bw-lead">목사님이 올린 글을 함께 읽습니다. <b>회원은 댓글</b>을 달 수 있고, 가입하지 않은 방문자는 보기만 합니다.</p>
-    </div>
-    <div class="bw-auth" id="bwAuth"></div>
-    <div class="bw-posts" id="bwPosts"><p class="bw-empty">불러오는 중…</p></div>
-  </div>
 </section>
 
 <!-- ============================================================ FOOTER ============================================================ -->
@@ -1779,7 +2058,7 @@
   <button data-sec="jubo" aria-label="교회 주보"></button>
   <button data-sec="books" aria-label="목사님 저서"></button>
   <button data-sec="toon" aria-label="웹툰 빛을 삼킨 소년"></button>
-  <button data-sec="news" aria-label="교회 소식"></button>
+  <button data-sec="news" aria-label="포토앨범"></button>
   <button data-sec="map" aria-label="오시는 길"></button>
 </div>
 
@@ -1811,11 +2090,12 @@
     <a href="toon.html">웹툰 「빛을 삼킨 소년」 <svg><use href="#i-chev-r"/></svg></a>
     <a href="toon.html" class="sub">182화 완결 — 빛을 삼킨 소년 웹툰</a>
     <a href="#books">목사님 저서 <svg><use href="#i-chev-r"/></svg></a>
-    <a href="#news">교회 소식 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="#news">포토앨범 <svg><use href="#i-chev-r"/></svg></a>
+    <a href="shorts.html">쇼츠 — 1분 말씀 <svg><use href="#i-chev-r"/></svg></a>
     <a href="#map">오시는 길 <svg><use href="#i-chev-r"/></svg></a>
   </nav>
   <div class="dr-foot">
-    <a href="admin.html" class="adm-only-link">관리자로그인</a>
+    <a href="admin.html">관리자로그인</a>
     <a href="#">온라인예배</a>
   </div>
 </aside>
@@ -2148,19 +2428,17 @@
     document.addEventListener('visibilitychange', function(){ HIDDEN = document.hidden; if(HIDDEN) stop(); else start(); });
   })();
 
-  /* ---------- hero slider (1 ↔ 2 ↔ 3 역동 전환 · 3번은 관리자 페이지에서 고침) ---------- */
-  var slides = $$('.hero-slide').filter(function(el){ return !el.classList.contains('hero-slide-custom'); }), dots = $$('#heroDots li'), hi = 0, heroTimer = null;
+  /* ---------- hero slider (1 ↔ 2 역동 전환) ---------- */
+  var slides = $$('.hero-slide'), dots = $$('#heroDots li'), hi = 0, heroTimer = null;
   var heroEl = document.querySelector('.hero');
   var heroRMode = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var heroTrT = null, heroMs = 4000, heroAuto = true;
+  var heroTrT = null;
   function heroClearTr(){
     if(heroTrT){ clearTimeout(heroTrT); heroTrT = null; }
     slides.forEach(function(s){ s.classList.remove('leaving', 'entering'); });
     if(heroEl) heroEl.classList.remove('tr12', 'tr21', 'trflash');
   }
-  function heroVideos(sl){ return sl ? Array.prototype.slice.call(sl.querySelectorAll('video')) : []; }
   function goHero(i){
-    if(!slides.length) return;
     var next = (i + slides.length) % slides.length;
     if(next === hi) return;
     var prev = hi;
@@ -2168,7 +2446,7 @@
     heroClearTr();
     slides.forEach(function(s, k){ s.classList.toggle('active', k === hi); });
     dots.forEach(function(d, k){ d.classList.toggle('on', k === hi); });
-    var going2 = slides[hi].classList.contains('hero-slide-mosaic');
+    var going2 = hi === 1;
     if(heroEl) heroEl.classList.toggle('hs2', going2);
     if(!heroRMode.matches && heroEl){
       slides[prev].classList.add('leaving');
@@ -2178,192 +2456,23 @@
       heroEl.classList.add('trflash');
       heroTrT = setTimeout(heroClearTr, 1600);
     }
-    heroVideos(slides[prev]).forEach(function(v){ try{ v.pause(); }catch(e){} });
-    heroVideos(slides[hi]).forEach(function(v){ try{ v.currentTime = 0; }catch(e){} var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); });
+    /* 2번 슬라이드에는 영상이 둘 이상(큰 찬양 클립 + 유아세례 클립)이므로 전부 같은 규칙으로 제어한다 */
+    var hvs = slides[1] ? Array.prototype.slice.call(slides[1].querySelectorAll('video')) : [];
+    hvs.forEach(function(v){
+      if(hi === 1){ try{ v.currentTime = 0; }catch(e){} var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }
+      else { try{ v.pause(); }catch(e){} }
+    });
   }
   function heroNext(){ goHero(hi + 1); }
-  function heroStart(){ clearInterval(heroTimer); if(!heroAuto || slides.length < 2) return; heroTimer = setInterval(heroNext, heroMs); }
-  function bindHeroDots(){
-    dots.forEach(function(d,k){
-      if(d.getAttribute('data-bound')) return; d.setAttribute('data-bound','1');
-      d.addEventListener('click', function(){ goHero(k); heroStart(); });
-      d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
-    });
-  }
+  function heroStart(){ clearInterval(heroTimer); heroTimer = setInterval(heroNext, 4000); }
   $('#heroNext').addEventListener('click', function(){ goHero(hi + 1); heroStart(); });
   $('#heroPrev').addEventListener('click', function(){ goHero(hi - 1); heroStart(); });
-  bindHeroDots();
-  var hv0s = slides[1] ? heroVideos(slides[1]) : []; hv0s.forEach(function(v){ try{ v.pause(); v.currentTime = 0; }catch(e){} });
-  heroStart();
-
-  /* ---------- 홈 첫 화면 슬라이드 설정 (관리자 페이지에서 저장한 것) ---------- */
-  var GVCH_API = 'https://gvch-home-api.netlify.app/api';
-  function hEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function heroMd(s){ return hEsc(s).replace(/\*(.+?)\*/g, '<span class="tw">$1</span>'); }
-  function applyHeroConfig(conf){
-    if(!conf) return;
-    var list = (conf.slides || []).slice();
-    var cont = document.getElementById('heroSlides'), dotBox = document.getElementById('heroDots');
-    if(!cont || !dotBox) return;
-    var map = { s1: cont.querySelector('.hero-slide:not(.hero-slide-mosaic):not(.hero-slide-custom)'), s2: cont.querySelector('.hero-slide-mosaic'), s3: document.getElementById('heroSlide3') };
-    heroAuto = conf.auto !== false;
-    heroMs = Math.max(1500, Number(conf.intervalMs) || 4000);
-    var has3 = false;
-    list.forEach(function(s){
-      if(s.id === 's1' && map.s1){
-        var k = map.s1.querySelector('.hero-small'), ti = map.s1.querySelector('.hero-title'), ve = map.s1.querySelector('.hero-verse');
-        if(k) k.textContent = s.kicker || '';
-        if(ti) ti.innerHTML = heroMd(s.title || '').replace(/\n/g, '<br>');
-        if(ve) ve.innerHTML = hEsc(s.verse || '') + (s.ref ? '<span class="hero-ref">' + hEsc(s.ref) + '</span>' : '');
-      }
-      if(s.id === 's3' && map.s3){
-        has3 = !!(s.title || s.image || s.video || s.verse || s.kicker);
-        var bg = document.getElementById('hs3Bg');
-        document.getElementById('hs3Kicker').textContent = s.kicker || '';
-        document.getElementById('hs3Title').innerHTML = heroMd(s.title || '').replace(/\n/g, '<br>');
-        document.getElementById('hs3Verse').innerHTML = hEsc(s.verse || '') + (s.ref ? '<span class="hero-ref hs3-ref">' + hEsc(s.ref) + '</span>' : '');
-        if(bg){
-          if(s.video) bg.innerHTML = '<video src="' + hEsc(s.video) + '" autoplay muted loop playsinline preload="metadata"></video>';
-          else if(s.image) bg.innerHTML = '<img src="' + hEsc(s.image) + '" alt="">';
-          else bg.innerHTML = '';
-        }
-      }
-    });
-    var order = {};
-    list.forEach(function(s, i){ order[s.id] = { order: (Number(s.order) || i + 1), active: s.active !== false }; });
-    var pairs = [];
-    ['s1', 's2', 's3'].forEach(function(id, i){
-      var el = map[id]; if(!el) return;
-      var o = order[id] || { order: i + 1, active: true };
-      var usable = id === 's3' ? has3 : true;
-      pairs.push({ id: id, el: el, order: o.order, active: o.active && usable });
-      if(!(o.active && usable)) el.classList.remove('active');
-    });
-    pairs.sort(function(a, b){ return a.order - b.order; });
-    pairs.forEach(function(p){ cont.appendChild(p.el); });
-    var act = pairs.filter(function(p){ return p.active; });
-    if(!act.length) act = pairs.slice(0, 1);
-    dotBox.innerHTML = '';
-    act.forEach(function(p, i){
-      var li = document.createElement('li');
-      li.setAttribute('tabindex', '0'); li.setAttribute('role', 'button');
-      li.setAttribute('aria-label', (i + 1) + '번째 배너');
-      dotBox.appendChild(li);
-    });
-    slides = act.map(function(p){ return p.el; });
-    dots = $$('#heroDots li');
-    hi = 0;
-    slides.forEach(function(s, k){ s.classList.toggle('active', k === 0); });
-    dots.forEach(function(d, k){ d.classList.toggle('on', k === 0); });
-    if(heroEl) heroEl.classList.toggle('hs2', !!(slides[0] && slides[0].classList.contains('hero-slide-mosaic')));
-    bindHeroDots();
-    heroStart();
-  }
-
-  /* ---------- 성도 나눔 — 글·댓글·회원가입 ---------- */
-  var MEMB_KEY = 'gvch_member_sess';
-  var boardPosts = [], boardAuthMode = '';
-  function bwSess(){ try{ var s = JSON.parse(localStorage.getItem(MEMB_KEY) || 'null'); if(s && s.token) return s; }catch(e){} return null; }
-  function bwSetSess(s){ try{ if(s) localStorage.setItem(MEMB_KEY, JSON.stringify(s)); else localStorage.removeItem(MEMB_KEY); }catch(e){} }
-  function bwApi(action, payload){
-    return fetch(GVCH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
-      .then(function(r){ return r.json(); });
-  }
-  function bwDate(ms){ var d = new Date(ms); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate(); }
-  function bwRenderAuth(){
-    var box = document.getElementById('bwAuth'); if(!box) return;
-    var s = bwSess();
-    if(s){
-      box.innerHTML = '<span class="bw-who">' + hEsc(s.name) + ' 님 로그인</span><span>(' + hEsc(s.grade || '') + ')</span><button type="button" class="line" id="bwLogout">로그아웃</button>';
-      document.getElementById('bwLogout').addEventListener('click', function(){ bwApi('logout', { token: s.token }).catch(function(){}); bwSetSess(null); bwRenderAuth(); bwRenderPosts(); });
-      return;
-    }
-    if(boardAuthMode === 'login' || boardAuthMode === 'signup'){
-      var isUp = boardAuthMode === 'signup';
-      box.innerHTML = (isUp ? '<span class="fld">이름<input id="bwName" maxlength="20"></span>' : '')
-        + '<span class="fld">아이디<input id="bwId" autocapitalize="off" spellcheck="false" maxlength="20"></span>'
-        + '<span class="fld">비밀번호<input id="bwPw" type="password" maxlength="60"></span>'
-        + '<button type="button" id="bwGo">' + (isUp ? '회원가입' : '로그인') + '</button>'
-        + '<button type="button" class="line" id="bwCancel">닫기</button>'
-        + '<span class="bw-msg" id="bwMsg"></span>';
-      document.getElementById('bwCancel').addEventListener('click', function(){ boardAuthMode = ''; bwRenderAuth(); });
-      document.getElementById('bwGo').addEventListener('click', function(){
-        var msg = document.getElementById('bwMsg'); msg.textContent = '';
-        var idv = document.getElementById('bwId').value.trim(), pw = document.getElementById('bwPw').value;
-        if(!idv || !pw){ msg.textContent = '아이디와 비밀번호를 넣어 주세요.'; return; }
-        if(isUp){
-          var nm = document.getElementById('bwName').value.trim();
-          if(!nm){ msg.textContent = '이름을 넣어 주세요.'; return; }
-          bwApi('signup', { name: nm, loginId: idv, pw: pw }).then(function(r){
-            if(!r || !r.ok){ msg.textContent = (r && r.message) || '가입하지 못했습니다.'; return; }
-            return bwApi('login', { id: idv, pw: pw });
-          }).then(function(r2){
-            if(!r2 || !r2.ok){ msg.textContent = (r2 && r2.message) || '가입했습니다. 로그인해 주세요.'; boardAuthMode = 'login'; bwRenderAuth(); return; }
-            bwSetSess({ token: r2.token, name: r2.name, grade: r2.grade });
-            boardAuthMode = ''; bwRenderAuth(); bwRenderPosts();
-          }).catch(function(){ msg.textContent = '서버에 연결하지 못했습니다.'; });
-        } else {
-          bwApi('login', { id: idv, pw: pw }).then(function(r){
-            if(!r || !r.ok){ msg.textContent = (r && r.message) || '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
-            if(r.role !== 'member'){ msg.textContent = '회원 계정으로 로그인해 주세요.'; bwApi('logout', { token: r.token }).catch(function(){}); return; }
-            bwSetSess({ token: r.token, name: r.name, grade: r.grade });
-            boardAuthMode = ''; bwRenderAuth(); bwRenderPosts();
-          }).catch(function(){ msg.textContent = '서버에 연결하지 못했습니다.'; });
-        }
-      });
-      return;
-    }
-    box.innerHTML = '<span>회원이면 댓글을 달 수 있습니다.</span><button type="button" id="bwLoginBtn">로그인</button><button type="button" class="line" id="bwSignupBtn">회원가입</button>';
-    document.getElementById('bwLoginBtn').addEventListener('click', function(){ boardAuthMode = 'login'; bwRenderAuth(); });
-    document.getElementById('bwSignupBtn').addEventListener('click', function(){ boardAuthMode = 'signup'; bwRenderAuth(); });
-  }
-  function bwRenderPosts(){
-    var box = document.getElementById('bwPosts'); if(!box) return;
-    if(!boardPosts.length){ box.innerHTML = '<p class="bw-empty">아직 올라온 글이 없습니다.</p>'; return; }
-    box.innerHTML = boardPosts.map(function(p){
-      return '<article class="bw-post" data-pid="' + hEsc(p.id) + '"><h3>' + hEsc(p.title) + '</h3>'
-        + '<div class="meta">' + hEsc(bwDate(p.createdAt)) + ' · 댓글 ' + (p.comments || 0) + '</div>'
-        + '<div class="body">' + hEsc(p.body || '') + '</div>'
-        + '<div class="cmts" id="cmts-' + hEsc(p.id) + '"></div></article>';
-    }).join('');
-    boardPosts.forEach(function(p){ bwLoadComments(p.id); });
-  }
-  function bwLoadComments(pid){
-    var box = document.getElementById('cmts-' + pid); if(!box) return;
-    bwApi('commentList', { postId: pid }).then(function(r){
-      if(!r || !r.ok){ box.innerHTML = ''; return; }
-      var s = bwSess();
-      var h = (r.comments || []).map(function(c){
-        return '<div class="bw-cmt"><b>' + hEsc(c.name) + '</b>' + hEsc(c.text) + '<small>' + hEsc(bwDate(c.createdAt)) + '</small>'
-          + (s && s.name === c.name ? '<button type="button" data-cdel="' + hEsc(c.id) + '" data-pid="' + hEsc(pid) + '">삭제</button>' : '') + '</div>';
-      }).join('');
-      if(s) h += '<div class="bw-cform"><input data-cinput="' + hEsc(pid) + '" maxlength="500" placeholder="댓글을 남겨 주세요"><button type="button" data-csend="' + hEsc(pid) + '">댓글 달기</button></div>';
-      else h += '<div class="bw-cmt"><small>댓글을 달려면 로그인해 주세요.</small></div>';
-      box.innerHTML = h;
-    }).catch(function(){});
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest('[data-csend]');
-    if(b){
-      var pid = b.getAttribute('data-csend'); var inp = document.querySelector('[data-cinput="' + pid + '"]'); var s = bwSess();
-      if(!inp || !s) return;
-      var txt = inp.value.trim(); if(!txt) return;
-      bwApi('commentAdd', { token: s.token, postId: pid, text: txt }).then(function(r){ if(r && r.ok){ inp.value = ''; bwLoadComments(pid); } else { alert((r && r.message) || '댓글을 달지 못했습니다.'); } });
-      return;
-    }
-    var d = e.target.closest('[data-cdel]');
-    if(d){
-      var s2 = bwSess(); if(!s2) return;
-      if(!confirm('이 댓글을 지울까요?')) return;
-      bwApi('commentDelete', { token: s2.token, id: d.getAttribute('data-cdel') }).then(function(r){ if(r && r.ok) bwLoadComments(d.getAttribute('data-pid')); });
-    }
+  dots.forEach(function(d,k){
+    d.addEventListener('click', function(){ goHero(k); heroStart(); });
+    d.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHero(k); heroStart(); } });
   });
-  (function loadSiteData(){
-    fetch(GVCH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'siteData' }) })
-      .then(function(r){ return r.json(); })
-      .then(function(d){ if(d && d.ok){ if(d.hero) applyHeroConfig(d.hero); boardPosts = d.posts || []; } bwRenderAuth(); bwRenderPosts(); })
-      .catch(function(){ bwRenderAuth(); bwRenderPosts(); });
-  })();
+  var hv0s = slides[1] ? Array.prototype.slice.call(slides[1].querySelectorAll('video')) : []; hv0s.forEach(function(v){ try{ v.pause(); v.currentTime = 0; }catch(e){} });
+  heroStart();
 
   /* ---------- cards carousel (<=1280) ---------- */
   var track = $('#cardsTrack'), cards = $$('.card', track), cardDots = $$('#cardsDots li');
@@ -2421,22 +2530,133 @@
   fitSpreads();
   setTimeout(fitSpreads, 400);
 
-  /* ---------- 영상 카드: 누르면 이 자리에서 재생 ---------- */
+  /* ---------- 영상 카드: 누르면 이 자리에서 16:9 전체로 펼쳐 재생, 끝나거나 닫으면 원래 카드로 (한 번에 하나만) ---------- */
+  var playingCard = null, playingIfr = null;
+  function restoreVcard(){
+    if(!playingCard) return;
+    var a = playingCard;
+    if(a._orig !== undefined) a.innerHTML = a._orig;
+    a.classList.remove('playing');
+    if(playingIfr && playingIfr._msgHandler) window.removeEventListener('message', playingIfr._msgHandler);
+    playingCard = null; playingIfr = null;
+  }
   $$('.vcard[data-yt]').forEach(function(a){
     a.addEventListener('click', function(e){
       if(a.classList.contains('playing')) return;
       e.preventDefault();
+      restoreVcard();
+      if(a._orig === undefined) a._orig = a.innerHTML;
       var id = a.getAttribute('data-yt');
       var ifr = document.createElement('iframe');
-      ifr.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+      var origin = (location.origin && location.origin !== 'null') ? ('&origin=' + encodeURIComponent(location.origin)) : '';
+      ifr.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + origin;
       ifr.title = a.getAttribute('aria-label') || 'YouTube 영상';
       ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
       ifr.setAttribute('allowfullscreen', '');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vclose';
+      btn.setAttribute('aria-label', '영상 닫기');
+      btn.innerHTML = '✕ 닫기';
+      btn.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); restoreVcard(); });
       a.classList.add('playing');
       a.innerHTML = '';
       a.appendChild(ifr);
+      a.appendChild(btn);
+      playingCard = a; playingIfr = ifr;
+      ifr._msgHandler = function(ev){
+        if(playingIfr !== ifr) return;
+        if(ev.source !== ifr.contentWindow) return;
+        try{
+          var d = JSON.parse(ev.data);
+          if(d && d.event === 'onStateChange' && d.info === 0) restoreVcard();
+        }catch(err){}
+      };
+      window.addEventListener('message', ifr._msgHandler);
     });
   });
+
+  /* ---------- 오시는 길 지도: 지도/위성 · 확대/축소 (키 없는 구글 지도 임베드 제어) ---------- */
+  (function(){
+    var fr = document.getElementById('kmapFrame'); if(!fr) return;
+    var z = 17, t = 'm';
+    var base = 'https://maps.google.com/maps?hl=ko&ll=37.53674,127.09180&q=37.53674,127.09180&output=embed';
+    function draw(){ fr.src = base + '&z=' + z + '&t=' + t; }
+    $$('.kmap-zoom button').forEach(function(b){ b.addEventListener('click', function(){ z = Math.max(15, Math.min(20, z + parseInt(b.getAttribute('data-mzoom'), 10))); draw(); }); });
+    $$('.kmap-type button').forEach(function(b){ b.addEventListener('click', function(){
+      $$('.kmap-type button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      t = b.getAttribute('data-mtype'); draw();
+    }); });
+  })();
+
+  /* ---------- 교회 포토앨범: 4열 Masonry · 더보기 · 큰 사진 창 ---------- */
+  (function(){
+    var grid = document.getElementById('paGrid'); if(!grid) return;
+    var cards = $$('.pa-card', grid);
+    var more = document.getElementById('paMore'), count = document.getElementById('paCount');
+    var ROW = 4, GAP = 16, PAGE = 8;
+    function layout(){
+      cards.forEach(function(c){
+        if(c.classList.contains('pa-hidden')){ c.style.gridRowEnd = ''; return; }
+        var h = c.getBoundingClientRect().height;
+        if(h > 0) c.style.gridRowEnd = 'span ' + Math.ceil((h + GAP) / ROW);
+      });
+    }
+    function sync(){
+      var n = 0;
+      cards.forEach(function(c){ if(!c.classList.contains('pa-hidden')) n++; });
+      if(count) count.textContent = (n < cards.length) ? ('사진 ' + n + ' / ' + cards.length + '장') : ('사진 ' + cards.length + '장 — 모두 보았습니다');
+      if(more) more.hidden = (n >= cards.length);
+      layout();
+    }
+    function showMore(){
+      var added = 0;
+      cards.forEach(function(c){
+        if(added >= PAGE) return;
+        if(c.classList.contains('pa-hidden')){ c.classList.remove('pa-hidden'); added++; }
+      });
+      requestAnimationFrame(function(){
+        cards.forEach(function(c){ if(!c.classList.contains('pa-hidden')) c.classList.add('in'); });
+        sync();
+      });
+    }
+    cards.forEach(function(c, i){
+      if(i >= PAGE) c.classList.add('pa-hidden');
+      var img = c.querySelector('img');
+      if(img && !img.complete) img.addEventListener('load', layout);
+    });
+    requestAnimationFrame(function(){ cards.forEach(function(c){ if(!c.classList.contains('pa-hidden')) c.classList.add('in'); }); sync(); });
+    if(more) more.addEventListener('click', showMore);
+    window.addEventListener('resize', layout);
+    window.addEventListener('load', layout);
+    setTimeout(layout, 300);
+    setTimeout(layout, 1000);
+
+    var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'),
+        lbCap = document.getElementById('lbCap'), lbNum = document.getElementById('lbNum');
+    var cur = 0, lastFocus = null;
+    function drawLb(){
+      var c = cards[cur];
+      lbImg.src = c.getAttribute('href');
+      lbImg.alt = c.getAttribute('data-alt') || c.getAttribute('data-title') || '';
+      lbCap.textContent = c.getAttribute('data-title') || '';
+      var d = c.getAttribute('data-date');
+      lbNum.textContent = (d ? d + ' · ' : '') + (cur + 1) + ' / ' + cards.length;
+    }
+    function openLb(i){ cur = (i + cards.length) % cards.length; drawLb(); lastFocus = document.activeElement; lb.classList.add('on'); lb.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    function closeLb(){ lb.classList.remove('on'); lb.setAttribute('aria-hidden','true'); document.body.style.overflow=''; if(lastFocus) lastFocus.focus(); }
+    cards.forEach(function(c, i){ c.addEventListener('click', function(e){ e.preventDefault(); openLb(i); }); });
+    document.getElementById('lbClose').addEventListener('click', closeLb);
+    document.getElementById('lbPrev').addEventListener('click', function(){ cur = (cur - 1 + cards.length) % cards.length; drawLb(); });
+    document.getElementById('lbNext').addEventListener('click', function(){ cur = (cur + 1) % cards.length; drawLb(); });
+    lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
+    document.addEventListener('keydown', function(e){
+      if(!lb.classList.contains('on')) return;
+      if(e.key === 'Escape') closeLb();
+      else if(e.key === 'ArrowLeft'){ cur = (cur - 1 + cards.length) % cards.length; drawLb(); }
+      else if(e.key === 'ArrowRight'){ cur = (cur + 1) % cards.length; drawLb(); }
+    });
+  })();
 
   /* ---------- 목사님 저서: 자동으로 흐르는 슬라이드 ---------- */
   var bt = $('#booksTrack');
@@ -2509,15 +2729,6 @@
   /* ---------- marquee duplication for seamless loop ---------- */
   var pt = $('#ptrack');
   if(pt){ pt.innerHTML += pt.innerHTML; }
-})();
-
-/* 관리자로그인 단추는 마스터·교육자로 로그인해 본 기기에만 보인다 */
-(function(){
-  try{
-    var s = JSON.parse(localStorage.getItem('gvch_adm_seen') || 'null');
-    if(s && (!s.until || Date.now() < s.until)) document.body.classList.add('adm-seen');
-    else if(s) localStorage.removeItem('gvch_adm_seen');
-  }catch(e){}
 })();
 </script>
 </body>

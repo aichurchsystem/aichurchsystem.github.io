@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
 <link rel="stylesheet" href="assets/sub.css?v=20261226c">
-<link rel="stylesheet" href="assets/jubo.css?v=20261227a">
+<link rel="stylesheet" href="assets/jubo.css">
 </head>
 <body class="jubo-page">
 <header class="subhead">
@@ -28,7 +28,8 @@
       <li><a href="jubo.html" class="on">교회 주보</a></li>
       <li><a href="uupg.html">선교 소식</a></li>
       <li><a href="index.html#books">목사님 저서</a></li>
-      <li><a href="index.html#news">교회 소식</a></li>
+      <li><a href="index.html#news">포토앨범</a></li>
+      <li><a href="shorts.html">쇼츠</a></li>
       <li><a href="index.html#map">오시는 길</a></li>
     </ul>
   </nav>
@@ -54,7 +55,6 @@
         <p class="jv-notice" id="jvNotice" hidden></p>
       </div>
       <div class="jv-tools">
-        <a class="jv-btn primary" id="jvPpt" href="#" download hidden>주보 PPT 내려받기 ↓</a>
         <button class="jv-btn" id="jvNewer" type="button">최신 주보 →</button>
         <button class="jv-btn" id="jvOlder" type="button">← 지난 주보</button>
         <a class="jv-btn primary" href="#list">목록 보기 ↓</a>
@@ -90,7 +90,6 @@
       <div class="jb-mtabs" role="tablist" aria-label="주보 면 선택">
         <button class="jb-mtab on" type="button" data-side="front" role="tab" aria-selected="true">앞면</button>
         <button class="jb-mtab" type="button" data-side="back" role="tab" aria-selected="false">뒷면</button>
-        <a class="jb-mtab jb-mppt" id="jbPptTab" href="#" download hidden>PPT ↓</a>
       </div>
       <button class="jb-mimg" id="jbMImgBtn" type="button" aria-label="주보를 원본 크기로 크게 보기">
         <img id="jbMImg" alt="주보" decoding="async">
@@ -198,14 +197,12 @@
   </div>
 </footer>
 
-<script src="jubo-data.js?v=20261227a"></script>
-<script src="jubo-images.js?v=20261227a"></script>
+<script src="jubo-data.js"></script>
+<script src="jubo-images.js"></script>
 <script>
 (function(){
   var D = window.JUBO || {issues:[], times:[]};
   var IMG = window.JUBO_IMG || {};
-  /* 주보 PPT 파일 — 날짜별. 없으면 PPT 탭은 숨김 */
-  var PPT = {'2026-12-27':'assets/jubo/ppt/jubo-2026-12-27.pptx'};
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var issues = D.issues || [], TIMES = D.times || [], byWeek = {};
@@ -418,12 +415,6 @@
     var im = hasImg(d);
     v.setAttribute('data-mode', im ? 'img' : 'txt');
     $('#jvRecon').hidden = im;
-    var pfile = PPT[d.week] || '';
-    [$('#jvPpt'), $('#jbPptTab')].forEach(function(a){
-      if(!a) return;
-      a.hidden = !pfile;
-      if(pfile){ a.href = pfile; a.download = '글로벌비전교회-예배주보-' + d.week + '.pptx'; }
-    });
     updateWeekNav(d);
     if(im){
       renderImage(d);
@@ -571,7 +562,7 @@
     $('#jbNext').addEventListener('click', function(){ stepWeek(-1); });   /* 오른쪽 = 최신 쪽 */
     $$('.jb-zoom').forEach(function(b){ b.addEventListener('click', function(){ lbOpen(b.getAttribute('data-side')); }); });
     $('#jbMImgBtn').addEventListener('click', function(){ lbOpen(state.mSide || 'front'); });
-    $$('.jb-mtab[data-side]').forEach(function(b){ b.addEventListener('click', function(){ setMobileImg(b.getAttribute('data-side')); }); });
+    $$('.jb-mtab').forEach(function(b){ b.addEventListener('click', function(){ setMobileImg(b.getAttribute('data-side')); }); });
 
     /* 라이트박스 */
     $('#jblClose').addEventListener('click', lbClose);

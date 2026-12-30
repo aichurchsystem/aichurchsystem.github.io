@@ -1,10 +1,12 @@
 @charset "utf-8";
+@font-face{font-family:'Pretendard';src:url('fonts/PretendardVariable.ttf') format('truetype');font-weight:100 900;font-display:swap}
+
 /* 글로벌비전교회 새 홈페이지 — 세부 페이지 공용 스타일 (아름다운은혜교회 스타일 시안)
    2026-12-26: 글씨 크기 한 단계 상향(본문 17px, 목록 15.5~16px, 작은 안내 14px, 각주 13px 하한) + 교회 소개 탭·교회 안내 카드·BTL 앱·새가족 3D 카드 */
 :root{
   --green:#0aa653; --green-2:#2e9e57; --teal:#26a8ae; --blue:#2b86b9; --navy:#333f5c; --purple:#5d4b9c;
   --ink:#222; --ink-2:#444; --ink-3:#666; --soft:#f4f6f5; --line:#e3e5e6; --orange:#e8735a;
-  --font:'NanumSquare','Nanum Square','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --font:'Pretendard','NanumSquare','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
