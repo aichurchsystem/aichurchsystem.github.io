@@ -68,6 +68,12 @@ jubo/
 
 이 폴더를 복사한 뒤 `data/`와 `img/`만 그 교회 자료로 바꾸면 그 교회 웹주보가 됩니다.
 
+## 예배 담당 · 설교자 연동 (교육자 사역 앱과 같은 저장소)
+- 주일 예배(오전) 화면의 담당 칸과 「오늘의 말씀」은 Firebase Firestore `gd27-checkin` 문서 `gd27/gvch-edu-state`의 `roster['W:YYYY-MM-DD:sunday']`(그 주 주일 날짜)를 읽어 **교육자 사역 앱 · 홈페이지 관리자 페이지와 같이 움직입니다**. 이 앱은 읽기만 합니다.
+- 항목: `lead`(예배 인도) · `prayer`(기도) · `uupg`(UUPG) · `offering`(헌금 위원) · `title`(설교 제목) · `scripture`(설교 본문) · `preach`(설교) · `water`(강단 물) · `kitchen`(주방 담당) · `dishes`(설거지 담당) (+ 마지막 주일 `communion`·`cup`·`bread`).
+- 익명 로그인(규칙 `auth != null`)으로 첫 화면을 그린 뒤 `js/firebase-config.js`와 `vendor/firebase-*-compat.js`를 불러 읽고 `onSnapshot`으로 바로 반영합니다. 값이 없으면 정적 주보(`data/*.json`) 그대로이고, 연결이 끊기거나 오프라인이어도 그대로 보입니다.
+- 순서 표에 자리가 있는 항목(예배기도→기도, 성경봉독→본문, 설교→제목·설교, 봉헌→헌금 위원, 성찬→성찬·분잔·분병, UUPG 중보기도→UUPG)은 순서 표에서 바꾸고, 자리가 없는 항목(UUPG·강단 물·주방·설거지·예배 인도·성찬 담당 등)은 값이 있을 때만 「예배 담당」 표로 보여 줍니다.
+
 ## 지난 주보 보기 (`archive.html`)
 - 2026년 1월 4일 ~ 이번 주 주보 49주를 `archive/archive.json`(목록)과 `archive/YYYY-MM-DD.json`(주차별 주보)로 보관합니다.
 - 내용 출처: 글로벌비전교회 홈페이지 `주보 자료실`(gvch.kr, 로그인 필요)의 그 주 게시글. 원문 게시글은 각 주보 화면 아래 「원문 게시글 열기」로 연결됩니다.

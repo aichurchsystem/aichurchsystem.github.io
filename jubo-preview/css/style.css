@@ -155,6 +155,13 @@ table.duty td.pg{color:var(--ink);font-weight:700}
   table.duty th{font-size:12px}
 }
 .ord-note{font-size:15px;color:var(--ink3);margin-top:12px}
+/* 예배 담당 — 공유 저장소(교육자 사역 앱 예배 담당자·예배 설교자)에서 읽어 온 값이 있을 때만 보입니다 */
+.oduty{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#F8FBFF;overflow:hidden}
+.oduty-h{background:var(--soft);border-bottom:1px solid var(--line);color:var(--primary);font-size:15.5px;font-weight:800;letter-spacing:.02em;padding:8px 14px}
+.oduty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;padding:4px 14px 8px}
+.oduty-i{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:16px;line-height:1.45}
+.oduty-i .k{color:var(--ink3);font-weight:700;white-space:nowrap}
+.oduty-i .v{color:#0B2A5C;font-weight:800;text-align:right;overflow-wrap:anywhere}
 .wcard{background:linear-gradient(168deg,#0A3D87 0%,#0A52B4 62%,#1467C8 100%);color:#fff;border-radius:14px;padding:22px 22px 18px;box-shadow:0 10px 26px rgba(10,60,130,.18)}
 .wcard h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .wcard h3 span{display:block;font-size:15px;font-weight:600;color:#BFD8F6;margin-top:3px}
@@ -341,6 +348,8 @@ table.duty td.pg{color:var(--ink);font-weight:700}
 @media (max-width:560px){
   table.ord td{font-size:15.5px;padding:10px 2px;line-height:1.45}
   table.ord tr.grp td{font-size:16px;padding:7px 10px}
+  .oduty-grid{grid-template-columns:1fr;gap:0}
+  .oduty-i{font-size:15.5px;padding:6px 0}
 }
 @media (max-width:940px){
   .hero-in{grid-template-columns:1fr;gap:24px;padding:30px 22px 28px}

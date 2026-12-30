@@ -7,7 +7,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var state = { week: null, data: null, index: { weeks: [], latest: null } };
+  var state = { week: null, data: null, index: { weeks: [], latest: null }, roster: null };
 
   /* ── 도우미 ── */
   function esc(s) {
@@ -37,13 +37,84 @@
     return null;
   }
 
+  /* ── 주일 예배 담당 · 설교자 (교육자 사역 앱과 같은 교회 공유 저장소를 읽습니다) ──
+     · Firestore 문서 gd27/gvch-edu-state 의 roster 맵에서 그 주 주일 키 `W:YYYY-MM-DD:sunday` 를 읽습니다.
+     · 값이 있으면 예배순서의 담당 칸과 「오늘의 말씀」에 반영하고, 없으면 지금처럼 정적 주보 그대로 보여 줍니다.
+     · 항목: lead · prayer · uupg · offering · title · scripture · preach · water · kitchen · dishes
+             (+ 마지막 주일 communion · cup · bread) */
+  var ROSTER_FIELDS = ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'water', 'kitchen', 'dishes', 'communion', 'cup', 'bread'];
+
+  function trimv(v) { return String(v == null ? '' : v).trim(); }
+  function rosterForWeek(week) {
+    var all = state.roster || {};
+    var raw = week ? all['W:' + week + ':sunday'] : null;
+    if (!raw || typeof raw !== 'object') return null;
+    var out = {}, any = false;
+    ROSTER_FIELDS.forEach(function (k) {
+      var v = trimv(raw[k]);
+      if (v) { out[k] = v; any = true; }
+    });
+    return any ? out : null;
+  }
+  /* 순서 항목 제목의 대괄호 설명을 뺀 낱말 (예: '설교 [제목]' → '설교', '예배기도' → '예배기도') */
+  function plainOrdTitle(t) {
+    return String(t == null ? '' : t).replace(/\[[^\]]*\]/g, '').replace(/\s+/g, '');
+  }
+  /* 공유 저장소 값이 있으면 그 순서 항목의 담당·제목을 바꿔 돌려줍니다 (없으면 그대로). */
+  function ordItemWithRoster(it, r) {
+    if (!r || !it || it.raw) return it;
+    var key = plainOrdTitle(it.title);
+    var o = null;
+    if (/^(예배기도|대표기도|기도)$/.test(key)) {
+      if (r.prayer) o = { by: r.prayer };
+    } else if (key === '성경봉독') {
+      if (r.scripture) o = { by: r.scripture };
+    } else if (key.indexOf('설교') === 0) {
+      if (r.title || r.preach) o = { title: r.title ? '설교 [' + r.title + ']' : it.title, by: r.preach || it.by };
+    } else if (key === '봉헌') {
+      if (r.offering) o = { by: r.offering };
+    } else if (key === '성찬') {
+      var bits = [];
+      if (r.communion) bits.push('성찬 담당 ' + r.communion);
+      if (r.cup) bits.push('분잔 담당 ' + r.cup);
+      if (r.bread) bits.push('분병 담당 ' + r.bread);
+      if (bits.length) o = { sub: bits.join(' · ') };
+    } else if (key.indexOf('UUPG') >= 0) {
+      if (r.uupg) o = { by: r.uupg };
+    }
+    if (!o) return it;
+    var m = {};
+    Object.keys(it).forEach(function (k) { m[k] = it[k]; });
+    Object.keys(o).forEach(function (k) { m[k] = o[k]; });
+    return m;
+  }
+  /* 주보 순서 안에 이미 담당 자리가 있는 항목 — 같은 값을 두 번 보이지 않도록 */
+  function ordMappedFields(d) {
+    var m = {};
+    ((d.order && d.order.groups) || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        if (it.raw) return;
+        var key = plainOrdTitle(it.title);
+        if (/^(예배기도|대표기도|기도)$/.test(key)) m.prayer = true;
+        else if (key === '성경봉독') m.scripture = true;
+        else if (key.indexOf('설교') === 0) { m.title = true; m.preach = true; }
+        else if (key === '봉헌') m.offering = true;
+        else if (key === '성찬') { m.communion = true; m.cup = true; m.bread = true; }
+        else if (key.indexOf('UUPG') >= 0) m.uupg = true;
+      });
+    });
+    return m;
+  }
+
   /* ── 01 주일예배 · 예배순서 ── */
   function secOrder(d) {
     var w = d.worship;
+    var r = rosterForWeek(d.week);
     function tbl(gs) {
       var rows = gs.map(function (g) {
       return '<tr class="grp"><td colspan="2">' + esc(g.title) + '</td></tr>' +
-        g.items.map(function (it) {
+        g.items.map(function (it0) {
+          var it = ordItemWithRoster(it0, r);
           if (it.raw) {
             return '<tr class="raw"><td class="ti">※ ' + esc(it.title) +
               (it.en ? ' <span class="en">' + esc(it.en) + '</span>' : '') + '</td>' +
@@ -61,6 +132,28 @@
     }
 
     var ordHtml = tbl(d.order.groups || []);
+
+    /* 순서 표에 자리가 없는 담당(UUPG · 강단 물 · 주방 · 설거지 · 성찬 담당 등)은 값이 있을 때만 작은 표로 보여 줍니다 */
+    var dutyHtml = '';
+    if (r) {
+      var mapped = ordMappedFields(d);
+      var dutyItems = [];
+      [['lead', '예배 인도'], ['prayer', '기도'], ['uupg', 'UUPG'], ['offering', '헌금 위원'],
+       ['water', '강단 물'], ['kitchen', '주방 담당'], ['dishes', '설거지 담당'],
+       ['communion', '성찬 담당'], ['cup', '분잔 담당'], ['bread', '분병 담당']].forEach(function (p) {
+        if (r[p[0]] && !mapped[p[0]]) {
+          dutyItems.push('<div class="oduty-i"><span class="k">' + esc(p[1]) + '</span><span class="v">' + esc(r[p[0]]) + '</span></div>');
+        }
+      });
+      if (dutyItems.length) {
+        dutyHtml = '<div class="oduty" aria-label="예배 담당">' +
+          '<div class="oduty-h">예배 담당</div>' +
+          '<div class="oduty-grid">' + dutyItems.join('') + '</div></div>';
+      }
+    }
+    var sTitle = (r && r.title) || w.sermon;
+    var sScr = (r && r.scripture) || w.scripture;
+    var sPre = (r && r.preach) || w.preacher;
 
     var times = d.order.times.map(function (t) {
       return '<div class="row"><span class="k">' + esc(t.k) + '</span><span class="v">' + esc(t.v) + '</span></div>';
@@ -81,10 +174,11 @@
           '<div>' +
             '<div class="today">' +
               '<span class="lb">오늘의 말씀</span>' +
-              '<span class="s">' + esc(w.sermon) + '</span>' +
-              '<span class="by">' + esc(w.scripture) + ' · ' + esc(w.preacher) + '</span>' +
+              '<span class="s">' + esc(sTitle) + '</span>' +
+              '<span class="by">' + esc(sScr) + ' · ' + esc(sPre) + '</span>' +
             '</div>' +
             ordHtml +
+            dutyHtml +
             (d.order.note ? '<p class="ord-note">' + esc(d.order.note) + '</p>' : '') +
           '</div>' +
           '<aside class="wcard">' +
@@ -585,6 +679,73 @@
     }
   }
 
+  /* ── 예배 담당 · 설교자 공유 저장소(교육자 사역 앱과 같은 Firestore 문서) 읽기 ──
+     · 익명 로그인(규칙 auth != null)으로 gd27/gvch-edu-state 문서를 읽고 onSnapshot 으로 바로 반영합니다.
+     · 이 앱은 읽기만 합니다(쓰기는 교육자 사역 앱 · 홈페이지 관리자 페이지가 합니다).
+     · 연결이 안 되면 아무 것도 바꾸지 않고 정적 주보 그대로 보여 줍니다. */
+  var LIVE_ROSTER = { started: false, unsub: null };
+
+  function loadScriptSeq(list, done) {
+    var i = 0, failed = false;
+    (function next() {
+      if (failed) return;
+      if (i >= list.length) { done(false); return; }
+      var s = document.createElement('script');
+      s.src = list[i++];
+      s.async = false;
+      s.onload = next;
+      s.onerror = function () { failed = true; done(true); };
+      document.head.appendChild(s);
+    })();
+  }
+
+  function startLiveRoster() {
+    if (LIVE_ROSTER.started || navigator.onLine === false) return;
+    LIVE_ROSTER.started = true;
+    loadScriptSeq([
+      'js/firebase-config.js',
+      'vendor/firebase-app-compat.js',
+      'vendor/firebase-auth-compat.js',
+      'vendor/firebase-firestore-compat.js'
+    ], function (err) {
+      if (err) { LIVE_ROSTER.started = false; return; }
+      try {
+        var CFG = window.FIREBASE_CONFIG;
+        if (!CFG || !window.firebase) return;
+        if (!(window.firebase.apps && window.firebase.apps.length)) window.firebase.initializeApp(CFG);
+        var db = window.firebase.firestore();
+        var auth = window.firebase.auth();
+        auth.onAuthStateChanged(function (u) {
+          if (u) { subscribeRoster(db); return; }
+          auth.signInAnonymously().catch(function () { LIVE_ROSTER.started = false; });
+        });
+      } catch (e) { /* 정적 주보 그대로 */ }
+    });
+  }
+
+  function subscribeRoster(db) {
+    if (LIVE_ROSTER.unsub) return;
+    try {
+      LIVE_ROSTER.unsub = db.doc('gd27/gvch-edu-state').onSnapshot(function (snap) {
+        var raw = snap && snap.exists ? (snap.data() || {}) : {};
+        var map = (raw && raw.roster && typeof raw.roster === 'object') ? raw.roster : {};
+        applyRoster(map);
+      }, function () { /* 연결이 끊어지면 지금 화면을 그대로 둡니다 */ });
+    } catch (e) {}
+  }
+
+  function applyRoster(map) {
+    var before = JSON.stringify(state.roster || {});
+    state.roster = map || {};
+    if (before === JSON.stringify(state.roster)) return;
+    var sec = document.getElementById('order');
+    if (!sec || !state.data) return;
+    var box = document.createElement('div');
+    box.innerHTML = secOrder(state.data);
+    var next = box.firstElementChild;
+    if (next && sec.parentNode) { sec.parentNode.replaceChild(next, sec); bindSectionNav(); }
+  }
+
   /* ── 시작 ── */
   async function boot() {
     bindSheets();
@@ -612,6 +773,9 @@
         window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - ($('#tabs').offsetHeight + 8), behavior: 'auto' });
       }, 60);
     }
+    /* 첫 화면을 그린 뒤에 공유 저장소(예배 담당 · 설교자)를 읽습니다 — 느리거나 끊겨도 주보는 그대로 보입니다 */
+    setTimeout(startLiveRoster, 350);
+    window.addEventListener('online', function () { if (!LIVE_ROSTER.started) startLiveRoster(); });
   }
 
   boot();
