@@ -35,27 +35,24 @@ body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height
 .top h1{font-size:66px;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:14px;text-shadow:0 10px 34px rgba(3,18,48,.55);}
 .top p{font-size:17px;color:rgba(224,236,255,.86);font-weight:500;margin-top:12px;}
 
-/* glass tiles */
-.grid{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,1fr);gap:18px;margin-top:34px;min-height:0;}
-.grid .tile{grid-column:span 3;}
-.grid .tile:nth-child(n+5){grid-column:span 4;}
-.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;padding:26px 30px 24px;border-radius:26px;overflow:hidden;
-  background:rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
-  border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);
-  transition:transform .22s ease,background .22s ease,box-shadow .22s ease;}
-.tile:hover,.tile.on{transform:scale(1.045) translateY(-4px);z-index:5;
-  background:linear-gradient(160deg,rgba(19,62,138,.96) 0%,rgba(11,38,92,.97) 100%);
-  border-color:rgba(246,214,130,.75);
-  box-shadow:0 34px 70px rgba(2,12,36,.62),0 0 0 1.5px rgba(246,214,130,.45),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);}
+/* photo tiles — 4 x 2 */
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:18px;margin-top:34px;min-height:0;}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;padding:24px 24px 22px;border-radius:24px;overflow:hidden;background:#0b1e44;
+  border:1.5px solid rgba(255,255,255,.42);border:1.5px solid rgba(255,255,255,.42);box-shadow:0 22px 50px rgba(3,18,48,.34),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .25s ease,background .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.tile .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .55s cubic-bezier(.2,.8,.2,1);}
+.tile:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:23px;
+  background:linear-gradient(180deg,rgba(4,13,34,.12) 0%,rgba(4,13,34,.30) 42%,rgba(4,13,34,.80) 74%,rgba(4,11,28,.95) 100%);}
+.tile:hover,.tile.on{transform:translateY(-5px);border-color:rgba(246,214,130,.8);
+  box-shadow:0 34px 70px rgba(2,12,36,.62),0 0 0 1.5px rgba(246,214,130,.45),inset 0 1px 0 rgba(255,255,255,.35);}
+.tile:hover .bg,.tile.on .bg{transform:scale(1.08);}
 .tile:hover .no,.tile.on .no{color:#f2ce7c;}
 .tile:hover .go,.tile.on .go{background:#f6d682;color:#11316c;border-color:#f6d682;}
 .tile:hover .sub,.tile.on .sub{color:#e8d3a2;}
-.tile:hover h3,.tile.on h3{text-shadow:0 8px 26px rgba(1,10,32,.7);}
-.tile .no{position:absolute;left:30px;top:24px;font-size:15px;font-weight:800;letter-spacing:.08em;color:rgba(226,239,255,.75);}
-.tile .go{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#eaf2ff;border:1.5px solid rgba(255,255,255,.4);padding:7px 14px;border-radius:999px;}
-.tile h3{font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1.06;text-shadow:0 6px 22px rgba(3,18,48,.45);}
-.tile .sub{font-size:15.5px;font-weight:600;color:rgba(220,234,255,.84);margin-top:10px;letter-spacing:-.01em;}
-.tile:after{content:'';position:absolute;right:-80px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none;}
+.tile .no{position:absolute;left:22px;top:20px;z-index:2;font-size:14px;font-weight:800;letter-spacing:.08em;color:rgba(232,241,255,.88);text-shadow:0 2px 8px rgba(2,10,28,.6);}
+.tile .go{position:absolute;right:20px;top:16px;z-index:2;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#eaf2ff;border:1.5px solid rgba(255,255,255,.45);padding:6px 12px;border-radius:999px;background:rgba(4,13,34,.22);}
+.tile h3{position:relative;z-index:2;font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1.1;text-shadow:0 4px 16px rgba(2,10,28,.7);}
+.tile .sub{position:relative;z-index:2;font-size:14px;font-weight:600;color:rgba(224,236,255,.9);margin-top:8px;letter-spacing:-.01em;line-height:1.4;text-shadow:0 2px 10px rgba(2,10,28,.65);}
 
 .footline{flex:none;display:flex;justify-content:space-between;padding-top:22px;font-size:12.5px;color:rgba(213,228,255,.68);}
 </style><script src="fit.js" defer></script>
@@ -75,22 +72,22 @@ body:after{content:'';position:absolute;right:-60px;top:-80px;width:900px;height
   </div>
 
   <div class="grid">
-    <a class="tile" href="share-video.html"><span class="no">01</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="share-video.html"><img class="bg" src="assets/free/01-video.jpg" alt=""><span class="no">01</span><span class="go">열어 보기 →</span>
       <h3>동영상</h3><div class="sub">설교 영상 · 쇼츠 · 자막 · 썸네일</div></a>
-    <a class="tile" href="#"><span class="no">02</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="#"><img class="bg" src="assets/free/02-jubo.jpg" alt=""><span class="no">02</span><span class="go">열어 보기 →</span>
       <h3>주보 디자인</h3><div class="sub">A4 3단 주보 표지 · 내지 템플릿</div></a>
-    <a class="tile" href="#"><span class="no">03</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="#"><img class="bg" src="assets/free/03-banner.jpg" alt=""><span class="no">03</span><span class="go">열어 보기 →</span>
       <h3>현수막 디자인</h3><div class="sub">강단 현수막 · 행사 배너</div></a>
-    <a class="tile" href="#"><span class="no">04</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="#"><img class="bg" src="assets/free/04-poster.jpg" alt=""><span class="no">04</span><span class="go">열어 보기 →</span>
       <h3>포스터 · 카드뉴스</h3><div class="sub">행사 포스터 · 카드뉴스 5장 세트</div></a>
-    <a class="tile" href="https://gvmission.org/toon" target="_blank"><span class="no">05</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="https://gvmission.org/toon" target="_blank"><img class="bg" src="assets/free/05-toon.jpg" alt=""><span class="no">05</span><span class="go">열어 보기 →</span>
       <h3>웹툰</h3><div class="sub">전도용 웹툰 「빛을 삼킨 소년」 182화</div></a>
-    <a class="tile" href="#"><span class="no">06</span><span class="go">열어 보기 →</span>
+    <a class="tile" href="#"><img class="bg" src="assets/free/06-sermon.jpg" alt=""><span class="no">06</span><span class="go">열어 보기 →</span>
       <h3>설교 자료</h3><div class="sub">본문 묵상 · 설교문 틀 · 설교 노트</div></a>
-    <a class="tile" href="#"><span class="no">07</span><span class="go">열어 보기 →</span>
-      <h3>목회 사무 서식</h3><div class="sub">심방 · 신청 · 공문 서식 · 출석부</div></a>
-    <a class="tile" href="#"><span class="no">08</span><span class="go">열어 보기 →</span>
-      <h3>핸드폰 배경 화면 및 컴퓨터 배경 화면</h3><div class="sub">말씀 배경 이미지 · 세로(핸드폰) · 가로(컴퓨터)</div></a>
+    <a class="tile" href="#"><img class="bg" src="assets/free/07-office.jpg" alt=""><span class="no">07</span><span class="go">열어 보기 →</span>
+      <h3>목회 사무 서식</h3><div class="sub">심방 · 신청 · 공문 서식 · 백석총회 교회 서식</div></a>
+    <a class="tile" href="#"><img class="bg" src="assets/free/08-wallpaper.jpg" alt=""><span class="no">08</span><span class="go">열어 보기 →</span>
+      <h3>배경 화면</h3><div class="sub">말씀 배경 이미지 · 핸드폰 · 컴퓨터</div></a>
 
   </div>
 
