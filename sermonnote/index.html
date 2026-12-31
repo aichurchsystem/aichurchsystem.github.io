@@ -1445,7 +1445,40 @@ function manBlocks(id){
 var MANBL = null, pages = [], idx = 0, curId = null, _last = 0, curFs = 19;
 var stageEl = null, dotsEl = null, curEl = null, totEl = null, msApp = null;
 var manT = null;
-function manTouch(){ clearTimeout(manT); manT = setTimeout(manSaveNow, 160); }
+function manTouch(){ clearTimeout(manT); manT = setTimeout(manSaveNow, 160); unTouch(); }
+/* ---- 자체 되돌리기/다시하기 (스냅샷) ---- */
+var UN_ST = [], RE_ST = [], _unBase = null, _unT = null, _unLock = false, UN_MAX = 80;
+function unSnap(){ return (curId && MANBL) ? JSON.stringify(MANBL) : null; }
+function unReset(){ UN_ST = []; RE_ST = []; _unBase = unSnap(); clearTimeout(_unT); }
+function unCommit(){ clearTimeout(_unT); if(_unLock) return; var s = unSnap(); if(s == null) return; if(_unBase == null){ _unBase = s; return; } if(s !== _unBase){ UN_ST.push(_unBase); if(UN_ST.length > UN_MAX) UN_ST.shift(); RE_ST = []; _unBase = s; } }
+function unTouch(){ if(_unLock) return; clearTimeout(_unT); _unT = setTimeout(unCommit, 650); }
+function unApply(snap){
+  if(!curId || !snap) return;
+  _unLock = true;
+  var caret = null; try{ caret = snapshotCaret(); }catch(e){}
+  var top = stageEl ? stageEl.scrollTop : 0;
+  MANBL = JSON.parse(snap);
+  LS.set('man.' + curId, JSON.stringify(MANBL));
+  PLAIN[curId] = null; HAY = null;
+  try{ paginate(0); }catch(e){}
+  _unLock = false;
+  if(stageEl) stageEl.scrollTop = top;
+  try{ restoreCaret(caret); }catch(e){}
+}
+function unUndo(){
+  unCommit();
+  if(!UN_ST.length){ toast('되돌릴 내용이 없습니다.'); return; }
+  RE_ST.push(_unBase);
+  var s = UN_ST.pop(); _unBase = s; unApply(s);
+  toast('되돌렸습니다.');
+}
+function unRedo(){
+  unCommit();
+  if(!RE_ST.length){ toast('다시 할 내용이 없습니다.'); return; }
+  UN_ST.push(_unBase);
+  var s = RE_ST.pop(); _unBase = s; unApply(s);
+  toast('다시 했습니다.');
+}
 function manSaveNow(){
   if(!curId || !MANBL || !MSS[curId]) return;
   clearTimeout(manT);
@@ -2386,6 +2419,7 @@ function openMs(id){
   applyFs(LS.get('fs') || 19, true);
   var saved = 0;
   paginate(saved);
+  unReset();
   npLoad();
   try{ stageEl.scrollTop = 0; }catch(e){}
   hlLast = null;
@@ -2621,8 +2655,14 @@ function bind(){
     var host = edHostNow(); if(!host) return;
     try{ var r = document.createRange(); r.selectNodeContents(host); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){}
   };
-  var cun = $('#cUndo'); if(cun) cun.onclick = function(){ try{ document.execCommand('undo'); }catch(e){} };
-  var cre = $('#cRedo'); if(cre) cre.onclick = function(){ try{ document.execCommand('redo'); }catch(e){} };
+  var cun = $('#cUndo'); if(cun) cun.onclick = function(){ unUndo(); };
+  var cre = $('#cRedo'); if(cre) cre.onclick = function(){ unRedo(); };
+  document.addEventListener('keydown', function(e){
+    if(!(e.ctrlKey || e.metaKey) || !curId || VIEW !== 'ms') return;
+    var k = (e.key || '').toLowerCase();
+    if(k === 'z'){ e.preventDefault(); if(e.shiftKey) unRedo(); else unUndo(); }
+    else if(k === 'y'){ e.preventDefault(); unRedo(); }
+  });
   var cbu = $('#cBullet'); if(cbu) cbu.onclick = function(){ try{ document.execCommand('insertText', false, '• '); }catch(e){} };
   var cnu = $('#cNum'); if(cnu) cnu.onclick = function(){ try{ document.execCommand('insertText', false, '1. '); }catch(e){} };
   var bdef = $('#btnDef'); if(bdef) bdef.onclick = openDefSheet;
