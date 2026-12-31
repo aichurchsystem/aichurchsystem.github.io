@@ -1009,7 +1009,19 @@ function saveEdit(){
 }
 function toggleEdit(){
   if(!curId) return;
-  if(editing){ editing = false; BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS); $$('.editpg', stageEl).forEach(function(e){ e.remove(); }); msApp.classList.remove('edit'); $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집'; paginate(idx < BLOCKS.length ? idx : 0); toast('원고를 저장했습니다.'); }
+  if(editing){
+    var edited = stageEl.querySelectorAll('.editpg .u[contenteditable="true"]');
+    Array.prototype.forEach.call(edited, function(el){ unitDirty(el); });
+    editing = false;
+    BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
+    $$('.editpg', stageEl).forEach(function(e){ e.remove(); });
+    msApp.classList.remove('edit');
+    $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집';
+    dotsEl.style.display = '';
+    $('#prev').style.opacity = ''; $('#next').style.opacity = '';
+    paginate(idx < BLOCKS.length ? idx : 0);
+    toast('원고를 저장했습니다.');
+  }
   else enterEdit();
 }
 
@@ -1277,6 +1289,11 @@ function bind(){
     };
   });
   $('#btnEdit').onclick = toggleEdit;
+  stageEl.addEventListener('input', function(e){
+    if(!editing) return;
+    var u = (e.target && e.target.closest) ? e.target.closest('.editpg .u[contenteditable="true"]') : null;
+    if(u) unitDirty(u);
+  });
   stageEl.addEventListener('click', function(e){
     if(editing) return;
     var t = e.target;
