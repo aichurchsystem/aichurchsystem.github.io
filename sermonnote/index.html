@@ -333,6 +333,7 @@ mark.hl{background:linear-gradient(180deg,rgba(255,214,102,0) 8%,rgba(255,214,10
 #msApp.edit .stage .u{outline:1px dashed rgba(191,148,69,.55);outline-offset:3px;cursor:text;}
 #msApp.edit .stage .page{box-shadow:0 10px 26px rgba(30,44,60,.09), inset 0 0 0 1px rgba(191,148,69,.45);}
 #btnEdit.on{background:#f6e7c2;border-color:#d9b467;color:#7a5b18;}
+.pen[hidden]{display:none!important;}
 mark.hl.tap{background:rgba(255,214,102,.95);}
 mark.hl.tap, b.bd, span.rd{cursor:pointer;}
 b.bd{font-weight:800;color:#16243a;}
@@ -1084,7 +1085,7 @@ function applyMark(tagName, cls, label){
   unitDirty(wa);
   hlLast = null;
   try{ if(sel) sel.removeAllRanges(); }catch(e){}
-  toast(label + '를 했습니다.');
+  toast(label === '형광펜' ? '형광펜을 칠했습니다.' : (label === '굵게' ? '굵게 처리했습니다.' : '빨간 원어 표시를 했습니다.'));
 }
 function applyHighlight(){ applyMark('mark', 'hl', '형광펜'); }
 function unwrapMark(m){
@@ -1313,7 +1314,7 @@ function bind(){
     unwrapMark(m);
     if(wrap) unitDirty(wrap);
     var sel = window.getSelection(); if(sel) sel.removeAllRanges();
-    toast(what + '를 지웠습니다.');
+    toast(what === '형광펜' ? '형광펜을 지웠습니다.' : (what === '굵게' ? '굵게를 풀었습니다.' : '원어 표시를 지웠습니다.'));
   });
   $('#btnFs').onclick = function(){
     if(editing) return;
