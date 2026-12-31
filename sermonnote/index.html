@@ -334,6 +334,9 @@ mark.hl{background:linear-gradient(180deg,rgba(255,214,102,0) 8%,rgba(255,214,10
 #msApp.edit .stage .page{box-shadow:0 10px 26px rgba(30,44,60,.09), inset 0 0 0 1px rgba(191,148,69,.45);}
 #btnEdit.on{background:#f6e7c2;border-color:#d9b467;color:#7a5b18;}
 mark.hl.tap{background:rgba(255,214,102,.95);}
+mark.hl.tap, b.bd, span.rd{cursor:pointer;}
+b.bd{font-weight:800;color:#16243a;}
+span.rd{color:#b3261e;font-weight:700;}
 .leaf{position:absolute;z-index:6;background:linear-gradient(90deg,#ece2cd,#f7f0df 55%,#e9dfc8);border:1px solid var(--line);border-radius:16px;
   overflow:hidden;box-shadow:0 14px 30px rgba(30,44,60,.22);transform-origin:left center;transform-style:preserve-3d;
   backface-visibility:visible;pointer-events:none;will-change:transform;}
@@ -483,11 +486,12 @@ mark.hl.tap{background:rgba(255,214,102,.95);}
   </header>
   <div class="msbar">
     <div class="sz"><span class="mn">가</span><input type="range" id="fsr" min="18" max="30" step="1" value="19" aria-label="글자 크기"><span class="mx">가</span><b id="pt">19pt</b></div>
-    <button class="pen pk" data-pen="1" aria-label="형광펜">✎</button>
-    <button class="pen bf" data-pen="1" aria-label="굵게">B</button>
-    <button class="pen rd" data-pen="1" aria-label="원어">A</button>
-    <button class="pen nt" id="btnNote" aria-label="메모">메모</button>
-    <button class="pen" id="btnEdit" aria-label="원고 편집">편집</button>
+    <button type="button" class="pen pk" data-pen="1" aria-label="형광펜">✎</button>
+    <button type="button" class="pen bf" data-pen="1" aria-label="굵게">B</button>
+    <button type="button" class="pen rd" data-pen="1" aria-label="원어">A</button>
+    <button type="button" class="pen nt" id="btnNote" aria-label="메모">메모</button>
+    <button type="button" class="pen" id="btnEdit" aria-label="원고 편집">편집</button>
+    <button type="button" class="pen" id="btnCancel" aria-label="편집 취소" hidden>취소</button>
     <button class="pen" id="btnFs" aria-label="전체 화면">⤢</button>
   </div>
   <div class="stage" id="stage">
@@ -970,8 +974,11 @@ function unitDirty(wrap){
   if(typeof HAY !== 'undefined') HAY = null;
   return html;
 }
+var editSnap = null;
 function enterEdit(){
   if(!curId || !BLOCKS) return;
+  editSnap = LS.get('unit.' + curId);
+  if($('#btnCancel')) $('#btnCancel').hidden = false;
   editing = true;
   msApp.classList.add('edit');
   $('#btnEdit').classList.add('on'); $('#btnEdit').textContent = '저장';
@@ -1024,9 +1031,26 @@ function toggleEdit(){
   }
   else enterEdit();
 }
+function cancelEdit(){
+  if(!editing) return;
+  if(editSnap == null) LS.del('unit.' + curId); else LS.set('unit.' + curId, editSnap);
+  PLAIN[curId] = null; if(typeof HAY !== 'undefined') HAY = null;
+  editing = false;
+  BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
+  $$('.editpg', stageEl).forEach(function(e){ e.remove(); });
+  msApp.classList.remove('edit');
+  $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집';
+  if($('#btnCancel')) $('#btnCancel').hidden = true;
+  dotsEl.style.display = '';
+  $('#prev').style.opacity = ''; $('#next').style.opacity = '';
+  applyFs(LS.get('fs') || 19, true);
+  paginate(0);
+  toast('편집을 취소했습니다.');
+}
 
 /* ---- 형광펜 ---- */
-function hlWrapRange(range, wrap){
+function hlWrapRange(range, wrap, tagName, cls){
+  var tn = tagName || 'mark', cl = cls || 'hl';
   var w = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT, null);
   var nodes = [], n;
   while(n = w.nextNode()){ if(range.intersectsNode(n)) nodes.push(n); }
@@ -1040,7 +1064,7 @@ function hlWrapRange(range, wrap){
     if(en < t.length) mid.splitText(en);
     if(st > 0) mid = mid.splitText(st);
     if(!mid || !mid.parentNode) return;
-    var m = document.createElement('mark'); m.className = 'hl';
+    var m = document.createElement(tn); m.className = cl;
     mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
     if(!made) made = m;
   });
@@ -1057,24 +1081,25 @@ document.addEventListener('selectionchange', function(){
     }
   }catch(e){}
 });
-function applyHighlight(){
+function applyMark(tagName, cls, label){
   var sel = window.getSelection();
   var r = null;
   if(sel && sel.rangeCount && !sel.isCollapsed) r = sel.getRangeAt(0);
   else if(hlLast) r = hlLast;
-  if(!r || r.collapsed){ toast('먼저 칠할 글을 길게 눌러 선택해 주세요.'); return; }
-  if(!document.getElementById('stage').contains(r.startContainer)){ toast('먼저 칠할 글을 길게 눌러 선택해 주세요.'); return; }
+  if(!r || r.collapsed){ toast('먼저 ' + label + ' 할 글을 길게 눌러 선택해 주세요.'); return; }
+  if(!document.getElementById('stage').contains(r.startContainer)){ toast('먼저 ' + label + ' 할 글을 길게 눌러 선택해 주세요.'); return; }
   var a = r.startContainer, b = r.endContainer;
   var wa = (a.nodeType === 1 ? a : a.parentElement).closest('[data-b]');
   var wb = (b.nodeType === 1 ? b : b.parentElement).closest('[data-b]');
-  if(!wa || !wb){ toast('본문 안에서만 칠할 수 있어요.'); return; }
-  if(wa !== wb){ toast('한 문단 안에서만 칠할 수 있어요.'); return; }
-  hlWrapRange(r, wa);
+  if(!wa || !wb){ toast('본문 안에서만 할 수 있어요.'); return; }
+  if(wa !== wb){ toast('한 문단 안에서만 할 수 있어요.'); return; }
+  hlWrapRange(r, wa, tagName, cls);
   unitDirty(wa);
   hlLast = null;
   try{ if(sel) sel.removeAllRanges(); }catch(e){}
-  toast('형광펜을 칠했습니다.');
+  toast(label + '를 했습니다.');
 }
+function applyHighlight(){ applyMark('mark', 'hl', '형광펜'); }
 function unwrapMark(m){
   var p = m.parentNode; if(!p) return;
   while(m.firstChild) p.insertBefore(m.firstChild, m);
@@ -1280,15 +1305,13 @@ function bind(){
   $$('[data-pen]').forEach(function(b){
     b.onclick = function(e){
       var lab = b.getAttribute('aria-label') || '';
-      if(lab.indexOf('형광펜') >= 0){
-        if(editing){ toast('편집을 저장한 뒤에 칠할 수 있어요.'); return; }
-        applyHighlight();
-        return;
-      }
-      toast('굵게 · 원어 표시는 다음 판에서 붙이겠습니다.');
+      if(lab.indexOf('형광펜') >= 0){ applyHighlight(); return; }
+      if(lab.indexOf('굵게') >= 0){ applyMark('b', 'bd', '굵게'); return; }
+      if(lab.indexOf('원어') >= 0){ applyMark('span', 'rd', '원어 표시'); return; }
     };
   });
   $('#btnEdit').onclick = toggleEdit;
+  if($('#btnCancel')) $('#btnCancel').onclick = cancelEdit;
   stageEl.addEventListener('input', function(e){
     if(!editing) return;
     var u = (e.target && e.target.closest) ? e.target.closest('.editpg .u[contenteditable="true"]') : null;
@@ -1297,13 +1320,14 @@ function bind(){
   stageEl.addEventListener('click', function(e){
     if(editing) return;
     var t = e.target;
-    var m = (t && t.closest) ? t.closest('mark.hl') : null;
+    var m = (t && t.closest) ? t.closest('mark.hl, b.bd, span.rd') : null;
     if(!m) return;
     var wrap = m.closest('[data-b]');
+    var what = m.tagName === 'B' ? '굵게' : (m.tagName === 'SPAN' ? '원어 표시' : '형광펜');
     unwrapMark(m);
     if(wrap) unitDirty(wrap);
     var sel = window.getSelection(); if(sel) sel.removeAllRanges();
-    toast('형광펜을 지웠습니다.');
+    toast(what + '를 지웠습니다.');
   });
   $('#btnFs').onclick = function(){
     if(editing) return;
