@@ -1,5 +1,5 @@
 /* 설교 노트 — 오프라인 캐시 (2026-12-31) */
-var CACHE = 'sermonnote-v7';
+var CACHE = 'sermonnote-v8';
 var FILES = ['./', './index.html', './cover.jpg', './leather.jpg', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './sync.js'];
 
