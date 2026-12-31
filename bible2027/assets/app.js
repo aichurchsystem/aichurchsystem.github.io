@@ -49,9 +49,11 @@
   /* 공개(초교파) 방 — 관리자 명부 없이 이름만 넣고 누구나 들어오는 방. 방 코드 → 그 방의 통독 배치 */
   var PUBLIC_ROOMS = { btl: 'btl' };
   var ROOM_NAMES = { btl: '성경 일독 챌린지' };
-  /* 2027-01-01 — 오늘 본문 머리의 유튜브 버튼이 여는 곳.
-     지금은 BTL 재생목록으로 가고, 나중에 날짜별 영상 주소가 정해지면 byDay 에 { 일차: '주소' } 로 넣으면 그 영상으로 간다. */
-  var BTL_YT = { list: 'https://www.youtube.com/playlist?list=PLGJzKq3hB00k', byDay: {} };
+  /* 2027-01-01 — 오늘 본문 카드 머리의 유튜브 단추(tb-yt)가 여는 곳 = 그날 영상(btlYtHref).
+     · byDay 에 { 일차: '주소' } 로 넣은 날은 그 영상으로 가고, 아직 없는 날은 BTL 재생목록.
+     · 1일차(창세기 1–5장) 영상 myDNtCwRZG4 연결(2027-01-01 목사님 지시).
+     · 화면 맨 위 today-yt 단추는 날짜와 상관없이 BTL_YT.list(전용 재생목록)로 간다. */
+  var BTL_YT = { list: 'https://www.youtube.com/playlist?list=PLGJzKq3hB00k', byDay: { 1: 'https://www.youtube.com/watch?v=myDNtCwRZG4' } };
   function btlYtHref(n) { return (BTL_YT.byDay && BTL_YT.byDay[n]) || BTL_YT.list; }
   var TAGS = ['감사', '순종', '기도', '소망', '회개', '사랑', '믿음', '기쁨', '인내', '은혜'];
   /* 직분 제안 — 주일학교 부서 → 교역자·임원 순. 목록에 없는 값도 직접 입력해 저장할 수 있습니다. */
@@ -1424,6 +1426,7 @@
     setHTML(v, html);
     btlAudioSync();          /* 다른 날·다른 탭으로 가면 듣던 소리를 멈춘다 */
     btlAudioPaint();         /* 듣기 단추의 지금 상태(재생 중·경과 시간)를 제자리에서 맞춘다 */
+    tbReadPaint();           /* 장 단추 줄·읽기 창 아래 빛을 지금 상태에 맞춘다 */
     if (!sameView) {
       if (S.tab === 'talk' && isChallenge()) { var tlEl = $('#talkList'); if (tlEl) tlEl.scrollTop = tlEl.scrollHeight; }
       if (focusId) {
@@ -1538,8 +1541,9 @@
         '<img class="cv-tl" src="assets/bg/btl-lettering-timeline.png" alt="" draggable="false">' +
         '</div>' + ddayHTML() + '</section>';
 
-    /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크. 2026-12-26 교회 방은 숨김(볼 수 없으니까) */
-    if (isPublicRoom()) html += '<a class="today-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
+    /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크. 2026-12-26 교회 방은 숨김(볼 수 없으니까)
+       2027-01-01 목사님 지시 — 맨 위 단추는 BTL 영상만 모아 둔 전용 재생목록(BTL_YT.list)으로. 문구는 「▶ 유튜브에서 디테일 영상 보기」 */
+    if (isPublicRoom()) html += '<a class="today-yt" href="' + esc(BTL_YT.list) + '" target="_blank" rel="noopener">▶ 유튜브에서 디테일 영상 보기</a>';
     var _pre = isPreviewing() || isBeforeStart();
     /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다 */
     if (_pre || S.topText) {
@@ -1659,6 +1663,106 @@
      · 한 번 받은 권은 메모리(KTB.data)에 두고, 오프라인에서는 서비스워커가 받아 둔 캐시에서 읽힌다.
        파일이 아직 없는 권·날짜는 본문 자리에 「본문 준비 중」 안내만 조용히 보인다. */
   var KTB = { data: {}, busy: {} };
+  /* 2027-01-01 목사님 지시 — 오늘 본문은 장 단추(1장·2장…)로 한 장씩 본다. 고른 장은 날(일차)마다 기억하고,
+     화면을 다시 그려도(재생 중 render() 등) 그대로 유지한다. 열쇠를 '책|장' 으로 두어 책이 늦게 받아져도 어긋나지 않는다. */
+  var TB_SEL = {};
+  function tbChapKey(b, c) { return b + '|' + c; }
+  function tbTabReveal(tab) {
+    var box = tab && tab.parentNode;
+    if (!box || !box.classList || !box.classList.contains('tb-tabs')) return;
+    if (box.scrollWidth <= box.clientWidth + 1) return;      /* 다 보이면 그대로 */
+    var br = box.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+    if (tr.left < br.left) box.scrollLeft -= (br.left - tr.left + 12);
+    else if (tr.right > br.right) box.scrollLeft += (tr.right - br.right + 12);
+  }
+  function tbTabsPaint() {
+    var on = document.querySelector('.today-bible .tb-tabs .tb-tab.on');
+    if (on) tbTabReveal(on);
+  }
+  /* 읽기 창(약 10줄) 끝에 닿았으면 아래 빛을 거둔다 — 더 읽을 글이 남았을 때만 깔린다 */
+  function tbReadEdge(read) {
+    var v = read && read.parentNode;
+    if (!v || !v.classList || !v.classList.contains('tb-view')) return;
+    var end = read.scrollTop + read.clientHeight >= read.scrollHeight - 3;
+    v.classList.toggle('at-end', end);
+  }
+  function tbReadPaint() {
+    var r = document.querySelector('.today-bible .tb-read');
+    if (r) tbReadEdge(r);
+    tbTabsPaint();
+    tbTabsStuck();
+  }
+  /* 장 단추 줄이 화면 위에 붙었을 때(is-stuck) — 자그마한 금빛 덩쿨 테두리(btl-frame, 26px)에 가리지 않게
+     그 아래(top:26px)에 붙이고, 붙은 동안에는 그 위 26px 도 종이빛으로 이어 준다 */
+  function tbTabsStuck() {
+    var w = document.querySelector('.today-bible .tb-tabsw'); if (!w) return;
+    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+    w.classList.toggle('is-stuck', w.getBoundingClientRect().top <= 26.5 && sy > 0);
+  }
+  window.addEventListener('scroll', tbTabsStuck, { passive: true });
+  function tbPagerPaint(sec, idx, total) {
+    if (!sec || idx < 0) return;
+    var prev = sec.querySelector('.tb-pg-prev'), next = sec.querySelector('.tb-pg-next'), num = sec.querySelector('.tb-pg-n');
+    if (prev) prev.disabled = (idx <= 0);
+    if (next) next.disabled = (idx >= total - 1);
+    if (num) num.textContent = (idx + 1) + ' / ' + total;
+  }
+  /* 장 단추를 누르면 — 그 장 본문만 보이고 나머지 장은 hidden. 화면 전체를 다시 그리지 않아 페이지 스크롤·소리가 끊기지 않는다.
+     읽기 창은 늘 그 자리(약 10줄 높이)라서 장을 바꾸면 그 창만 맨 위로 되돌린다. */
+  function tbTabSelect(n, key) {
+    var sec = document.getElementById('todayBible'); if (!sec) return;
+    var tabs = sec.querySelectorAll('.tb-tab'), picked = null, i;
+    for (i = 0; i < tabs.length; i++) if (tabs[i].getAttribute('data-key') === key) picked = tabs[i];
+    if (!picked) return;
+    TB_SEL[n] = key;
+    var chs = sec.querySelectorAll('.tb-ch'), idx = -1;
+    for (i = 0; i < chs.length; i++) {
+      var on = chs[i].getAttribute('data-tbkey') === key;
+      chs[i].hidden = !on;
+      if (on) idx = i;
+    }
+    for (i = 0; i < tabs.length; i++) {
+      var t = (tabs[i] === picked);
+      tabs[i].classList.toggle('on', t);
+      tabs[i].setAttribute('aria-pressed', t ? 'true' : 'false');
+    }
+    tbPagerPaint(sec, idx, chs.length);
+    var read = sec.querySelector('.tb-read');
+    if (read) { read.scrollTop = 0; tbReadEdge(read); }
+    tbTabReveal(picked);
+  }
+  /* 「이전 장」·「다음 장」 단추와 옆으로 밀기(스와이프) — 2027-01-01 목사님 지시 */
+  function tbStep(n, dir) {
+    var sec = document.getElementById('todayBible'); if (!sec || !dir) return;
+    var chs = sec.querySelectorAll('.tb-ch'), cur = -1, i;
+    for (i = 0; i < chs.length; i++) if (!chs[i].hidden) cur = i;
+    if (cur < 0) return;
+    var nx = cur + dir; if (nx < 0 || nx >= chs.length) return;
+    tbTabSelect(n, chs[nx].getAttribute('data-tbkey'));
+  }
+  /* 옆으로 밀기 — 읽기 창 안에서 손가락을 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장. 세로 스크롤이 더 크면 그냥 스크롤 */
+  var TB_TOUCH = null;
+  document.addEventListener('touchstart', function (e) {
+    TB_TOUCH = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    var t = e.target && e.target.closest ? e.target.closest('.tb-read') : null;
+    if (!t) return;
+    TB_TOUCH = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!TB_TOUCH) return;
+    var st = TB_TOUCH; TB_TOUCH = null;
+    var tt = (e.changedTouches && e.changedTouches[0]) || null; if (!tt) return;
+    var dx = tt.clientX - st.x, dy = tt.clientY - st.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    tbStep(curDay(), dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { TB_TOUCH = null; }, { passive: true });
+  /* 읽기 창 안의 스크롤(scroll 은 위로 올라오지 않으므로 capture 로 받는다) — 끝에 닿으면 아래 빛을 거둔다 */
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('tb-read')) tbReadEdge(t);
+  }, true);
   function ktbLoad(book) {
     if (KTB.data[book] !== undefined || KTB.busy[book]) return;
     KTB.busy[book] = true;
@@ -1671,7 +1775,8 @@
       KTB.data[book] = null;      /* 아직 없는 책 — 이번 실행 동안은 다시 받지 않는다 */
     }).then(function () { scheduleRender(); });
   }
-  function ktbChapterHTML(cnum, ch, showBook, bookName, newBook) {
+  /* tabKey — 장 단추가 가리키는 열쇠('책|장'). 고르지 않은 장은 hidden 으로 접어 둔다. */
+  function ktbChapterHTML(cnum, ch, showBook, bookName, newBook, tabKey, on) {
     var vs = (ch && ch.verses) || {};
     var max = 0, k, kv;
     for (k in vs) { kv = +k; if (kv > max) max = kv; }
@@ -1682,7 +1787,7 @@
       if (tv >= 2) (subAt[tv] = subAt[tv] || []).push(titles[i]);
       else head.push(titles[i]);
     }
-    var h = '<div class="tb-ch' + (newBook ? ' tb-newbook' : '') + '"><div class="tb-ch-hd">' +
+    var h = '<div class="tb-ch' + (newBook ? ' tb-newbook' : '') + '" data-tbkey="' + esc(tabKey) + '"' + (on ? '' : ' hidden') + '><div class="tb-ch-hd">' +
       (showBook ? '<span class="tb-ch-bk">' + esc(bookName) + '</span>' : '') +
       '<span class="tb-ch-no">' + cnum + '장</span>' +
       (head.length ? '<span class="tb-ch-sub">' + esc(head.join(' · ')) + '</span>' : '') +
@@ -1767,10 +1872,26 @@
     if (st.playing || st.cur > 0) return btlAudioFmt(st.cur) + ' / ' + btlAudioFmt(st.dur);
     return btlAudioFmt(st.dur);
   }
+  /* 2027-01-01 목사님 지시 — 본문 「듣기」는 시작일(2027-01-04)부터. 시작 전에는 누르면 잠금 안내(prelockShow)가 뜬다.
+     다만 미리보기(설정의 미리보기 날짜·?day= 링크로 S.preview 가 잡힌 화면)에서는 목사님이 먼저 들어 볼 수 있게 열어 준다.
+     시작 전에는 realDay() 가 1일차로 잘려 1일차 미리보기에서도 isPreviewing() 이 false 이므로 S.preview 도 함께 본다. */
+  function btlAudioLocked() {
+    if (!isBeforeStart()) return false;
+    return !(S.preview || isPreviewing());
+  }
+  function btlAudioLockLabel() {
+    return (+String(START).slice(5, 7)) + '월 ' + (+String(START).slice(8, 10)) + '일부터';
+  }
   /* 단추의 겉모습은 늘 같은 html 로 그린다(재생 중에도 화면 html 이 바뀌지 않도록).
      지금 상태(재생 중·시간)는 그린 뒤 btlAudioPaint() 가 제자리에서 채운다. */
   function btlAudioBtnHTML(n) {
     if (!btlAudioFile(n)) return '';
+    if (btlAudioLocked()) {
+      return '<button type="button" class="tb-audio is-locked" data-act="btl-audio" data-day="' + n + '" aria-label="오늘 본문 듣기 · ' + esc(btlAudioLockLabel()) + ' 열립니다" aria-pressed="false">' +
+        '<span class="tb-a-ico">' + ico('lock', 18) + '</span>' +
+        '<span class="tb-a-lb">듣기</span>' +
+        '<span class="tb-a-tm">' + esc(btlAudioLockLabel()) + '</span></button>';
+    }
     return '<button type="button" class="tb-audio" data-act="btl-audio" data-day="' + n + '" aria-label="오늘 본문 듣기" aria-pressed="false">' +
       '<span class="tb-a-ico" data-i="play">' + BTL_AUDIO_SVG.play + '</span>' +
       '<span class="tb-a-lb">듣기</span>' +
@@ -1805,7 +1926,7 @@
   }
   function btlAudioPaint() {
     var btn = document.querySelector('.tb-audio');
-    if (!btn) return;
+    if (!btn || btn.classList.contains('is-locked')) return;      /* 잠긴 단추(시작 전)는 그대로 둔다 */
     var n = +btn.getAttribute('data-day') || curDay();
     var st = btlAudioState(n);
     btn.classList.toggle('on', !!st.playing);
@@ -1818,6 +1939,7 @@
     if (tm && tm.textContent !== tmt) tm.textContent = tmt;
   }
   function btlAudioToggle(n) {
+    if (btlAudioLocked()) { prelockShow(); return; }             /* 시작 전 — 잠금 안내 (미리보기면 열린다) */
     var file = btlAudioFile(n); if (!file) return;
     var a = btlAudioEl();
     if (BTL_AUDIO.day !== n) {
@@ -1863,16 +1985,45 @@
     var parts = (d && d.parts) || [];
     if (!parts.length) return '';        /* 복습일·주일 묵상일 — 오늘 새로 읽을 본문이 없다 */
     btlAudioLoad();
-    var body = '', multi = parts.length > 1;
+    var multi = parts.length > 1, books = {}, multiBook = false;
+    parts.forEach(function (pt) { books[pt.b] = 1; });
+    multiBook = Object.keys(books).length > 1;      /* 책이 둘 이상인 날은 단추에 책 이름을 함께 적는다 */
+    var pending = '', list = [];
     parts.forEach(function (pt, pi) {
       var bk = KTB.data[pt.b];
-      if (!bk) { if (bk === undefined) ktbLoad(pt.b); body += '<div class="tb-empty">' + esc(pt.b) + ' 본문 준비 중입니다</div>'; return; }
+      if (!bk) { if (bk === undefined) ktbLoad(pt.b); pending += '<div class="tb-empty">' + esc(pt.b) + ' 본문 준비 중입니다</div>'; return; }
       for (var c = pt.c1; c <= pt.c2; c++) {
         var ch = bk.chapters && bk.chapters[String(c)];
         if (!ch) continue;
-        body += ktbChapterHTML(c, ch, multi && c === pt.c1, pt.b, pi > 0 && c === pt.c1);
+        list.push({ b: pt.b, c: c, ch: ch, showBook: multi && c === pt.c1, newBook: pi > 0 && c === pt.c1, key: tbChapKey(pt.b, c) });
       }
     });
+    /* 고른 장 — 처음 열면 첫 장. 저장해 둔 장이 이 날 본문에 없으면 첫 장으로 돌아간다 */
+    var sel = TB_SEL[n] || '', found = false, i;
+    for (i = 0; i < list.length; i++) if (list[i].key === sel) found = true;
+    if (!found) { sel = list.length ? list[0].key : ''; if (sel) TB_SEL[n] = sel; }
+    var tabs = '', body = pending, pager = '';
+    if (list.length) {
+      var selIdx = 0;
+      for (i = 0; i < list.length; i++) if (list[i].key === sel) selIdx = i;
+      tabs = '<div class="tb-tabsw"><div class="tb-tabs" role="group" aria-label="오늘 본문 장 선택">' + list.map(function (x) {
+        var on = (x.key === sel);
+        return '<button type="button" class="tb-tab' + (on ? ' on' : '') + '" data-act="tb-tab" data-day="' + n + '" data-key="' + esc(x.key) + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (multiBook ? ' aria-label="' + esc(x.b + ' ' + x.c + '장') + '"' : '') + '>' +
+          (multiBook ? '<span class="tb-tab-bk">' + esc(x.b) + '</span>' : '') +
+          '<span class="tb-tab-no">' + x.c + '장</span></button>';
+      }).join('') + '</div></div>';
+      pager = '<div class="tb-pager">' +
+        '<button type="button" class="tb-pg tb-pg-prev" data-act="tb-step" data-day="' + n + '" data-step="-1" aria-label="이전 장"' + (selIdx <= 0 ? ' disabled' : '') + '>' +
+          ico('left', 16) + '<span>이전 장</span></button>' +
+        '<span class="tb-pg-n" aria-live="polite">' + (selIdx + 1) + ' / ' + list.length + '</span>' +
+        '<button type="button" class="tb-pg tb-pg-next" data-act="tb-step" data-day="' + n + '" data-step="1" aria-label="다음 장"' + (selIdx >= list.length - 1 ? ' disabled' : '') + '>' +
+          '<span>다음 장</span>' + ico('right', 16) + '</button>' +
+      '</div>';
+      body += list.map(function (x) {
+        return ktbChapterHTML(x.c, x.ch, x.showBook, x.b, x.newBook, x.key, x.key === sel);
+      }).join('');
+    }
     if (!body) body = '<div class="tb-empty">본문 준비 중입니다</div>';
     return '<section class="card today-bible" id="todayBible" aria-label="오늘 본문">' +
       '<div class="tb-head"><div class="tb-head-t">' +
@@ -1883,7 +2034,8 @@
       '<a class="tb-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener" aria-label="유튜브에서 오늘 BTL 영상 보기">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6l8.4-4.8z" fill="currentColor"/></svg><span>유튜브</span></a>' +
       '</div>' +
-      '<div class="tb-body">' + body + '</div>' +
+      tabs +
+      '<div class="tb-body"><div class="tb-view"><div class="tb-read" id="tbRead">' + body + '</div></div>' + pager + '</div>' +
       '<div class="tb-foot"><button class="btn ' + (done ? 'is-done' : 'btn-gold') + ' tb-done" data-act="toggle-done" data-day="' + n + '">' +
         ico('check', 18) + checkLabel(d, done) + '</button></div>' +
       '</section>';
@@ -3357,6 +3509,8 @@
 
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
     if (act === 'btl-audio') { btlAudioToggle(+t.getAttribute('data-day') || curDay()); return; }
+    if (act === 'tb-tab') { tbTabSelect(+t.getAttribute('data-day') || curDay(), t.getAttribute('data-key') || ''); return; }
+    if (act === 'tb-step') { tbStep(+t.getAttribute('data-day') || curDay(), +t.getAttribute('data-step') || 0); return; }
     if (act === 'settings') { sheetSettings(); return; }
     if (act === 'ob-sex') {
       var sv = t.getAttribute('data-v') || '';
@@ -3728,7 +3882,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20270101btlaudio').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btltabs').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();

@@ -902,12 +902,14 @@ body.btl-skin .cover .cv-dday .dd-s{display:block;font-size:12.5px;font-weight:7
 body.btl-skin .card.today-bible{
   padding:0;border-color:rgba(201,162,39,.72);
   background:linear-gradient(180deg,#FDF9EE 0%,#F7F0DE 100%);
+  overflow:visible;      /* 2027-01-01 — 안쪽 장 단추 줄(tb-tabs)을 화면 위에 붙박이(sticky)로 두려면 overflow 를 열어야 한다. 모서리 둥굴림은 머리·꼬리 쪽에 따로 준다 */
 }
 body.btl-skin .today-bible .tb-head{
   display:flex;align-items:center;gap:10px;padding:12px 14px 11px;
   background:linear-gradient(180deg,#FFFCF3 0%,#F8F1E0 100%);
   border-bottom:1px solid rgba(140,108,46,.30);
   box-shadow:inset 0 1px 0 #FFFEFA;
+  border-radius:var(--r-md) var(--r-md) 0 0;
 }
 body.btl-skin .today-bible .tb-head-t{flex:1;min-width:0}
 body.btl-skin .today-bible .tb-kick{font-size:10.2px;font-weight:800;letter-spacing:.14em;color:#8C6C2E}
@@ -925,6 +927,76 @@ body.btl-skin .today-bible .tb-yt{
 }
 body.btl-skin .today-bible .tb-yt svg{width:17px;height:17px;display:block}
 body.btl-skin .today-bible .tb-yt:active{opacity:.86}
+
+/* 2027-01-01 목사님 지시 — 오늘 본문 장 단추 줄(1장·2장…). 누른 장 한 장의 본문만 보인다
+   · 본문 카드 머리 아래에 가로 한 줄. 장이 많으면 가로로 밀린다(단추는 좁아지지 않게 최소 폭을 지킨다)
+   · 고른 장: 밤빛 남색 바탕 · 금빛 글씨 / 그 밖: 크림 바탕 · 금빛 테두리
+   · 책이 둘 이상인 날은 단추 안에 책 이름을 작게 위에 적는다 */
+/* 2027-01-01 목사님 지시 — 장 단추 줄은 스크롤해도 화면 위에 붙박이(sticky).
+   맨 위 금빛 덩쿨 테두리(btl-frame, z-index 75 · 높이 26px)가 단추를 가리지 않도록 그 아래(top:26px)에 붙고,
+   붙은 동안(is-stuck)에는 그 위 26px 도 종이빛으로 이어 준다 */
+body.btl-skin .today-bible .tb-tabsw{position:sticky;top:26px;z-index:4}
+body.btl-skin .today-bible .tb-tabsw.is-stuck::before{content:'';position:absolute;left:0;right:0;top:-26px;height:26px;background:#F5ECD6}
+body.btl-skin .today-bible .tb-tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:8px 14px 8px;
+  background:linear-gradient(180deg,#F5ECD6 0%,#F0E4C7 100%);
+  border-bottom:1px solid rgba(140,108,46,.26);
+  box-shadow:0 4px 10px -8px rgba(60,40,10,.5);
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+body.btl-skin .today-bible .tb-tabs::-webkit-scrollbar{display:none}
+body.btl-skin .today-bible .tb-tab{
+  flex:1 1 50px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:36px;padding:4px 6px;border-radius:11px;
+  background:linear-gradient(180deg,#FFFDF4 0%,#F6EDD6 100%);
+  border:1px solid rgba(140,108,46,.42);color:#5E4712;
+  font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;
+  cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(90,66,20,.10);
+}
+body.btl-skin .today-bible .tb-tab .tb-tab-bk{font-family:var(--sans);font-size:9.6px;font-weight:800;letter-spacing:.01em;color:#8C6C2E;line-height:1}
+body.btl-skin .today-bible .tb-tab .tb-tab-no{display:block;font-family:var(--serif);font-weight:800;line-height:1.15}
+body.btl-skin .today-bible .tb-tab.on{
+  background:linear-gradient(180deg,#2B4877 0%,#152744 100%);border-color:#0E1B32;color:#F6E7BE;
+  box-shadow:0 3px 9px -4px rgba(8,16,32,.6), inset 0 1px 0 rgba(255,255,255,.2);
+}
+body.btl-skin .today-bible .tb-tab.on .tb-tab-bk{color:#D9C48C}
+body.btl-skin .today-bible .tb-tab:active{opacity:.86}
+body.btl-skin .today-bible .tb-ch[hidden]{display:none}
+
+/* 2027-01-01 목사님 지시 — 본문 보기 창을 화면에서 약 10줄 높이로 고정하고, 장이 그보다 길면 그 창 안에서만 세로로 상호작용(스크롤)한다.
+   페이지 전체가 길게 늘어나지 않게. 창 끝에는 종이빛이 깔려 더 읽을 글이 있음을 알리고, 끝까지 내리면(at-end) 그 빛을 거둔다 */
+body.btl-skin .today-bible{--tb-lh:calc(15.6px * 1.92)}
+@media (min-width:1024px){body.btl-skin .today-bible{--tb-lh:calc(16.5px * 1.95)}}
+body.btl-skin .today-bible .tb-view{position:relative}
+body.btl-skin .today-bible .tb-read{
+  height:calc(var(--tb-lh) * 10);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(140,108,46,.42) transparent;
+  touch-action:pan-y;
+}
+body.btl-skin .today-bible .tb-read::-webkit-scrollbar{width:4px}
+body.btl-skin .today-bible .tb-read::-webkit-scrollbar-thumb{background:rgba(140,108,46,.36);border-radius:2px}
+body.btl-skin .today-bible .tb-read::-webkit-scrollbar-track{background:transparent}
+body.btl-skin .today-bible .tb-view::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:30px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(249,242,224,0) 0%,rgba(249,242,224,.86) 70%,#F8F1E0 100%);
+  transition:opacity .18s;
+}
+body.btl-skin .today-bible .tb-view.at-end::after{opacity:0}
+
+/* 2027-01-01 목사님 지시 — 「이전 장 / 다음 장」 단추 (옆으로 밀기와 같은 일) */
+body.btl-skin .today-bible .tb-pager{display:flex;align-items:center;gap:8px;margin-top:10px}
+body.btl-skin .today-bible .tb-pg{
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;height:38px;padding:0 13px;border-radius:11px;
+  border:1px solid rgba(140,108,46,.42);background:linear-gradient(180deg,#FFFDF4 0%,#F4EAD2 100%);
+  color:#5E4712;font-family:var(--serif);font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+body.btl-skin .today-bible .tb-pg svg{width:15px;height:15px;display:block}
+body.btl-skin .today-bible .tb-pg-next{margin-left:auto;background:linear-gradient(180deg,#24406B 0%,#16294A 100%);border-color:#0E1B32;color:#F6E7BE;box-shadow:0 3px 8px -4px rgba(8,16,32,.55), inset 0 1px 0 rgba(255,255,255,.16)}
+body.btl-skin .today-bible .tb-pg:active{opacity:.86}
+body.btl-skin .today-bible .tb-pg[disabled]{opacity:.36;cursor:default;box-shadow:none}
+body.btl-skin .today-bible .tb-pg-n{flex:1;text-align:center;font-size:11.5px;font-weight:800;color:#8C6C2E;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 
 body.btl-skin .today-bible .tb-body{padding:2px 14px 14px}
 body.btl-skin .today-bible .tb-ch{margin-top:15px}
@@ -961,6 +1033,7 @@ body.btl-skin .today-bible .tb-empty{padding:20px 6px;text-align:center;font-siz
 body.btl-skin .today-bible .tb-foot{
   padding:13px 14px 15px;border-top:1px dashed rgba(140,108,46,.34);
   background:linear-gradient(180deg,rgba(201,162,39,.04),rgba(201,162,39,.11));
+  border-radius:0 0 var(--r-md) var(--r-md);
 }
 body.btl-skin .today-bible .tb-done{
   width:100%;height:50px;border-radius:14px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;gap:8px;
@@ -997,6 +1070,13 @@ body.btl-skin .today-bible .tb-audio.on{
   box-shadow:0 3px 8px -3px rgba(120,86,10,.5), inset 0 1px 0 rgba(255,250,232,.55);
 }
 body.btl-skin .today-bible .tb-audio.on .tb-a-tm{color:#3A2C08}
+/* 시작일 전(미리보기 아님) — 잠긴 「듣기」 단추. 누르면 잠금 안내(prelock)가 뜬다 */
+body.btl-skin .today-bible .tb-audio.is-locked{
+  background:linear-gradient(180deg,#EDE4CE 0%,#E1D4B6 100%);border-color:rgba(140,108,46,.48);color:#6B5A38;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+body.btl-skin .today-bible .tb-audio.is-locked .tb-a-tm{color:#8A7444;font-size:11.5px;font-weight:800}
+body.btl-skin .today-bible .tb-audio.is-locked:active{opacity:.86}
 body.btl-skin .today-bible .tb-audio:active{opacity:.86}
 /* 넓은 화면 — 데스크톱 3열(카드 안쪽이 넉넉해지는 1100px부터), 태블릿 가로(1024px+ 터치) */
 @media (min-width:1100px), (min-width:1024px) and (pointer:coarse){
