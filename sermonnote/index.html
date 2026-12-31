@@ -476,6 +476,7 @@ html,body{width:100%;}
 .dorig .dh{font-family:'FreeSerif','Hahmlet',serif;font-size:18px;color:#16212e;direction:rtl;unicode-bidi:isolate;}
 .dorig b{color:#8a6a27;}
 .dm{font-size:13.5px;color:#2a3448;margin-top:2px;line-height:1.5;}
+.dn{font-size:12.5px;color:#59647a;margin-top:2px;line-height:1.55;}
 .ds{font-size:11.5px;color:#8a8f9c;margin-top:3px;}
 .dempty{padding:18px 6px;text-align:center;color:#7c8496;font-size:13.5px;line-height:1.6;}
 .dempty b{display:block;font-family:var(--serif);font-size:16px;color:#48536b;margin-bottom:4px;}
@@ -2057,6 +2058,25 @@ function gotoFind(i){
 
 /* ---------------- 원어 낱말 사전 ---------------- */
 var DICT = null, dictShowHidden = false, dictLastQ = '';
+/* 확장 원어사전(lexicon.json) — 한국어 풀이를 마친 낱말 전체. 처음 한 번만 받아 둔다 */
+var LEX = null, LEX_BUSY = false, LEX_ERR = false;
+function lexLoad(){
+  if(LEX || LEX_BUSY) return;
+  if(typeof fetch !== 'function'){ LEX = []; LEX_ERR = true; return; }
+  LEX_BUSY = true;
+  fetch('./lexicon.json').then(function(r){ if(!r.ok) throw new Error('lexicon ' + r.status); return r.json(); })
+    .then(function(arr){ LEX = (Object.prototype.toString.call(arr) === '[object Array]') ? arr : []; DICT = null; lexLoaded(); })
+    .catch(function(){ LEX = LEX || []; LEX_ERR = true; })
+    .then(function(){ LEX_BUSY = false; });
+}
+function lexLoaded(){
+  try{
+    var sh = $('#dictSheet');
+    if(sh && sh.classList.contains('open') && !dictShowHidden){ renderDict($('#dictIn') ? $('#dictIn').value : dictLastQ); }
+    var si = $('#sInput');
+    if(si && String(si.value || '').trim() && VIEW === 'search'){ doSearch(si.value); }
+  }catch(e){}
+}
 function dictHidden(){ try{ return JSON.parse(LS.get('dictdel') || '[]') || []; }catch(e){ return []; } }
 function dictHiddenSet(arr){ LS.set('dictdel', JSON.stringify(arr)); }
 function heNorm(s){ return String(s || '').replace(/[\u0591-\u05C7]/g, '').toLowerCase(); }
@@ -2108,6 +2128,17 @@ function buildDict(){
       });
     });
   });
+  if(LEX && LEX.length){
+    LEX.forEach(function(x){
+      var k = (x.k || '').trim(), h = (x.h || '').trim(), b = (x.b || '').trim();
+      if(!k && !h) return;
+      var key = k + '|' + h + '|' + b;
+      if(seen[key]) return;
+      seen[key] = 1;
+      DICT.push({i: DICT.length, key: key, k: k, h: h, b: b, mean: x.mean || '', src: x.src || '', id: '',
+                 sid: x.sid || '', note: x.note || '', pos: x.pos || '', keys: x.keys || [], tr: x.tr || '', lex: 1});
+    });
+  }
   return DICT;
 }
 function dictSearch(q){
@@ -2128,6 +2159,16 @@ function dictSearch(q){
     if(!score && qg && gkNorm(e.h).indexOf(qg) >= 0) score = 40;
     if(!score && e.b && e.b.indexOf(q) >= 0) score = 35;
     if(!score && e.mean.indexOf(q) >= 0) score = 20;
+    if(e.sid && ql && e.sid.toLowerCase() === ql) score = Math.max(score, 95);
+    if(!score && e.tr && ql && e.tr.toLowerCase().indexOf(ql) >= 0) score = 38;
+    if(!score && e.keys && e.keys.length){
+      for(var ki = 0; ki < e.keys.length; ki++){
+        var kk = String(e.keys[ki]);
+        if(kk === q){ score = 58; break; }
+        if(kk.indexOf(q) >= 0){ score = 30; break; }
+      }
+    }
+    if(!score && e.note && e.note.indexOf(q) >= 0) score = 18;
     if(score) out.push({e: e, s: score});
   });
   out.sort(function(a, b){ return b.s - a.s; });
@@ -2140,7 +2181,8 @@ function dictItemHtml(e, hiddenMode){
     '</div>' +
     '<div class="dorig"><span class="dh">' + esc(e.h) + '</span>' + (e.b ? ' <b>' + esc(e.b) + '</b>' : '') + '</div>' +
     (e.mean ? '<div class="dm">' + esc(e.mean) + '</div>' : '') +
-    '<div class="ds">' + esc(e.src) + '</div>' +
+    (e.note ? '<div class="dn">' + esc(e.note) + '</div>' : '') +
+    '<div class="ds">' + esc(e.src) + (e.sid ? ' · ' + (e.pos ? esc(e.pos) + ' · ' : '') + esc(e.sid) : '') + '</div>' +
   '</div>';
 }
 function renderDict(q){
@@ -2158,7 +2200,8 @@ function renderDict(q){
   var res = dictSearch(q);
   if(!res.length){
     box.innerHTML = '<div class="dempty"><b>사전에서 찾지 못한 낱말입니다</b>' + (q ? '「' + esc(q) + '」 — ' : '') + '다른 낱말이나 원어(히브리어·헬라어), 읽기로 찾아보세요.' +
-      '<br><small>이 사전은 설교 노트 원고에 들어 있는 원어 낱말 풀이 ' + d.length + '개에서 찾습니다.</small></div>';
+      '<br><small>이 사전은 원어사전 낱말 풀이 ' + d.length + '개(설교 노트 원고의 원어 풀이 포함)에서 찾습니다.' +
+      (LEX_ERR ? ' 확장 사전(lexicon.json)을 불러오지 못해 원고의 원어 풀이만 찾았습니다.' : '') + '</small></div>';
     return;
   }
   box.innerHTML = res.slice(0, 80).map(function(e){ return dictItemHtml(e, false); }).join('');
@@ -2886,6 +2929,7 @@ function boot(){
   applyFs(LS.get('fs') || 19, true);
   renderMain();
   show('main');  /* 앱을 열면 곧바로 메인 — 표지는 「표지」 메뉴에서만 */
+  lexLoad();  /* 확장 원어사전은 뒤에서 조용히 받아 둔다 */
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
