@@ -1,12 +1,12 @@
 /* 성경 1년 1독 — 오프라인에서도 열리는 앱 */
-var VERSION = 'bible2027-v1.7.73-scoretxt';
+var VERSION = 'bible2027-v1.7.75-btlaudio';
 var SHELL = [
   './',
   'index.html',
   'admin.html',
   'assets/app.css',
-  'assets/app.js?v=20261228scoretxt',
-  'assets/btl-skin.css?v=20261226student2',
+  'assets/app.js?v=20270101btlaudio',
+  'assets/btl-skin.css?v=20270101btlaudio',
   'assets/bg/btl-badge.png',
   'assets/bg/btl-vine-h.png',
   'assets/bg/btl-vine-v.png',
@@ -25,6 +25,7 @@ var SHELL = [
   'assets/config.js',
   'assets/plan.json',
   'assets/plan-btl.json',
+  'assets/btl-audio/index.json',
   'assets/bg/bible-greek.jpg',
   'assets/bg/bible-greek-sm.jpg',
   'assets/bg/bible-greek-portrait.jpg',

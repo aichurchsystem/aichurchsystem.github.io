@@ -893,3 +893,120 @@ body.btl-skin .cover .cv-dday .dd-s{display:block;font-size:12.5px;font-weight:7
   body.btl-skin .cover .cv-dday .dd-n{font-size:52px}
   body.btl-skin .cover .cv-dday .dd-s{font-size:13.5px}
 }
+
+/* ============================================================
+   2027-01-01 — 오늘 화면 「오늘 본문」 카드 (개역개정 본문 펼침 · 유튜브 버튼 · 읽었어요)
+   · 영웅 카드 바로 아래. 머리: 오늘 본문 · 개역개정 / 창세기 1–5장 / 오른쪽 빨간 유튜브 버튼
+   · 본문: 장 표제(1장…) · 소제목 · 절 번호. 끝: 큰 「읽었어요」 버튼(위 영웅 카드와 같은 상태)
+   ============================================================ */
+body.btl-skin .card.today-bible{
+  padding:0;border-color:rgba(201,162,39,.72);
+  background:linear-gradient(180deg,#FDF9EE 0%,#F7F0DE 100%);
+}
+body.btl-skin .today-bible .tb-head{
+  display:flex;align-items:center;gap:10px;padding:12px 14px 11px;
+  background:linear-gradient(180deg,#FFFCF3 0%,#F8F1E0 100%);
+  border-bottom:1px solid rgba(140,108,46,.30);
+  box-shadow:inset 0 1px 0 #FFFEFA;
+}
+body.btl-skin .today-bible .tb-head-t{flex:1;min-width:0}
+body.btl-skin .today-bible .tb-kick{font-size:10.2px;font-weight:800;letter-spacing:.14em;color:#8C6C2E}
+body.btl-skin .today-bible .tb-title{
+  margin-top:2px;font-family:var(--serif);font-size:21px;font-weight:800;line-height:1.15;
+  letter-spacing:-.02em;color:#14213D;text-shadow:0 1px 0 rgba(255,253,246,.9);word-break:keep-all;
+}
+body.btl-skin .today-bible .tb-title em{font-style:normal;color:#9E2F14}
+body.btl-skin .today-bible .tb-title .tb-ti{white-space:nowrap}
+body.btl-skin .today-bible .tb-yt{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 12px 0 8px;border-radius:999px;
+  background:#C4302B;border:1px solid #A62520;color:#FFF;font-size:12px;font-weight:800;letter-spacing:-.02em;
+  text-decoration:none;white-space:nowrap;
+  box-shadow:0 3px 8px -3px rgba(120,20,15,.55), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.btl-skin .today-bible .tb-yt svg{width:17px;height:17px;display:block}
+body.btl-skin .today-bible .tb-yt:active{opacity:.86}
+
+body.btl-skin .today-bible .tb-body{padding:2px 14px 14px}
+body.btl-skin .today-bible .tb-ch{margin-top:15px}
+body.btl-skin .today-bible .tb-ch:first-child{margin-top:9px}
+/* 여러 책을 읽는 날 — 책이 바뀌는 자리에 금빛 줄을 그어 새 책을 표시 */
+body.btl-skin .today-bible .tb-ch.tb-newbook{margin-top:20px;padding-top:13px;border-top:1px solid rgba(201,162,39,.55)}
+body.btl-skin .today-bible .tb-ch-hd{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px;
+  margin:0 0 7px;padding-bottom:6px;border-bottom:1px solid rgba(140,108,46,.24);
+}
+body.btl-skin .today-bible .tb-ch-no{
+  font-family:var(--serif);font-size:17px;font-weight:800;color:#9E2F14;letter-spacing:-.01em;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,250,236,.8);
+}
+body.btl-skin .today-bible .tb-ch-bk{font-family:var(--serif);font-size:17px;font-weight:800;color:#14213D;letter-spacing:-.01em;white-space:nowrap}
+body.btl-skin .today-bible .tb-ch-sub{font-family:var(--serif);font-size:13.5px;font-weight:750;color:#4E3F24;letter-spacing:-.01em}
+body.btl-skin .today-bible .tb-p{
+  margin:0;font-family:var(--serif);font-size:15.6px;line-height:1.92;color:#2B2620;
+  letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere;
+}
+body.btl-skin .today-bible .tb-n{
+  display:inline;margin:0 2px 0 0;padding:0 1px 0 0;
+  font-family:var(--sans);font-size:9.6px;font-weight:800;line-height:1;color:#A07C2E;
+  vertical-align:3px;letter-spacing:0;
+}
+body.btl-skin .today-bible .tb-sub{
+  display:flex;align-items:center;gap:9px;margin:15px 0 8px;text-align:center;
+  font-family:var(--serif);font-size:13.6px;font-weight:800;color:#9E2F14;letter-spacing:-.01em;
+}
+body.btl-skin .today-bible .tb-sub::before,
+body.btl-skin .today-bible .tb-sub::after{content:'';flex:1;height:1px;background:rgba(140,108,46,.26)}
+body.btl-skin .today-bible .tb-empty{padding:20px 6px;text-align:center;font-size:12.5px;font-weight:650;color:#7A6A4A}
+
+body.btl-skin .today-bible .tb-foot{
+  padding:13px 14px 15px;border-top:1px dashed rgba(140,108,46,.34);
+  background:linear-gradient(180deg,rgba(201,162,39,.04),rgba(201,162,39,.11));
+}
+body.btl-skin .today-bible .tb-done{
+  width:100%;height:50px;border-radius:14px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;gap:8px;
+}
+body.btl-skin .today-bible .tb-done svg{width:19px;height:19px}
+body.btl-skin .today-bible .tb-done.is-done{background:linear-gradient(180deg,#F8EED4,#EBDCB4);border:1px solid #C9A227;color:#5E4712;box-shadow:inset 0 1px 0 #FFFDF4}
+@media (min-width:1024px){
+  body.btl-skin .today-bible .tb-p{font-size:16.5px;line-height:1.95}
+}
+
+/* 2027-01-01 — 오늘 본문 카드 머리 「본문 듣기」 단추 (그날 영상의 소리: 박재용 목사 해설 + 에스더 낭독)
+   · 넓은 화면: 장 표제 줄에 유튜브 단추 왼쪽으로 나란히(알약 모양)
+   · 그 밖의 폭(폰·태블릿 세로·좁은 데스크톱): 표제·유튜브 줄 아래 카드 머리 안에 꽉 찬 재생 바 —
+     표제 줄에 시간까지 넣으면 「창세기 1–5장」이 두 줄로 찌그러져서(390px 실측) 이렇게 둔다
+   · 누르면 재생/일시정지, 재생 중에는 경과/전체 시간 · 오디오 파일이 없는 날은 단추 자체가 없다 */
+body.btl-skin .today-bible .tb-head{flex-wrap:wrap}
+body.btl-skin .today-bible .tb-head-t{order:1}
+body.btl-skin .today-bible .tb-yt{order:2}
+body.btl-skin .today-bible .tb-audio{
+  order:3;flex:1 1 100%;display:flex;align-items:center;gap:7px;width:100%;height:40px;padding:0 13px 0 10px;
+  border-radius:12px;background:linear-gradient(180deg,#24406B 0%,#16294A 100%);border:1px solid #0E1B32;color:#F6E7BE;
+  font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  cursor:pointer;-webkit-appearance:none;appearance:none;text-align:left;
+  box-shadow:0 3px 8px -3px rgba(8,16,32,.55), inset 0 1px 0 rgba(255,255,255,.16);
+}
+body.btl-skin .today-bible .tb-audio .tb-a-ico{display:grid;place-items:center;width:18px;height:18px;flex:0 0 auto}
+body.btl-skin .today-bible .tb-audio .tb-a-ico svg{width:18px;height:18px;display:block}
+body.btl-skin .today-bible .tb-audio .tb-a-tm{
+  margin-left:auto;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#D9C48C;letter-spacing:0;
+}
+body.btl-skin .today-bible .tb-audio .tb-a-tm:empty{display:none}
+body.btl-skin .today-bible .tb-audio.on{
+  background:linear-gradient(180deg,#E6C463 0%,#C49B2D 100%);border-color:#8F6E18;color:#1B1404;
+  box-shadow:0 3px 8px -3px rgba(120,86,10,.5), inset 0 1px 0 rgba(255,250,232,.55);
+}
+body.btl-skin .today-bible .tb-audio.on .tb-a-tm{color:#3A2C08}
+body.btl-skin .today-bible .tb-audio:active{opacity:.86}
+/* 넓은 화면 — 데스크톱 3열(카드 안쪽이 넉넉해지는 1100px부터), 태블릿 가로(1024px+ 터치) */
+@media (min-width:1100px), (min-width:1024px) and (pointer:coarse){
+  body.btl-skin .today-bible .tb-head{flex-wrap:nowrap}
+  body.btl-skin .today-bible .tb-audio{
+    order:0;flex:0 0 auto;width:auto;height:34px;padding:0 11px 0 8px;gap:4px;border-radius:999px;font-size:12px;
+  }
+  body.btl-skin .today-bible .tb-audio .tb-a-ico{width:17px;height:17px}
+  body.btl-skin .today-bible .tb-audio .tb-a-ico svg{width:17px;height:17px}
+  body.btl-skin .today-bible .tb-audio .tb-a-tm{margin-left:0;font-size:11px}
+  body.btl-skin .today-bible .tb-yt{order:0}
+  body.btl-skin .today-bible .tb-head-t{order:0}
+}

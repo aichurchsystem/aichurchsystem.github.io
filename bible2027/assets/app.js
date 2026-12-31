@@ -49,6 +49,10 @@
   /* 공개(초교파) 방 — 관리자 명부 없이 이름만 넣고 누구나 들어오는 방. 방 코드 → 그 방의 통독 배치 */
   var PUBLIC_ROOMS = { btl: 'btl' };
   var ROOM_NAMES = { btl: '성경 일독 챌린지' };
+  /* 2027-01-01 — 오늘 본문 머리의 유튜브 버튼이 여는 곳.
+     지금은 BTL 재생목록으로 가고, 나중에 날짜별 영상 주소가 정해지면 byDay 에 { 일차: '주소' } 로 넣으면 그 영상으로 간다. */
+  var BTL_YT = { list: 'https://www.youtube.com/playlist?list=PLGJzKq3hB00k', byDay: {} };
+  function btlYtHref(n) { return (BTL_YT.byDay && BTL_YT.byDay[n]) || BTL_YT.list; }
   var TAGS = ['감사', '순종', '기도', '소망', '회개', '사랑', '믿음', '기쁨', '인내', '은혜'];
   /* 직분 제안 — 주일학교 부서 → 교역자·임원 순. 목록에 없는 값도 직접 입력해 저장할 수 있습니다. */
   var DEPTS = ['유치부', '유년부', '소년부', '중등부', '고등부', '대학부', '청년부', '학생', '집사', '권사', '장로', '전도사', '강도사', '목사'];
@@ -1418,6 +1422,8 @@
     else html = viewMe();
     var sameView = (lastHTML.view === html);
     setHTML(v, html);
+    btlAudioSync();          /* 다른 날·다른 탭으로 가면 듣던 소리를 멈춘다 */
+    btlAudioPaint();         /* 듣기 단추의 지금 상태(재생 중·경과 시간)를 제자리에서 맞춘다 */
     if (!sameView) {
       if (S.tab === 'talk' && isChallenge()) { var tlEl = $('#talkList'); if (tlEl) tlEl.scrollTop = tlEl.scrollHeight; }
       if (focusId) {
@@ -1533,7 +1539,7 @@
         '</div>' + ddayHTML() + '</section>';
 
     /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크. 2026-12-26 교회 방은 숨김(볼 수 없으니까) */
-    if (isPublicRoom()) html += '<a class="today-yt" href="https://www.youtube.com/playlist?list=PLGJzKq3hB00k" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
+    if (isPublicRoom()) html += '<a class="today-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener">▶ 유튜브에서 BTL 영상 보기</a>';
     var _pre = isPreviewing() || isBeforeStart();
     /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다 */
     if (_pre || S.topText) {
@@ -1541,6 +1547,10 @@
         (S.topText ? esc(S.topText) : (isBeforeStart() ? PLAN.startText + ' 시작 · 지금은 <b>' + dayWord(n) + '</b> 미리보기입니다' : '미리보기 <b>' + dayWord(n) + '</b> · 기록은 그대로 저장됩니다')) +
         '</span>' + (_pre ? '<button data-act="preview-off">실제 오늘로</button>' : '') + '</div>';
     }
+
+    /* 2027-01-01 목사님 지시 — 들어오자마자 오늘 읽을 본문 전체(개역개정)가 먼저 보이도록 영웅 카드 위에 둔다.
+       끝에 「읽었어요」 버튼(영웅 카드의 것과 같은 data-act="toggle-done" — 같은 읽음 상태로 연동)이 붙는다. */
+    html += todayBibleHTML(n, d, done);
 
     html += '<section class="hero' + (isChallenge() ? ' btl-hero' : '') + (done ? ' done-hero' : '') + '">' +
       '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
@@ -1561,6 +1571,7 @@
       }).join('') +
       (roundsOf(n) > 3 ? '<button class="rchip on" data-act="set-round" data-day="' + n + '" data-n="' + roundsOf(n) + '">' + roundsOf(n) + '독</button>' : '') +
       '<span class="rn">' + (roundsOf(n) > 1 ? roundsOf(n) + '독 · 그날 점수 ' + roundsOf(n) + '배' : '2독부터 그날 점수 2배') + '</span></div>' : '') + '</section>';
+
 
     html += '<div class="weekstrip">' + ws.map(function (x) {
       var st = x.st, cls = st === 'done' ? 'done' : st === 'today' ? 'today' : st === 'miss' ? 'miss' : st === 'out' ? 'out' : '';
@@ -1640,6 +1651,242 @@
     var m2 = label.match(/^(.+?) (\d+)장–(.+?) (\d+)장$/);
     if (m2) return esc(m2[1]) + ' <em>' + m2[2] + '</em>장–' + esc(m2[3]) + ' <em>' + m2[4] + '</em>장';
     return esc(label);
+  }
+  /* ---------------------------------------------------------------- 오늘 본문 (개역개정)
+     2027-01-01 목사님 지시 — 「오늘」 화면 위쪽에서 오늘 읽을 본문을 그대로 펼쳐 보여 준다.
+     · 권별 파일: assets/ktb/{권이름}.json = {"name":"창세기","chapters":{"1":{"titles":["천지 창조"],"verses":{"1":"…"}}}}
+       (선택) "titleAt":[1] — 소제목이 놓이는 절 번호. 없으면 그 장 소제목을 장 표제 옆에 모아 보여 준다.
+     · 한 번 받은 권은 메모리(KTB.data)에 두고, 오프라인에서는 서비스워커가 받아 둔 캐시에서 읽힌다.
+       파일이 아직 없는 권·날짜는 본문 자리에 「본문 준비 중」 안내만 조용히 보인다. */
+  var KTB = { data: {}, busy: {} };
+  function ktbLoad(book) {
+    if (KTB.data[book] !== undefined || KTB.busy[book]) return;
+    KTB.busy[book] = true;
+    fetch('assets/ktb/' + encodeURIComponent(book) + '.json').then(function (r) {
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(function (j) {
+      KTB.data[book] = (j && j.chapters) ? j : null;
+    }).catch(function () {
+      KTB.data[book] = null;      /* 아직 없는 책 — 이번 실행 동안은 다시 받지 않는다 */
+    }).then(function () { scheduleRender(); });
+  }
+  function ktbChapterHTML(cnum, ch, showBook, bookName, newBook) {
+    var vs = (ch && ch.verses) || {};
+    var max = 0, k, kv;
+    for (k in vs) { kv = +k; if (kv > max) max = kv; }
+    var titles = (ch && ch.titles) || [], at = (ch && ch.titleAt) || [];
+    var subAt = {}, head = [];
+    for (var i = 0; i < titles.length; i++) {
+      var tv = +at[i];
+      if (tv >= 2) (subAt[tv] = subAt[tv] || []).push(titles[i]);
+      else head.push(titles[i]);
+    }
+    var h = '<div class="tb-ch' + (newBook ? ' tb-newbook' : '') + '"><div class="tb-ch-hd">' +
+      (showBook ? '<span class="tb-ch-bk">' + esc(bookName) + '</span>' : '') +
+      '<span class="tb-ch-no">' + cnum + '장</span>' +
+      (head.length ? '<span class="tb-ch-sub">' + esc(head.join(' · ')) + '</span>' : '') +
+      '</div>';
+    var buf = '', open = false;
+    function flush() { if (open) { h += '<p class="tb-p">' + buf + '</p>'; buf = ''; open = false; } }
+    for (var v = 1; v <= max; v++) {
+      var t = vs[String(v)];
+      if (t == null) continue;
+      if (subAt[v]) {
+        flush();
+        h += '<h4 class="tb-sub"><span>' + esc(subAt[v].join(' · ')) + '</span></h4>';
+      }
+      /* 절 번호가 줄 끝에 홀로 떨어지지 않게 — 숫자와 그 절 첫 글자 사이에 보이지 않는 줄바꿈 금지 문자(U+2060) */
+      buf += '<span class="tb-pv"><span class="tb-n">' + v + '</span>\u2060' + esc(t) + '</span> ';
+      open = true;
+    }
+    flush();
+    return h + '</div>';
+  }
+  function tbTitleHTML(d) {
+    var parts = (d && d.parts) || [];
+    if (parts.length < 2) return heroReading(d);
+    return parts.map(function (pt) {
+      var r = pt.c2 > pt.c1 ? (pt.c1 + '–' + pt.c2) : ('' + pt.c1);
+      return '<span class="tb-ti">' + esc(pt.b) + ' <em>' + r + '</em>장</span>';
+    }).join(', ');
+  }
+  /* ---------------------------------------------------------------- 오늘 본문 듣기 (오디오)
+     2027-01-01 목사님 지시 — 오늘 본문 카드 머리에 1일차 영상의 소리(박재용 목사 해설 + 에스더 낭독)를 듣는 단추.
+     · 파일 규칙: assets/btl-audio/day-{세 자리}.mp3  (1일차 → day-001.mp3). 날이 늘면 mp3 를 넣고 manifest 에 한 줄 더한다.
+     · 목록: assets/btl-audio/index.json = {"days":{"1":{"file":"day-001.mp3","sec":1067.72}}}
+       목록에 없는 날은 단추를 보이지 않는다.
+     · 소리는 <audio preload="none"> 하나만 몸(body)에 달아 두고, 단추를 누를 때만 받아 재생한다.
+       화면을 다시 그려도 소리가 끊기지 않도록 audio 는 #view 밖에 두고, 단추·시간 표시만 제자리에서 바꾼다. */
+  var BTL_AUDIO = { list: null, busy: false, day: 0, el: null, playing: false, loading: false, ended: false, err: false, cur: 0, dur: 0 };
+  var BTL_AUDIO_SVG = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.4v13.2L19 12z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.6" y="5" width="3.8" height="14" rx="1" fill="currentColor"/><rect x="13.6" y="5" width="3.8" height="14" rx="1" fill="currentColor"/></svg>'
+  };
+  function btlAudioLoad() {
+    if (BTL_AUDIO.list || BTL_AUDIO.busy) return;
+    BTL_AUDIO.busy = true;
+    fetch('assets/btl-audio/index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { BTL_AUDIO.list = (j && j.days) || {}; })
+      .catch(function () { BTL_AUDIO.list = {}; })        /* 목록이 없으면 단추 없이 조용히 지나간다 */
+      .then(function () { BTL_AUDIO.busy = false; scheduleRender(); });
+  }
+  function btlAudioFile(n) {
+    var d = BTL_AUDIO.list && BTL_AUDIO.list[String(n)];
+    if (!d) return null;
+    return typeof d === 'string' ? d : (d.file || ('day-' + ('00' + n).slice(-3) + '.mp3'));
+  }
+  function btlAudioSec(n) {
+    var d = BTL_AUDIO.list && BTL_AUDIO.list[String(n)];
+    return (d && +d.sec) || 0;
+  }
+  function btlAudioFmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m >= 60 ? Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2) : m) + ':' + ('0' + r).slice(-2);
+  }
+  function btlAudioState(n) {
+    var on = BTL_AUDIO.day === n;
+    return {
+      on: on, playing: on && BTL_AUDIO.playing, loading: on && BTL_AUDIO.loading,
+      err: on && BTL_AUDIO.err, ended: on && BTL_AUDIO.ended,
+      cur: on ? BTL_AUDIO.cur : 0,
+      dur: (on && BTL_AUDIO.dur) ? BTL_AUDIO.dur : btlAudioSec(n)
+    };
+  }
+  function btlAudioLabel(st) {
+    if (st.loading) return '여는 중';
+    if (st.playing) return '일시정지';
+    if (st.err) return '다시 시도';
+    if (st.ended) return '다시 듣기';
+    if (st.cur > 0) return '이어 듣기';
+    return '듣기';
+  }
+  function btlAudioTime(st) {
+    if (!st.dur) return '';
+    if (st.playing || st.cur > 0) return btlAudioFmt(st.cur) + ' / ' + btlAudioFmt(st.dur);
+    return btlAudioFmt(st.dur);
+  }
+  /* 단추의 겉모습은 늘 같은 html 로 그린다(재생 중에도 화면 html 이 바뀌지 않도록).
+     지금 상태(재생 중·시간)는 그린 뒤 btlAudioPaint() 가 제자리에서 채운다. */
+  function btlAudioBtnHTML(n) {
+    if (!btlAudioFile(n)) return '';
+    return '<button type="button" class="tb-audio" data-act="btl-audio" data-day="' + n + '" aria-label="오늘 본문 듣기" aria-pressed="false">' +
+      '<span class="tb-a-ico" data-i="play">' + BTL_AUDIO_SVG.play + '</span>' +
+      '<span class="tb-a-lb">듣기</span>' +
+      '<span class="tb-a-tm">' + btlAudioFmt(btlAudioSec(n)) + '</span></button>';
+  }
+  function btlAudioEl() {
+    if (BTL_AUDIO.el) return BTL_AUDIO.el;
+    var a = document.createElement('audio');
+    a.id = 'btlAudio'; a.preload = 'none'; a.setAttribute('playsinline', '');
+    a.style.display = 'none';
+    a.addEventListener('loadedmetadata', function () {
+      if (isFinite(a.duration) && a.duration > 0) BTL_AUDIO.dur = a.duration;
+      btlAudioPaint();
+    });
+    a.addEventListener('play', function () { BTL_AUDIO.playing = true; BTL_AUDIO.loading = false; BTL_AUDIO.ended = false; BTL_AUDIO.err = false; btlAudioPaint(); });
+    a.addEventListener('playing', function () { BTL_AUDIO.playing = true; BTL_AUDIO.loading = false; btlAudioPaint(); });
+    a.addEventListener('timeupdate', function () { BTL_AUDIO.cur = a.currentTime || 0; btlAudioPaint(); });
+    a.addEventListener('pause', function () {
+      /* 끝까지 듣고 멈춘 것(ended)은 「일시정지」가 아니라 「다시 듣기」로 */
+      if (!a.ended) BTL_AUDIO.playing = false;
+      btlAudioPaint();
+    });
+    a.addEventListener('ended', function () {
+      BTL_AUDIO.playing = false; BTL_AUDIO.ended = true;
+      BTL_AUDIO.cur = BTL_AUDIO.dur || a.duration || 0;
+      btlAudioPaint();
+    });
+    a.addEventListener('error', function () { BTL_AUDIO.playing = false; BTL_AUDIO.loading = false; BTL_AUDIO.err = true; btlAudioPaint(); });
+    document.body.appendChild(a);
+    BTL_AUDIO.el = a;
+    return a;
+  }
+  function btlAudioPaint() {
+    var btn = document.querySelector('.tb-audio');
+    if (!btn) return;
+    var n = +btn.getAttribute('data-day') || curDay();
+    var st = btlAudioState(n);
+    btn.classList.toggle('on', !!st.playing);
+    btn.setAttribute('aria-pressed', st.playing ? 'true' : 'false');
+    var ic = btn.querySelector('.tb-a-ico'), want = st.playing ? 'pause' : 'play';
+    if (ic && ic.getAttribute('data-i') !== want) { ic.setAttribute('data-i', want); ic.innerHTML = BTL_AUDIO_SVG[want]; }
+    var lb = btn.querySelector('.tb-a-lb'), lbl = btlAudioLabel(st);
+    if (lb && lb.textContent !== lbl) lb.textContent = lbl;
+    var tm = btn.querySelector('.tb-a-tm'), tmt = btlAudioTime(st);
+    if (tm && tm.textContent !== tmt) tm.textContent = tmt;
+  }
+  function btlAudioToggle(n) {
+    var file = btlAudioFile(n); if (!file) return;
+    var a = btlAudioEl();
+    if (BTL_AUDIO.day !== n) {
+      try { a.pause(); } catch (e) {}
+      BTL_AUDIO.day = n; BTL_AUDIO.cur = 0; BTL_AUDIO.dur = btlAudioSec(n);
+      BTL_AUDIO.ended = false; BTL_AUDIO.err = false; BTL_AUDIO.playing = false; BTL_AUDIO.loading = true;
+      a.setAttribute('src', 'assets/btl-audio/' + encodeURIComponent(file));
+      try { a.load(); } catch (e) {}
+      btlAudioPaint();
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { BTL_AUDIO.loading = false; BTL_AUDIO.playing = false; btlAudioPaint(); });
+      return;
+    }
+    if (!a.paused && !a.ended) { a.pause(); return; }     /* 재생 중이면 일시정지 */
+    if (BTL_AUDIO.ended || a.ended) { try { a.currentTime = 0; } catch (e) {} BTL_AUDIO.ended = false; BTL_AUDIO.cur = 0; }
+    if (BTL_AUDIO.err) { BTL_AUDIO.err = false; try { a.load(); } catch (e) {} }
+    BTL_AUDIO.loading = true;
+    btlAudioPaint();
+    var p = a.play();
+    if (p && p.catch) p.catch(function () { BTL_AUDIO.loading = false; BTL_AUDIO.playing = false; btlAudioPaint(); });
+  }
+  function btlAudioReset() {
+    var a = BTL_AUDIO.el;
+    if (a) {
+      try { a.pause(); } catch (e) {}
+      try { a.removeAttribute('src'); a.load(); } catch (e) {}
+    }
+    BTL_AUDIO.day = 0; BTL_AUDIO.cur = 0; BTL_AUDIO.dur = 0;
+    BTL_AUDIO.playing = false; BTL_AUDIO.loading = false; BTL_AUDIO.ended = false; BTL_AUDIO.err = false;
+  }
+  /* 화면을 그릴 때마다 — 오늘 탭이 아니거나 다른 날을 보고 있으면 소리를 멈추고 비운다 */
+  function btlAudioSync() {
+    if (S.tab !== 'today') { if (BTL_AUDIO.day || BTL_AUDIO.playing) btlAudioReset(); return; }
+    /* 듣기 단추가 있는 화면이면 <audio preload="none"> 를 미리 달아 둔다 — 소스(src)는 누를 때 붙는다 */
+    if (!BTL_AUDIO.el) { if (document.querySelector('.tb-audio')) btlAudioEl(); return; }
+    if (BTL_AUDIO.day !== curDay()) {
+      if (BTL_AUDIO.day || BTL_AUDIO.playing) btlAudioReset();
+    }
+  }
+  window.addEventListener('pagehide', function () { if (BTL_AUDIO.el) { try { BTL_AUDIO.el.pause(); } catch (e) {} } });
+
+  function todayBibleHTML(n, d, done) {
+    var parts = (d && d.parts) || [];
+    if (!parts.length) return '';        /* 복습일·주일 묵상일 — 오늘 새로 읽을 본문이 없다 */
+    btlAudioLoad();
+    var body = '', multi = parts.length > 1;
+    parts.forEach(function (pt, pi) {
+      var bk = KTB.data[pt.b];
+      if (!bk) { if (bk === undefined) ktbLoad(pt.b); body += '<div class="tb-empty">' + esc(pt.b) + ' 본문 준비 중입니다</div>'; return; }
+      for (var c = pt.c1; c <= pt.c2; c++) {
+        var ch = bk.chapters && bk.chapters[String(c)];
+        if (!ch) continue;
+        body += ktbChapterHTML(c, ch, multi && c === pt.c1, pt.b, pi > 0 && c === pt.c1);
+      }
+    });
+    if (!body) body = '<div class="tb-empty">본문 준비 중입니다</div>';
+    return '<section class="card today-bible" id="todayBible" aria-label="오늘 본문">' +
+      '<div class="tb-head"><div class="tb-head-t">' +
+        '<div class="tb-kick">오늘 본문 · 개역개정</div>' +
+        '<h3 class="tb-title">' + tbTitleHTML(d) + '</h3>' +
+      '</div>' +
+      btlAudioBtnHTML(n) +
+      '<a class="tb-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener" aria-label="유튜브에서 오늘 BTL 영상 보기">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6l8.4-4.8z" fill="currentColor"/></svg><span>유튜브</span></a>' +
+      '</div>' +
+      '<div class="tb-body">' + body + '</div>' +
+      '<div class="tb-foot"><button class="btn ' + (done ? 'is-done' : 'btn-gold') + ' tb-done" data-act="toggle-done" data-day="' + n + '">' +
+        ico('check', 18) + checkLabel(d, done) + '</button></div>' +
+      '</section>';
   }
   function rangeText(d) {
     // '창세기 37–39장' -> '37–39'
@@ -3109,6 +3356,7 @@
     var day = +t.getAttribute('data-day');
 
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
+    if (act === 'btl-audio') { btlAudioToggle(+t.getAttribute('data-day') || curDay()); return; }
     if (act === 'settings') { sheetSettings(); return; }
     if (act === 'ob-sex') {
       var sv = t.getAttribute('data-v') || '';
@@ -3480,7 +3728,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20261228prelockquiz').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btlaudio').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
