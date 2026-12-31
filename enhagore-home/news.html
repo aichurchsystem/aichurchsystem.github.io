@@ -77,15 +77,7 @@ body:before{content:'';position:absolute;inset:0;background:linear-gradient(180d
     <button data-k="3">행사<b id="c3"></b></button>
   </div>
 
-  <section class="locked" id="locked">
-    <div class="lk">🔒</div>
-    <h2>회원 전용 게시판입니다</h2>
-    <p>소식 게시판은 회원가입 후 볼 수 있습니다.<br>가입하면 새 소식을 이메일로도 보내드립니다.</p>
-    <div class="btns"><a class="btn solid" href="#">회원가입</a><a class="btn ghost" href="#">로그인</a></div>
-    <div class="blurred"><div></div><div></div><div></div><div></div></div>
-  </section>
-
-  <section class="board" id="board" style="display:none">
+  <section class="board" id="board">
     <a class="row" href="#">
       <div class="ph"><img src="assets/news/n1.png" alt=""></div>
       <div class="tx"><span class="cat">청소년</span>
@@ -120,8 +112,4 @@ body:before{content:'';position:absolute;inset:0;background:linear-gradient(180d
     </a>
   </section>
 </div>
-<script>
-// 미리보기 모드: ?view=list 이면 회원 목록 화면
-if(location.search.indexOf('view=list')>=0){document.getElementById('locked').style.display='none';document.getElementById('board').style.display='flex';}
-</script>
 </body></html>
