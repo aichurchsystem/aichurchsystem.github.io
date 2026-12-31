@@ -490,7 +490,7 @@ span.rd{color:#b3261e;font-weight:700;}
     <button type="button" class="pen bf" data-pen="1" aria-label="굵게">B</button>
     <button type="button" class="pen rd" data-pen="1" aria-label="원어">A</button>
     <button type="button" class="pen nt" id="btnNote" aria-label="메모">메모</button>
-    <button type="button" class="pen" id="btnEdit" aria-label="원고 편집">편집</button>
+    <button type="button" class="pen" id="btnEdit" aria-label="원고 편집" hidden>편집</button>
     <button type="button" class="pen" id="btnCancel" aria-label="편집 취소" hidden>취소</button>
     <button class="pen" id="btnFs" aria-label="전체 화면">⤢</button>
   </div>
@@ -907,6 +907,7 @@ function mkPage(){
 }
 
 function paginate(startIdx){
+  if(curId && MSS[curId]) BLOCKS = applyUnits(curId, MSS[curId].blocks);
   $$('.page', stageEl).forEach(function(e){ e.remove(); });
   $$('.leaf', stageEl).forEach(function(e){ e.remove(); });
   pages = [mkPage()];
@@ -935,6 +936,10 @@ function paginate(startIdx){
   totEl.textContent = pages.length;
   idx = Math.min(Math.max(startIdx || 0, 0), pages.length - 1);
   _last = idx;
+  $$('.page [data-b]', stageEl).forEach(function(w){
+    w.setAttribute('contenteditable', 'true');
+    var lab = w.querySelector('.lab'); if(lab) lab.setAttribute('contenteditable', 'false');
+  });
   showPage(false);
 }
 
@@ -982,54 +987,36 @@ function enterEdit(){
   editing = true;
   msApp.classList.add('edit');
   $('#btnEdit').classList.add('on'); $('#btnEdit').textContent = '저장';
-  $$('.page', stageEl).forEach(function(e){ e.remove(); });
-  $$('.leaf', stageEl).forEach(function(e){ e.remove(); });
-  var pg = mkPage(); pg.classList.add('editpg');
-  pg.style.height = 'auto'; pg.style.minHeight = '100%';
-  var html = '';
-  BLOCKS.forEach(function(b, bi){
-    html += '<div class="editblk"><div class="lab">' + b.lab + (b.small ? '<small>' + b.small + '</small>' : '') + '</div>';
-    b.units.forEach(function(u, ui){
-      html += '<div class="u" contenteditable="true" data-b="' + bi + '" data-u="' + ui + '">' + u + '</div>';
-    });
-    html += '</div>';
+  paginate(idx);
+  $$('.page [data-b]', stageEl).forEach(function(w){
+    w.setAttribute('contenteditable', 'true');
+    var lab = w.querySelector('.lab'); if(lab) lab.setAttribute('contenteditable', 'false');
   });
-  pg.innerHTML = html;
-  pages = [pg];
-  pg.style.display = 'block';
-  stageEl.appendChild(pg);
-  dotsEl.style.display = 'none';
-  $('#prev').style.opacity = .35; $('#next').style.opacity = .35;
   toast('원고를 고친 뒤 「저장」을 누르세요.');
 }
+function stripEdit(){
+  $$('.page [data-b][contenteditable]', stageEl).forEach(function(w){
+    w.removeAttribute('contenteditable');
+    var lab = w.querySelector('.lab'); if(lab) lab.removeAttribute('contenteditable');
+  });
+}
 function saveEdit(){
-  BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
-  BLOCKS.forEach(function(b, bi){ b.__bi = bi; });
+  $$('.page [data-b][contenteditable="true"]', stageEl).forEach(function(w){ unitDirty(w); });
   var keep = idx;
+  stripEdit();
   editing = false;
   msApp.classList.remove('edit');
   $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집';
-  $$('.editpg', stageEl).forEach(function(e){ e.remove(); });
+  if($('#btnCancel')) $('#btnCancel').hidden = true;
+  BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
+  BLOCKS.forEach(function(b, bi){ b.__bi = bi; });
   applyFs(LS.get('fs') || 19, true);
-  paginate(0);
+  paginate(keep);
   toast('원고를 저장했습니다.');
 }
 function toggleEdit(){
   if(!curId) return;
-  if(editing){
-    var edited = stageEl.querySelectorAll('.editpg .u[contenteditable="true"]');
-    Array.prototype.forEach.call(edited, function(el){ unitDirty(el); });
-    editing = false;
-    BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
-    $$('.editpg', stageEl).forEach(function(e){ e.remove(); });
-    msApp.classList.remove('edit');
-    $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집';
-    dotsEl.style.display = '';
-    $('#prev').style.opacity = ''; $('#next').style.opacity = '';
-    paginate(idx < BLOCKS.length ? idx : 0);
-    toast('원고를 저장했습니다.');
-  }
-  else enterEdit();
+  if(editing) saveEdit(); else enterEdit();
 }
 function cancelEdit(){
   if(!editing) return;
@@ -1037,7 +1024,7 @@ function cancelEdit(){
   PLAIN[curId] = null; if(typeof HAY !== 'undefined') HAY = null;
   editing = false;
   BLOCKS = applyUnits(curId, (MSS[curId] && MSS[curId].blocks) || BLOCKS);
-  $$('.editpg', stageEl).forEach(function(e){ e.remove(); });
+  stripEdit();
   msApp.classList.remove('edit');
   $('#btnEdit').classList.remove('on'); $('#btnEdit').textContent = '편집';
   if($('#btnCancel')) $('#btnCancel').hidden = true;
@@ -1211,8 +1198,8 @@ function openMs(id){
   paginate(saved);
 }
 
-function nextPage(){ if(editing) return; if(idx < pages.length - 1){ idx++; showPage(true); } }
-function prevPage(){ if(editing) return; if(idx > 0){ idx--; showPage(true); } }
+function nextPage(){ if(idx < pages.length - 1){ idx++; showPage(true); } }
+function prevPage(){ if(idx > 0){ idx--; showPage(true); } }
 
 function openNote(){
   var s = byId[curId]; if(!s) return;
@@ -1313,8 +1300,7 @@ function bind(){
   $('#btnEdit').onclick = toggleEdit;
   if($('#btnCancel')) $('#btnCancel').onclick = cancelEdit;
   stageEl.addEventListener('input', function(e){
-    if(!editing) return;
-    var u = (e.target && e.target.closest) ? e.target.closest('.editpg .u[contenteditable="true"]') : null;
+    var u = (e.target && e.target.closest) ? e.target.closest('.page [data-b][contenteditable="true"]') : null;
     if(u) unitDirty(u);
   });
   stageEl.addEventListener('click', function(e){
