@@ -1627,14 +1627,21 @@ export function setupAdmin(ctx) {
     return '';
   }
 
-  /** 서버에 임원 명단(OFFICER_IDS)이 없을 때의 기본값 — 노회 직책이 있는 회원. */
+  /** 서버에 임원 명단(OFFICER_IDS)이 없을 때의 기본값.
+   *  1) 시트 「임원」 명단(org.officers)의 이름과 같은 회원 — 실제 노회 임원 8명.
+   *  2) 이름이 맞지 않으면 노회 직책이 있는 회원. 단 회원 구분(정회원·언권회원 등)은 직책이 아니므로 뺀다. */
   function defaultOfficerIds() {
     const members = state.members || [];
-    const ids = members.filter((m) => String(m.position || '').trim()).map((m) => m.id);
-    if (ids.length) return ids;
-    const names = ((org().officers) || []).map((o) => String(o.name || '').replace(/\s*(목사|강도사|전도사|장로|선교사)\s*$/, '').trim());
-    if (!names.length) return [];
-    return members.filter((m) => names.includes(String(m.name || '').trim())).map((m) => m.id);
+    const names = ((org().officers) || []).map((o) => String(o.name || '').replace(/\s*(목사|강도사|전도사|장로|선교사)\s*$/, '').trim()).filter(Boolean);
+    if (names.length) {
+      const matched = members.filter((m) => names.includes(String(m.name || '').trim())).map((m) => m.id);
+      if (matched.length) return matched;
+    }
+    const statuses = ['정회원', '준회원', '협동회원', '언권회원'];
+    return members.filter((m) => {
+      const p = String(m.position || '').trim();
+      return p && !statuses.includes(p);
+    }).map((m) => m.id);
   }
 
   async function submitOfficerPass(event) {

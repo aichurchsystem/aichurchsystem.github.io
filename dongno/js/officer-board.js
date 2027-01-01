@@ -123,14 +123,22 @@ function splitRank(value) {
   return { name: match[1].trim(), rank: match[2] };
 }
 
-/** 서버에 임원 명단(OFFICER_IDS)이 없을 때의 기본값 — 인명부의 노회 직책이 있는 회원. */
+/** 서버에 임원 명단(OFFICER_IDS)이 없을 때의 기본값.
+ *  1) 시트 「임원」 명단(org.officers)의 이름과 같은 회원 — 실제 노회 임원 8명.
+ *  2) 이름이 맞지 않으면 노회 직책이 있는 회원. 단 회원 구분(정회원·언권회원 등)은 직책이 아니므로 뺀다. */
+const MEMBER_STATUS = ['정회원', '준회원', '협동회원', '언권회원'];
+
 function defaultOfficerIds(seed) {
   const members = (seed && seed.members) || [];
-  const ids = members.filter((m) => String(m.position || '').trim()).map((m) => m.id);
-  if (ids.length) return ids;
-  const officers = ((seed && seed.org && seed.org.officers) || []).map((o) => splitRank(o.name).name);
-  if (!officers.length) return [];
-  return members.filter((m) => officers.includes(String(m.name || '').trim())).map((m) => m.id);
+  const officers = ((seed && seed.org && seed.org.officers) || []).map((o) => splitRank(o.name).name).filter(Boolean);
+  if (officers.length) {
+    const matched = members.filter((m) => officers.includes(String(m.name || '').trim())).map((m) => m.id);
+    if (matched.length) return matched;
+  }
+  return members.filter((m) => {
+    const p = String(m.position || '').trim();
+    return p && !MEMBER_STATUS.includes(p);
+  }).map((m) => m.id);
 }
 
 async function officerList() {
