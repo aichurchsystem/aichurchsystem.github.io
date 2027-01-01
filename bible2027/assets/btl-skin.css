@@ -1194,7 +1194,10 @@ body.btl-skin .today-bible .tb-audio.is-locked{
   background:linear-gradient(180deg,#EDE4CE 0%,#E1D4B6 100%);border-color:rgba(140,108,46,.48);color:#6B5A38;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
 }
-body.btl-skin .today-bible .tb-audio.is-locked .tb-a-tm{color:#8A7444;font-size:11.5px;font-weight:800}
+body.btl-skin .today-bible .tb-audio.is-locked .tb-a-tm{color:#8A7444;font-size:11.5px;font-weight:800;margin-left:2px;overflow:hidden;text-overflow:ellipsis}
+/* 잠긴 때는 「듣기」 글자를 빼고 자물쇠 + 「1월 4일부터」 만 — 좁은 폰에서도 한 줄에 담긴다 */
+body.btl-skin .today-bible .tb-tools .tb-audio.is-locked .tb-a-lb{display:none}
+body.btl-skin .today-bible .tb-tools .tb-audio.is-locked{flex:0 1 auto;min-width:0}
 body.btl-skin .today-bible .tb-audio.is-locked:active{opacity:.86}
 body.btl-skin .today-bible .tb-audio:active{opacity:.86}
 /* 넓은 화면 — 데스크톱 3열(카드 안쪽이 넉넉해지는 1100px부터), 태블릿 가로(1024px+ 터치) */
