@@ -133,25 +133,33 @@ body.btl-skin .cover .cv-cap{display:flex;width:auto;align-items:center;justify-
   font-size:10.5px;letter-spacing:.14em;color:#C9A227;text-shadow:none}
 body.btl-skin .cover .cv-cap span:last-child{letter-spacing:.14em;color:#C9A227}
 
-/* 2027-01-01 목사님 지시 — hero 오른쪽 진행률 링 대신 「잎 나는 나무」 진도표 (읽은 잎 금빛 / 남은 잎 훨씬 흐린 잎) */
+/* 2027-01-01 목사님 지시 — hero 오른쪽 「잎 나는 나무」 진도표.
+   나무 그림은 assets/tree/tree-bare.png(841×896, 금빛 나무만 누끼 딴 앙상한 가지) — 기존 74px 보다 큼직하게(약 1.6배).
+   완료된 날이면 오늘 몫 잎 5장(assets/tree/leaf-1..5.png)이 아래 가지부터 가지에 붙어 있다 */
 body.btl-skin .tb-tree{
-  flex:0 0 auto;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  --tt-w:120px;
+  flex:0 0 auto;width:var(--tt-w);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   align-self:center;
 }
-body.btl-skin .tb-tree svg{width:74px;height:74px;display:block;overflow:visible;margin-bottom:1px}
-body.btl-skin .tb-tree .tt-n{font-family:var(--serif);font-size:12.5px;font-weight:800;color:#8C2F14;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-body.btl-skin .tb-tree .tt-n small{font-family:var(--sans);font-size:9px;font-weight:700;color:#6E5E42;letter-spacing:0;margin-left:1px}
-body.btl-skin .tb-tree .tt-p{font-size:9.5px;font-weight:800;color:#8C6C2E;letter-spacing:.04em;line-height:1.1}
+body.btl-skin .tb-tree .tb-tree-w{position:relative;width:100%;flex:none;display:block}
+body.btl-skin .tb-tree .tb-tree-img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
+body.btl-skin .tb-tree .tb-lf{position:absolute;display:block;width:6.6%;height:auto;transform-origin:50% 8%;opacity:0;pointer-events:none;will-change:transform,opacity}
+body.btl-skin .tb-tree .tb-lf.on{opacity:1}
+body.btl-skin .tb-tree .tt-n{display:inline-flex;align-items:baseline;font-family:var(--serif);font-size:15px;font-weight:800;color:#8C2F14;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;transform-origin:50% 70%;margin-top:4px}
+body.btl-skin .tb-tree .tt-n small{font-family:var(--sans);font-size:10.5px;font-weight:700;color:#6E5E42;letter-spacing:0;margin-left:1px}
+body.btl-skin .tb-tree .tt-p{font-size:11px;font-weight:800;color:#8C6C2E;letter-spacing:.04em;line-height:1.1;margin-top:1px}
 @media (min-width:1024px){
-  body.btl-skin .tb-tree{width:100px}
-  body.btl-skin .tb-tree svg{width:94px;height:94px}
+  body.btl-skin .tb-tree{--tt-w:160px}
+  body.btl-skin .tb-tree .tt-n{font-size:18px}
+  body.btl-skin .tb-tree .tt-n small{font-size:12px}
+  body.btl-skin .tb-tree .tt-p{font-size:12.5px}
 }
 /* 좁은 폰(360px 이하) — 나무를 조금 줄이고 단추 줄을 짧게 해 한 줄에 담는다 */
 @media (max-width:360px){
-  body.btl-skin .tb-tree{width:62px}
-  body.btl-skin .tb-tree svg{width:58px;height:58px}
-  body.btl-skin .tb-tree .tt-n{font-size:11.5px}
-  body.btl-skin .tb-tree .tt-p{font-size:9px}
+  body.btl-skin .tb-tree{--tt-w:88px}
+  body.btl-skin .tb-tree .tt-n{font-size:12.5px}
+  body.btl-skin .tb-tree .tt-n small{font-size:9px}
+  body.btl-skin .tb-tree .tt-p{font-size:9.5px}
   body.btl-skin .today-bible .tb-tools{padding-left:10px;padding-right:10px;gap:5px}
   body.btl-skin .today-bible .tb-tools .tb-audio{flex:0 0 auto;padding:0 8px}
   body.btl-skin .today-bible .tb-tools .tb-audio .tb-a-lb{display:none}
@@ -161,6 +169,13 @@ body.btl-skin .tb-tree .tt-p{font-size:9.5px;font-weight:800;color:#8C6C2E;lette
   body.btl-skin .today-bible .tb-fs-b{width:24px;height:28px}
   body.btl-skin .hero.btl-hero .reading{font-size:21px}
 }
+/* 「읽었어요」 → 잎 5장이 날아오는 화면 위 층 (document.body 에 붙는 fixed 층) */
+body.btl-skin .btl-fx{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999}
+body.btl-skin .btl-fx .btl-fx-lf{position:fixed;left:0;top:0;display:block;transform-origin:50% 8%;opacity:0;pointer-events:none;will-change:transform,opacity}
+body.btl-skin .btl-fx .btl-fx-spark{position:fixed;left:0;top:0;width:3px;height:3px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle, rgba(255,240,190,1) 0%, rgba(255,213,110,.9) 45%, rgba(255,190,70,0) 100%)}
+body.btl-skin .btl-fx .btl-fx-flash{position:fixed;left:0;top:0;display:block;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle, rgba(255,238,178,.95) 0%, rgba(255,214,120,.62) 32%, rgba(255,196,88,0) 70%)}
 body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-n{color:#F3E5BE}
 body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-n small{color:#9FB0C4}
 body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-p{color:#E6CC95}
@@ -614,7 +629,7 @@ body.btl-skin .hero.btl-hero.done-hero{border-color:#B98F2C}
 body.btl-skin .hero.btl-hero .day-tag{color:#7A5518;background:rgba(255,251,240,.62);border-color:rgba(140,108,46,.62)}
 body.btl-skin .hero.btl-hero .h-date{color:#6B5A3C}
 body.btl-skin .hero.btl-hero .reading{
-  font-family:var(--serif);font-weight:800;font-size:25.5px;line-height:1.08;letter-spacing:-.02em;
+  font-family:var(--serif);font-weight:800;font-size:20.5px;line-height:1.08;letter-spacing:-.02em;
   color:#2B1F12;margin:3px 0 7px;
   text-shadow:0 1px 0 rgba(255,250,236,.75), 0 -1px 0 rgba(90,62,20,.22);
 }
@@ -1232,10 +1247,12 @@ body.btl-skin .today-bible .rounds .rn{margin-left:auto;font-size:10px;font-weig
 body.btl-skin .today-bible .tb-hero{
   border:0;border-radius:calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0 0;
   box-shadow:none;
-  padding:14px 14px 12px;
+  padding:14px 8px 12px;       /* 오른쪽 큰 나무(120px) 옆에서도 제목·날짜가 겹치지 않고 한 줄에 앉게 좌우 여백을 줄임 */
   border-bottom:1px solid rgba(140,108,46,.30);
 }
 body.btl-skin .today-bible .tb-hero::before{content:none}
+body.btl-skin .today-bible .tb-hero .h-body{gap:6px}
+
 /* 합친 카드 꼬리 — 읽었어요 아래에 더 이상 쓰지 않게 된 옛 tb-done 규칙은 위에서 다시 잡았다 */
 /* 2027-01-01 — 「배경」 바텀시트 글 */
 body.btl-skin .tb-bgsheet{font-family:var(--serif);font-size:14.6px;line-height:1.88;color:#2B2620;letter-spacing:-.01em;word-break:keep-all;text-align:justify;text-justify:inter-character}

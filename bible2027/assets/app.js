@@ -994,9 +994,13 @@
 
   /* ---------------------------------------------------------------- 앱 동작 */
   function setDone(day, on) {
+    var was = !!S.done[day];
     if (on) { S.done[day] = new Date().toISOString(); delete S.later[day]; if (!S.rounds[day]) S.rounds[day] = 1; }
     else { delete S.done[day]; delete S.rounds[day]; }
-    saveLocal(); pushMine(); render(); if (on) toast(day + '일차 · 읽었어요 표시했습니다', true);
+    saveLocal(); pushMine(); render();
+    if (!on) btlLeavesCancel();                       /* 완료를 풀면 날아가던 잎도 멈춘다 */
+    else if (!was) btlLeafAfterDone(day);             /* 새로 완료로 바뀔 때만 날아와 붙는다 */
+    if (on) toast(day + '일차 · 읽었어요 표시했습니다', true);
   }
   /* 독수 — 1독·2독·3독… 고르면 그날 점수에 그만큼 곱한다. 2독 이상은 읽음으로도 표시된다. */
   function setRound(day, n) {
@@ -2201,54 +2205,275 @@
       '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">닫기</button></div>', { name: 'btl-bg' });
   }
   /* 복습일·주일 묵상일(본문 없음) — 예전 날짜 카드 그대로 */
-  /* 2027-01-01 목사님 지시 — hero 오른쪽 진행률 링 대신 「잎 나는 나무」 진도표.
-     읽은 날 수만큼 잎이 달려(1독 260일 = 잎 260장) 해가 갈수록 무성해진다. 잎은 아래 가지부터 차례로 붙는다.
-     날짜가 빈 자리(아직 안 읽은 잎)는 그리지 않는다 — 0일이면 앙상한 가지만 남는다. */
-  var TREE_POS = null;
-  function btlTreePos() {
-    if (TREE_POS) return TREE_POS;
-    /* 260장의 잎 — 수관(나무 잎이 우거진 부분) 안에 고르게 흔어 둔다.
-       정해진 씨앗으로 뽑아 늘 같은 자리에 같은 차례로 달린다(점을 하나씩 더할 때마다 조금씩 무성해진다). */
-    var N = 260, seed = 20270104;
-    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-    var list = [];
-    for (var i = 0; i < N; i++) {
-      var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
-      var x = 50 + 40 * r * Math.cos(a), y = 39 + 29 * r * Math.sin(a);
-      list.push([x, y, Math.round((rnd() * 2 - 1) * 70)]);
-    }
-    TREE_POS = list;
-    return TREE_POS;
-  }
-  var BTL_TREE_CACHE = {};
-  function btlTreeSVG(doneN, totalN) {
-    totalN = Math.max(1, +totalN || 260);
-    doneN = Math.max(0, Math.min(totalN, +doneN || 0));
-    var key = doneN + '/' + totalN;
-    if (BTL_TREE_CACHE[key]) return BTL_TREE_CACHE[key];
-    var P = btlTreePos();
-    var n = Math.round(doneN / totalN * P.length);
-    var on = '', off = '', i;
-    for (i = 0; i < P.length; i++) {
-      var p = P[i];
-      var leaf = '<ellipse cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" rx="2.3" ry="1.4" transform="rotate(' + p[2] + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')"/>';
-      if (i < n) on += leaf; else off += leaf;      /* 읽은 잎은 금박, 남은 날의 잎은 옅게 */
-    }
-    var svg = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<path d="M50 93 C49.4 80 50.6 70 50 58 M50 58 C48 50 45 44 41 38 M50 58 C52 50 55 44 59 38 M41 38 C45 33 48 30 50 26 M59 38 C55 33 52 30 50 26" fill="none" stroke="#8A6A2C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      (off ? '<g fill="#8A6A2C" opacity=".22">' + off + '</g>' : '') +          /* 남은 날 — 옅은 갈색 잎 */
-      (on ? '<g fill="url(#goldGrad)">' + on + '</g>' : '') +                    /* 읽은 날 — 금박 잎 */
-      '</svg>';
-    BTL_TREE_CACHE[key] = svg;
-    return svg;
+  /* 2027-01-01 목사님 지시 — 「읽었어요」를 누르면 잎 5장이 날아와 나무 아래 가지부터 차례로 붙는다.
+     · 나무: assets/tree/tree-bare.png (841×896, 금빛 나무만 누끼 딴 앙상한 가지)
+     · 잎: assets/tree/leaf-1..5.png (160×420) — 앉는 자리는 나무 그림 좌표 기준, 아래 가지 → 꼭대기 차례
+     · 완료된 날이면 오늘 몫 잎 5장이 가지에 붙은 채 남고, 날아오는 동작은 새로 「읽었어요」를 누를 때만 재생한다 */
+  var BTL_TREE_W = 841, BTL_TREE_H = 896;
+  var BTL_LEAVES = [
+    { n: 1, ax: 130, ay: 600, rot: -58, turn:  0.85, ph: 0.0 },
+    { n: 2, ax: 640, ay: 590, rot:  55, turn: -0.90, ph: 1.4 },
+    { n: 3, ax: 120, ay: 470, rot: -50, turn:  0.95, ph: 0.6 },
+    { n: 4, ax: 660, ay: 430, rot:  48, turn: -1.00, ph: 2.1 },
+    { n: 5, ax: 430, ay:  90, rot:   8, turn:  1.05, ph: 1.0 }
+  ];
+  function btlLeafHTML(L, on) {
+    var st = 'left:' + (L.ax / BTL_TREE_W * 100).toFixed(3) + '%;top:' + (L.ay / BTL_TREE_H * 100).toFixed(3) + '%;' +
+      'transform:translate(-50%,-8%) rotate(' + L.rot + 'deg)';
+    return '<img class="tb-lf' + (on ? ' on' : '') + '" src="assets/tree/leaf-' + L.n + '.png" alt="" draggable="false" style="' + st + '">';
   }
   function btlTreeHTML(n) {
     var doneN = doneDays(), totalN = readDaysTotal();
     var pct = totalN ? Math.round(doneN / totalN * 100) : 0;
-    return '<div class="tb-tree" role="img" aria-label="' + totalN + '일 중 ' + doneN + '일 읽음">' +
-      btlTreeSVG(doneN, totalN) +
-      '<span class="tt-n">' + doneN + '<small>/' + totalN + '</small></span>' +
+    var on = !!S.done[n];               /* 그날을 마쳤으면 오늘 몫 잎 5장이 가지에 붙어 있다 */
+    return '<div class="tb-tree' + (on ? ' is-on' : '') + '" role="img" aria-label="' + totalN + '일 중 ' + doneN + '일 읽음">' +
+      '<div class="tb-tree-w"><img class="tb-tree-img" src="assets/tree/tree-bare.png" alt="" draggable="false">' +
+      BTL_LEAVES.map(function (L) { return btlLeafHTML(L, on); }).join('') + '</div>' +
+      '<span class="tt-n"><span class="tt-nn">' + doneN + '</span><small>/' + totalN + '</small></span>' +
       '<span class="tt-p">' + pct + '%</span></div>';
+  }
+
+  /* ---------- 「읽었어요」 → 잎 5장이 회오리쳐 날아와 붙는 연출 ----------
+     render() 가 화면을 통째로 다시 그리므로 날아가는 잎은 document.body 의 fixed 층에 띄우고,
+     착지 좌표는 렌더 직후 실제 나무 그림의 자리(getBoundingClientRect)로 잡는다. */
+  var BTL_FX = null;          /* 지금 날고 있는 잎 5장의 상태 */
+  var BTL_LEAF_FROM = null;   /* 방금 누른 「읽었어요」 단추 자리(화면 좌표) — setDone 직전에 잡아 둔다 */
+  function btlReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function btlFxEase(x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return 1 - Math.pow(1 - x, 3); }
+  function btlLeavesCancel() {
+    if (!BTL_FX) return;
+    var fx = BTL_FX; BTL_FX = null;
+    if (fx.raf) cancelAnimationFrame(fx.raf);
+    clearTimeout(fx.scrollT); clearTimeout(fx.endT);
+    if (fx.overlay && fx.overlay.parentNode) fx.overlay.parentNode.removeChild(fx.overlay);
+    /* 화면에 남은 나무는 지금 상태 그대로 맞춰 둔다 — 완료면 잎 5장 붙음, 완료를 풀었으면 빈 가지 */
+    var on = !!S.done[fx.day];
+    var tr = document.querySelector('.tb-tree');
+    if (tr) {
+      var ls = tr.querySelectorAll('.tb-lf');
+      for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('on', on);
+      var nn = tr.querySelector('.tt-nn'), pp = tr.querySelector('.tt-p'), tn = tr.querySelector('.tt-n');
+      var dn = doneDays(), tN = readDaysTotal(), pc = tN ? Math.round(dn / tN * 100) : 0;
+      if (nn) nn.textContent = String(dn);
+      if (pp) pp.textContent = pc + '%';
+      if (tn) tn.style.transform = '';
+    }
+  }
+  function btlLeafAfterDone(day) {
+    var from = BTL_LEAF_FROM; BTL_LEAF_FROM = null;
+    if (!from || Date.now() - (from.at || 0) > 1500) from = null;
+    if (S.tab !== 'today' || day !== curDay()) return;
+    if (btlReducedMotion()) return;      /* 움직임 줄이기 — 날지 않고 이미 붙은 상태로 그려진다 */
+    btlLeafPlay(day, from);
+  }
+  /* 나선 길 — 단추 자리에서 나무 둘레로 활처럼 올라온 뒤, 가지 끝을 중심으로 회오리쳐 파고든다
+     (pp 0..1 → [화면 x, 화면 y]) */
+  function btlLeafPath(S, h, pp) {
+    var dx = S.x - h.x, dy = S.y - h.y;
+    var D = Math.sqrt(dx * dx + dy * dy) || 1;
+    var a0 = Math.atan2(dy, dx), R0 = h.r0, pA = 0.46, ang, r;
+    if (pp < pA) {
+      var u = pp / pA, su = u * u * (3 - 2 * u);
+      ang = a0 + h.turn * Math.PI * 2 * 0.16 * su;          /* 올라오는 동안 살짝 감긴다 */
+      r = R0 + (D - R0) * Math.pow(1 - u, 2);
+    } else {
+      var v = (pp - pA) / (1 - pA), e = 1 - Math.pow(1 - v, 2);
+      ang = a0 + h.turn * Math.PI * 2 * (0.16 + 0.84 * e);  /* 가지 끝을 한 바퀴 안팎으로 감으며 */
+      r = R0 * Math.pow(1 - e, 0.95) * (1 - 0.10 * Math.sin(v * Math.PI * 3 + h.ph) * Math.sin(Math.PI * v));
+    }
+    return [h.x + r * Math.cos(ang), h.y + r * Math.sin(ang)];
+  }
+  function btlLeafPlay(day, from) {
+    var totalN = readDaysTotal();
+    var newDone = doneDays();
+    var oldDone = Math.max(0, newDone - (isReadDay(day) ? 1 : 0));
+    var newPct = totalN ? Math.round(newDone / totalN * 100) : 0;
+    var oldPct = totalN ? Math.round(oldDone / totalN * 100) : 0;
+    btlLeavesCancel();
+    var tree = document.querySelector('.tb-tree');
+    if (!tree) return;
+    var img = tree.querySelector('.tb-tree-img');
+    var leafEls = [].slice.call(tree.querySelectorAll('.tb-lf'));
+    if (!img || leafEls.length !== BTL_LEAVES.length) return;
+    /* 5장이 다 붙을 때까지는 숫자를 누르기 전 값으로 두고, 다 붙으면 새 값으로 튀어오른다 */
+    leafEls.forEach(function (el) { el.classList.remove('on'); });
+    var nn = tree.querySelector('.tt-nn'), pp = tree.querySelector('.tt-p'), ttN = tree.querySelector('.tt-n');
+    if (nn) nn.textContent = String(oldDone);
+    if (pp) pp.textContent = oldPct + '%';
+    var fx = BTL_FX = {
+      day: day, totalN: totalN, oldDone: oldDone, newDone: newDone, oldPct: oldPct, newPct: newPct,
+      tree: tree, leafEls: leafEls, nn: nn, pp: pp, ttN: ttN,
+      overlay: null, raf: 0, scrollT: 0, endT: 0, landed: 0, numShown: false, t0: 0
+    };
+    /* 나무가 화면 밖으로 밀려나 있으면(「읽었어요」까지 내려온 자리) 나무가 보이게 살짝 올린 뒤 날린다 */
+    var vh = window.innerHeight || document.documentElement.clientHeight || 844;
+    var tbEl = document.querySelector('.tabbar');
+    var tabH = tbEl ? Math.round(vh - tbEl.getBoundingClientRect().top) : 0;
+    if (tabH > 200 || tabH < 0) tabH = 64;
+    fx.vh = vh; fx.tabH = tabH;
+    var tr = tree.getBoundingClientRect();
+    if (tr.top < 34 || tr.bottom > vh - tabH - 4) {
+      /* 나무를 감싼 카드(hero) 맨 위가 화면 위 테두리 아래에 오도록 올린다 — DAY·날짜 줄이 반쯤 잘리지 않게.
+         바로 위에 「유튜브 보기」 단추처럼 짧은 줄이 있으면 그 줄까지 함께 들어오게 맞춘다 */
+      var cardEl = tree.closest ? (tree.closest('.today-bible') || tree.closest('.hero') || tree.parentNode) : tree.parentNode;
+      var alignEl = cardEl, prevEl = cardEl.previousElementSibling;
+      if (prevEl) { var prc = prevEl.getBoundingClientRect(); if (prc.height > 4 && prc.height < 90) alignEl = prevEl; }
+      var targetY = Math.max(0, window.pageYOffset + alignEl.getBoundingClientRect().top - 34);
+      try { window.scrollTo({ top: targetY, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, targetY); }
+      var lastY = -1, stable = 0, tries = 0;
+      (function waitScroll() {
+        if (BTL_FX !== fx) return;
+        var y = window.pageYOffset;
+        if (y === lastY) stable++; else { stable = 0; lastY = y; }
+        tries++;
+        if ((stable >= 2 && tries >= 3) || tries > 28) { btlLeafStart(fx, from); return; }
+        fx.scrollT = setTimeout(waitScroll, 40);
+      })();
+    } else {
+      btlLeafStart(fx, from);
+    }
+  }
+  function btlLeafStart(fx, from) {
+    if (BTL_FX !== fx) return;
+    var tree = fx.tree;
+    if (!tree.isConnected) { tree = document.querySelector('.tb-tree'); if (!tree) { btlLeavesCancel(); return; } }
+    var img = tree.querySelector('.tb-tree-img');
+    if (!img) { btlLeavesCancel(); return; }
+    var ir = img.getBoundingClientRect(), vw = window.innerWidth || 390, vh = fx.vh, tabH = fx.tabH;
+    var tw = ir.width || 120;
+    var LW = Math.max(8, tw * 0.066), LH = LW * 420 / 160;     /* 얄쌍한 잎 — 나무 크기에 비례 */
+    var FR = Math.max(5, tw * 7 / 148);                        /* 착지 반짝임 반지름 */
+    var SPK = 6;
+    /* 착지 자리 — 나무 그림 위의 가지 끝(화면 좌표)과 그 둘레 회오리 반지름 */
+    var H = BTL_LEAVES.map(function (L) {
+      var hx = ir.left + L.ax / BTL_TREE_W * ir.width, hy = ir.top + L.ay / BTL_TREE_H * ir.height;
+      var r0 = Math.max(26, Math.min(64, tw * 0.42));
+      r0 = Math.max(20, Math.min(r0, hx - 6, vw - hx - 6, hy - 28));
+      return { x: hx, y: hy, rot: L.rot, turn: L.turn, ph: L.ph, r0: r0 };
+    });
+    /* 출발 자리 — 지금 화면에 보이는 「읽었어요」 단추 자리. (자동으로 올라온 뒤라) 단추가 화면 밖이면 화면 아래쪽 */
+    var bEl = document.querySelector('.tb-done');
+    if (bEl) {
+      var brc = bEl.getBoundingClientRect();
+      if (brc.top >= 60 && brc.bottom <= vh - tabH - 4 && brc.width > 1) {
+        from = { left: brc.left, top: brc.top, width: brc.width, height: brc.height, bottom: brc.bottom };
+      } else from = null;
+    }
+    var cx, cy, bw;
+    if (from) { cx = from.left + from.width / 2; cy = from.top + from.height / 2; bw = from.width; }
+    else { cx = vw / 2; cy = vh - 6; bw = 240; }
+    var S = BTL_LEAVES.map(function (L, k) {
+      return { x: cx + (k - 2) * Math.max(18, Math.min(26, bw * 0.15)), y: cy + (k % 2 ? -5 : 5) };
+    });
+    /* 화면 위 fixed 층 — 잎 5장 · 반짝이 꼬리 · 착지 섬광 */
+    var ov = document.createElement('div');
+    ov.className = 'btl-fx';
+    var html = '';
+    BTL_LEAVES.forEach(function (L) {
+      html += '<img class="btl-fx-lf" src="assets/tree/leaf-' + L.n + '.png" alt=""><div class="btl-fx-flash"></div>';
+      for (var j = 0; j < SPK; j++) html += '<div class="btl-fx-spark"></div>';
+    });
+    ov.innerHTML = html;
+    document.body.appendChild(ov);
+    fx.overlay = ov; fx.H = H; fx.S = S; fx.LW = LW; fx.LH = LH; fx.FR = FR;
+    var lfs = [].slice.call(ov.querySelectorAll('.btl-fx-lf'));
+    var fls = [].slice.call(ov.querySelectorAll('.btl-fx-flash'));
+    var sps = [].slice.call(ov.querySelectorAll('.btl-fx-spark'));
+    lfs.forEach(function (el) { el.style.width = LW.toFixed(2) + 'px'; el.style.height = LH.toFixed(2) + 'px'; });
+    fls.forEach(function (el) { el.style.width = (FR * 2).toFixed(2) + 'px'; el.style.height = (FR * 2).toFixed(2) + 'px'; });
+    var T0 = 90, GAP = 400, DUR = 840;
+    var T_NUM = T0 + (BTL_LEAVES.length - 1) * GAP + DUR, T_END = T_NUM + 640;
+    function repick() {
+      var nt = document.querySelector('.tb-tree');
+      if (!nt) return false;
+      fx.tree = nt;
+      fx.leafEls = [].slice.call(nt.querySelectorAll('.tb-lf'));
+      fx.nn = nt.querySelector('.tt-nn'); fx.pp = nt.querySelector('.tt-p'); fx.ttN = nt.querySelector('.tt-n');
+      for (var q = 0; q < fx.leafEls.length; q++) fx.leafEls[q].classList.toggle('on', q < fx.landed);
+      if (fx.nn) fx.nn.textContent = String(fx.numShown ? fx.newDone : fx.oldDone);
+      if (fx.pp) fx.pp.textContent = (fx.numShown ? fx.newPct : fx.oldPct) + '%';
+      var ir2 = nt.querySelector('.tb-tree-img').getBoundingClientRect();
+      fx.H = BTL_LEAVES.map(function (L) {
+        var hx = ir2.left + L.ax / BTL_TREE_W * ir2.width, hy = ir2.top + L.ay / BTL_TREE_H * ir2.height;
+        var r0 = Math.max(26, Math.min(64, (ir2.width || 120) * 0.42));
+        r0 = Math.max(20, Math.min(r0, hx - 6, (window.innerWidth || 390) - hx - 6, hy - 28));
+        return { x: hx, y: hy, rot: L.rot, turn: L.turn, ph: L.ph, r0: r0 };
+      });
+      return true;
+    }
+    fx.t0 = performance.now();
+    function frame(now) {
+      if (BTL_FX !== fx) return;
+      var t = now - fx.t0;
+      if (!fx.tree.isConnected && !repick()) { btlLeavesCancel(); return; }
+      for (var k = 0; k < BTL_LEAVES.length; k++) {
+        var h = fx.H[k], s0 = fx.S[k], el = lfs[k], fl = fls[k];
+        var sp0 = k * SPK;
+        var t0 = T0 + k * GAP, t1 = t0 + DUR;
+        if (t < t0) {
+          el.style.opacity = '0'; fl.style.opacity = '0';
+          for (var j = 0; j < SPK; j++) sps[sp0 + j].style.opacity = '0';
+          continue;
+        }
+        if (t < t1) {
+          var pgr = (t - t0) / DUR;
+          var P = btlLeafPath(s0, h, pgr), P2 = btlLeafPath(s0, h, Math.min(1, pgr + 0.012));
+          var head = Math.atan2(P2[1] - P[1], P2[0] - P[0]) * 180 / Math.PI + 90;
+          var rot = head + (h.rot - head) * Math.pow(pgr, 3) + 16 * Math.sin(pgr * Math.PI * 6 + h.ph) * (1 - pgr);
+          var sc = 0.5 + 0.5 * btlFxEase(pgr);
+          el.style.opacity = String(Math.min(1, pgr / 0.10));
+          el.style.transform = 'translate3d(' + (P[0] - LW / 2).toFixed(2) + 'px,' + (P[1] - LH * 0.08).toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+          for (var j2 = 0; j2 < SPK; j2++) {
+            var qq = pgr - (j2 + 1) * 0.045, dot = sps[sp0 + j2];
+            if (qq <= 0) { dot.style.opacity = '0'; continue; }
+            var Q = btlLeafPath(s0, h, qq);
+            var age = (j2 + 1) * 0.045;
+            dot.style.opacity = String(Math.max(0, 0.75 * (1 - age / 0.30) * (1 - j2 / SPK)));
+            dot.style.transform = 'translate3d(' + (Q[0] - 1.5).toFixed(2) + 'px,' + (Q[1] - 1.5).toFixed(2) + 'px,0) scale(' + (1 - j2 * 0.12).toFixed(2) + ')';
+          }
+          fl.style.opacity = '0';
+        } else {
+          var tau = (t - t1) / 1000;
+          if (tau < 0.26) {
+            var wedge = Math.exp(-tau * 10);
+            var fsc = 1 - 0.15 * wedge * Math.cos(tau * 27);
+            var frot = h.rot + 6 * Math.exp(-tau * 9) * Math.sin(tau * 26);
+            el.style.opacity = '1';
+            el.style.transform = 'translate3d(' + (h.x - LW / 2).toFixed(2) + 'px,' + (h.y - LH * 0.08).toFixed(2) + 'px,0) rotate(' + frot.toFixed(2) + 'deg) scale(' + fsc.toFixed(3) + ')';
+          } else {
+            if (el.style.opacity !== '0') {
+              el.style.opacity = '0';
+              if (fx.landed < k + 1) fx.landed = k + 1;
+              if (fx.leafEls[k]) fx.leafEls[k].classList.add('on');
+            }
+          }
+          var fg = Math.min(1, tau / 0.46);
+          fl.style.opacity = String(tau < 0.46 ? 0.9 * Math.pow(1 - fg, 1.7) : 0);
+          fl.style.transform = 'translate3d(' + (h.x - FR).toFixed(2) + 'px,' + (h.y + LH * 0.30 - FR).toFixed(2) + 'px,0) scale(' + (0.55 + 0.85 * btlFxEase(fg)).toFixed(3) + ')';
+          for (var j3 = 0; j3 < SPK; j3++) sps[sp0 + j3].style.opacity = '0';
+        }
+      }
+      if (!fx.numShown && t >= T_NUM) {
+        fx.numShown = true;
+        if (fx.nn) fx.nn.textContent = String(fx.newDone);
+        if (fx.pp) fx.pp.textContent = fx.newPct + '%';
+      }
+      if (fx.numShown && fx.ttN) {       /* 다 붙은 뒤 숫자가 살짝 튀어오른다 */
+        var bt = t - T_NUM;
+        fx.ttN.style.transform = bt < 360 ? 'scale(' + (1 + 0.16 * Math.sin(Math.PI * bt / 360)).toFixed(3) + ')' : '';
+      }
+      if (t >= T_END) {
+        for (var q2 = 0; q2 < fx.leafEls.length; q2++) fx.leafEls[q2].classList.add('on');
+        if (ov.parentNode) ov.parentNode.removeChild(ov);
+        if (fx.ttN) fx.ttN.style.transform = '';
+        BTL_FX = null;
+        return;
+      }
+      fx.raf = requestAnimationFrame(frame);
+    }
+    fx.raf = requestAnimationFrame(frame);
   }
 
   function todayHeroHTML(n, d, done, later) {
@@ -3871,6 +4096,12 @@
     var act = t.getAttribute('data-act');
     var day = +t.getAttribute('data-day');
 
+    /* 「읽었어요」를 누른 단추 자리 — 잎 5장이 이 자리에서 날아오른다(완료로 바뀔 때만 씀) */
+    if (act === 'toggle-done' || act === 'tb-done-lock' || act === 'toggle-done-sheet') {
+      var fr = t.getBoundingClientRect();
+      BTL_LEAF_FROM = { left: fr.left, top: fr.top, width: fr.width, height: fr.height, bottom: fr.bottom, at: Date.now() };
+    }
+
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
     if (act === 'btl-audio') { btlAudioToggle(+t.getAttribute('data-day') || curDay()); return; }
     if (act === 'tb-tab') { tbTabSelect(+t.getAttribute('data-day') || curDay(), t.getAttribute('data-key') || ''); return; }
@@ -4284,7 +4515,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20270101btlverse3').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btlverse4').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
