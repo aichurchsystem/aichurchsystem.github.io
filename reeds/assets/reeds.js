@@ -176,24 +176,16 @@
     return b;
   }
 
-  /* 줄 하나에 들어가는 카드 수·한 번에 보이는 줄 수 */
-  var ROW_N = 10;
-  var PAGE_ROWS = 1;
-  var PAGE_N = ROW_N * PAGE_ROWS;
-  /* 줄마다 속도·시작점을 다르게(교차) — 한 줄 한 바퀴 35~50초, 눈에 보이되 담담한 정도 */
-  var ROW_STYLE = [
-    { dur: 42, delay: 0 },
-    { dur: 38, delay: -14 },
-    { dur: 46, delay: -27 },
-    { dur: 40, delay: -9 },
-    { dur: 48, delay: -33 },
-    { dur: 36, delay: -5 }
-  ];
+  /* 2027-01-02 픽스 시안 — 한 줄에 세 칸(시안 그대로). 처음 세 건, 「이야기 더 보기」로 여섯 건씩 더 */
+  var ROW_N = 3;
+  var PAGE_N = 3;
+  var MORE_N = 6;
 
   function makeCard(s, no) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mq-card';
+    b.className = 'story';
+    if (isNewStory(s)) b.classList.add('is-new');
 
     /* 1줄: NEW · 상담 등급 */
     var top = document.createElement('span');
@@ -238,46 +230,11 @@
     return b;
   }
 
-  function makeRow(slice, list, rowIndex) {
-    var row = document.createElement('div');
-    row.className = 'marquee';
-    var st = ROW_STYLE[rowIndex % ROW_STYLE.length];
-    row.style.setProperty('--dur', st.dur + 's');
-    row.style.setProperty('--delay', st.delay + 's');
-
-    var track = document.createElement('div');
-    track.className = 'mq-track';
-    var half = document.createElement('div');
-    half.className = 'mq-half';
-    slice.forEach(function (s, i) {
-      half.appendChild(makeCard(s, list.length - (rowIndex * ROW_N + i)));
-    });
-    track.appendChild(half);
-
-    /* 끊기지 않게 같은 줄을 하나 더 붙인다(화면 읽기·키보드 탭에서는 빼고) */
-    var clone = half.cloneNode(true);
-    clone.setAttribute('aria-hidden', 'true');
-    Array.prototype.forEach.call(clone.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
-    track.appendChild(clone);
-
-    row.appendChild(track);
-
-    /* 카드를 누르면 비밀번호 창 — 본문은 그 뒤에만 */
-    row.addEventListener('click', function (ev) {
-      var card = ev.target.closest ? ev.target.closest('.mq-card') : null;
-      if (card) openKey();
-    });
-
-    /* 손을 대거나 마우스를 올리면 그 줄만 멈춤 */
-    function hold() { row.classList.add('is-held'); }
-    function release() { row.classList.remove('is-held'); }
-    row.addEventListener('pointerdown', hold);
-    row.addEventListener('pointerup', release);
-    row.addEventListener('pointercancel', release);
-    row.addEventListener('pointerleave', release);
-
-    return row;
-  }
+  /* 카드를 누르면 비밀번호 창 — 본문은 그 뒤에만 */
+  el.list.addEventListener('click', function (ev) {
+    var card = ev.target.closest ? ev.target.closest('.story') : null;
+    if (card) openKey();
+  });
 
   function render() {
     var list = buildList();
@@ -287,9 +244,8 @@
     state.shown = shown;
 
     el.list.textContent = '';
-    var rows = Math.ceil(shown / ROW_N);
-    for (var r = 0; r < rows; r++) {
-      el.list.appendChild(makeRow(list.slice(r * ROW_N, r * ROW_N + ROW_N), list, r));
+    for (var i = 0; i < shown; i++) {
+      el.list.appendChild(makeCard(list[i], list.length - i));
     }
 
     el.empty.hidden = list.length > 0;
@@ -298,6 +254,8 @@
     el.more.textContent = rest > 0 ? '이야기 더 보기 +' + rest : '접기';
     el.more.setAttribute('aria-expanded', rest > 0 ? 'false' : 'true');
 
+    paintTorn();
+
     var dev = $('devbar');
     if (dev) dev.textContent = 'mode: ' + (isRemote() ? 'sheet' : 'local') + ' · stories: ' + list.length;
   }
@@ -305,12 +263,66 @@
   el.more.addEventListener('click', function () {
     var total = buildList().length;
     if ((state.shown || PAGE_N) >= total) {
-      state.shown = PAGE_N;                 // 다 보았으면 처음 세 줄로
+      state.shown = PAGE_N;                 // 다 보았으면 처음 세 칸으로
     } else {
-      state.shown = (state.shown || PAGE_N) + PAGE_N;
+      state.shown = (state.shown || PAGE_N) + MORE_N;
     }
     render();
   });
+
+  /* ── 찢긴 종이 테두리 — 시안과 같은 고정 씨앗 난수로 매번 같은 모양 ──
+     data-torn="card" : 카드의 실제 크기에 맞춰 찢긴 사각형을 그린다(종이 카드)
+     data-torn="tear" : 본문 위쪽 가로 찢김(높이 10) */
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s += 0x6D2B79F5;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function tornRectPath(W, H, seed) {
+    var r = rng(seed), pts = [], inset = 3.5, amp = 1.9, step = 8.2;
+    var x = inset, y;
+    while (x < W - inset) { pts.push([x, inset + r() * 2 * amp - amp]); x += step * (0.6 + r() * 0.8); }
+    y = inset;
+    while (y < H - inset) { pts.push([W - inset + r() * 2 * amp - amp, y]); y += step * (0.6 + r() * 0.8); }
+    x = W - inset;
+    while (x > inset) { pts.push([x, H - inset + r() * 2 * amp - amp]); x -= step * (0.6 + r() * 0.8); }
+    y = H - inset;
+    while (y > inset) { pts.push([inset + r() * 2 * amp - amp, y]); y -= step * (0.6 + r() * 0.8); }
+    return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L') + ' Z';
+  }
+  function tornTearPath(W) {
+    var r = rng(23), pts = [], x = 0, step = 9, amp = 1.7;
+    while (x < W) { pts.push([x, 4.0 + r() * 2 * amp - amp]); x += step * (0.6 + r() * 0.8); }
+    pts.push([W, 4.0 + r() * 2 * amp - amp]);
+    return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L') + ' L' + W.toFixed(1) + ',10 L0,10 Z';
+  }
+  function paintTorn() {
+    var list = document.querySelectorAll('svg[data-torn]');
+    Array.prototype.forEach.call(list, function (svg) {
+      var path = svg.querySelector('path');
+      if (!path) return;
+      var kind = svg.getAttribute('data-torn');
+      var seed = parseInt(svg.getAttribute('data-seed'), 10) || 11;
+      if (kind === 'tear') {
+        var w = svg.parentNode ? svg.parentNode.clientWidth : 0;
+        if (!w || svg._w === w) return;
+        svg.setAttribute('viewBox', '0 0 ' + w + ' 10');
+        path.setAttribute('d', tornTearPath(w));
+        svg._w = w;
+      } else {
+        var host = svg.parentNode;              // .paper-card
+        var cw = host ? host.clientWidth : 0, ch = host ? host.clientHeight : 0;
+        if (!cw || !ch || (svg._w === cw && svg._h === ch)) return;
+        svg.setAttribute('viewBox', '0 0 ' + cw + ' ' + ch);
+        path.setAttribute('d', tornRectPath(cw, ch, seed));
+        svg._w = cw; svg._h = ch;
+      }
+    });
+  }
 
   /* ── 폼 읽기·검사 ───────────────────────────────────── */
   function checked(name) {
@@ -888,7 +900,8 @@
 
     SAMPLES.forEach(function (s) { if (s && s.id) sampleIds[s.id] = 1; });
 
-    /* 히어로 그림(2D 죽순이 → 3D)은 assets/soonsun-3d.js 가 맡는다(2026-12-19) */
+    /* 히어로는 해 질 녘 대나무 숲 사진(죽순이 B안, 2027-01-02 픽스) 그대로 — 옛 3D 연결은 꺼 둠.
+       새 3D 준비되면 다시 연결 (assets/soonsun-3d.js · soonsun-14.glb · vendor/three 남아 있음). */
 
     try {
       var qs = new URLSearchParams(location.search);
@@ -907,6 +920,14 @@
 
     if (isRemote()) loadCache(); else loadLocal();
     render();
+    paintTorn();
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { paintTorn(); });
+      Array.prototype.forEach.call(document.querySelectorAll('.paper-card, .content'), function (n) { ro.observe(n); });
+    }
+    window.addEventListener('resize', paintTorn);
+    window.addEventListener('load', paintTorn);
+    if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(paintTorn); } catch (e) {} }
     updateBodyCount();
     syncPhoneRow();
     if (isRemote()) refreshRemote();

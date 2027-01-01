@@ -7,7 +7,16 @@
 - 앱 설치 주소: https://aichurchsystem.github.io/reeds/?app=1
 - PWA(manifest·service worker) 포함. `assets/config.js`에서 사연 저장 서버 주소·연결 링크를 고칩니다.
 - 캐시 판올림: `reeds.css`·`reeds.js`·`sha256.js`·`config.js`·`pwa.js`를 고치면 `index.html`의 `?v=`와 `sw.js`의 `VERSION`·`CORE` 목록을 함께 올립니다.
-- **사연 저장 서버 (2026-12-23 연결)**: `https://reeds-api.netlify.app/api` — Netlify Function + Netlify Blobs(store `reeds`, us-east-2). 서버 소스·배포 스크립트·시험은 `work/reeds-api-20261223/`. 사이트(`work/site-gvmission/reeds`, `aichurchsystem/gvmission` main)와 `aichurchsystem/aichurchsystem.github.io` `reeds/`를 같이 맞춥니다.
+
+## 2027-01-02 픽스 시안 적용 (v14 · 진짜 숲)
+
+- 목사님이 픽스한 `work/reeds-숲-시안/앱-시안.png`(390×844) 그대로 — 해 질 녘 대나무 숲 사진 히어로(활짝 웃는 죽순이 **B안**) → 찢긴 종이 제목 락업 「대나무 숲」 → 민트 테이프 「여긴 대나무 숲이에요」 → 「아무 말이나 털어놔도 돼요」 → 찢긴 종이 이야기 카드(사연 세 칸) → 하단 크레딧+관리자 페이지.
+- 색 기준은 `work/reeds-숲-시안/README.md` §2 그대로 — 종이 `#FBF4E4`, 숲 먹색 `#103A2F`, 민트 포인트 `#2F9A83`. `.page.home` 안에서만 이 팔레트를 덮어쓰고, 관리자 페이지(`.page`)는 예전 변수·크기를 그대로 쓴다.
+- 히어로는 정지 사진 `assets/hero-soonsun-b.webp`(+`jpg` 대체) — 원본 `downloads/죽순이-3d-B안-웃는얼굴.png`(864×1152). **옛 14차 3D 연결은 꺼 둠** — `soonsun-3d.js`·`soonsun-14.glb`·`vendor/three` 파일은 지우지 않고 남겨 두었다. **새 3D 준비되면 다시 연결** (index.html의 `importmap`·module script 한 줄, sw CORE 목록).
+- 사연 목록은 시안처럼 한 줄 세 칸(`.stories` 그리드) — 처음 세 건, 「이야기 더 보기」로 여섯 건씩 더 보여 준다(옛 가로 마퀴 흐름은 시안에 맞춰 없앰).
+- 찢긴 종이 테두리(제목 위 찢김·이야기 카드·폼 카드)는 `reeds.js`의 `paintTorn()`이 카드의 실제 크기에 맞춰 고정 씨앗 난수로 그린다(시안과 같은 모양).
+- 글꼴·종이 질감은 그대로(Jua·Nanum Pen·Gowun Dodum·Pretendard · `assets/paper-grain.png`).
+- 사연 저장 서버 (2026-12-23 연결): `https://reeds-api.netlify.app/api` — Netlify Function + Netlify Blobs(store `reeds`, us-east-2). 서버 소스·배포 스크립트·시험은 `work/reeds-api-20261223/`. 사이트(`work/gvmission-site/reeds`, `aichurchsystem/gvmission` main)와 `aichurchsystem/aichurchsystem.github.io` `reeds/`를 같이 맞춥니다.
 - 저장처는 `assets/config.js`의 `appsScriptUrl` 하나로 갈립니다 — 비어 있으면 이 브라우저(localStorage, 검수용), 주소가 있으면 그 서버.
 - 관리자 페이지(`admin/`)는 저장처를 본 화면과 같이 씁니다. 서버에 연결되면 관리자 페이지가 `action=full`로 전체 사연을 받아 같은 양식으로 그리고, 비밀번호 다시 정하기·상담 완료 표시·삭제도 서버(`setpw`·`answered`·`delete`)에 저장합니다.
 
@@ -15,13 +24,13 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `assets/hero-bamboo.svg` | 상단 배너 1080×570 — 대나무 숲 + 확정 C안 캐릭터(아기 당나귀) |
-| `assets/footer-bamboo.svg` | 하단 띠 1080×320 — 대나무 |
+| `assets/hero-soonsun-b.webp` · `.jpg` | **지금 히어로** 864×1152 — 대나무 숲에서 활짝 웃는 죽순이 B안 (2027-01-02 픽스) |
+| `assets/hero-bamboo.svg` · `hero-soonsun.svg` · `hero-soonsun-3d-still.png` · `footer-bamboo.svg` | 옛 히어로·하단 띠(2026-12 v10~13). 안 쓰지만 남겨 둠 |
+| `assets/soonsun-14.glb` · `soonsun-3d.js` · `vendor/three` | 옛 14차 3D(연결 꺼 둠 — 새 3D 준비되면 다시 연결) |
 | `assets/favicon.svg` | 파비콘 — 캐릭터 얼굴 |
 | `assets/icon-180/192/512(-maskable).png` | 홈 화면 아이콘 |
 
-자산은 `work/youth-mind-page/pwa/bamboo-assets.py`가 확정 C안 원본
-(`work/youth-mind-page/홍보용/캐릭터-당나귀-시안/`)에서 다시 만듭니다(원본은 읽기만 함).
+옛 자산은 `work/youth-mind-page/pwa/bamboo-assets.py`가 확정 C안 원본(`work/youth-mind-page/홍보용/캐릭터-당나귀-시안/`)에서 다시 만듭니다(원본은 읽기만 함).
 
 ## 사연 비밀번호 — 쓰는 사람이 정하고, 자기 사연만 열린다 (2026-12-17)
 

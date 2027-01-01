@@ -1,36 +1,28 @@
 /* 「대나무 숲」 서비스 워커
    - 앱(홈 화면)으로 설치해도 첫 화면이 뜨도록 껍데기 파일을 미리 저장합니다.
    - 새 판이 늦게 보이지 않게 **화면·스타일·스크립트는 인터넷 것을 먼저** 받습니다.
-   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2026-12-23 v13 (사연 저장 서버 연결)
+   - 배포 뒤 새 판이 올라오면 캐시 이름(VERSION)을 올려 주세요. 2027-01-02 v14 (진짜 숲 시안 · 죽순이 B안 히어로)
 */
-const VERSION = 'reeds-v13-20261223';
+const VERSION = 'reeds-v14-20270102';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/reeds.css?v=20261219a',
+  './assets/reeds.css?v=20270102a',
   './assets/config.js?v=20261223a',
   './assets/sha256.js?v=20261219a',
-  './assets/reeds.js?v=20261223a',
+  './assets/reeds.js?v=20270102a',
   './assets/pwa.js?v=20261219a',
-  './assets/soonsun-3d.js?v=20261219a',
   './assets/favicon.svg',
-  './assets/hero-bamboo-bg.svg',
-  './assets/hero-soonsun.svg',
-  './assets/hero-soonsun-3d-still.png',
-  './assets/soonsun-14.glb',
-  './assets/vendor/three/build/three.module.min.js',
-  './assets/vendor/three/examples/jsm/loaders/GLTFLoader.js',
-  './assets/vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
-  './assets/footer-bamboo.svg',
+  './assets/hero-soonsun-b.webp',
+  './assets/hero-soonsun-b.jpg',
   './assets/paper-grain.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/fonts/PretendardVariable.woff2',
   './assets/fonts/Jua-sub.woff2',
   './assets/fonts/GowunDodum-sub.woff2',
-  './assets/fonts/NanumPenScript-sub.woff2',
-  './assets/fonts/DoHyeon-sub.woff2'
+  './assets/fonts/NanumPenScript-sub.woff2'
 ];
 
 self.addEventListener('install', (event) => {
