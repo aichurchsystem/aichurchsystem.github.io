@@ -122,7 +122,8 @@ function applyOrg(org) {
 
   const footSeal = $('#foot-seal');
   if (footSeal) {
-    footSeal.src = org.logo || new URL('../assets/emblem-color.png', import.meta.url).href;
+    // 표지는 밤색 가죽 — 하단 휘장도 흰 휘장(금빛으로 물들여 씀)을 기본으로 둔다.
+    footSeal.src = org.logo || new URL('../assets/emblem-white.png', import.meta.url).href;
   }
 
   // 로고를 바꾸면 파비콘도 함께 바꾼다.

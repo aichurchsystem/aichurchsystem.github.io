@@ -34,7 +34,8 @@
 
 const APP_BASE = new URL('../', import.meta.url);
 const ORG_KEY = 'directory:org'; // 마지막으로 연 노회 코드(사람이 입력한 값)
-const SESSION_HOURS = 8;
+// 관리자 세션 유지 기간 — 서버(Code.gs ADMIN_DAYS = 30일)와 같은 기간으로 둔다.
+const SESSION_HOURS = 24 * 30;
 
 export const KEYS = {
   org: ORG_KEY,
@@ -565,6 +566,33 @@ export class SeedStorage {
 
   _k(suffix) { return `gd_offline_${this.orgId}_${suffix}`; }
 
+  /* 관리자 세션은 localStorage가 지워지는 폰·인앱 브라우저에서도 남도록 쿠키에도 같이 적는다. */
+  _cookieName() { return 'gd_dn_admin_session'; }
+
+  _writeSessionCookie(val) {
+    try {
+      if (typeof document === 'undefined') return;
+      if (val == null) { document.cookie = this._cookieName() + '=; Path=/; Max-Age=0; SameSite=Lax; Secure'; return; }
+      document.cookie = this._cookieName() + '=' + encodeURIComponent(JSON.stringify(val))
+        + '; Path=/; Max-Age=' + (24 * 30 * 3600) + '; SameSite=Lax; Secure';
+    } catch (_) { /* 무시 */ }
+  }
+
+  _readSessionCookie() {
+    try {
+      if (typeof document === 'undefined') return null;
+      const parts = (document.cookie || '').split(';');
+      for (let i = 0; i < parts.length; i += 1) {
+        const part = parts[i].trim();
+        if (part.indexOf(this._cookieName() + '=') === 0) {
+          const raw = part.slice(this._cookieName().length + 1);
+          return raw ? JSON.parse(decodeURIComponent(raw)) : null;
+        }
+      }
+    } catch (_) { /* 무시 */ }
+    return null;
+  }
+
   _get(suffix, fallback = null) {
     const key = this._k(suffix);
     if (this.mem.has(key)) return this.mem.get(key);
@@ -576,6 +604,14 @@ export class SeedStorage {
         return val;
       }
     } catch (_) {}
+    if (suffix === 'session') {
+      const fromCookie = this._readSessionCookie();
+      if (fromCookie) {
+        try { localStorage.setItem(key, JSON.stringify(fromCookie)); } catch (_) {}
+        this.mem.set(key, fromCookie);
+        return fromCookie;
+      }
+    }
     return fallback;
   }
 
@@ -583,6 +619,7 @@ export class SeedStorage {
     const key = this._k(suffix);
     this.mem.set(key, val);
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    if (suffix === 'session') this._writeSessionCookie(val);
     return val;
   }
 
@@ -590,6 +627,7 @@ export class SeedStorage {
     const key = this._k(suffix);
     this.mem.delete(key);
     try { localStorage.removeItem(key); } catch (_) {}
+    if (suffix === 'session') this._writeSessionCookie(null);
   }
 
   async ready() { /* 준비할 것이 없다 */ }

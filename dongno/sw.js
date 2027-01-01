@@ -2,7 +2,7 @@
  * sw.js — 서울강동노회 인명부(설치형). 앱 껍데기와, 로그인 뒤 받은 사진 묶음을 기기에 담아 둔다.
  * 명단은 서버가 세션을 확인한 뒤에만 내려오므로 여기에 저장하지 않는다.
  */
-const VERSION = 'gangdong-inmyeongbu-v9';
+const VERSION = 'gangdong-inmyeongbu-v10';
 
 const SHELL = [
   './',
@@ -18,8 +18,12 @@ const SHELL = [
   './js/csv.js',
   './js/xlsx.js',
   './js/offline.js',
+  './js/officer-board.js',
   './js/util.js',
   './data/base.json',
+  './data/officer-board.json',
+  './assets/leather-tile.png',
+  './assets/leather-tile-chestnut.png',
   './assets/emblem-navy.png',
   './assets/emblem-white.png',
   './assets/emblem-color.png',

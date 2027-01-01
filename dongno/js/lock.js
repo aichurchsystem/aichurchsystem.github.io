@@ -7,12 +7,16 @@
  *   · 처음 비밀번호는 0000 이다. 들어오면 곧바로 새 비밀번호를 정하게 하고,
  *     정하기 전에는 명단을 보여 주지 않는다(서버도 mustChange 로 막는다).
  *   · 한 번 들어온 기기는 세션을 기억해 다시 묻지 않는다. [잠금]을 누르면 지운다.
+ *     (localStorage와 함께 쿠키 gd_dn_session 에도 적어, localStorage가 지워지는 기기에서도 기억한다.)
  *   · 사진은 서버가 준 열쇠로만 풀리는 묶음(photos.bin)으로 따로 받아 붙인다.
  *   · 인터넷이 없으면 지난번에 받아 둔 자료로 연다(인증을 통과했던 기기에서만).
  */
 (() => {
   const SELF = (document.currentScript && document.currentScript.src) || location.href;
   const SESSION = 'gd_member_session_v2';
+  // localStorage가 지워지는 폰·인앱 브라우저에서도 로그인을 기억하도록 같은 세션을 쿠키에도 적는다.
+  const SESSION_COOKIE = 'gd_dn_session';
+  const SESSION_COOKIE_MAX_AGE = 180 * 24 * 60 * 60; // 서버 회원 세션(MEMBER_DAYS = 180일)과 같은 기간
   const BASE_URL = new URL('../data/base.json', SELF).href;
   const PHOTO_URL = new URL('../photos.bin', SELF).href;
   const PHOTO_VERSION = '20261207a';
@@ -138,29 +142,69 @@
 
   /* ── 세션 ─────────────────────────────────────────── */
 
+  function readCookieSession() {
+    try {
+      const parts = (document.cookie || '').split(';');
+      for (let i = 0; i < parts.length; i += 1) {
+        const part = parts[i].trim();
+        if (part.indexOf(SESSION_COOKIE + '=') === 0) {
+          const raw = part.slice(SESSION_COOKIE.length + 1);
+          if (!raw) return null;
+          return JSON.parse(decodeURIComponent(raw));
+        }
+      }
+    } catch (err) { /* 무시 */ }
+    return null;
+  }
+
+  function writeCookieSession(session) {
+    try {
+      document.cookie = SESSION_COOKIE + '=' + encodeURIComponent(JSON.stringify(session))
+        + '; Path=/; Max-Age=' + SESSION_COOKIE_MAX_AGE + '; SameSite=Lax; Secure';
+    } catch (err) { /* 무시 */ }
+  }
+
+  function clearCookieSession() {
+    try {
+      document.cookie = SESSION_COOKIE + '=; Path=/; Max-Age=0; SameSite=Lax; Secure';
+    } catch (err) { /* 무시 */ }
+  }
+
   function readSession() {
+    let session = null;
     try {
       const raw = localStorage.getItem(SESSION);
-      return raw ? JSON.parse(raw) : null;
-    } catch (err) {
-      return null;
+      if (raw) session = JSON.parse(raw);
+    } catch (err) { session = null; }
+    if (session && session.sid) return session;
+    // localStorage에 없으면(지워진 기기·인앱 브라우저) 쿠키에 적어 둔 세션으로 되살린다.
+    const fromCookie = readCookieSession();
+    if (fromCookie && fromCookie.sid) {
+      try { localStorage.setItem(SESSION, JSON.stringify(fromCookie)); } catch (err) { /* 무시 */ }
+      return fromCookie;
     }
+    return session;
   }
 
   function writeSession(session) {
     try { localStorage.setItem(SESSION, JSON.stringify(session)); } catch (err) { /* 무시 */ }
+    if (session && session.sid) writeCookieSession(session);
   }
 
   function clearSession() {
     try { localStorage.removeItem(SESSION); } catch (err) { /* 무시 */ }
+    clearCookieSession();
   }
 
-  /** 지난 배포본이 기기에 남긴 열쇠·자료를 지운다(지금은 서버가 기준). */
+  /** 지난 배포본이 기기에 남긴 열쇠·자료를 지운다(지금은 서버가 기준).
+   *  관리자 세션(gd_offline_<id>_session)만은 남긴다 — 앱을 다시 열어도 관리자 화면이 바로 열린다. */
   function cleanOldLocal() {
     try {
       localStorage.removeItem('gd_lock_key');
       Object.keys(localStorage).forEach((key) => {
-        if (key.indexOf('gd_offline_') === 0) localStorage.removeItem(key);
+        if (key.indexOf('gd_offline_') !== 0) return;
+        if (/_session$/.test(key)) return;
+        localStorage.removeItem(key);
       });
     } catch (err) { /* 무시 */ }
   }
@@ -172,13 +216,24 @@
     const session = {
       id: 'master',
       issuedAt: now.toISOString(),
-      expiresAt: new Date(now.getTime() + 8 * 3600 * 1000).toISOString(),
+      // 관리자 세션은 서버(Code.gs ADMIN_DAYS = 30일)와 같은 기간으로 둔다.
+      expiresAt: new Date(now.getTime() + 30 * 24 * 3600 * 1000).toISOString(),
       mode: 'server',
       aid: payload.aid || '',
       master: true,
       adminAccount: payload.adminAccount || 'Church'
     };
     try { localStorage.setItem('gd_offline_gd7f3k_session', JSON.stringify(session)); } catch (err) { /* 무시 */ }
+    // localStorage가 지워지는 기기에서도 남도록 쿠키에도 한 벌 적어 둔다(storage.js 와 같은 이름).
+    try {
+      document.cookie = 'gd_dn_admin_session=' + encodeURIComponent(JSON.stringify(session))
+        + '; Path=/; Max-Age=' + (24 * 30 * 3600) + '; SameSite=Lax; Secure';
+    } catch (err) { /* 무시 */ }
+    // 탭을 닫아도 관리자 자격(aid)이 남도록 sessionStorage뿐 아니라 localStorage에도 둔다.
+    try {
+      localStorage.setItem('gd_admin_aid', payload.aid || '');
+      localStorage.setItem('gd_admin_id', 'master');
+    } catch (err) { /* 무시 */ }
     try {
       sessionStorage.setItem('gd_admin_aid', payload.aid || '');
       sessionStorage.setItem('gd_admin_id', 'master');

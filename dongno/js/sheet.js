@@ -102,21 +102,63 @@ export async function adminResetPassword(aid) {
   return call({ action: 'admin-reset-password', aid: aid || '' });
 }
 
+/* 관리자 자격(aid)은 탭을 닫으면 사라지는 sessionStorage 말고 localStorage에도 둔다 —
+   앱을 껐다 켜도 관리자 화면이 다시 묻지 않고 열리도록. 쿠키에도 한 벌 적어 둔다. */
+const ADMIN_AID_KEY = 'gd_admin_aid';
+const ADMIN_ID_KEY = 'gd_admin_id';
+const ADMIN_AID_COOKIE = 'gd_dn_admin_aid';
+
+function readAidCookie() {
+  try {
+    const parts = (document.cookie || '').split(';');
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i].trim();
+      if (part.indexOf(ADMIN_AID_COOKIE + '=') === 0) return decodeURIComponent(part.slice(ADMIN_AID_COOKIE.length + 1));
+    }
+  } catch (err) { /* 무시 */ }
+  return '';
+}
+
 export function adminProof() {
-  try { return sessionStorage.getItem('gd_admin_aid') || ''; } catch (err) { return ''; }
+  try {
+    const saved = localStorage.getItem(ADMIN_AID_KEY);
+    if (saved) return saved;
+  } catch (err) { /* 무시 */ }
+  try {
+    const inTab = sessionStorage.getItem(ADMIN_AID_KEY);
+    if (inTab) return inTab;
+  } catch (err) { /* 무시 */ }
+  return readAidCookie();
 }
 
 export function rememberAdmin(aid, id) {
   try {
-    sessionStorage.setItem('gd_admin_aid', aid || '');
-    if (id) sessionStorage.setItem('gd_admin_id', id);
+    if (aid) localStorage.setItem(ADMIN_AID_KEY, aid);
+    if (id) localStorage.setItem(ADMIN_ID_KEY, id);
+  } catch (err) { /* 무시 */ }
+  try {
+    if (aid) sessionStorage.setItem(ADMIN_AID_KEY, aid);
+    if (id) sessionStorage.setItem(ADMIN_ID_KEY, id);
+  } catch (err) { /* 무시 */ }
+  try {
+    if (aid) {
+      document.cookie = ADMIN_AID_COOKIE + '=' + encodeURIComponent(aid)
+        + '; Path=/; Max-Age=' + (24 * 30 * 3600) + '; SameSite=Lax; Secure';
+    }
   } catch (err) { /* 무시 */ }
 }
 
 export function forgetAdmin() {
   try {
-    sessionStorage.removeItem('gd_admin_aid');
-    sessionStorage.removeItem('gd_admin_id');
+    localStorage.removeItem(ADMIN_AID_KEY);
+    localStorage.removeItem(ADMIN_ID_KEY);
+  } catch (err) { /* 무시 */ }
+  try {
+    sessionStorage.removeItem(ADMIN_AID_KEY);
+    sessionStorage.removeItem(ADMIN_ID_KEY);
+  } catch (err) { /* 무시 */ }
+  try {
+    document.cookie = ADMIN_AID_COOKIE + '=; Path=/; Max-Age=0; SameSite=Lax; Secure';
   } catch (err) { /* 무시 */ }
 }
 
@@ -140,6 +182,34 @@ export async function resetMemberPassword() {
   const data = await call({ action: 'reset-member', aid });
   if (!data || data.ok !== true) throw new Error((data && data.error) || '되돌리지 못했습니다.');
   return data;
+}
+
+/* ── 임원 게시판 (비밀번호·임원 명단) ─────────────── */
+
+/** 서버에 아직 새 action이 올라가지 않은 상태인지 — 이때는 앱 기본값으로 연다. */
+export function isUnknownAction(res) {
+  const msg = String((res && res.error) || '');
+  return /알 수 없는|unknown/i.test(msg);
+}
+
+/** 임원 게시판 비밀번호 확인 — 해시(hex)를 보내 서버가 맞는지 답한다. */
+export async function officerPassCheck(hash) {
+  return call({ action: 'officer-pass-check', hash: String(hash || '') });
+}
+
+/** 관리자만: 임원 게시판 비밀번호 해시를 바꿔 저장한다. */
+export async function officerPassSet(aid, hash) {
+  return call({ action: 'officer-pass-set', aid: aid || '', hash: String(hash || '') });
+}
+
+/** 임원 명단(회원 id 배열) — 게시판 안 목록 표시용. */
+export async function officerIds() {
+  return call({ action: 'officer-ids' });
+}
+
+/** 관리자만: 임원 명단(회원 id 배열)을 저장한다. */
+export async function officerIdsSet(aid, ids) {
+  return call({ action: 'officer-ids-set', aid: aid || '', ids: (ids || []) });
 }
 
 /* ── 기기에 남기는 것 ─────────────────────────────── */

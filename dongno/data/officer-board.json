@@ -1,0 +1,32 @@
+{
+  "updatedAt": "2026-12-31",
+  "note": "임원 게시판 시험 자료입니다. 실제 내용은 이 파일의 items만 고쳐 올리면 됩니다. kind: notice | finance, finance는 section: weekly | monthly | h1 | h2 | all | dues",
+  "items": [
+    {
+      "id": "n-001",
+      "kind": "notice",
+      "title": "(시험) 임원 게시판이 문을 열었습니다",
+      "date": "2026-12-31",
+      "body": "이 글은 시험 항목입니다.\n표지의 「노회 임원」을 연속 세 번 누르고 임원 비밀번호를 넣으면 이 게시판이 열립니다.",
+      "pinned": true
+    },
+    {
+      "id": "f-001",
+      "kind": "finance",
+      "section": "monthly",
+      "title": "(시험) 2026년 11월 월간 회계 보고",
+      "date": "2026-12-05",
+      "body": "이 글은 시험 항목입니다. 수입·지출 내역은 실제 자료로 바꿔 주세요.",
+      "pinned": false
+    },
+    {
+      "id": "f-002",
+      "kind": "finance",
+      "section": "h1",
+      "title": "(시험) 1회계 (4~9월) 회계 보고",
+      "date": "2026-10-10",
+      "body": "이 글은 시험 항목입니다. 1회계는 매년 4월부터 9월까지입니다.",
+      "pinned": false
+    }
+  ]
+}

@@ -1613,6 +1613,157 @@ export function setupAdmin(ctx) {
 
   /* ── 설정 ──────────────────────────────────────── */
 
+  /* ── 임원 게시판 — 비밀번호 변경 · 노회 임원 명단 ──── */
+
+  let officerIdsDraft = null; // null = 아직 불러오지 않음
+
+  async function sha256Hex(text) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (err) { /* 무시 */ }
+    return '';
+  }
+
+  /** 서버에 임원 명단(OFFICER_IDS)이 없을 때의 기본값 — 노회 직책이 있는 회원. */
+  function defaultOfficerIds() {
+    const members = state.members || [];
+    const ids = members.filter((m) => String(m.position || '').trim()).map((m) => m.id);
+    if (ids.length) return ids;
+    const names = ((org().officers) || []).map((o) => String(o.name || '').replace(/\s*(목사|강도사|전도사|장로|선교사)\s*$/, '').trim());
+    if (!names.length) return [];
+    return members.filter((m) => names.includes(String(m.name || '').trim())).map((m) => m.id);
+  }
+
+  async function submitOfficerPass(event) {
+    event.preventDefault();
+    const err = $('#officer-pw-error');
+    const note = $('#officer-pw-note');
+    if (err) err.hidden = true;
+    if (note) note.hidden = true;
+    const bad = (msg) => { if (err) { err.textContent = msg; err.hidden = false; } };
+    const next = ($('#officer-pw-new').value || '').trim();
+    const again = ($('#officer-pw-new2').value || '').trim();
+    if (next.length < 4) return bad('새 비밀번호는 4자 이상으로 정해 주세요.');
+    if (next !== again) return bad('두 번 넣은 값이 같지 않습니다.');
+    const aid = state.adminSession && state.adminSession.aid;
+    if (!aid) return bad('관리자로 다시 로그인해 주세요.');
+    const mod = await adminApi();
+    if (!mod || typeof mod.officerPassSet !== 'function') return bad('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    const hash = await sha256Hex(next);
+    if (!hash) return bad('이 브라우저에서는 해시를 만들지 못했습니다.');
+    const btn = $('#officer-pw-submit');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await mod.officerPassSet(aid, hash);
+      if (res && res.ok === true) {
+        $('#officer-pw-new').value = '';
+        $('#officer-pw-new2').value = '';
+        if (note) {
+          note.textContent = '임원 게시판 비밀번호를 바꿨습니다. 이제 모든 기기에서 새 비밀번호로 열립니다.';
+          note.hidden = false;
+        }
+        toast('임원 게시판 비밀번호를 바꿨습니다.');
+        return;
+      }
+      if (mod.isUnknownAction && mod.isUnknownAction(res)) {
+        if (note) {
+          note.textContent = '서버 반영 필요 — 서버(Apps Script)에 임원 게시판 기능이 아직 올라가지 않아 저장하지 못했습니다. 서버를 배포한 뒤 다시 시도해 주세요.';
+          note.hidden = false;
+        }
+        return;
+      }
+      bad(res && res.error === 'admin-unauthorized' ? '관리자 인증이 풀렸습니다. 다시 로그인해 주세요.' : ((res && res.error) || '바꾸지 못했습니다.'));
+    } catch (e) {
+      bad('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function renderOfficerAdmin() {
+    const list = $('#officer-admin-list');
+    if (!list || officerIdsDraft == null) return;
+    const q = String(($('#officer-search') && $('#officer-search').value) || '').trim().toLowerCase();
+    const members = (state.members || []).filter((m) => {
+      if (!q) return true;
+      const hay = `${m.name || ''} ${m.church || ''} ${m.sachal || ''} ${m.rank || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!members.length) {
+      list.innerHTML = '<li><p class="panel-note dim" style="padding:10px 6px">찾는 이름이 없습니다.</p></li>';
+      return;
+    }
+    list.innerHTML = members.slice(0, 80).map((m) => {
+      const on = officerIdsDraft.has(m.id);
+      const meta = [m.position, m.rank, m.church].filter(Boolean).join(' · ');
+      return `<li><button type="button" class="ob-admin-item${on ? ' is-on' : ''}" data-id="${escapeHtml(m.id)}">` +
+        `<span class="ob-ad-name">${escapeHtml(m.name || '')}</span>` +
+        `<span class="ob-ad-meta">${escapeHtml(meta)}</span>` +
+        `<span class="ob-ad-mark">${on ? '임원' : '표시'}</span></button></li>`;
+    }).join('') + (members.length > 80 ? `<li><p class="panel-note dim" style="padding:10px 6px">${members.length}명 중 앞 80명만 보입니다. 이름을 찾아 주세요.</p></li>` : '');
+  }
+
+  async function loadOfficerAdmin() {
+    if (officerIdsDraft != null) { renderOfficerAdmin(); return; }
+    const note = $('#officer-list-note');
+    if (note) note.hidden = true;
+    let ids = null;
+    let serverReady = false;
+    try {
+      const mod = await adminApi();
+      if (mod && typeof mod.officerIds === 'function') {
+        const res = await mod.officerIds();
+        if (res && res.ok === true && Array.isArray(res.ids)) {
+          serverReady = true;
+          if (res.set !== false) ids = res.ids;
+        }
+      }
+    } catch (e) { /* 연결 실패 → 기본값 */ }
+    if (!ids) ids = defaultOfficerIds();
+    officerIdsDraft = new Set(ids);
+    if (!serverReady && note) {
+      note.textContent = '서버 반영 필요 — 서버(Apps Script)에 임원 명단 기능이 아직 올라가지 않아, 지금은 인명부의 노회 직책으로 기본 명단을 채웠습니다. 서버 배포 뒤 [임원 명단 저장]을 누르면 서버에 저장됩니다.';
+      note.hidden = false;
+    }
+    renderOfficerAdmin();
+  }
+
+  async function saveOfficerList() {
+    const note = $('#officer-list-note');
+    if (note) note.hidden = true;
+    const aid = state.adminSession && state.adminSession.aid;
+    if (!aid) { toast('관리자로 다시 로그인해 주세요.'); return; }
+    if (officerIdsDraft == null) return;
+    const mod = await adminApi();
+    if (!mod || typeof mod.officerIdsSet !== 'function') { toast('서버에 연결하지 못했습니다.'); return; }
+    const ids = Array.from(officerIdsDraft);
+    const btn = $('#officer-list-save');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await mod.officerIdsSet(aid, ids);
+      if (res && res.ok === true) {
+        if (note) { note.textContent = `노회 임원 명단을 저장했습니다. (${ids.length}명)`; note.hidden = false; }
+        toast('노회 임원 명단을 저장했습니다.');
+        return;
+      }
+      if (mod.isUnknownAction && mod.isUnknownAction(res)) {
+        if (note) {
+          note.textContent = '서버 반영 필요 — 서버(Apps Script)에 임원 명단 기능이 아직 올라가지 않아 저장하지 못했습니다. 서버를 배포한 뒤 다시 시도해 주세요.';
+          note.hidden = false;
+        }
+        return;
+      }
+      toast(res && res.error === 'admin-unauthorized' ? '관리자 인증이 풀렸습니다. 다시 로그인해 주세요.' : ((res && res.error) || '저장하지 못했습니다.'));
+    } catch (e) {
+      toast('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function fillSettings() {
     const value = org();
     const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
@@ -1638,6 +1789,8 @@ export function setupAdmin(ctx) {
     $('#tenant-code').textContent = state.code || '';
     const credId = $('#cred-id');
     if (credId && !credId.value) credId.value = adminAccountId();
+
+    loadOfficerAdmin();
 
     const rows = [
       ['노회', `${value.presbytery || ''} (${value.denomination || ''})`],
@@ -2496,6 +2649,16 @@ export function setupAdmin(ctx) {
 
     // 설정
     $('#brand-form').addEventListener('submit', submitSettings);
+    $('#officer-pw-form')?.addEventListener('submit', submitOfficerPass);
+    $('#officer-list-save')?.addEventListener('click', saveOfficerList);
+    $('#officer-search')?.addEventListener('input', renderOfficerAdmin);
+    $('#officer-admin-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn || officerIdsDraft == null) return;
+      const id = btn.dataset.id;
+      if (officerIdsDraft.has(id)) officerIdsDraft.delete(id); else officerIdsDraft.add(id);
+      renderOfficerAdmin();
+    });
     $('#brand-reset').addEventListener('click', resetSettings);
     $('#cred-form').addEventListener('submit', changeCredential);
     $$('#font-size button').forEach((btn) => {

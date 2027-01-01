@@ -203,7 +203,7 @@
     <p class="browser-note" id="cover-appnote" hidden></p>
 
     <footer class="foot">
-      <img class="foot-seal" id="foot-seal" src="assets/emblem-color.png" alt="" aria-hidden="true">
+      <img class="foot-seal" id="foot-seal" src="assets/emblem-white.png" alt="" aria-hidden="true">
       <p class="foot-title" id="foot-contact-title">인명부 관리 및 수정 문의</p>
       <p class="foot-line">관리자: <span id="foot-admin">서기 박재용목사</span> · <a id="foot-tel" href="tel:">-</a></p>
       <p class="foot-dev" id="foot-dev">앱개발자: 박재용</p>
@@ -823,6 +823,30 @@
           </form>
         </div>
 
+        <div class="card" id="officer-board-admin">
+          <h2 class="card-title">임원 게시판 비밀번호</h2>
+          <p class="panel-note">표지의 「노회 임원」을 연속 세 번 누르면 묻는 비밀번호입니다. 처음 비밀번호는 <b id="officer-pw-default">-</b> 이며, 여기서 바꾸면 모든 기기에 함께 반영됩니다(서버에 해시로 저장).</p>
+          <form id="officer-pw-form" novalidate>
+            <div class="form-grid">
+              <label class="fld"><span>새 비밀번호</span><input id="officer-pw-new" class="field" type="password" autocomplete="new-password" placeholder="새 임원 게시판 비밀번호"></label>
+              <label class="fld"><span>새 비밀번호 확인</span><input id="officer-pw-new2" class="field" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인"></label>
+            </div>
+            <p class="form-error" id="officer-pw-error" hidden></p>
+            <p class="panel-note" id="officer-pw-note" hidden></p>
+            <div class="row-btns"><button type="submit" class="btn-primary sm" id="officer-pw-submit">임원 게시판 비밀번호 바꾸기</button></div>
+          </form>
+        </div>
+
+        <div class="card" id="officer-list-admin">
+          <h2 class="card-title">노회 임원 명단</h2>
+          <p class="panel-note">인명부에서 이름을 눌러 노회 임원으로 표시하거나 내립니다. 표시한 분은 임원 게시판 안의 「노회 임원」 목록에 보입니다.</p>
+          <label class="sr-only" for="officer-search">인명부에서 이름 찾기</label>
+          <input id="officer-search" class="field" type="search" placeholder="인명부에서 이름으로 찾기" autocomplete="off">
+          <ul class="ob-admin-list" id="officer-admin-list"></ul>
+          <p class="panel-note" id="officer-list-note" hidden></p>
+          <div class="row-btns"><button type="button" class="btn-primary sm" id="officer-list-save">임원 명단 저장</button></div>
+        </div>
+
         <div class="card">
           <h2 class="card-title">관리자 비밀번호 초기화</h2>
           <p class="panel-note">관리자 비밀번호를 잊으셨을 때, <b>아이디는 그대로 두고 비밀번호만</b> 처음 값(<b>0000</b>)으로 되돌립니다. 마스터 열쇠로 로그인한 상태에서도 되돌릴 수 있습니다.</p>
@@ -892,6 +916,53 @@
       <button type="button" class="btn-ghost" id="detail-edit">수정</button>
       <button type="button" class="btn-danger" id="detail-del">삭제</button>
     </div>
+  </div>
+</div>
+
+<!-- ══════════ 임원 게시판 — 비밀번호 확인 ══════════ -->
+<div id="officer-gate" class="layer" hidden>
+  <div class="sheet sheet-officer-gate" role="dialog" aria-modal="true" aria-labelledby="officer-gate-title">
+    <div class="form-head">
+      <h2 id="officer-gate-title">임원 게시판</h2>
+      <button type="button" class="sheet-close inline" id="officer-gate-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <form id="officer-gate-form" novalidate>
+      <p class="officer-gate-lead">임원용 비밀번호를 넣어 주세요.</p>
+      <label class="sr-only" for="officer-pw">임원 게시판 비밀번호</label>
+      <input id="officer-pw" class="field" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="비밀번호">
+      <p class="form-error" id="officer-gate-error" hidden></p>
+      <div class="officer-gate-actions">
+        <button type="button" class="btn-ghost" id="officer-gate-cancel">닫기</button>
+        <button type="submit" class="btn-primary" id="officer-gate-submit">열기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════ 임원 게시판 (읽기 전용) ══════════ -->
+<div id="officer-board-layer" class="layer" hidden>
+  <div class="sheet officer-board" role="dialog" aria-modal="true" aria-labelledby="officer-board-title">
+    <div class="form-head ob-head">
+      <h2 id="officer-board-title">임원 게시판</h2>
+      <button type="button" class="sheet-close inline" id="officer-board-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="ob-tabs" role="tablist" aria-label="임원 게시판 갈래">
+      <button type="button" class="ob-tab is-on" data-kind="notice" role="tab" aria-selected="true">공지사항</button>
+      <button type="button" class="ob-tab" data-kind="finance" role="tab" aria-selected="false">회계 보고</button>
+    </div>
+    <div class="ob-subtabs" id="ob-subtabs" role="tablist" aria-label="회계 보고 갈래" hidden>
+      <button type="button" class="ob-subtab is-on" data-section="weekly">주간 보고</button>
+      <button type="button" class="ob-subtab" data-section="monthly">월간 보고</button>
+      <button type="button" class="ob-subtab" data-section="h1">1회계 (4~9월)</button>
+      <button type="button" class="ob-subtab" data-section="h2">2회계 (10~3월)</button>
+      <button type="button" class="ob-subtab" data-section="all">전체 회계 (4월~다음 해 3월)</button>
+      <button type="button" class="ob-subtab" data-section="dues">노회비 납부 현황</button>
+    </div>
+    <div class="ob-body" id="ob-body"></div>
   </div>
 </div>
 
@@ -1118,5 +1189,6 @@
 </div>
 
 <script src="js/lock.js"></script>
+<script type="module" src="js/officer-board.js"></script>
 </body>
 </html>
