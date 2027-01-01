@@ -18,6 +18,14 @@ body.btl-skin{
   --gold-dp:#8C6C2E;
   --gold-pale:#F2E4BE;
 
+  /* 2027-01-01 목사님 지시 — 절 체크 3단계(읽은 횟수): 1독 노랑 · 2독 황금 · 3독 짙은 황금(호박) */
+  --tb-check-1:#ffe27a;
+  --tb-check-2:#e7b53a;
+  --tb-check-3:#9c6b12;
+  --tb-check-1-bg:rgba(255,226,122,.45);
+  --tb-check-2-bg:rgba(231,181,58,.50);
+  --tb-check-3-bg:rgba(156,107,18,.52);
+
   --ivory:#14213D;
   --paper:#F6EFE0;
   --paper-2:rgba(20,33,61,.06);
@@ -1103,6 +1111,91 @@ body.btl-skin .today-bible .tb-n{
   font-family:var(--sans);font-size:9.6px;font-weight:800;line-height:1;color:#A07C2E;
   vertical-align:3px;letter-spacing:0;
 }
+/* 2027-01-01 목사님 지시 — 절마다 큰 동그라미 체크 자리(절 번호 앞). 손으로 누르면 그 절은 읽은 것이 되고, 다시 누르면 풀린다.
+   · 빈 동그라미: 양피지 바탕에 옅은 금빛 테두리 / 누른 뒤: 남색 체크 + 작은 숫자
+   · 읽은 횟수 3단계 — 1독 노랑(--tb-check-1, 「1」) · 2독 황금(--tb-check-2, 「2」) · 3독 짙은 황금(--tb-check-3, 「3」)
+     완독한 뒤 그 절을 다시 누를 때마다 한 단계씩 짙어진다(3독이 끝)
+   · 체크 자리보다 넓게(절 번호 주변까지) 터치 영역을 ::before 로 잡는다 */
+body.btl-skin .today-bible .tb-pv{position:relative}
+body.btl-skin .today-bible .tb-ck{
+  position:relative;display:inline-block;width:1.3em;height:1.3em;margin:0 .3em 0 .02em;padding:0;
+  vertical-align:-.26em;border-radius:50%;
+  border:1.6px solid rgba(160,124,46,.6);
+  background:radial-gradient(circle at 34% 28%,#FFFDF4 0%,#F1E4C2 100%);
+  box-shadow:inset 0 1px 2px rgba(120,90,30,.16);
+  cursor:pointer;-webkit-appearance:none;appearance:none;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  touch-action:manipulation;
+  transition:background .16s,border-color .16s,box-shadow .16s,transform .1s;
+}
+/* 손가락 터치 영역 — 동그라미 둘레와 절 번호 쪽까지 넉넉히 */
+body.btl-skin .today-bible .tb-ck::before{content:'';position:absolute;inset:-12px -15px -12px -12px}
+/* 남색 체크 */
+body.btl-skin .today-bible .tb-ck::after{
+  content:'';position:absolute;left:50%;top:46%;width:.22em;height:.44em;
+  border-right:.14em solid #16294A;border-bottom:.14em solid #16294A;
+  transform:translate(-50%,-58%) rotate(42deg);opacity:0;transition:opacity .12s;
+}
+body.btl-skin .today-bible .tb-ck:active{transform:scale(.93)}
+body.btl-skin .today-bible .tb-ck[disabled]{cursor:default}
+body.btl-skin .today-bible .tb-ck[disabled]:active{transform:none}
+body.btl-skin .today-bible .tb-ck.on{
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 62%),var(--tb-check-1);
+  border-color:#D3B04A;
+  box-shadow:0 2px 5px -2px rgba(140,110,20,.45),inset 0 1px 0 rgba(255,253,240,.8);
+}
+body.btl-skin .today-bible .tb-ck.on::after{opacity:1}
+body.btl-skin .today-bible .tb-ck.on.l2{
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 58%),var(--tb-check-2);
+  border-color:#A9791A;
+  box-shadow:0 2px 6px -2px rgba(130,90,10,.55),inset 0 1px 0 rgba(255,244,205,.65);
+}
+body.btl-skin .today-bible .tb-ck.on.l3{
+  background:linear-gradient(180deg,rgba(255,236,190,.2) 0%,rgba(40,24,0,.16) 100%),var(--tb-check-3);
+  border-color:#6E4A08;
+  box-shadow:0 0 0 2px rgba(156,107,18,.85),0 0 0 3.4px rgba(110,74,8,.28),0 2px 6px -2px rgba(80,52,4,.65),inset 0 1px 0 rgba(255,236,180,.45);
+}
+body.btl-skin .today-bible .tb-ck.on.l3::after{border-right-color:#FFF6DC;border-bottom-color:#FFF6DC}
+/* 작은 숫자 — 읽은 횟수: 1독 「1」(남색) · 2독 「2」(짙은 남색) · 3독 「3」(검은 갈색) */
+body.btl-skin .today-bible .tb-ck .tb-ckn{
+  display:none;font-style:normal;position:absolute;right:-.34em;bottom:-.26em;
+  min-width:1.42em;height:1.42em;padding:0 .2em;box-sizing:border-box;border-radius:999px;
+  background:#16294A;color:#F6E3A8;border:1px solid #E9C875;
+  font-family:var(--sans);font-size:.6em;font-weight:800;line-height:1;letter-spacing:0;
+  align-items:center;justify-content:center;pointer-events:none;
+}
+body.btl-skin .today-bible .tb-ck.on .tb-ckn{display:inline-flex}
+body.btl-skin .today-bible .tb-ck .tb-ckn::before{content:attr(data-lv)}
+body.btl-skin .today-bible .tb-ck.on.l2 .tb-ckn{background:#0F2142;border-color:#E2BC5E;color:#FFF1C2}
+body.btl-skin .today-bible .tb-ck.on.l3 .tb-ckn{background:#3A2707;border-color:#E2B84C;color:#FFF0C6}
+/* 읽은 절은 그 단계의 색으로 물든다 — 줄이 바뀌어도 줄마다 물든다 */
+body.btl-skin .today-bible .tb-pv.on{
+  border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:var(--tb-check-1-bg);
+}
+body.btl-skin .today-bible .tb-pv.on.l2{background:var(--tb-check-2-bg)}
+body.btl-skin .today-bible .tb-pv.on.l3{background:var(--tb-check-3-bg)}
+body.btl-skin .today-bible .tb-pv.on .tb-n{color:#7A5A12}
+body.btl-skin .today-bible .tb-pv.on.l2 .tb-n{color:#6B4A08}
+body.btl-skin .today-bible .tb-pv.on.l3 .tb-n{color:#4A3204}
+/* 「읽었어요」 앞 진행 줄 — 읽은 절 수(예: 48/126절)를 옅게 */
+body.btl-skin .today-bible .tb-prog{display:flex;align-items:center;gap:7px;margin:0 2px 11px;font-size:11.5px;font-weight:750;color:#8C6C2E;letter-spacing:.01em;line-height:1.2}
+body.btl-skin .today-bible .tb-prog-lb{color:#8A7444;font-weight:700;white-space:nowrap}
+body.btl-skin .today-bible .tb-prog-n{font-variant-numeric:tabular-nums;color:#6E5E42;font-weight:700;white-space:nowrap}
+body.btl-skin .today-bible .tb-prog-n b{color:#9A6E14;font-weight:800;font-size:12.8px}
+body.btl-skin .today-bible .tb-prog-bar{flex:1;height:5px;border-radius:999px;background:rgba(140,108,46,.17);overflow:hidden;box-shadow:inset 0 1px 1px rgba(90,66,20,.14)}
+body.btl-skin .today-bible .tb-prog-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#E9CB77,#C49B2D);transition:width .2s}
+body.btl-skin .today-bible .tb-prog.is-all .tb-prog-n b{color:#7A520C}
+/* 잠긴 「읽었어요」 — 아직 다 채우지 않았을 때. 누르면 몇 절 남았는지 알려 준다 */
+body.btl-skin .today-bible .tb-done.is-locked{
+  background:linear-gradient(180deg,#F2E9D3 0%,#E6D9BA 100%);border:1px solid rgba(140,108,46,.46);
+  color:#7C6C4A;box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+body.btl-skin .today-bible .tb-done.is-locked svg{opacity:.78}
+/* 장 단추 — 그 장의 절을 다 채우면 작은 금빛 체크 */
+body.btl-skin .today-bible .tb-tab.is-full .tb-tab-no::after{content:'✓';font-size:10px;margin-left:2px;color:#B0872A;vertical-align:1px}
+body.btl-skin .today-bible .tb-tab.on.is-full .tb-tab-no::after{color:#F3D98F}
+
 body.btl-skin .today-bible .tb-sub{
   display:flex;align-items:center;gap:9px;margin:15px 0 8px;text-align:center;
   font-family:var(--serif);font-size:13.6px;font-weight:800;color:#9E2F14;letter-spacing:-.01em;

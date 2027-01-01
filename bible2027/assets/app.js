@@ -1812,8 +1812,156 @@
       KTB.data[book] = null;      /* 아직 없는 책 — 이번 실행 동안은 다시 받지 않는다 */
     }).then(function () { scheduleRender(); });
   }
+  /* ---------------------------------------------------------------- 절마다 동그라미 체크 (읽은 횟수 3단계 — 노랑 · 황금 · 짙은 황금)
+     2027-01-01 목사님 지시 — 오늘 본문 창을 손가락으로 드래그하는 대신, 절마다 큰 동그라미 체크 자리를 두고
+     손으로 눌러 그 절을 읽은 것으로 표시한다. 그날 본문(모든 장·모든 절)을 다 채워야 「읽었어요」가 열린다.
+     · 완독 전: 한 번 누르면 노랑(1독, 「1」) — 다시 누르면 풀린다.
+     · 완독(모든 절 체크 → 「읽었어요」)해야 1독. 그 뒤 그 절을 다시 누를 때마다 한 단계씩 짙어진다:
+         1독 노랑(--tb-check-1) → 2독 황금(--tb-check-2) → 3독 짙은 황금(--tb-check-3) → 다시 노랑
+       (3독이 끝 — 이 위로 더 올리지 않는다)
+     · 절을 다시 다 채우면 「2독 읽었어요」·「3독 읽었어요」가 열려 그 독수(그날 점수 배수)로 이어진다.
+     · 체크 상태는 이 기기에만 저장한다(localStorage). 점수·독수 계산(roundsOf·dayScoreOf)은 건드리지 않는다. */
+  var TBV_LS = 'bible2027.tbverse';
+  var TBV = { data: {} };
+  function tbvLoad() {
+    try { var j = JSON.parse(localStorage.getItem(TBV_LS) || '{}'); TBV.data = (j && typeof j === 'object' && !Array.isArray(j)) ? j : {}; } catch (e) { TBV.data = {}; }
+  }
+  function tbvSave() {
+    try {
+      var cut = curDay() - 30, k;
+      for (k in TBV.data) if (+k < cut) delete TBV.data[k];      /* 30일 넘은 날의 절 체크는 버린다 */
+      localStorage.setItem(TBV_LS, JSON.stringify(TBV.data));
+    } catch (e) {}
+  }
+  /* day → { '책|장': { '절번호': 1|2|3 } } — 누른(읽은) 횟수 = 색 단계 */
+  function tbvDay(n) { var k = String(n), d = TBV.data[k]; if (!d || typeof d !== 'object' || Array.isArray(d)) d = TBV.data[k] = {}; return d; }
+  function tbvChap(n, key) { var d = tbvDay(n), m = d[key]; if (!m || typeof m !== 'object' || Array.isArray(m)) m = d[key] = {}; return m; }
+  /* 저장해 둔 절 겹 수(0·1·2·3 — 누른 횟수) — 그날 상태(완독 여부·독수)에 맞춰 화면에 보일 단계로 바꾼다.
+     · 아직 완독 전: 체크한 절은 1단계(노랑) 하나뿐
+     · 완독 뒤: 누른 횟수만큼 — 1 노랑 · 2 황금 · 3 짙은 황금 (그 절을 다시 읽을 때마다 한 단계씩)
+     · 3독 완료: 모든 절이 3단계(짙은 황금) */
+  function tbvShown(stored, R, done) {
+    var lv = stored >= 3 ? 3 : (stored >= 2 ? 2 : (stored >= 1 ? 1 : 0));
+    if (!done) return lv >= 1 ? 1 : 0;
+    if (R >= 3) return 3;
+    return lv >= 1 ? lv : 1;      /* 완독한 날은 예전 기록(절 체크 없음)도 1단계 노랑으로 보인다 */
+  }
+  function tbvLvCls(lv) { return lv >= 3 ? ' on l3' : (lv === 2 ? ' on l2' : (lv === 1 ? ' on l1' : '')); }
+  function tbvNums(ch) {
+    var vs = (ch && ch.verses) || {}, out = [];
+    for (var k in vs) if (vs[k] != null) out.push(+k);
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  /* 그날 본문(모든 장)의 절 수와 채운 절 수.
+     phase 1 = 아직 완독 전(1독 읽는 중) · phase 2 = 1독 완료 뒤 2독 읽는 중 · phase 3 = 2독 완료
+     · read/total 은 지금 보여 줄 진행. 본문 책이 아직 안 받아졌으면 pending.
+     · 1독을 막 마친 뒤(아직 2독을 한 절도 안 채우기 전)에는 「1독 완료」 꽉 찬 모습을 그대로 둔다
+     · phase 1 완독 전 · 2 1독 완료(2독 읽는 중) · 3 2독 완료(3독 읽는 중) · 4 3독 완료
+     · c1·c2·c3 = 노랑·황금·짙은 황금으로 채운 절 수 */
+  function tbvStats(n) {
+    var d = planOf(n), parts = (d && d.parts) || [], R = Math.max(1, roundsOf(n)), done = !!S.done[n];
+    var phase = !done ? 1 : (R >= 3 ? 4 : (R >= 2 ? 3 : 2));
+    var total = 0, n1 = 0, n2 = 0, n3 = 0, pending = false, byKey = {}, day = TBV.data[String(n)] || {};
+    parts.forEach(function (pt) {
+      var bk = KTB.data[pt.b];
+      if (bk === undefined) { pending = true; return; }      /* 아직 받는 중 */
+      if (!bk) return;                                       /* 본문 파일이 없는 책 — 셀 절이 없다 */
+      for (var c = pt.c1; c <= pt.c2; c++) {
+        var ch = bk.chapters && bk.chapters[String(c)]; if (!ch) continue;
+        var key = tbChapKey(pt.b, c), nums = tbvNums(ch), map = day[key] || {}, c1 = 0, c2 = 0, c3 = 0;
+        for (var i = 0; i < nums.length; i++) {
+          var lv = tbvShown(+map[String(nums[i])] || 0, R, done);
+          if (lv >= 1) c1++;
+          if (lv >= 2) c2++;
+          if (lv >= 3) c3++;
+        }
+        if (phase === 4) { c1 = nums.length; c2 = nums.length; c3 = nums.length; }
+        total += nums.length; n1 += c1; n2 += c2; n3 += c3;
+        byKey[key] = { total: nums.length, c1: c1, c2: c2, c3: c3, full: false };
+      }
+    });
+    var read, lb, pick;
+    if (phase === 1) { read = n1; lb = '읽은 절'; pick = 'c1'; }
+    else if (phase === 4) { read = total; lb = '3독 완료'; pick = 'c3'; }
+    else if (phase === 3) { if (n3 === 0) { read = total; lb = '2독 완료'; pick = 'c2'; } else { read = n3; lb = '3독 읽은 절'; pick = 'c3'; } }
+    else if (n2 === 0) { read = total; lb = '1독 완료'; pick = 'c1'; }
+    else { read = n2; lb = '2독 읽은 절'; pick = 'c2'; }
+    for (var kk in byKey) byKey[kk].full = byKey[kk].total > 0 && byKey[kk][pick] >= byKey[kk].total;
+    return {
+      phase: phase, rounds: R, done: done, total: total, read: read, pending: pending, lb: lb,
+      n1: n1, n2: n2, n3: n3,
+      all: total > 0 && !pending && read >= total,
+      ready2: phase === 2 && total > 0 && !pending && n2 >= total,
+      ready3: phase === 3 && total > 0 && !pending && n3 >= total,
+      byKey: byKey
+    };
+  }
+  /* 「읽었어요」 단추의 상태 — 잠김(아직 덜 채움) / 읽었어요(다 채움) / 완료 / 2독 읽었어요 / 3독 읽었어요 */
+  function tbvBtnSpec(n, st) {
+    var d = planOf(n);
+    if (st.phase === 1) {
+      if (st.all || (!st.total && !st.pending)) return { cls: 'btn btn-gold', act: 'toggle-done', ic: 'check', label: '읽었어요', aria: '' };
+      return { cls: 'btn is-locked', act: 'tb-done-lock', ic: 'lock', label: '읽었어요', aria: '아직 다 읽지 않았어요' };
+    }
+    if (st.phase === 2 && st.ready2) return { cls: 'btn btn-gold', act: 'tb-round2', ic: 'check', label: '2독 읽었어요', aria: '2독 읽었어요' };
+    if (st.phase === 3 && st.ready3) return { cls: 'btn btn-gold', act: 'tb-round3', ic: 'check', label: '3독 읽었어요', aria: '3독 읽었어요' };
+    return { cls: 'btn is-done', act: 'toggle-done', ic: 'check', label: checkLabel(d, true), aria: '' };
+  }
+  /* 절 체크를 누르면 — 화면 전체를 다시 그리지 않고(읽기 창 스크롤이 튀지 않게) 그 자리만 바꾼다
+     · 완독 전: 누르면 노랑 체크, 다시 누르면 풀린다
+     · 완독 뒤: 누를 때마다 한 단계씩 짙어진다 — 노랑 → 황금 → 짙은 황금 → 다시 노랑 */
+  function tbvToggle(n, key, v, btn) {
+    var R = Math.max(1, roundsOf(n)), done = !!S.done[n];
+    if (done && R >= 3) return;                   /* 3독 완료 — 더 짙게 올리지 않는다 */
+    var map = tbvChap(n, key), cur = tbvShown(+map[String(v)] || 0, R, done), nxt;
+    if (!done) nxt = cur >= 1 ? 0 : 1;            /* 1독 읽는 중 — 누르면 채우고 다시 누르면 풀린다 */
+    else nxt = cur >= 3 ? 1 : cur + 1;            /* 1독 완료 뒤 — 노랑(1) → 황금(2) → 짙은 황금(3) → 노랑 */
+    if (nxt === 0) delete map[String(v)]; else map[String(v)] = nxt;
+    tbvSave();
+    var shown = tbvShown(nxt, R, done), cls = tbvLvCls(shown);
+    if (btn) {
+      var pv = btn.closest ? btn.closest('.tb-pv') : null;
+      if (pv) { pv.className = 'tb-pv' + cls; pv.setAttribute('data-lv', String(shown)); }
+      btn.className = 'tb-ck' + cls;
+      btn.setAttribute('data-lv', String(shown));
+      btn.setAttribute('aria-checked', shown > 0 ? 'true' : 'false');
+      btn.setAttribute('aria-label', v + '절' + (shown ? ' ' + shown + '독 읽음' : ' 읽음'));
+      var nn = btn.querySelector('.tb-ckn'); if (nn) nn.setAttribute('data-lv', String(shown));
+    }
+    tbvPaint(n);
+    var hs = tbvStats(n);
+    if (hs.phase === 1 && hs.all && nxt > 0) toast('오늘 본문 ' + hs.total + '절을 다 채웠어요 · 「읽었어요」를 누르세요', true);
+    else if (hs.phase === 2 && hs.ready2 && shown === 2) toast('2독 ' + hs.total + '절을 다 채웠어요 · 「2독 읽었어요」를 누르세요', true);
+    else if (hs.phase === 3 && hs.ready3 && shown === 3) toast('3독 ' + hs.total + '절을 다 채웠어요 · 「3독 읽었어요」를 누르세요', true);
+  }
+  /* 절 체크가 바뀌면 진행 줄·장 단추 표시·「읽었어요」 단추만 제자리에서 맞춘다 */
+  function tbvPaint(n) {
+    var sec = document.getElementById('todayBible'); if (!sec) return;
+    var hs = tbvStats(n), prog = sec.querySelector('.tb-prog');
+    if (prog) {
+      var lb = prog.querySelector('.tb-prog-lb'); if (lb) lb.textContent = hs.lb;
+      var b = prog.querySelector('.tb-prog-n b'); if (b) b.textContent = String(hs.read);
+      var t = prog.querySelector('.tb-prog-t'); if (t) t.textContent = '/' + hs.total + '절';
+      var bar = prog.querySelector('.tb-prog-bar i'); if (bar) bar.style.width = (hs.total ? Math.round(hs.read / hs.total * 100) : 0) + '%';
+      prog.classList.toggle('is-all', !!hs.all);
+    }
+    var tabs = sec.querySelectorAll('.tb-tab[data-key]');
+    for (var i = 0; i < tabs.length; i++) {
+      var k = tabs[i].getAttribute('data-key'), stt = hs.byKey[k];
+      tabs[i].classList.toggle('is-full', !!(stt && stt.full));
+    }
+    var btn = sec.querySelector('.tb-done');
+    if (btn) {
+      var bs = tbvBtnSpec(n, hs);
+      btn.className = bs.cls + ' tb-done';
+      btn.setAttribute('data-act', bs.act);
+      if (bs.aria) btn.setAttribute('aria-label', bs.aria); else btn.removeAttribute('aria-label');
+      btn.innerHTML = ico(bs.ic, 18) + bs.label;
+    }
+  }
   /* tabKey — 장 단추가 가리키는 열쇠('책|장'). 고르지 않은 장은 hidden 으로 접어 둔다. */
-  function ktbChapterHTML(cnum, ch, showBook, bookName, newBook, tabKey, on) {
+  function ktbChapterHTML(cnum, ch, showBook, bookName, newBook, tabKey, on, day, done, rnd) {
     var vs = (ch && ch.verses) || {};
     var max = 0, k, kv;
     for (k in vs) { kv = +k; if (kv > max) max = kv; }
@@ -1830,6 +1978,8 @@
       (head.length ? '<span class="tb-ch-sub">' + esc(head.join(' · ')) + '</span>' : '') +
       '</div>';
     var buf = '', open = false;
+    var vmap = (TBV.data[String(day)] || {})[tabKey] || {};
+    var lockCk = done && rnd >= 3;      /* 3독 완료 — 더 짙게 누를 수 없다 */
     function flush() { if (open) { h += '<p class="tb-p">' + buf + '</p>'; buf = ''; open = false; } }
     for (var v = 1; v <= max; v++) {
       var t = vs[String(v)];
@@ -1839,7 +1989,12 @@
         h += '<h4 class="tb-sub"><span>' + esc(subAt[v].join(' · ')) + '</span></h4>';
       }
       /* 절 번호가 줄 끝에 홀로 떨어지지 않게 — 숫자와 그 절 첫 글자 사이에 보이지 않는 줄바꿈 금지 문자(U+2060) */
-      buf += '<span class="tb-pv"><span class="tb-n">' + v + '</span>\u2060' + esc(t) + '</span> ';
+      /* 절마다 큰 동그라미 체크 자리 — 누르면 그 절을 읽은 것으로. 1독 노랑 「1」 · 2독 황금 「2」 · 3독 짙은 황금 「3」 */
+      var vlv = tbvShown(+vmap[String(v)] || 0, rnd, done), vcls = tbvLvCls(vlv);
+      buf += '<span class="tb-pv' + vcls + '" data-lv="' + vlv + '"><button type="button" class="tb-ck' + vcls + '" role="checkbox" aria-checked="' + (vlv > 0 ? 'true' : 'false') + '" data-lv="' + vlv + '"' +
+        (lockCk ? ' disabled' : ' data-act="tb-vchk" data-day="' + day + '" data-key="' + esc(tabKey) + '" data-v="' + v + '"') +
+        ' aria-label="' + v + '절' + (vlv ? ' ' + vlv + '독 읽음' : ' 읽음') + '"><i class="tb-ckn" data-lv="' + vlv + '" aria-hidden="true"></i></button>' +
+        '<span class="tb-n">' + v + '</span>\u2060' + esc(t) + '</span> ';
       open = true;
     }
     flush();
@@ -2170,6 +2325,7 @@
     var sel = TB_SEL[n] || '', found = false, i;
     for (i = 0; i < list.length; i++) if (list[i].key === sel) found = true;
     if (!found) { sel = list.length ? list[0].key : ''; if (sel) TB_SEL[n] = sel; }
+    var vb = tbvStats(n);        /* 절 체크 현황(그날 모든 장) */
     var tabs = '', body = pending, pager = '';
     if (list.length) {
       var selIdx = 0;
@@ -2178,7 +2334,8 @@
       var bgBtn = btlBgText(n) ? '<button type="button" class="tb-tab tb-tab-bg" data-act="btl-bg" data-day="' + n + '" aria-label="오늘 본문 배경 설명 보기"><span class="tb-tab-no">배경</span></button>' : '';
       tabs = '<div class="tb-tabsw"><div class="tb-tabs" role="group" aria-label="오늘 본문 장 선택">' + bgBtn + list.map(function (x) {
         var on = (x.key === sel);
-        return '<button type="button" class="tb-tab' + (on ? ' on' : '') + '" data-act="tb-tab" data-day="' + n + '" data-key="' + esc(x.key) + '"' +
+        var full = !!(vb.byKey[x.key] && vb.byKey[x.key].full);      /* 그 장의 절을 다 채웠으면 작은 금빛 체크 */
+        return '<button type="button" class="tb-tab' + (on ? ' on' : '') + (full ? ' is-full' : '') + '" data-act="tb-tab" data-day="' + n + '" data-key="' + esc(x.key) + '"' +
           ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (multiBook ? ' aria-label="' + esc(x.b + ' ' + x.c + '장') + '"' : '') + '>' +
           (multiBook ? '<span class="tb-tab-bk">' + esc(x.b) + '</span>' : '') +
           '<span class="tb-tab-no">' + x.c + '장</span></button>';
@@ -2190,8 +2347,9 @@
         '<button type="button" class="tb-pg tb-pg-next" data-act="tb-step" data-day="' + n + '" data-step="1" aria-label="다음 장"' + (selIdx >= list.length - 1 ? ' disabled' : '') + '>' +
           '<span>다음 장</span>' + ico('right', 16) + '</button>' +
       '</div>';
+      var vrnd = Math.min(3, Math.max(1, roundsOf(n)));
       body += list.map(function (x) {
-        return ktbChapterHTML(x.c, x.ch, x.showBook, x.b, x.newBook, x.key, x.key === sel);
+        return ktbChapterHTML(x.c, x.ch, x.showBook, x.b, x.newBook, x.key, x.key === sel, n, done, vrnd);
       }).join('');
     }
     if (!body) body = '<div class="tb-empty">본문 준비 중입니다</div>';
@@ -2222,8 +2380,15 @@
       '</div>' +
       tabs +
       '<div class="tb-body"><div class="tb-view"><div class="tb-read" id="tbRead">' + body + '</div></div>' + pager + '</div>' +
-      '<div class="tb-foot"><div class="tb-frow">' +
-        '<button class="btn ' + (done ? 'is-done' : 'btn-gold') + ' tb-done" data-act="toggle-done" data-day="' + n + '">' + ico('check', 18) + checkLabel(d, done) + '</button>' +
+      '<div class="tb-foot">' +
+        (vb.total > 0 ? '<div class="tb-prog' + (vb.all ? ' is-all' : '') + '" aria-live="polite">' +
+          '<span class="tb-prog-lb">' + vb.lb + '</span>' +
+          '<span class="tb-prog-n"><b>' + vb.read + '</b><span class="tb-prog-t">/' + vb.total + '절</span></span>' +
+          '<span class="tb-prog-bar"><i style="width:' + Math.round(vb.read / vb.total * 100) + '%"></i></span>' +
+        '</div>' : '') +
+        '<div class="tb-frow">' +
+        '<button class="' + tbvBtnSpec(n, vb).cls + ' tb-done" data-act="' + tbvBtnSpec(n, vb).act + '" data-day="' + n + '"' +
+          (tbvBtnSpec(n, vb).aria ? ' aria-label="' + tbvBtnSpec(n, vb).aria + '"' : '') + '>' + ico(tbvBtnSpec(n, vb).ic, 18) + tbvBtnSpec(n, vb).label + '</button>' +
         '<button class="btn btn-ghost tb-later' + (later ? ' on' : '') + '" data-act="later" data-day="' + n + '">' + (later ? '보류 중' : '나중에') + '</button>' +
         '<div class="h-stat">' + fireIcon() + ' <b>' + streak() + '</b>일 연속</div>' +
       '</div>' + rounds + '</div>' +
@@ -3691,7 +3856,7 @@
     var c = e.target && e.target.closest ? e.target : null;
     if (c && c.closest('#prelock')) { var plk = $('#prelock'); if (plk) plk.hidden = true; return; }
     /* 시작일 전 닫는 것 — «읽었다» 표시, 그날 성경 읽기, 그리고 퀴즈(2026-12-28 목사님 지시: 오픈 전에는 문제를 못 풀게). 회원가입·참여자 등록·응원은 그대로 연다 */
-    if (c && c.closest('[data-act="toggle-done"], [data-act="toggle-done-sheet"], [data-act="day-open"], [data-act="quiz-open"], [data-act="qmode"], [data-act="qfree"], [data-act="quiz-retry"]')) {
+    if (c && c.closest('[data-act="toggle-done"], [data-act="toggle-done-sheet"], [data-act="day-open"], [data-act="quiz-open"], [data-act="qmode"], [data-act="qfree"], [data-act="quiz-retry"], [data-act="tb-vchk"], [data-act="tb-done-lock"], [data-act="tb-round2"], [data-act="tb-round3"], [data-act="set-round"]')) {
       e.preventDefault(); e.stopPropagation();
       prelockShow();
     }
@@ -3709,6 +3874,23 @@
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
     if (act === 'btl-audio') { btlAudioToggle(+t.getAttribute('data-day') || curDay()); return; }
     if (act === 'tb-tab') { tbTabSelect(+t.getAttribute('data-day') || curDay(), t.getAttribute('data-key') || ''); return; }
+    if (act === 'tb-vchk') { tbvToggle(+t.getAttribute('data-day') || curDay(), t.getAttribute('data-key') || '', +t.getAttribute('data-v') || 0, t); return; }
+    if (act === 'tb-done-lock') {
+      var lkn = day || curDay(), lhs = tbvStats(lkn);
+      if (lhs.all) { setDone(lkn, true); return; }
+      toast(lhs.pending ? '본문을 불러오는 중이에요 · 잠시 뒤에 다시 눌러 주세요' : ('아직 다 읽지 않았어요 · ' + lhs.read + '/' + lhs.total + '절'));
+      return;
+    }
+    if (act === 'tb-round2') {
+      var r2n = day || curDay(), r2s = tbvStats(r2n);
+      if (r2s.phase === 2 && r2s.ready2) { setRound(r2n, 2); return; }
+      return;
+    }
+    if (act === 'tb-round3') {
+      var r3n = day || curDay(), r3s = tbvStats(r3n);
+      if (r3s.phase === 3 && r3s.ready3) { setRound(r3n, 3); return; }
+      return;
+    }
     if (act === 'tb-step') { tbStep(+t.getAttribute('data-day') || curDay(), +t.getAttribute('data-step') || 0); return; }
     if (act === 'btl-bg') { sheetBtlBg(+t.getAttribute('data-day') || curDay()); return; }
     if (act === 'tb-fs') { tbFsSet(t.getAttribute('data-fs')); return; }
@@ -3769,7 +3951,25 @@
     if (act === 'talk-del-ok') { var tid = t.getAttribute('data-id'); closeSheet(); deleteTalk(tid); return; }
     if (act === 'edit-profile') { sheetProfile(); return; }
     if (act === 'toggle-done') { setDone(day, !S.done[day]); return; }
-    if (act === 'set-round') { setRound(day, +t.getAttribute('data-n')); return; }
+    if (act === 'set-round') {
+      /* 2027-01-01 목사님 지시 — 독수는 날 본문을 절마다 다 체크해 완독했을 때만 오른다(1독 → 2독 → 3독, 3독이 끝).
+         칩을 눌러도 절을 다 채우기 전에는 오르지 않고 안내만 준다. 내리는 것(1독으로)은 그대로. */
+      var srn = day || curDay(), sn = +t.getAttribute('data-n') || 1;
+      if (isReadDay(srn) && sn > 1 && sn > Math.max(1, roundsOf(srn))) {
+        var sst = tbvStats(srn);
+        var sok = (sn === 2 && sst.phase === 2 && sst.ready2) || (sn === 3 && sst.phase === 3 && sst.ready3);
+        if (!sok) {
+          var smsg;
+          if (sn > 3) smsg = '독수 표시는 3독까지예요';
+          else if (sn === 2) smsg = sst.phase === 1 ? '절마다 다 체크하고 「읽었어요」를 누른 뒤에 2독이 됩니다' : '절을 모두 다시 체크하면 2독이 됩니다';
+          else smsg = sst.phase === 1 ? '절마다 다 체크하고 「읽었어요」 → 「2독 읽었어요」를 누른 뒤에 3독이 됩니다'
+            : (sst.phase === 2 ? '「2독 읽었어요」로 2독을 마친 뒤 절을 모두 다시 체크하면 3독이 됩니다' : '절을 모두 다시 체크하면 3독이 됩니다');
+          toast(smsg);
+          return;
+        }
+      }
+      setRound(srn, sn); return;
+    }
     if (act === 'quiz-open') { quizStart(day); return; }
     if (act === 'qmode') { quizModeSheet(); return; }
     if (act === 'qfree') {
@@ -4065,6 +4265,7 @@
 
   function boot() {
     loadLocal();
+    tbvLoad();          /* 절마다 체크(읽은 절 금빛) — 이 기기에 저장한 절 체크 상태 */
     initFromURL();
     fetch(PLAN.file, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (plan) {
       S.plan = plan;
@@ -4083,7 +4284,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20270101btlread3').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btlverse3').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
@@ -4104,6 +4305,7 @@
     setDone: setDone, setRound: setRound, myScores: myScores, quizListFor: quizListFor, quizStart: quizStart,
     freeQuizStart: freeQuizStart, quizModeSheet: quizModeSheet,
     dayScoreOf: dayScoreOf, roundsOf: roundsOf, BQ: BQ,
+    tbvStats: tbvStats, tbvToggle: tbvToggle, tbvPaint: tbvPaint, tbvLoad: tbvLoad, TBV: TBV,
     stopSync: function () {
       (FB.unsub || []).forEach(function (f) { try { f(); } catch (e) {} });
       FB.unsub = []; FB.ready = false;
