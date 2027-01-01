@@ -237,6 +237,12 @@ body.msopen{overflow:hidden;}
 .sbar .back{color:#e0bd76;font-size:26px;line-height:1;padding:8px 8px 8px 0;}
 #sInput{flex:1;min-width:0;background:rgba(9,16,26,.55);border:1px solid rgba(224,189,118,.38);border-radius:12px;color:#f0e3c1;font-size:15.5px;padding:12px 14px;outline:none;-webkit-appearance:none;}
 #sInput::placeholder{color:#7b8aa0;}
+.smodes{display:flex;gap:6px;margin-top:9px;}
+.smb{flex:1;padding:7px 4px;border-radius:20px;border:1px solid rgba(224,189,118,.35);background:rgba(9,16,26,.45);color:#c8b98f;font-family:var(--serif);font-size:clamp(12.5px,1.9vw,14.5px);font-weight:700;letter-spacing:.02em;}
+.smb.on{background:#e0bd76;border-color:#e0bd76;color:#16222f;}
+.sdorig{flex:none;min-width:78px;font-family:var(--serif);color:#16212e;}
+.sdorig b{font-weight:700;color:#8a6a27;}
+.sdpos{font-size:11px;color:#8a8f9c;font-weight:600;}
 .sres{padding:14px var(--pad) 30px;}
 .smeta{font-size:12.5px;color:#8a8f9c;margin-bottom:8px;line-height:1.5;}
 .sr{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 2px;border-top:1px solid #efe7d3;}
@@ -727,6 +733,11 @@ i.em{font-style:italic;}
       <button class="back" id="searchBack" aria-label="뒤로">‹</button>
       <input id="sInput" type="search" placeholder="제목 · 본문 · 구절 · 원고 내용 찾기" autocomplete="off" enterkeyhint="search">
     </div>
+    <div class="smodes" id="sModes">
+      <button type="button" class="smb on" data-sm="sermon">설교 찾기</button>
+      <button type="button" class="smb" data-sm="dict">사전 찾기</button>
+      <button type="button" class="smb" data-sm="orig">원어 찾기</button>
+    </div>
   </header>
   <main class="sres">
     <div class="smeta" id="sMeta"></div>
@@ -757,6 +768,7 @@ i.em{font-style:italic;}
         <b id="pt">19pt</b>
       </div>
       <button type="button" class="pen lbl" id="btnFind" title="이 원고에서 낱말 찾기">찾기</button>
+      <button type="button" class="pen lbl" id="btnDictFind" title="낱말 사전에서 찾기 — 한글 낱말의 원어와 풀이">사전 찾기</button>
       <button type="button" class="pen lbl" id="btnDict" title="원어 낱말 사전">원어사전</button>
       <button type="button" class="pen lbl" id="btnNote" title="메모">메모</button>
       <button type="button" class="pen lbl" id="btnFs" title="전체 화면">전체화면</button>
@@ -970,7 +982,7 @@ function show(v){
 function goMain(){ if(VIEW === 'ms') manSaveNow(); renderMain(); show('main'); }
 function goSeason(){ renderSeason(); show('season'); }
 function goCover(){ renderCover(); show('cover'); }
-function goSearch(){ show('search'); var i = $('#sInput'); if(i){ i.value = ''; doSearch(''); } setTimeout(function(){ if($('#sInput')) $('#sInput').focus(); }, 60); }
+function goSearch(){ show('search'); if(SMODE !== 'sermon') setSMode('sermon'); var i = $('#sInput'); if(i){ i.value = ''; doSearch(''); } setTimeout(function(){ if($('#sInput')) $('#sInput').focus(); }, 60); }
 
 /* ---------------- cover ---------------- */
 function renderCover(){ /* 표지는 화면을 꽉 채우고, 누르거나 밀면 메인으로 넘어간다 */ }
@@ -1382,12 +1394,68 @@ function snippetFor(id, terms){
   }
   return markText(p.slice(0, 84), terms) + (p.length > 84 ? '…' : '');
 }
+var SMODE = 'sermon';
+var SMETA = {sermon: '강해 설교 · 주일 설교 · 절기 · 새벽 예배를 한꺼번에 찾습니다. 제목, 본문 구절, 원고 본문을 찾습니다.',
+  dict: '사전 찾기 — 한글 낱말을 넣으면 히브리어·헬라어 원어와 풀이를 찾습니다.',
+  orig: '원어 찾기 — 히브리어·헬라어 원어, 읽기, 스트롱 번호를 넣으면 한글 뜻을 찾습니다.'};
+var SPH = {sermon: '제목 · 본문 · 구절 · 원고 내용 찾기', dict: '한글 낱말 — 예: 은혜, 긍휼, 만군', orig: '원어 · 읽기 · 번호 — 예: χάρις, 카리스, G5485'};
+function sdictCard(e){
+  return '<button type="button" class="sr sdres" data-dictw="' + esc(e.k || e.h) + '">' +
+    '<span class="sdorig"><span class="dh">' + esc(e.h) + '</span>' + (e.b ? ' <b>' + esc(e.b) + '</b>' : '') + '</span>' +
+    '<span class="et"><span class="tt">' + esc(e.k) + (e.pos ? ' <small class="sdpos">' + esc(e.pos) + '</small>' : '') + '</span>' +
+    (e.mean ? '<span class="sn" style="display:block">' + esc(e.mean) + '</span>' : '') +
+    (e.note ? '<span class="sn" style="display:block">' + esc(e.note) + '</span>' : '') +
+    '<span class="rf" style="display:block">' + esc(e.src || '') + (e.sid ? ' · ' + esc(e.sid) : '') + '</span></span></button>';
+}
+function dictOrigSearch(q){
+  var d = buildDict(), hidden = dictHidden();
+  var q0 = String(q || '').trim(); if(!q0) return [];
+  var ql = q0.toLowerCase(), qh = heNorm(q0), qg = gkNorm(q0), out = [];
+  d.forEach(function(e){
+    if(hidden.indexOf(e.key) >= 0) return;
+    var s = 0;
+    if(e.sid && e.sid.toLowerCase() === ql) s = 100;
+    else if(e.h && e.h === q0) s = 95;
+    else if(qh && e.h && heNorm(e.h) === qh) s = 95;
+    else if(qg && e.h && gkNorm(e.h) === qg) s = 95;
+    if(!s && e.b && e.b === q0) s = 90;
+    if(!s && e.tr && e.tr.toLowerCase() === ql) s = 85;
+    if(!s && qh && e.h && heNorm(e.h).indexOf(qh) >= 0) s = 60;
+    if(!s && qg && e.h && gkNorm(e.h).indexOf(qg) >= 0) s = 60;
+    if(!s && e.b && e.b.indexOf(q0) >= 0) s = 55;
+    if(!s && e.tr && e.tr.toLowerCase().indexOf(ql) >= 0) s = 50;
+    if(!s && e.sid && ql.length >= 3 && e.sid.toLowerCase().indexOf(ql) >= 0) s = 45;
+    if(s) out.push({e: e, s: s});
+  });
+  out.sort(function(a, b){ return b.s - a.s; });
+  return out.map(function(x){ return x.e; });
+}
+function doDictSearch(q){
+  var box = $('#sResults'), meta = $('#sMeta');
+  if(!q){ meta.textContent = SMETA[SMODE]; box.innerHTML = '<div class="empty"><b>' + (SMODE === 'dict' ? '한글 낱말을 넣어 보세요' : '원어를 넣어 보세요') + '</b>' + (SMODE === 'dict' ? '예: 「은혜」 「긍휼」 「만군」' : '예: 「χάρις」 「카리스」 「G5485」') + '</div>'; return; }
+  var res = (SMODE === 'orig') ? dictOrigSearch(q) : dictSearch(q);
+  meta.textContent = (SMODE === 'dict' ? '사전 찾기' : '원어 찾기') + ' · 「' + q + '」 — ' + res.length + '개';
+  if(!res.length){
+    box.innerHTML = '<div class="empty"><b>' + (SMODE === 'dict' ? '사전에서 찾지 못한 낱말입니다' : '원어에서 찾지 못한 말입니다') + '</b>' + (SMODE === 'dict' ? '다른 한글 낱말로 찾아보세요. 예: 은혜, 긍휼, 만군' : '원어 철자·읽기·스트롱 번호를 바꿔 보세요. 예: χάρις, 카리스, G5485') + '</div>';
+    return;
+  }
+  box.innerHTML = res.slice(0, 80).map(sdictCard).join('');
+}
+function setSMode(m){
+  SMODE = m;
+  var bs = document.querySelectorAll('#sModes .smb');
+  Array.prototype.forEach.call(bs, function(b){ b.classList.toggle('on', b.getAttribute('data-sm') === m); });
+  var si = $('#sInput'); if(si){ si.placeholder = SPH[m] || SPH.sermon; si.value = ''; }
+  doSearch('');
+  if(si) setTimeout(function(){ try{ si.focus(); }catch(e){} }, 40);
+}
 function doSearch(q){
   var box = $('#sResults'), meta = $('#sMeta');
   q = String(q || '').trim();
+  if(SMODE === 'dict' || SMODE === 'orig'){ doDictSearch(q); return; }
   if(!q){
-    meta.textContent = '강해 설교 · 주일 설교 · 절기 · 새벽 예배를 한꺼번에 찾습니다. 제목, 본문 구절, 원고 본문, 원어 낱말까지 찾습니다.';
-    box.innerHTML = '<div class="empty"><b>찾는 낱말을 넣어 보세요</b>예: 「한나」 「시편 90」 「은혜」 「사무엘상 1:1-8」 「츠바오트」</div>';
+    meta.textContent = SMETA.sermon;
+    box.innerHTML = '<div class="empty"><b>찾는 낱말을 넣어 보세요</b>예: 「한나」 「시편 90」 「은혜」 「사무엘상 1:1-8」 — 낱말의 원어와 풀이는 위 「사전 찾기」에서 찾습니다.</div>';
     return;
   }
   var terms = norm(q).split(' ').filter(Boolean);
@@ -1404,13 +1472,8 @@ function doSearch(q){
     res.push({s: s, score: score});
   });
   res.sort(function(a, b){ return (b.score - a.score) || String(b.s.date).localeCompare(String(a.s.date)); });
-  meta.textContent = '「' + q + '」 — 설교 ' + res.length + '편 · 원어 낱말 ' + dictSearch(q).length + '개';
-  var dh = dictSearch(q).slice(0, 6);
-  var dhtml = dh.length ? '<div class="sdict"><div class="sdh">원어 낱말 사전</div>' + dh.map(function(e){
-    return '<button type="button" class="ditem sdl" data-dictq="' + esc(e.k) + '">' +
-      '<span class="dk">' + esc(e.k) + '</span> <span class="dh">' + esc(e.h) + '</span>' + (e.b ? ' <b>' + esc(e.b) + '</b>' : '') +
-      (e.mean ? '<span class="dm"> — ' + esc(e.mean) + '</span>' : '') + '</button>';
-  }).join('') + '</div>' : '';
+  meta.textContent = '「' + q + '」 — 설교 ' + res.length + '편';
+  var dhtml = '';
   if(!res.length){
     box.innerHTML = dhtml + '<div class="empty"><b>찾는 설교가 없습니다</b>다른 낱말이나 구절로 찾아보세요.</div>';
     return;
@@ -2565,6 +2628,8 @@ function bind(){
   $('#searchOpen').onclick = goSearch;
   $('#searchBack').onclick = function(){ goMain(); };
   var sT = null;
+  document.querySelectorAll('#sModes .smb').forEach(function(b){ b.addEventListener('click', function(){ setSMode(b.getAttribute('data-sm')); }); });
+  if($('#sResults')) $('#sResults').addEventListener('click', function(e){ var d = e.target.closest('[data-dictw]'); if(d){ openDict(d.getAttribute('data-dictw')); } });
   $('#sInput').addEventListener('input', function(){
     var v = this.value; clearTimeout(sT); sT = setTimeout(function(){ doSearch(v); }, 160);
   });
@@ -2725,6 +2790,11 @@ function bind(){
 
   /* dictionary sheet */
   var bdict = $('#btnDict'); if(bdict) bdict.onclick = function(){ openDict(); };
+  var bdfind = $('#btnDictFind'); if(bdfind) bdfind.onclick = function(){
+    var fv = $('#findIn') ? String($('#findIn').value || '').trim() : '';
+    var st = getSelText();
+    openDict(fv || st || undefined);
+  };
   var dclose = $('#dictClose'); if(dclose) dclose.onclick = closeDict;
   var din = $('#dictIn');
   if(din) din.addEventListener('input', function(){ dictLastQ = this.value; dictShowHidden = false; renderDict(this.value); });
