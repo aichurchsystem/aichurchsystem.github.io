@@ -2147,7 +2147,7 @@ function gkNorm(s){ try{ return String(s || '').normalize('NFD').replace(/[\u030
 function buildDict(){
   if(DICT) return DICT;
   DICT = [];
-  var seen = {};
+  var seen = {}, byKey = {};
   function add(k, h, b, mean, src, id){
     k = (k || '').trim(); h = (h || '').trim(); b = (b || '').trim(); mean = (mean || '').trim();
     if(!k && !h) return;
@@ -2155,6 +2155,7 @@ function buildDict(){
     if(seen[key]) return;
     seen[key] = 1;
     DICT.push({i: DICT.length, key: key, k: k, h: h, b: b, mean: mean, src: src, id: id});
+    byKey[key] = DICT[DICT.length - 1];
   }
   Object.keys(MSS).forEach(function(id){
     var m = MSS[id]; if(!m || !m.blocks) return;
@@ -2196,10 +2197,20 @@ function buildDict(){
       var k = (x.k || '').trim(), h = (x.h || '').trim(), b = (x.b || '').trim();
       if(!k && !h) return;
       var key = k + '|' + h + '|' + b;
-      if(seen[key]) return;
+      if(seen[key]){
+        /* 원고 본문의 손글씨 풀이(Strong 번호 없음)와 같은 낱말이면 그 항목에 확장 사전의 Strong 번호·해설·품사만 채워 넣는다 */
+        var b0 = byKey[key];
+        if(b0 && !b0.sid){
+          b0.sid = x.sid || ''; b0.note = x.note || ''; b0.pos = x.pos || '';
+          b0.tr = x.tr || ''; b0.keys = x.keys || []; b0.lex = 1;
+          if(!b0.mean && x.mean) b0.mean = x.mean;
+        }
+        return;
+      }
       seen[key] = 1;
       DICT.push({i: DICT.length, key: key, k: k, h: h, b: b, mean: x.mean || '', src: x.src || '', id: '',
                  sid: x.sid || '', note: x.note || '', pos: x.pos || '', keys: x.keys || [], tr: x.tr || '', lex: 1});
+      byKey[key] = DICT[DICT.length - 1];
     });
   }
   return DICT;
