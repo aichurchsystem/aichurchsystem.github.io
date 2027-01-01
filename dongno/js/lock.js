@@ -543,6 +543,7 @@
     }
 
     if (linked) {
+      setChecking(false);
       if (input) input.value = linked;
       setBusy(true, '받은 주소로 들어가는 중입니다…');
       try {
@@ -559,6 +560,7 @@
       return;
     }
 
+    setChecking(false);
     setBusy(false, '');
   })();
 

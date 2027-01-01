@@ -102,7 +102,7 @@
 <body>
 
 <!-- ══════════ 비밀번호 잠금 ══════════ -->
-<section id="lock" class="auth-screen lock-screen" aria-label="비밀번호 확인">
+<section id="lock" class="auth-screen lock-screen is-checking" aria-label="비밀번호 확인">
   <div class="auth-card lock-card">
     <div class="auth-emblem"><img src="assets/emblem-navy.png" alt="대한예수교장로회(백석) 로고" aria-hidden="true"></div>
     <h1 class="auth-title">서울강동노회 인명부</h1>
@@ -115,7 +115,7 @@
       <button type="submit" class="btn-primary lock-submit" id="lock-submit" disabled>명단 열기</button>
       <button type="button" class="link-btn" id="lock-change-open">비밀번호를 바꾸시려면 여기서</button>
     </form>
-    <p class="lock-progress" id="lock-progress" hidden>명단을 여는 중입니다…</p>
+    <p class="lock-progress" id="lock-progress">명단을 불러오는 중입니다…</p>
     <form id="lock-change" hidden novalidate>
       <p class="lock-change-lead">쓰실 새 비밀번호를 아래에 두 번 넣어 주세요.<br>바꾸지 않으시면 <b>0000</b> 그대로 들어가실 수 있습니다.</p>
       <label class="sr-only" for="lock-new">새 비밀번호</label>
