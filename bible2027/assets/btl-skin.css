@@ -114,13 +114,48 @@ body.btl-skin .cover{position:relative;height:auto;min-height:400px;margin:-10px
 body.btl-skin .cover .cv-title{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;gap:0;margin-top:-10px}
 body.btl-skin .cover .cv-ko{display:block;width:100%;max-width:332px;height:auto;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(201,162,39,.22))}
-body.btl-skin .cover .cv-btl{display:block;width:226px;height:auto;margin-top:-5px;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(201,162,39,.18))}
-body.btl-skin .cover .cv-tl{display:block;width:196px;height:auto;margin-top:-2px;
+body.btl-skin .cover .cv-btl{display:block;width:226px;height:auto;margin-top:-2px;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.95)) drop-shadow(0 0 16px rgba(201,162,39,.32))}
+/* 2027-01-01 목사님 지시 — BTL 글자가 밑의 밝은 양피지에 묻혀 「DTL」처럼 보이지 않게 그 뒤에 어두운 후광을 깐다 */
+body.btl-skin .cover .cv-btl::after{content:'';position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;
+  background:radial-gradient(56% 50% at 50% 54%, rgba(4,7,12,.70) 0%, rgba(4,7,12,.40) 62%, rgba(4,7,12,0) 88%)}
+body.btl-skin .cover .cv-tl{display:block;width:196px;height:auto;margin-top:5px;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.9))}
 body.btl-skin .cover .cv-cap{display:flex;width:auto;align-items:center;justify-content:center;gap:14px;
   font-size:10.5px;letter-spacing:.14em;color:#C9A227;text-shadow:none}
 body.btl-skin .cover .cv-cap span:last-child{letter-spacing:.14em;color:#C9A227}
+
+/* 2027-01-01 목사님 지시 — hero 오른쪽 진행률 링 대신 「잎 나는 나무」 진도표 (읽은 잎 금빛 / 남은 잎 훨씬 흐린 잎) */
+body.btl-skin .tb-tree{
+  flex:0 0 auto;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  align-self:center;
+}
+body.btl-skin .tb-tree svg{width:74px;height:74px;display:block;overflow:visible;margin-bottom:1px}
+body.btl-skin .tb-tree .tt-n{font-family:var(--serif);font-size:12.5px;font-weight:800;color:#8C2F14;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+body.btl-skin .tb-tree .tt-n small{font-family:var(--sans);font-size:9px;font-weight:700;color:#6E5E42;letter-spacing:0;margin-left:1px}
+body.btl-skin .tb-tree .tt-p{font-size:9.5px;font-weight:800;color:#8C6C2E;letter-spacing:.04em;line-height:1.1}
+@media (min-width:1024px){
+  body.btl-skin .tb-tree{width:100px}
+  body.btl-skin .tb-tree svg{width:94px;height:94px}
+}
+/* 좁은 폰(360px 이하) — 나무를 조금 줄이고 단추 줄을 짧게 해 한 줄에 담는다 */
+@media (max-width:360px){
+  body.btl-skin .tb-tree{width:62px}
+  body.btl-skin .tb-tree svg{width:58px;height:58px}
+  body.btl-skin .tb-tree .tt-n{font-size:11.5px}
+  body.btl-skin .tb-tree .tt-p{font-size:9px}
+  body.btl-skin .today-bible .tb-tools{padding-left:10px;padding-right:10px;gap:5px}
+  body.btl-skin .today-bible .tb-tools .tb-audio{flex:0 0 auto;padding:0 8px}
+  body.btl-skin .today-bible .tb-tools .tb-audio .tb-a-lb{display:none}
+  body.btl-skin .today-bible .tb-tools .tb-yt{flex:0 0 auto;padding:0 8px 0 5px}
+  body.btl-skin .today-bible .tb-tools .tb-yt span{display:none}
+  body.btl-skin .today-bible .tb-tools .tb-yt::after{content:'유튜브';font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+  body.btl-skin .today-bible .tb-fs-b{width:24px;height:28px}
+  body.btl-skin .hero.btl-hero .reading{font-size:21px}
+}
+body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-n{color:#F3E5BE}
+body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-n small{color:#9FB0C4}
+body.btl-skin .hero:not(.btl-hero) .tb-tree .tt-p{color:#E6CC95}
 
 /* 함께 화면 맨 아래 응원 카드 — 인라인 짙은 배경을 양피지로 */
 body.btl-skin .card[style*="216,179,106"]{background:linear-gradient(110deg,#FBF1D8 0%,#F5E9CD 100%) !important}
@@ -640,7 +675,7 @@ body.btl-skin .hm{height:22px}
     background-size:cover,cover;background-position:center top,center 38%}
   body.btl-skin .cover .cv-ko{max-width:480px}
   body.btl-skin .cover .cv-btl{width:280px}
-  body.btl-skin .cover .cv-tl{width:240px}
+  body.btl-skin .cover .cv-tl{width:240px;margin-top:7px}
   body.btl-skin .hero.btl-hero .reading{font-size:30px}
   body.btl-skin .onboard{padding:48px 40px 44px}
 }
@@ -714,7 +749,7 @@ body.btl-skin .prelock-card{zoom:var(--btl-z)}
     background-size:cover,cover;background-position:center top,center 38%}
   body.btl-skin .cover .cv-ko{max-width:430px}
   body.btl-skin .cover .cv-btl{width:250px}
-  body.btl-skin .cover .cv-tl{width:216px}
+  body.btl-skin .cover .cv-tl{width:216px;margin-top:6px}
   body.btl-skin .hero.btl-hero .reading{font-size:25.5px}
 }
 
@@ -947,15 +982,15 @@ body.btl-skin .today-bible .tb-tabs{
 body.btl-skin .today-bible .tb-tabs::-webkit-scrollbar{display:none}
 /* 390px 에서 「배경」+1~5장 여섯 단추가 한 줄에 들어오게(좁으면 탭 줄 안에서 가로로 밀린다) */
 body.btl-skin .today-bible .tb-tab{
-  flex:1 1 44px;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  min-height:36px;padding:4px 4px;border-radius:11px;
+  flex:1 1 44px;min-width:38px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  padding:2px 4px;border-radius:11px;
   background:linear-gradient(180deg,#FFFDF4 0%,#F6EDD6 100%);
   border:1px solid rgba(140,108,46,.42);color:#5E4712;
   font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;
   cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(90,66,20,.10);
 }
-body.btl-skin .today-bible .tb-tab .tb-tab-bk{font-family:var(--sans);font-size:9.6px;font-weight:800;letter-spacing:.01em;color:#8C6C2E;line-height:1}
+body.btl-skin .today-bible .tb-tab .tb-tab-bk{font-family:var(--sans);font-size:9.6px;font-weight:800;letter-spacing:.01em;color:#8C6C2E;line-height:1.05;height:10px;overflow:hidden}
 body.btl-skin .today-bible .tb-tab .tb-tab-no{display:block;font-family:var(--serif);font-weight:800;line-height:1.15}
 body.btl-skin .today-bible .tb-tab.on{
   background:linear-gradient(180deg,#2B4877 0%,#152744 100%);border-color:#0E1B32;color:#F6E7BE;
@@ -965,10 +1000,16 @@ body.btl-skin .today-bible .tb-tab.on .tb-tab-bk{color:#D9C48C}
 body.btl-skin .today-bible .tb-tab:active{opacity:.86}
 body.btl-skin .today-bible .tb-ch[hidden]{display:none}
 
-/* 2027-01-01 목사님 지시 — 본문 보기 창을 화면에서 약 10줄 높이로 고정하고, 장이 그보다 길면 그 창 안에서만 세로로 상호작용(스크롤)한다.
-   페이지 전체가 길게 늘어나지 않게. 창 끝에는 종이빛이 깔려 더 읽을 글이 있음을 알리고, 끝까지 내리면(at-end) 그 빛을 거둔다 */
-body.btl-skin .today-bible{--tb-lh:calc(15.6px * 1.92)}
-@media (min-width:1024px){body.btl-skin .today-bible{--tb-lh:calc(16.5px * 1.95)}}
+/* 2027-01-01 목사님 지시 — 본문 보기 창을 화면에서 약 10줄 높이로 고정하고, 장이 그보다 길면 그 창 안에서만 세로로 움직인다.
+   글씨 단계(소·중·대)에 따라 글씨와 줄 높이·창 높이가 함께 커진다 */
+body.btl-skin .today-bible{--tb-fs:15.6px;--tb-lh:calc(var(--tb-fs) * 1.92)}
+body.btl-skin .today-bible[data-tbfs="2"]{--tb-fs:19.5px}
+body.btl-skin .today-bible[data-tbfs="3"]{--tb-fs:24px}
+@media (min-width:1024px){
+  body.btl-skin .today-bible{--tb-fs:16.5px}
+  body.btl-skin .today-bible[data-tbfs="2"]{--tb-fs:20.5px}
+  body.btl-skin .today-bible[data-tbfs="3"]{--tb-fs:25px}
+}
 body.btl-skin .today-bible .tb-view{position:relative}
 body.btl-skin .today-bible .tb-read{
   height:calc(var(--tb-lh) * 10);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
@@ -999,6 +1040,38 @@ body.btl-skin .today-bible .tb-pg:active{opacity:.86}
 body.btl-skin .today-bible .tb-pg[disabled]{opacity:.36;cursor:default;box-shadow:none}
 body.btl-skin .today-bible .tb-pg-n{flex:1;text-align:center;font-size:11.5px;font-weight:800;color:#8C6C2E;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 
+/* 2027-01-01 목사님 지시 — 얇은 설정 줄: 듣기 · 오늘 본문 유튜브 보기 · 본문 글씨 소·중·대 */
+body.btl-skin .today-bible .tb-tools{
+  display:flex;align-items:center;gap:6px;padding:9px 14px 9px;
+  background:linear-gradient(180deg,#FFFCF3 0%,#F8F1E0 100%);
+  border-bottom:1px solid rgba(140,108,46,.22);
+}
+body.btl-skin .today-bible .tb-tools .tb-audio{
+  order:0;flex:0 1 auto;width:auto;min-width:0;margin-top:0;height:32px;padding:0 10px 0 8px;gap:5px;border-radius:9px;font-size:12px;
+}
+body.btl-skin .today-bible .tb-tools .tb-audio .tb-a-ico,
+body.btl-skin .today-bible .tb-tools .tb-audio .tb-a-ico svg{width:15px;height:15px}
+body.btl-skin .today-bible .tb-tools .tb-audio .tb-a-tm{font-size:10.5px;margin-left:2px}
+body.btl-skin .today-bible .tb-tools .tb-yt{
+  order:0;flex:0 0 auto;height:32px;padding:0 10px 0 7px;font-size:11.5px;gap:2px;
+}
+body.btl-skin .today-bible .tb-tools .tb-yt svg{width:15px;height:15px}
+body.btl-skin .today-bible .tb-fs{
+  display:flex;flex:0 0 auto;align-items:center;margin-left:auto;
+  border:1px solid rgba(140,108,46,.42);border-radius:9px;overflow:hidden;background:#FFFDF4;
+}
+body.btl-skin .today-bible .tb-fs-b{
+  width:27px;height:30px;border:0;border-left:1px solid rgba(140,108,46,.28);background:transparent;
+  color:#5E4712;font-family:var(--serif);font-weight:800;line-height:1;cursor:pointer;
+  -webkit-appearance:none;appearance:none;padding:0;
+}
+body.btl-skin .today-bible .tb-fs-b:first-child{border-left:0}
+body.btl-skin .today-bible .tb-fs-1{font-size:11px}
+body.btl-skin .today-bible .tb-fs-2{font-size:14px}
+body.btl-skin .today-bible .tb-fs-3{font-size:17px}
+body.btl-skin .today-bible .tb-fs-b.on{background:linear-gradient(180deg,#2B4877 0%,#152744 100%);color:#F6E7BE}
+body.btl-skin .today-bible .tb-fs-b:active{opacity:.86}
+
 body.btl-skin .today-bible .tb-body{padding:2px 14px 14px}
 body.btl-skin .today-bible .tb-ch{margin-top:15px}
 body.btl-skin .today-bible .tb-ch:first-child{margin-top:9px}
@@ -1015,10 +1088,16 @@ body.btl-skin .today-bible .tb-ch-no{
 body.btl-skin .today-bible .tb-ch-bk{font-family:var(--serif);font-size:17px;font-weight:800;color:#14213D;letter-spacing:-.01em;white-space:nowrap}
 body.btl-skin .today-bible .tb-ch-sub{font-family:var(--serif);font-size:13.5px;font-weight:750;color:#4E3F24;letter-spacing:-.01em}
 body.btl-skin .today-bible .tb-p{
-  margin:0;font-family:var(--serif);font-size:15.6px;line-height:1.92;color:#2B2620;
+  margin:0;font-family:var(--serif);font-size:var(--tb-fs);line-height:1.92;color:#2B2620;
   letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere;
-  text-align:justify;text-justify:inter-character;      /* 2027-01-01 목사님 지시 — 본문 좌우 정렬 */
+  text-align:justify;text-justify:auto;text-align-last:left;      /* 2027-01-01 목사님 지시 — 본문 좌우 정렬(글자 사이는 늘이지 않는다) */
 }
+/* 2027-01-01 — 「대」 글씨는 한 줄에 들어가는 글자가 적어, 단어 사이만 맞추면 빈틈이 크게 벌어져
+   줄을 꽉 채우도록 글자 단위로 나누어 좌우를 맞춘다(아주 큰 글씨에서만) */
+body.btl-skin .today-bible[data-tbfs="3"] .tb-p{letter-spacing:-.02em}
+body.btl-skin .today-bible[data-tbfs="3"] .tb-body{padding-left:11px;padding-right:11px}
+/* 좌우를 꽉 맞추려면 줄 끝마다 남는 빈틈을 없애야 해서, 말씀 글씨는 글자 단위로 줄을 바꾼다(양끝 맞춤) */
+body.btl-skin .today-bible .tb-p .tb-pv{word-break:break-all}
 body.btl-skin .today-bible .tb-n{
   display:inline;margin:0 2px 0 0;padding:0 1px 0 0;
   font-family:var(--sans);font-size:9.6px;font-weight:800;line-height:1;color:#A07C2E;
@@ -1057,6 +1136,11 @@ body.btl-skin .today-bible .rounds .rl{font-size:10.5px;color:#6E5E42;font-weigh
 body.btl-skin .today-bible .rchip{height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:750;
   color:#5B4A2E;background:rgba(255,251,240,.62);border:1px solid rgba(140,108,46,.45);cursor:pointer}
 body.btl-skin .today-bible .rchip.on{color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052);border-color:#C6A052}
+/* 2027-01-01 — 점수 카드 「늦음 감점」 줄 */
+body.btl-skin .sc-row.bd{color:#8C2F14}
+body.btl-skin .sc-row.bd i b{background:linear-gradient(90deg,#E09B75,#B84A28)}
+body.btl-skin .sc-row.bd .sc-l em{font-style:normal;font-weight:700;font-size:.92em;color:#9A4520;margin-left:3px}
+body.btl-skin .sc-foot .sc-late{color:#8C2F14}
 body.btl-skin .today-bible .rounds .rn{margin-left:auto;font-size:10px;font-weight:650;color:#6E5E42;white-space:nowrap}
 
 /* 2027-01-01 목사님 지시 — 합친 카드: 날짜 카드(hero)의 머리 부분을 본문 카드 맨 위에 얹는다 */

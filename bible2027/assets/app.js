@@ -116,6 +116,7 @@
     filter: 'all',
     cheerTarget: null,
     preview: null,      // 미리보기 일차(없으면 실제 오늘)
+    tbFs: 1,            // 본문 글씨 단계 1=소 2=중 3=대
     conn: { state: 'local', text: '기기 저장' },
     draft: { day: null, text: '', open: false, pub: true, tags: [] },
     sheet: null,
@@ -345,6 +346,10 @@
       var p = parseInt(localStorage.getItem(LS.preview) || '', 10);
       if (p >= 1 && p <= TOTAL_DAYS) S.preview = p;
     } catch (e) {}
+    try {      /* 2027-01-01 — 본문 글씨 단계(소·중·대), 이 기기에 남긴다 */
+      var fsv = parseInt(localStorage.getItem('bible2027.tbfs') || '', 10);
+      if (fsv >= 1 && fsv <= 3) S.tbFs = fsv;
+    } catch (e) {}
   }
   function saveLocal() {
     try { localStorage.setItem(LS.me, JSON.stringify(S.me)); } catch (e) {}
@@ -442,6 +447,27 @@
     });
     return set;
   }
+  /* 2027-01-01 목사님 지시 — 그날 안에 못 읽고 다음 날이나 주말에 따라 읽은 날은 그날 읽기 점수의 10%를 감점한다.
+     판정: S.done[day] 에 들어 있는 완료 시각(하루 날짜, 한국 시간 기준)이 그 날짜(dateOfDay(day))보다 뒤면 늦게 읽은 날.
+     토·주일에 밀린 분을 채워도·「말린 분량 모아 읽기」로 채워도 그 기록 시각이 그날이 아니면 같이 잡힌다. */
+  var LATE_PENALTY = 0.10;
+  function kstDateOfStamp(v) {
+    if (v == null || v === true) return '';
+    var s = String(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;         /* 이미 날짜만 적힌 기록 */
+    var t = Date.parse(s);
+    if (!t) return '';
+    return new Date(t + 9 * 3600000).toISOString().slice(0, 10);   /* UTC → 한국 날짜 */
+  }
+  function isLateRead(day) {
+    var v = S.done[day];
+    if (!v) return false;
+    var p = planOf(day) || {};
+    if (!p.date || (p.kind && p.kind !== 'read')) return false;      /* 선택일은 점수가 없으니 감점도 없다 */
+    var at = kstDateOfStamp(v);
+    if (!at) return false;
+    return at > String(p.date).slice(0, 10);
+  }
   function dayScoreOf(day, medSet, recvSet) {
     var p = planOf(day) || {};
     var q = S.dayQuiz[day];
@@ -450,21 +476,28 @@
     /* 2026-12-25 목사님 지시 — 묵상·나눔·응원은 그날 하루 한 번만. 지난날 것을 뒤에 채워 점수를 받지 못한다 */
     var isToday = (day === realDay());
     var recv = recvSet || cheerRecvDays();
-    return BQ.dayScore({
+    var s = BQ.dayScore({
       done: !opt && !!S.done[day], med: !opt && isToday && !!(medSet ? medSet[day] : myMedForDay(day)),
       talk: !opt && isToday && !!S.talkDays[day],
       cheer: !opt && isToday && !!S.cheerDays[day],
       cheerR: !opt && isToday && !!recv[day],
       quizC: opt ? 0 : (q ? q.c : 0), quizT: opt ? 0 : (q ? q.t : 0), rounds: roundsOf(day)
     });
+    /* 2027-01-01 — 늦게 읽은 날은 그날 읽기 점수의 10%를 던다(독수 배수 적용된 읽기 몫에서) */
+    if (!opt && s.read > 0 && isLateRead(day)) {
+      var cut = s.read * LATE_PENALTY;
+      s.read -= cut; s.total -= cut; s.late = cut;
+    } else s.late = 0;
+    return s;
   }
   function myScores() {
-    var medSet = medDaySet(), recvSet = cheerRecvDays(), read = 0, med = 0, talk = 0, cheer = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0;
+    var medSet = medDaySet(), recvSet = cheerRecvDays(), read = 0, med = 0, talk = 0, cheer = 0, quiz = 0, days2 = 0, days3 = 0, maxR = 1,qzDays = 0, lateDays = 0, lateDeduct = 0;
     /* 누적 점수는 실제 날짜가 지난 날까지만 센다(미리보기로 앞날을 표시해도 총점은 그대로). */
     var limit = clamp(dayOfDate(todayISO()), 1, TOTAL_DAYS);
     for (var n = 1; n <= limit; n++) {
       var s = dayScoreOf(n, medSet, recvSet);
       read += s.read; med += s.med; talk += (s.talk || 0); cheer += (s.cheer || 0); quiz += s.quiz;
+      if (s.late) { lateDays++; lateDeduct += s.late; }
       if (S.dayQuiz[n] && S.dayQuiz[n].t) qzDays++;
       if (S.done[n] && roundsOf(n) > 1) { days2++; if (roundsOf(n) > 2) days3++; }
       if (roundsOf(n) > maxR) maxR = roundsOf(n);
@@ -473,7 +506,7 @@
     var bonus = fin ? FINISH_BONUS : 0;
     return { read: read, med: med, talk: talk, cheer: cheer, quiz: quiz, bonus: bonus, finished: fin,
       total: read + med + talk + cheer + quiz + bonus,
-      rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit };
+      rounds: maxR, days2: days2, days3: days3, quizDays: qzDays, limit: limit, lateDays: lateDays, lateDeduct: lateDeduct };
   }
   function scoreText(v) { return BQ.fmtNum(v, 1); }
   function maxScoreText() { var ms = myScores(), r = ms.rounds, base = r > 1 ? (SCORE.total * r - SCORE.cheer * (r - 1)) : SCORE.total; if (ms.finished) base += FINISH_BONUS; return base.toLocaleString('ko-KR'); }
@@ -1558,7 +1591,7 @@
 
     /* 2026-12-25 목사님 지시 — 들어온 뒤 오늘 화면에도 유튜브 BTL 영상 링크. 2026-12-26 교회 방은 숨김(볼 수 없으니까)
        2027-01-01 목사님 지시 — 맨 위 단추는 BTL 영상만 모아 둔 전용 재생목록(BTL_YT.list)으로. 문구는 「▶ 유튜브에서 디테일 영상 보기」 */
-    if (isPublicRoom()) html += '<a class="today-yt" href="' + esc(BTL_YT.list) + '" target="_blank" rel="noopener">▶ 유튜브에서 디테일 영상 보기</a>';
+    if (isPublicRoom()) html += '<a class="today-yt" href="' + esc(BTL_YT.list) + '" target="_blank" rel="noopener">▶ 유튜브에서 BTL 전체 영상 보기</a>';
     var _pre = isPreviewing() || isBeforeStart();
     /* 2026-12-25 목사님 지시 — 관리자 화면에서 적은 문구가 있으면 그 문구를 맨 위에 보여 준다
        2027-01-01 목사님 지시 — BTL 방(room=btl)에서는 이 안내 띠를 아예 그리지 않는다(미리보기여도·topText 가 있어도) */
@@ -1636,6 +1669,12 @@
     }
     html += '<div class="foot-link"><span>' + PLAN.footText + '</span>' + (isPublicRoom() ? '' : '<a href="admin.html?room=' + encodeURIComponent(S.room) + '">관리자</a>') + '</div>';
     return html;
+  }
+  /* 2027-01-01 목사님 지시 — 오늘 화면 hero 의 meta 줄은 「5장 · 창조에서 족장으로」 꼴로(약 N분은 쑤지 않는다).
+     복습·주일 묵상날은 예전처럼 metaText 그대로. */
+  function heroMetaText(d) {
+    if (d.kind === 'review' || d.kind === 'worship') return metaText(d);
+    return (d.chapters || 0) + '장';
   }
   function metaText(d) {
     if (d.kind === 'review') return '복습 · 약 ' + d.minutes + '분';
@@ -2007,18 +2046,63 @@
       '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">닫기</button></div>', { name: 'btl-bg' });
   }
   /* 복습일·주일 묵상일(본문 없음) — 예전 날짜 카드 그대로 */
+  /* 2027-01-01 목사님 지시 — hero 오른쪽 진행률 링 대신 「잎 나는 나무」 진도표.
+     읽은 날 수만큼 잎이 달려(1독 260일 = 잎 260장) 해가 갈수록 무성해진다. 잎은 아래 가지부터 차례로 붙는다.
+     날짜가 빈 자리(아직 안 읽은 잎)는 그리지 않는다 — 0일이면 앙상한 가지만 남는다. */
+  var TREE_POS = null;
+  function btlTreePos() {
+    if (TREE_POS) return TREE_POS;
+    /* 260장의 잎 — 수관(나무 잎이 우거진 부분) 안에 고르게 흔어 둔다.
+       정해진 씨앗으로 뽑아 늘 같은 자리에 같은 차례로 달린다(점을 하나씩 더할 때마다 조금씩 무성해진다). */
+    var N = 260, seed = 20270104;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    var list = [];
+    for (var i = 0; i < N; i++) {
+      var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+      var x = 50 + 40 * r * Math.cos(a), y = 39 + 29 * r * Math.sin(a);
+      list.push([x, y, Math.round((rnd() * 2 - 1) * 70)]);
+    }
+    TREE_POS = list;
+    return TREE_POS;
+  }
+  var BTL_TREE_CACHE = {};
+  function btlTreeSVG(doneN, totalN) {
+    totalN = Math.max(1, +totalN || 260);
+    doneN = Math.max(0, Math.min(totalN, +doneN || 0));
+    var key = doneN + '/' + totalN;
+    if (BTL_TREE_CACHE[key]) return BTL_TREE_CACHE[key];
+    var P = btlTreePos();
+    var n = Math.round(doneN / totalN * P.length);
+    var on = '', off = '', i;
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      var leaf = '<ellipse cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" rx="2.3" ry="1.4" transform="rotate(' + p[2] + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')"/>';
+      if (i < n) on += leaf; else off += leaf;      /* 읽은 잎은 금박, 남은 날의 잎은 옅게 */
+    }
+    var svg = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 93 C49.4 80 50.6 70 50 58 M50 58 C48 50 45 44 41 38 M50 58 C52 50 55 44 59 38 M41 38 C45 33 48 30 50 26 M59 38 C55 33 52 30 50 26" fill="none" stroke="#8A6A2C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      (off ? '<g fill="#8A6A2C" opacity=".22">' + off + '</g>' : '') +          /* 남은 날 — 옅은 갈색 잎 */
+      (on ? '<g fill="url(#goldGrad)">' + on + '</g>' : '') +                    /* 읽은 날 — 금박 잎 */
+      '</svg>';
+    BTL_TREE_CACHE[key] = svg;
+    return svg;
+  }
+  function btlTreeHTML(n) {
+    var doneN = doneDays(), totalN = readDaysTotal();
+    var pct = totalN ? Math.round(doneN / totalN * 100) : 0;
+    return '<div class="tb-tree" role="img" aria-label="' + totalN + '일 중 ' + doneN + '일 읽음">' +
+      btlTreeSVG(doneN, totalN) +
+      '<span class="tt-n">' + doneN + '<small>/' + totalN + '</small></span>' +
+      '<span class="tt-p">' + pct + '%</span></div>';
+  }
+
   function todayHeroHTML(n, d, done, later) {
     var readDay = isReadDay(n);
-    var pct = doneDays() / readDaysTotal(), C = 2 * Math.PI * 38, ring = (pct * C).toFixed(1);
     return '<section class="hero' + (isChallenge() ? ' btl-hero' : '') + (done ? ' done-hero' : '') + '">' +
       '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
       '<div class="h-body"><div class="h-main"><div class="reading">' + heroReading(d) + '</div>' +
-      '<div class="h-meta">' + metaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
-      '<div class="ring"><svg viewBox="0 0 88 88"><circle class="r-bg" cx="44" cy="44" r="38"/>' +
-      '<circle class="r-fg" cx="44" cy="44" r="38" stroke-dasharray="' + ring + ' ' + C.toFixed(1) + '" stroke-dashoffset="0"/>' +
-      '<line class="r-tick" x1="6" y1="44" x2="9.6" y2="44"/><line class="r-tick" x1="82" y1="44" x2="78.4" y2="44"/>' +
-      '<line class="r-tick" x1="44" y1="82" x2="44" y2="78.4"/></svg>' +
-      '<div class="r-txt"><div class="r-num">' + doneDays() + '<small>/' + readDaysTotal() + '</small></div><div class="r-pct">' + Math.round(pct * 100) + '%</div></div></div></div>' +
+      '<div class="h-meta">' + heroMetaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
+      btlTreeHTML(n) + '</div>' +
       '<div class="h-foot"><button class="btn ' + (done ? 'is-done' : 'btn-gold') + '" data-act="toggle-done" data-day="' + n + '">' +
       ico('check', 15) + checkLabel(d, done) + '</button>' +
       '<button class="btn btn-ghost' + (later ? ' on' : '') + '" data-act="later" data-day="' + n + '">' + (later ? '보류 중' : '나중에') + '</button>' +
@@ -2029,6 +2113,39 @@
       }).join('') +
       (roundsOf(n) > 3 ? '<button class="rchip on" data-act="set-round" data-day="' + n + '" data-n="' + roundsOf(n) + '">' + roundsOf(n) + '독</button>' : '') +
       '<span class="rn">' + (roundsOf(n) > 1 ? roundsOf(n) + '독 · 그날 점수 ' + roundsOf(n) + '배' : '2독부터 그날 점수 2배') + '</span></div>' : '') + '</section>';
+  }
+
+  /* 2027-01-01 목사님 지시 — 본문 글씨 3단계(보통·중간·아주 크게). 성경 본문 말씀(tb-p)만 커진다.
+     고른 단계는 이 기기에 저장해 다시 열어도 그대로다(장을 바꾸거나 화면을 다시 그려도 유지). */
+  var TB_FS_KEY = 'bible2027.tbfs';
+  function tbFs() { var v = +S.tbFs || 1; return (v >= 1 && v <= 3) ? v : 1; }
+  function tbFsPaint(sec) {
+    sec = sec || document.getElementById('todayBible'); if (!sec) return;
+    var v = tbFs();
+    sec.setAttribute('data-tbfs', String(v));
+    var btns = sec.querySelectorAll('.tb-fs-b');
+    for (var i = 0; i < btns.length; i++) {
+      var on = (+btns[i].getAttribute('data-fs') === v);
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function tbFsSet(v) {
+    v = clamp(Math.round(+v || 1), 1, 3);
+    S.tbFs = v;
+    try { localStorage.setItem(TB_FS_KEY, String(v)); } catch (e) {}
+    tbFsPaint();
+    var r = document.querySelector('.today-bible .tb-read');
+    if (r) tbReadEdge(r);
+    toast('본문 글씨 ' + ['소', '중', '대'][v - 1], true);
+  }
+  function tbFsBarHTML() {
+    var v = tbFs();
+    var names = ['소', '중', '대'];
+    return '<div class="tb-fs" role="group" aria-label="본문 글씨 크기">' + [1, 2, 3].map(function (k) {
+      return '<button type="button" class="tb-fs-b tb-fs-' + k + (k === v ? ' on' : '') + '" data-act="tb-fs" data-fs="' + k + '"' +
+        ' aria-pressed="' + (k === v ? 'true' : 'false') + '" aria-label="본문 글씨 ' + names[k - 1] + '" title="본문 글씨 ' + names[k - 1] + '">' + names[k - 1] + '</button>';
+    }).join('') + '</div>';
   }
 
   function todayBibleHTML(n, d, done) {
@@ -2081,16 +2198,11 @@
     /* 2027-01-01 목사님 지시 — 본문 카드와 날짜 카드를 하나로 합친다.
        머리(DAY·날짜·제목·진행률 링) → 오늘 본문(듣기·유튜브) → 장 단추 줄 → 10줄 읽기 창 → 이전/다음 장 → 꼬리(읽었어요·나중에·연속·독수) */
     var later = !!S.later[n], readDay = isReadDay(n);
-    var pct = doneDays() / readDaysTotal(), C = 2 * Math.PI * 38, ring = (pct * C).toFixed(1);
     var heroTop = '<div class="hero btl-hero tb-hero' + (done ? ' done-hero' : '') + '">' +
       '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
       '<div class="h-body"><div class="h-main"><div class="reading">' + heroReading(d) + '</div>' +
-      '<div class="h-meta">' + metaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
-      '<div class="ring"><svg viewBox="0 0 88 88"><circle class="r-bg" cx="44" cy="44" r="38"/>' +
-      '<circle class="r-fg" cx="44" cy="44" r="38" stroke-dasharray="' + ring + ' ' + C.toFixed(1) + '" stroke-dashoffset="0"/>' +
-      '<line class="r-tick" x1="6" y1="44" x2="9.6" y2="44"/><line class="r-tick" x1="82" y1="44" x2="78.4" y2="44"/>' +
-      '<line class="r-tick" x1="44" y1="82" x2="44" y2="78.4"/></svg>' +
-      '<div class="r-txt"><div class="r-num">' + doneDays() + '<small>/' + readDaysTotal() + '</small></div><div class="r-pct">' + Math.round(pct * 100) + '%</div></div></div></div>' +
+      '<div class="h-meta">' + heroMetaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
+      btlTreeHTML(n) + '</div>' +
       '</div>';
     var rounds = readDay ? '<div class="rounds"><span class="rl">독수</span>' +
       [1, 2, 3].map(function (k) {
@@ -2098,14 +2210,15 @@
       }).join('') +
       (roundsOf(n) > 3 ? '<button class="rchip on" data-act="set-round" data-day="' + n + '" data-n="' + roundsOf(n) + '">' + roundsOf(n) + '독</button>' : '') +
       '<span class="rn">' + (roundsOf(n) > 1 ? roundsOf(n) + '독 · 그날 점수 ' + roundsOf(n) + '배' : '2독부터 그날 점수 2배') + '</span></div>' : '';
-    return '<section class="card today-bible" id="todayBible" aria-label="오늘 본문">' +
+    return '<section class="card today-bible" id="todayBible" aria-label="오늘 본문" data-tbfs="' + tbFs() + '">' +
       heroTop +
-      '<div class="tb-head"><div class="tb-head-t">' +
-        '<div class="tb-kick">오늘 본문 · 개역개정</div>' +
-      '</div>' +
-      btlAudioBtnHTML(n) +
-      '<a class="tb-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener" aria-label="유튜브에서 오늘 BTL 영상 보기">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6l8.4-4.8z" fill="currentColor"/></svg><span>유튜브</span></a>' +
+      /* 2027-01-01 목사님 지시 — 「듣기」 한 줄을 따로 차지하지 않게, 장 탭 줄 바로 위 얇은 줄에
+         듣기·오늘 본문 유튜브 보기·본문 글씨 3단계를 나란히 둔다 */
+      '<div class="tb-tools">' +
+        btlAudioBtnHTML(n) +
+        '<a class="tb-yt" href="' + esc(btlYtHref(n)) + '" target="_blank" rel="noopener" aria-label="오늘 본문 유튜브 보기" title="오늘 본문 유튜브 보기">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6l8.4-4.8z" fill="currentColor"/></svg><span>유튜브 보기</span></a>' +
+        tbFsBarHTML() +
       '</div>' +
       tabs +
       '<div class="tb-body"><div class="tb-view"><div class="tb-read" id="tbRead">' + body + '</div></div>' + pager + '</div>' +
@@ -2849,18 +2962,22 @@
       [['br', '성경 읽기', sc.read, SCORE.read], ['bm', '묵상 나눔', sc.med, SCORE.med]]
         .concat(isChallenge() ? [['bt', '나눔', sc.talk, SCORE.talk], ['bc', '응원', sc.cheer, SCORE.cheer]] : [])
         .concat([['bq', '성경 퀴즈', sc.quiz, SCORE.quiz]])
+        .concat(sc.lateDeduct > 0 ? [['bd', '늦음 감점', -sc.lateDeduct, 0]] : [])
         .concat(isChallenge() ? [['bf', '완주 보너스', sc.bonus, FINISH_BONUS]] : []).map(function (b) {
-        return '<div class="sc-row ' + b[0] + '"><span class="sc-l">' + b[1] + '</span>' +
-          '<i><b style="width:' + BQ.pct(b[2], b[3]).toFixed(1) + '%"></b></i>' +
+        var neg = b[2] < 0;
+        return '<div class="sc-row ' + b[0] + (neg ? ' is-neg' : '') + '"><span class="sc-l">' + b[1] + (b[0] === 'bd' ? ' <em>' + sc.lateDays + '일</em>' : '') + '</span>' +
+          '<i><b style="width:' + BQ.pct(Math.abs(b[2]), b[3]).toFixed(1) + '%"></b></i>' +
           '<span class="sc-v">' + scoreText(b[2]) + '<em>/' + b[3] + '</em></span></div>';
       }).join('') + '</div>' +
       '<div class="sc-foot"><span>1독 ' + dc + '일</span>' +
+      (sc.lateDays ? '<span class="sc-late">늦게 읽은 날 ' + sc.lateDays + '일 · -' + scoreText(sc.lateDeduct) + '점</span>' : '') +
       (sc.days2 ? '<span>2독 ' + sc.days2 + '일</span>' : '') +
       (sc.days3 ? '<span>3독 ' + sc.days3 + '일</span>' : '') +
       '<span>퀴즈 푼 날 ' + sc.quizDays + '일</span></div>' +
       '<div class="sc-note">' + (isChallenge()
         ? '읽기 ' + SCORE.read + ' · 묵상 ' + SCORE.med + ' · 나눔 ' + SCORE.talk + ' · 응원 ' + SCORE.cheer + ' · 퀴즈 ' + SCORE.quiz + ' = ' + SCORE.total.toLocaleString('ko-KR') + '점(1독). 나눔은 이야기 탭 하루 첫 글 1건, 응원은 하루 한 명 보내면 0.25점·한 명 받으면 0.5점만 그날 들어갑니다. '
         : '읽기 600 · 묵상 200 · 퀴즈 200 = 1,000점(1독). ') +
+      '늦게 읽은 날은 그날 읽기 점수의 10%가 감점됩니다. ' +
       '2독은 그날 점수 2배(응원만 하루 한 번 1배). 퀴즈를 안 풀어도 읽은 날과 독수는 그대로 남습니다.' + (isChallenge() ? ' 1독을 끝까지 마치면 완주 보너스 ' + FINISH_BONUS.toLocaleString('ko-KR') + '점이 더해져 ' + (SCORE.total + FINISH_BONUS).toLocaleString('ko-KR') + '점 만점이 됩니다.' : '') + '</div>' +
       /* 2026-12-25 목사님 지시 — 1,000점 배점표를 점수 카드 아래에 한눈에 */
       '<div class="sc-table">' + (isChallenge()
@@ -3593,6 +3710,7 @@
     if (act === 'tb-tab') { tbTabSelect(+t.getAttribute('data-day') || curDay(), t.getAttribute('data-key') || ''); return; }
     if (act === 'tb-step') { tbStep(+t.getAttribute('data-day') || curDay(), +t.getAttribute('data-step') || 0); return; }
     if (act === 'btl-bg') { sheetBtlBg(+t.getAttribute('data-day') || curDay()); return; }
+    if (act === 'tb-fs') { tbFsSet(t.getAttribute('data-fs')); return; }
     if (act === 'settings') { sheetSettings(); return; }
     if (act === 'ob-sex') {
       var sv = t.getAttribute('data-v') || '';
@@ -3964,7 +4082,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20270101btlcard').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btlread').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
