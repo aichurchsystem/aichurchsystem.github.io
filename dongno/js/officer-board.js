@@ -11,8 +11,14 @@
  *   · 「닫기」를 누르면 다시 잠긴다(다음에는 비밀번호를 다시 묻는다).
  */
 
-/* 임원 게시판 기본 비밀번호 — 앱 안에서 이 글자가 있는 곳은 여기 한 곳뿐이다. */
-const OFFICER_PW = '시스템천사';
+/* 임원 게시판 기본 비밀번호 — 앱 안에서 이 글자가 있는 곳은 여기 한 곳뿐이다.
+ * 영문자는 대소문자를 가리지 않는다(입력을 소문자로 낮춰 해시한다 — 2027-01-01 목사님 확정 Jesus91). */
+const OFFICER_PW = 'jesus91';
+
+/** 영문자는 대소문자를 가리지 않는다 — 해시는 늘 소문자로 낮춘 값으로 만든다(한글·숫자는 그대로). */
+function normalizeOfficerPw(text) {
+  return String(text == null ? '' : text).trim().toLowerCase();
+}
 
 const DATA_URL = new URL('../data/officer-board.json', import.meta.url).href;
 
@@ -63,7 +69,8 @@ async function matchesDefault(text, hash) {
 
 /** 비밀번호가 맞는가 — 서버가 기준, 서버가 아직 모르면 기본값. */
 async function verifyPassword(text) {
-  const hash = await sha256Hex(text);
+  const norm = normalizeOfficerPw(text);
+  const hash = await sha256Hex(norm);
   try {
     const mod = await api();
     if (hash && mod && typeof mod.officerPassCheck === 'function') {
@@ -74,7 +81,7 @@ async function verifyPassword(text) {
       if (!useDefault) return false; // 서버가 분명히 거절
     }
   } catch (err) { /* 서버 연결 실패 — 기본값으로 견준다 */ }
-  return matchesDefault(text, hash);
+  return matchesDefault(norm, hash);
 }
 
 /* ── 비밀번호 입력 창 ─────────────────────────────── */

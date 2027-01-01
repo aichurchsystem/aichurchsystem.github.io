@@ -1651,8 +1651,10 @@ export function setupAdmin(ctx) {
     if (err) err.hidden = true;
     if (note) note.hidden = true;
     const bad = (msg) => { if (err) { err.textContent = msg; err.hidden = false; } };
-    const next = ($('#officer-pw-new').value || '').trim();
-    const again = ($('#officer-pw-new2').value || '').trim();
+    const nextRaw = ($('#officer-pw-new').value || '').trim();
+    // 임원 게시판 비밀번호는 영문 대소문자를 가리지 않는다 — 늘 소문자로 낮춘 값으로 해시한다(officer-board.js 와 같은 규칙).
+    const next = nextRaw.toLowerCase();
+    const again = ($('#officer-pw-new2').value || '').trim().toLowerCase();
     if (next.length < 4) return bad('새 비밀번호는 4자 이상으로 정해 주세요.');
     if (next !== again) return bad('두 번 넣은 값이 같지 않습니다.');
     const aid = state.adminSession && state.adminSession.aid;
