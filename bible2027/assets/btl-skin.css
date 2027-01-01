@@ -905,11 +905,11 @@ body.btl-skin .card.today-bible{
   overflow:visible;      /* 2027-01-01 — 안쪽 장 단추 줄(tb-tabs)을 화면 위에 붙박이(sticky)로 두려면 overflow 를 열어야 한다. 모서리 둥굴림은 머리·꼬리 쪽에 따로 준다 */
 }
 body.btl-skin .today-bible .tb-head{
-  display:flex;align-items:center;gap:10px;padding:12px 14px 11px;
+  display:flex;align-items:center;gap:10px;padding:10px 14px 11px;
   background:linear-gradient(180deg,#FFFCF3 0%,#F8F1E0 100%);
   border-bottom:1px solid rgba(140,108,46,.30);
   box-shadow:inset 0 1px 0 #FFFEFA;
-  border-radius:var(--r-md) var(--r-md) 0 0;
+  border-radius:0;
 }
 body.btl-skin .today-bible .tb-head-t{flex:1;min-width:0}
 body.btl-skin .today-bible .tb-kick{font-size:10.2px;font-weight:800;letter-spacing:.14em;color:#8C6C2E}
@@ -938,16 +938,17 @@ body.btl-skin .today-bible .tb-yt:active{opacity:.86}
 body.btl-skin .today-bible .tb-tabsw{position:sticky;top:26px;z-index:4}
 body.btl-skin .today-bible .tb-tabsw.is-stuck::before{content:'';position:absolute;left:0;right:0;top:-26px;height:26px;background:#F5ECD6}
 body.btl-skin .today-bible .tb-tabs{
-  display:flex;gap:6px;overflow-x:auto;padding:8px 14px 8px;
+  display:flex;gap:5px;overflow-x:auto;padding:8px 14px 8px;
   background:linear-gradient(180deg,#F5ECD6 0%,#F0E4C7 100%);
   border-bottom:1px solid rgba(140,108,46,.26);
   box-shadow:0 4px 10px -8px rgba(60,40,10,.5);
   -webkit-overflow-scrolling:touch;scrollbar-width:none;
 }
 body.btl-skin .today-bible .tb-tabs::-webkit-scrollbar{display:none}
+/* 390px 에서 「배경」+1~5장 여섯 단추가 한 줄에 들어오게(좁으면 탭 줄 안에서 가로로 밀린다) */
 body.btl-skin .today-bible .tb-tab{
-  flex:1 1 50px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  min-height:36px;padding:4px 6px;border-radius:11px;
+  flex:1 1 44px;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:36px;padding:4px 4px;border-radius:11px;
   background:linear-gradient(180deg,#FFFDF4 0%,#F6EDD6 100%);
   border:1px solid rgba(140,108,46,.42);color:#5E4712;
   font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;
@@ -1016,6 +1017,7 @@ body.btl-skin .today-bible .tb-ch-sub{font-family:var(--serif);font-size:13.5px;
 body.btl-skin .today-bible .tb-p{
   margin:0;font-family:var(--serif);font-size:15.6px;line-height:1.92;color:#2B2620;
   letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere;
+  text-align:justify;text-justify:inter-character;      /* 2027-01-01 목사님 지시 — 본문 좌우 정렬 */
 }
 body.btl-skin .today-bible .tb-n{
   display:inline;margin:0 2px 0 0;padding:0 1px 0 0;
@@ -1035,11 +1037,44 @@ body.btl-skin .today-bible .tb-foot{
   background:linear-gradient(180deg,rgba(201,162,39,.04),rgba(201,162,39,.11));
   border-radius:0 0 var(--r-md) var(--r-md);
 }
+/* 2027-01-01 목사님 지시 — 합친 카드의 꼬리: 읽었어요·나중에·연달은 날·독수 */
+body.btl-skin .today-bible .tb-foot .tb-frow{display:flex;align-items:center;gap:7px}
 body.btl-skin .today-bible .tb-done{
-  width:100%;height:50px;border-radius:14px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;gap:8px;
+  flex:1 1 auto;width:auto;height:46px;border-radius:13px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;gap:7px;
 }
-body.btl-skin .today-bible .tb-done svg{width:19px;height:19px}
+body.btl-skin .today-bible .tb-done svg{width:18px;height:18px}
 body.btl-skin .today-bible .tb-done.is-done{background:linear-gradient(180deg,#F8EED4,#EBDCB4);border:1px solid #C9A227;color:#5E4712;box-shadow:inset 0 1px 0 #FFFDF4}
+body.btl-skin .today-bible .tb-later{
+  flex:0 0 auto;height:46px;padding:0 14px;border-radius:13px;font-size:13.5px;font-weight:750;
+  background:rgba(255,251,240,.66);color:#4A3A20;border:1px solid rgba(140,108,46,.55);
+}
+body.btl-skin .today-bible .tb-later.on{background:#F2E2B8;border-color:#B98F2C;color:#6E5216}
+body.btl-skin .today-bible .tb-foot .h-stat{display:inline-flex;align-items:center;gap:3px;margin-left:auto;font-size:11.5px;color:#6E5E42;font-weight:640;letter-spacing:.01em;white-space:nowrap}
+body.btl-skin .today-bible .tb-foot .h-stat b{color:#8C2F14;font-weight:750}
+body.btl-skin .today-bible .tb-foot .h-stat svg{width:14px;height:14px}
+body.btl-skin .today-bible .rounds{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(120,90,40,.28)}
+body.btl-skin .today-bible .rounds .rl{font-size:10.5px;color:#6E5E42;font-weight:750;letter-spacing:.02em}
+body.btl-skin .today-bible .rchip{height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:750;
+  color:#5B4A2E;background:rgba(255,251,240,.62);border:1px solid rgba(140,108,46,.45);cursor:pointer}
+body.btl-skin .today-bible .rchip.on{color:#2A1E06;background:linear-gradient(160deg,#F3DFAC,#C6A052);border-color:#C6A052}
+body.btl-skin .today-bible .rounds .rn{margin-left:auto;font-size:10px;font-weight:650;color:#6E5E42;white-space:nowrap}
+
+/* 2027-01-01 목사님 지시 — 합친 카드: 날짜 카드(hero)의 머리 부분을 본문 카드 맨 위에 얹는다 */
+body.btl-skin .today-bible .tb-hero{
+  border:0;border-radius:calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0 0;
+  box-shadow:none;
+  padding:14px 14px 12px;
+  border-bottom:1px solid rgba(140,108,46,.30);
+}
+body.btl-skin .today-bible .tb-hero::before{content:none}
+/* 합친 카드 꼬리 — 읽었어요 아래에 더 이상 쓰지 않게 된 옛 tb-done 규칙은 위에서 다시 잡았다 */
+/* 2027-01-01 — 「배경」 바텀시트 글 */
+body.btl-skin .tb-bgsheet{font-family:var(--serif);font-size:14.6px;line-height:1.88;color:#2B2620;letter-spacing:-.01em;word-break:keep-all;text-align:justify;text-justify:inter-character}
+body.btl-skin .tb-bgsheet p{margin:0 0 11px}
+body.btl-skin .tb-bgsheet p:last-child{margin-bottom:0}
+body.btl-skin .cheer-sent-note b{color:#8C2F14}
+body.btl-skin .setlist .setrow.is-locked{opacity:.5}
+body.btl-skin .cheer-btn.is-locked{opacity:.45}
 @media (min-width:1024px){
   body.btl-skin .today-bible .tb-p{font-size:16.5px;line-height:1.95}
 }
