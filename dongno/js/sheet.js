@@ -102,6 +102,11 @@ export async function adminResetPassword(aid) {
   return call({ action: 'admin-reset-password', aid: aid || '' });
 }
 
+/** 관리자 세션으로 회원 모두가 쓰는 비밀번호를 새로 정한다(지금 비밀번호를 몰라도 된다). */
+export async function adminMemberPassword(aid, next) {
+  return call({ action: 'admin-member-pw', aid: aid || '', next: String(next || '') });
+}
+
 /* 관리자 자격(aid)은 탭을 닫으면 사라지는 sessionStorage 말고 localStorage에도 둔다 —
    앱을 껐다 켜도 관리자 화면이 다시 묻지 않고 열리도록. 쿠키에도 한 벌 적어 둔다. */
 const ADMIN_AID_KEY = 'gd_admin_aid';

@@ -337,10 +337,10 @@
         <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.2"></rect><path d="M8.5 10V7.5a3.5 3.5 0 017 0V10"></path></svg>
       </div>
       <h1 class="auth-title sm">관리자 로그인</h1>
-      <p class="auth-sub">인명부 관리자만 접근할 수 있습니다.<br>마스터 열쇠는 아이디 없이 비밀번호 칸에만 넣어도 열립니다.</p>
+      <p class="auth-sub">인명부 관리자만 접근할 수 있습니다.</p>
       <form id="login-form" novalidate>
         <label class="sr-only" for="login-id">아이디</label>
-        <input id="login-id" class="field" type="text" autocomplete="username" placeholder="아이디 (마스터 열쇠는 비워도 됩니다)" spellcheck="false" autocapitalize="none" autocorrect="off">
+        <input id="login-id" class="field" type="text" autocomplete="username" placeholder="아이디" spellcheck="false" autocapitalize="none" autocorrect="off">
         <label class="sr-only" for="login-pw">비밀번호</label>
         <input id="login-pw" class="field" type="password" autocomplete="current-password" placeholder="비밀번호" spellcheck="false" autocapitalize="none" autocorrect="off">
         <p class="form-error" id="login-error" hidden></p>
@@ -582,7 +582,26 @@
             </label>
             <button type="button" class="btn-primary sm" id="dist-build">시찰원 배포용 파일 저장</button>
           </div>
+          <div class="dist-pw-row">
+            <label class="fld"><span>여는 비밀번호 (비워 두면 잠금 없음)</span>
+              <input id="dist-pw" class="field" type="password" autocomplete="new-password" placeholder="파일을 열 때 물을 비밀번호 (4자 이상)">
+            </label>
+          </div>
           <p class="panel-note dim" id="dist-note-text">파일에는 지금 명단이 그대로 담깁니다. 시찰원에게만 나눠 주세요.</p>
+
+          <div class="share-panel" id="share-panel" hidden>
+            <h3 class="share-title">나눔 주소 · QR</h3>
+            <p class="panel-note dim" id="share-lead">이 주소로 받은 사람은 파일을 한 번 내려받아 기기에 두고, 그 뒤로는 인터넷 없이 그 파일만으로 인명부를 봅니다.</p>
+            <img class="share-qr" id="share-qr" alt="나눔 주소 QR" width="200" height="200">
+            <div class="link-box"><code id="share-url">-</code></div>
+            <div class="row-btns">
+              <button type="button" class="btn-ghost sm" id="share-copy">주소 복사</button>
+              <button type="button" class="btn-ghost sm" id="share-qr-save">QR 그림 저장</button>
+              <button type="button" class="btn-ghost sm" id="share-delete">나눔 주소 지우기</button>
+            </div>
+            <p class="panel-note dim" id="share-state"></p>
+          </div>
+          <ul class="share-list" id="share-list" hidden></ul>
         </div>
       </section>
 
@@ -846,7 +865,7 @@
             </div>
             <p class="form-error" id="cred-error" hidden></p>
             <div class="row-btns"><button type="submit" class="btn-primary sm">아이디·비밀번호 바꾸기</button></div>
-            <p class="panel-note dim">아이디는 영문·숫자 2~30자로 바꿀 수 있습니다(공백·기호 불가 · master 는 쓸 수 없음). 바꾼 아이디는 다음 로그인부터 쓰셔야 합니다.<br>바꾼 아이디·비밀번호는 서버(시트 「설정」 탭)에 기억됩니다. 이 기기에서는 로그인이 유지됩니다.<br>마스터 열쇠(아이디 <b>master</b>)는 관리자 계정과 따로 있어, 여기서 아이디·비밀번호를 바꾸거나 초기화해도 그대로 통과합니다.</p>
+            <p class="panel-note dim">아이디는 영문·숫자 2~30자로 바꿀 수 있습니다(공백·기호 불가). 바꾼 아이디는 다음 로그인부터 쓰셔야 합니다.<br>바꾼 아이디·비밀번호는 서버(시트 「설정」 탭)에 기억됩니다. 이 기기에서는 로그인이 유지됩니다.</p>
           </form>
         </div>
 
@@ -876,9 +895,23 @@
 
         <div class="card">
           <h2 class="card-title">관리자 비밀번호 초기화</h2>
-          <p class="panel-note">관리자 비밀번호를 잊으셨을 때, <b>아이디는 그대로 두고 비밀번호만</b> 처음 값(<b>0000</b>)으로 되돌립니다. 마스터 열쇠로 로그인한 상태에서도 되돌릴 수 있습니다.</p>
+          <p class="panel-note">관리자 비밀번호를 잊으셨을 때, <b>아이디는 그대로 두고 비밀번호만</b> 처음 값(<b>0000</b>)으로 되돌립니다.</p>
           <div class="row-btns"><button type="button" class="btn-ghost sm" id="reset-admin-pw">관리자 비밀번호를 0000으로 초기화</button></div>
           <p class="panel-note dim" id="reset-admin-note" hidden></p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">회원 비밀번호 바꾸기</h2>
+          <p class="panel-note">회원 모두가 함께 쓰는 비밀번호입니다. 지금 비밀번호를 몰라도 <b>관리자 세션에서 바로 새로 정할 수 있습니다</b>. 바꾸면 이미 들어와 있던 기기도 다음에 새 비밀번호를 한 번 넣어야 합니다.</p>
+          <form id="member-pass-form" novalidate>
+            <div class="form-grid">
+              <label class="fld"><span>새 회원 비밀번호 (8자 이상)</span><input id="member-pass-new" class="field" type="password" autocomplete="new-password" placeholder="새 회원 비밀번호 (8자 이상)"></label>
+              <label class="fld"><span>새 회원 비밀번호 확인</span><input id="member-pass-new2" class="field" type="password" autocomplete="new-password" placeholder="새 회원 비밀번호 확인"></label>
+            </div>
+            <p class="form-error" id="member-pass-error" hidden></p>
+            <div class="row-btns"><button type="submit" class="btn-primary sm" id="member-pass-submit">회원 비밀번호 바꾸기</button></div>
+            <p class="panel-note dim" id="member-pass-note" hidden></p>
+          </form>
         </div>
 
         <div class="card">
@@ -1215,6 +1248,7 @@
   </div>
 </div>
 
+<script src="js/qrcode.js"></script>
 <script src="js/lock.js"></script>
 <script type="module" src="js/officer-board.js"></script>
 </body>

@@ -175,8 +175,7 @@ async function buildScript() {
       'window.__OFFLINE_ASSETS__.emblemWhite')
     .replace(/new URL\('\.\.\/assets\/emblem-color\.png', import\.meta\.url\)\.href/g,
       'window.__OFFLINE_ASSETS__.emblemColor');
-  // 오프라인 배포본은 읽기 전용이다 — 마스터키 상수는 파일 안에 넣지 않는다(2026-12-22).
-  bundle = bundle.replace(/const MASTER_KEY = 'Church0515';/g, "const MASTER_KEY = '';");
+  // 오프라인 배포본은 읽기 전용이다 — 앱 소스에 관리자 열쇠 값을 두지 않는다(2026-12-22 · 2027-01-01).
   return bundle.replace(/<\/script/gi, '<\\/script');
 }
 

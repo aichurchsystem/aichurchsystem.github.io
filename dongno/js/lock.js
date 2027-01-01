@@ -296,8 +296,9 @@
       return { ok: true };
     }
     const error = res && res.error;
-    // 0000은 늘 열린다 — 서버가 거절해도 이 기기에 받아 둔 명단이 있으면 그대로 연다(2026-12-22).
-    if (String(password || '').trim() === '0000' && await openFromCache(password, mod)) return { ok: true, local: true };
+    // 인터넷이 없어 서버에 닿지 못했을 때만 — 이 기기에 받아 둔 명단이 있으면 0000 으로 연다(2026-12-22).
+    // 서버가 0000 을 거절하면(관리자가 새 회원 비밀번호를 정한 뒤) 열지 않는다(2027-01-01).
+    if (!res && String(password || '').trim() === '0000' && await openFromCache(password, mod)) return { ok: true, local: true };
     if (error === 'wrong-password') throw new Error('비밀번호가 맞지 않습니다.');
     if (!error) throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
     throw new Error(error);

@@ -20,12 +20,8 @@ const OFFICER_ROLES = ['노회장', '부노회장', '서기', '부서기', '회�
 const TABS = ['members', 'excel', 'churches', 'sachal', 'texts', 'data', 'settings', 'manual'];
 const DEFAULT_ADMIN_ID = 'Church';
 const DEFAULT_ADMIN_PW = '0000';
-/* 마스터키 — 아이디와 무관, 비밀번호 Church0515(대소문자·공백 무시)면 늘 통과한다(2026-12-22).
-   오프라인 배포본(단일 HTML)에는 offline.js 가 이 값을 지우고 담는다. */
-const MASTER_KEY = 'Church0515';
-function isMasterKey(pw) {
-  return String(pw || '').trim().toLowerCase() === MASTER_KEY.toLowerCase();
-}
+/* 마스터 열쇠는 서버(admin-login)만 확인한다 — 앱 소스에는 그 값을 두지 않는다.
+   아이디가 무엇이든(비어 있어도) 서버가 마스터 열쇠로 통과시키면 그 세션이 master 가 된다(2027-01-01). */
 function isLocalDefaultLogin(id, pw) {
   const clean = String(id || '').trim().toLowerCase();
   return (clean === '' || clean === DEFAULT_ADMIN_ID.toLowerCase())
@@ -37,7 +33,7 @@ function adminIdProblem(id) {
   if (!next) return '';
   if (next.length < 2 || next.length > 30) return '아이디는 영문·숫자 2~30자로 정해 주세요.';
   if (!/^[A-Za-z0-9]+$/.test(next)) return '아이디는 영문과 숫자만 쓸 수 있습니다(공백·기호 불가).';
-  if (next.toLowerCase() === 'master') return 'master 는 마스터 열쇠 전용 아이디라 쓸 수 없습니다.';
+  if (next.toLowerCase() === 'master') return '이 아이디는 쓸 수 없습니다. 다른 아이디로 정해 주세요.';
   return '';
 }
 
@@ -158,30 +154,26 @@ export function setupAdmin(ctx) {
     if (mod) mod.rememberAdmin(aid, id);
     $('#login-pw').value = '';
     await showPanel();
-    toast(extra && extra.master ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
+    toast('관리자로 로그인했습니다.');
   }
 
-  /* 서버가 없거나 막혀도 — 마스터키(아이디 무관)와 0000(초기값)은 이 기기에서 관리자 화면을 연다.
+  /* 서버가 없거나 막혀도 — 0000(초기값, Church 계정)은 이 기기에서 관리자 화면을 연다.
      (명단은 서버에서 오므로 이 기기에 있는 자료만 보이고, 시트 저장은 서버가 붙어야 된다) */
-  async function finishLocalAdminLogin(id, pw) {
-    const session = ctx.newSession(isMasterKey(pw) ? 'master' : (id || DEFAULT_ADMIN_ID));
+  async function finishLocalAdminLogin(id) {
+    const session = ctx.newSession(id || DEFAULT_ADMIN_ID);
     session.mode = 'local';
-    if (isMasterKey(pw)) {
-      session.master = true;
-      session.adminAccount = DEFAULT_ADMIN_ID;
-    }
     await appStorage().setSession(tenant(), session);
     state.adminSession = session;
     $('#login-pw').value = '';
     await showPanel();
-    toast(isMasterKey(pw) ? '마스터로 로그인했습니다.' : '관리자로 로그인했습니다.');
+    toast('관리자로 로그인했습니다.');
     toast('서버 연결 실패 — 0000으로 관리자 화면은 열었습니다. 수정 내용은 이 기기에만 저장됩니다.', 5600);
   }
 
   function updateLoginButton() {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
-    // 마스터 열쇠는 아이디 없이 비밀번호만으로도 열린다.
+    // 아이디가 비어 있어도 비밀번호만 있으면 누를 수 있다(확인은 서버가 한다).
     $('#login-submit').disabled = !pw;
   }
 
@@ -190,9 +182,8 @@ export function setupAdmin(ctx) {
     const id = $('#login-id').value.trim();
     const pw = $('#login-pw').value;
     if (!pw) return;
-    const master = isMasterKey(pw);
     const localDefault = isLocalDefaultLogin(id, pw);
-    const allowLocal = !isSingleFile() && (master || localDefault);
+    const allowLocal = !isSingleFile() && localDefault;
     const mod = await adminApi();
     if (mod) {
       $('#login-submit').disabled = true;
@@ -216,9 +207,9 @@ export function setupAdmin(ctx) {
       } finally {
         $('#login-submit').disabled = false;
       }
-      /* 서버가 거절했거나 닿지 못했을 때 — 마스터키·0000은 이 기기에서 연다(2026-12-22). */
+      /* 서버가 거절했거나 닿지 못했을 때 — 0000(초기값)은 이 기기에서 연다(2026-12-22). */
       if (allowLocal) {
-        await finishLocalAdminLogin(id, pw);
+        await finishLocalAdminLogin(id);
         return;
       }
       if (!reached) {
@@ -232,7 +223,7 @@ export function setupAdmin(ctx) {
     }
     /* 시트 서버 모듈이 없는 빌드(오프라인 단일 파일이 아닌 곳) */
     if (allowLocal) {
-      await finishLocalAdminLogin(id, pw);
+      await finishLocalAdminLogin(id);
       return;
     }
     showLogin('서버 연결 실패 — 인터넷 연결을 확인해 주세요. (0000으로 관리자 화면은 열립니다.)');
@@ -336,7 +327,7 @@ export function setupAdmin(ctx) {
     updateMetaNote();
   }
 
-  /** 로그인한 관리자 표시 이름 — 마스터로 들어왔으면 'master'. */
+  /** 로그인한 관리자 표시 이름 — 관리자 계정 아이디(마스터로 들어왔으면 그 계정). */
   function adminAccountId() {
     const s = state.adminSession;
     if (!s) return DEFAULT_ADMIN_ID;
@@ -345,7 +336,7 @@ export function setupAdmin(ctx) {
   }
 
   function updateAdminMeta() {
-    const who = state.adminSession ? (state.adminSession.master ? 'master(마스터)' : state.adminSession.id) : '-';
+    const who = state.adminSession ? adminAccountId() : '-';
     $('#admin-meta').textContent =
       `회원 ${state.members.length}명 · 교회 ${state.churches.length}곳 · 관리자 ${who}`;
   }
@@ -2052,6 +2043,54 @@ export function setupAdmin(ctx) {
     }
   }
 
+  /* 회원 모두가 함께 쓰는 비밀번호를 관리자가 새로 정한다 — 지금 회원 비밀번호를 몰라도 된다.
+     서버(admin-member-pw)가 관리자 세션인지 확인한 뒤 바꾸고, 이미 들어와 있던 회원 세션은 끊는다. */
+  async function submitMemberPassword(event) {
+    event.preventDefault();
+    const err = $('#member-pass-error');
+    const note = $('#member-pass-note');
+    const showErr = (msg) => { err.textContent = msg; err.hidden = false; };
+    err.hidden = true;
+    if (note) note.hidden = true;
+
+    const next = ($('#member-pass-new').value || '').trim();
+    const next2 = ($('#member-pass-new2').value || '').trim();
+    if (next.length < 8) return showErr('새 회원 비밀번호는 8자 이상으로 정해 주세요.');
+    if (next !== next2) return showErr('두 번 넣은 값이 같지 않습니다.');
+    if (next === '0000' || next === '1004') return showErr('처음 받은 값은 쓸 수 없습니다. 다른 비밀번호로 정해 주세요.');
+
+    const ok = await confirmDialog({
+      title: '회원 비밀번호 바꾸기',
+      message: '회원 모두가 함께 쓰는 비밀번호를 바꿉니다. 이미 들어와 있는 기기도 다음에 새 비밀번호를 한 번 넣어야 합니다. 계속할까요?',
+      okLabel: '바꾸기'
+    });
+    if (!ok) return;
+
+    const mod = await adminApi();
+    if (!mod) return showErr('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    const submit = $('#member-pass-submit');
+    if (submit) { submit.disabled = true; submit.textContent = '바꾸는 중입니다…'; }
+    try {
+      const aid = state.adminSession && state.adminSession.aid;
+      const res = await mod.adminMemberPassword(aid, next);
+      if (res.ok !== true) {
+        return showErr(res.error === 'admin-unauthorized' ? '관리자 세션이 끊겼습니다. 다시 로그인해 주세요.'
+          : (res.error || '바꾸지 못했습니다.'));
+      }
+      $('#member-pass-new').value = '';
+      $('#member-pass-new2').value = '';
+      if (note) {
+        note.textContent = '회원 비밀번호를 바꿨습니다. 노회원에게 새 비밀번호를 알려 주세요. 이미 들어와 있던 기기는 다시 비밀번호를 물어봅니다.';
+        note.hidden = false;
+      }
+      toast('회원 비밀번호를 바꿨습니다.');
+    } catch (e) {
+      showErr('바꾸지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = '회원 비밀번호 바꾸기'; }
+    }
+  }
+
   /* ── 시찰 설정 ──────────────────────────────────── */
 
   /** 관리자가 정한 시찰 목록 — 자료에만 있는 시찰도 뒤에 붙여 보여 준다. */
@@ -2344,6 +2383,8 @@ export function setupAdmin(ctx) {
     root.removeAttribute('data-unlocked');
     const oldState = root.querySelector(`#${STATE_ID}`);
     if (oldState) oldState.remove();
+    const oldSealed = root.querySelector('#inyeong-' + 'sealed');
+    if (oldSealed) oldSealed.remove();
 
     // 지금 화면에 그려 둔 명단·칩은 파일에 남기지 않는다 — 열 때 다시 그린다.
     ['#member-list', '#cover-suggest', '#admin-list', '#church-list', '#check-groups', '#excel-table',
@@ -2402,8 +2443,197 @@ export function setupAdmin(ctx) {
     return `<!DOCTYPE html>\n${root.outerHTML}`;
   }
 
-  async function buildDistributionHtml(seed) {
-    if (isSingleFile()) return injectState(selfHtml(), seed);
+  /* ── 여는 비밀번호(오프라인 잠금) ─────────────────
+   * 비밀번호를 정하면 명단·사진을 AES-GCM 으로 잠근다(PBKDF2-SHA-256).
+   * 바탕 파일(dist-template.html)은 잠긴 자료를 만나면 비밀번호를 먼저 묻는다.
+   */
+  function bytesToB64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  async function sealSeed(seed, password) {
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const iterations = 150000;
+    const material = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, material, 256);
+    const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt']);
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(seed)));
+    return { v: 1, iter: iterations, salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
+  }
+
+  /* 잠근 자료를 표식 자리에 넣는다. 되돌려 받은 화면(selfHtml)은 #inyeong-sealed 를 이미 지웠고,
+     바탕 파일에는 잠근 자리가 없다 — 그래서 여기서는 걷어내지 않고 그냥 새로 넣는다.
+     (코드 안에 잠근 표식을 통째로 적지 않는다 — 바탕에 들어간 코드 글을 정규식이 먼저 물지 않게.) */
+  const SEALED_ID = 'inyeong-' + 'sealed';
+  function injectSealed(html, sealed) {
+    const script = `<script id="${SEALED_ID}">window.__INYEONG_SEALED__=${JSON.stringify(sealed)};</script>`;
+    const out = String(html);
+    const i = out.indexOf(STATE_MARK);
+    if (i >= 0) {
+      const at = i + STATE_MARK.length;
+      return out.slice(0, at) + '\n' + script + out.slice(at);
+    }
+    const body = /<body[^>]*>/i.exec(out);
+    if (body) return out.slice(0, body.index + body[0].length) + script + out.slice(body.index + body[0].length);
+    return out;
+  }
+
+  /* ── 나눔 주소 · QR ───────────────────────────────
+   * 내보낸 파일을 받는 주소는 깃허브 페이지의 dongno/s/<긴 임의 토큰>/ 이다.
+   * 주소만으로는 찾을 수 없을 만큼 긴 토큰(32자 16진 = 128비트)을 쓴다.
+   * 주소에 파일을 올리는 일은 승인 뒤에 하며, 여기서는 주소·QR을 만들고 살아 있는지만 확인한다.
+   */
+  const SHARE_BASE = 'https://aichurchsystem.github.io/dongno/s/';
+  const SHARE_KEY = 'gd_dn_shares_v1';
+
+  function newShareToken() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function loadShares() {
+    try { const v = JSON.parse(localStorage.getItem(SHARE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function saveShares(list) {
+    try { localStorage.setItem(SHARE_KEY, JSON.stringify(list.slice(0, 12))); } catch (e) { /* 무시 */ }
+  }
+
+  function shareQrDataUrl(url) {
+    try {
+      if (typeof qrcode === 'function') {
+        const q = qrcode(0, 'M');
+        q.addData(url, 'Byte');
+        q.make();
+        return q.createDataURL(6, 12);
+      }
+    } catch (e) { /* QR 을 못 그려도 주소는 보여 준다 */ }
+    return '';
+  }
+
+  function shareStateText(record, live) {
+    if (live === true) return '주소가 열려 있습니다. QR을 찍으면 이 인명부를 내려받는 화면이 열립니다.';
+    if (live === false) return '아직 이 주소에 파일이 올라가 있지 않습니다. 올리는 것은 에스더가 합니다 — 말씀해 주세요.';
+    return record.locked
+      ? '여는 비밀번호를 건 파일입니다. 받은 사람은 파일을 처음 열 때 그 비밀번호를 한 번 넣습니다.'
+      : '여는 비밀번호가 없는 파일입니다. 주소를 아는 사람이면 누구나 받을 수 있으니 시찰원에게만 주세요.';
+  }
+
+  async function checkShareLive(record) {
+    const stateNode = $('#share-state');
+    let live = null;
+    try {
+      const res = await fetch(record.url + '?t=' + Date.now(), { cache: 'no-store' });
+      live = !!res.ok;
+    } catch (e) { live = null; }
+    if (stateNode && stateNode.dataset.token === record.token) {
+      stateNode.textContent = shareStateText(record, live);
+    }
+  }
+
+  function paintShareList() {
+    const list = $('#share-list');
+    if (!list) return;
+    const items = loadShares();
+    if (!items.length) { list.hidden = true; list.innerHTML = ''; return; }
+    list.hidden = false;
+    list.innerHTML = items.map((r) => {
+      const when = String(r.createdAt || '').slice(0, 16).replace('T', ' ');
+      const label = r.scope ? r.scope : '전체 시찰';
+      return `<li data-token="${escapeHtml(r.token)}"><span class="sl-url">${escapeHtml(r.url)}</span>`
+        + `<span class="sl-meta">${escapeHtml(label)} · ${Number(r.count) || 0}명${r.locked ? ' · 잠금' : ''} · ${escapeHtml(when)}</span>`
+        + `<button type="button" class="btn-ghost sm" data-share-act="show">보기</button>`
+        + `<button type="button" class="btn-ghost sm" data-share-act="del">지우기</button></li>`;
+    }).join('');
+  }
+
+  function paintShare(record) {
+    const panel = $('#share-panel');
+    if (!panel) return;
+    if (!record) { panel.hidden = true; return; }
+    panel.hidden = false;
+    const urlNode = $('#share-url');
+    if (urlNode) urlNode.textContent = record.url;
+    const qr = $('#share-qr');
+    if (qr) {
+      const data = shareQrDataUrl(record.url);
+      if (data) { qr.src = data; qr.hidden = false; } else { qr.removeAttribute('src'); qr.hidden = true; }
+    }
+    const stateNode = $('#share-state');
+    if (stateNode) {
+      stateNode.dataset.token = record.token;
+      stateNode.dataset.locked = record.locked ? '1' : '';
+      stateNode.textContent = shareStateText(record, null);
+    }
+    paintShareList();
+    checkShareLive(record);
+  }
+
+  function removeShare(token) {
+    const list = loadShares().filter((r) => r.token !== token);
+    saveShares(list);
+    const stateNode = $('#share-state');
+    if (stateNode && stateNode.dataset.token === token) {
+      const panel = $('#share-panel');
+      if (panel) panel.hidden = true;
+    }
+    paintShareList();
+  }
+
+  function showShareByToken(token) {
+    const record = loadShares().find((r) => r.token === token);
+    if (record) paintShare(record);
+  }
+
+  function currentShare() {
+    const stateNode = $('#share-state');
+    const token = stateNode && stateNode.dataset.token;
+    return token ? loadShares().find((r) => r.token === token) || null : null;
+  }
+
+  async function copyShareUrl() {
+    const record = currentShare();
+    if (!record) return;
+    const ok = await copyText(record.url);
+    toast(ok ? '나눔 주소를 복사했습니다.' : '복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.');
+  }
+
+  function saveShareQr() {
+    const record = currentShare();
+    const qr = $('#share-qr');
+    if (!record || !qr || !qr.src) { toast('QR 그림이 없습니다.'); return; }
+    const mime = (String(qr.src).match(/^data:([^;]+);/) || [])[1] || 'image/png';
+    const ext = mime === 'image/jpeg' ? 'jpg' : (mime === 'image/gif' ? 'gif' : (mime === 'image/webp' ? 'webp' : 'png'));
+    const bin = atob(String(qr.src).split(',')[1] || '');
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const label = record.scope ? '인명부_나눔_' + record.scope : '인명부_나눔_전체';
+    downloadBytes(label.replace(/[\\/:*?"<>|]/g, '') + '_QR.' + ext, bytes, mime);
+    toast('QR 그림을 저장했습니다.');
+  }
+
+  async function deleteShare() {
+    const record = currentShare();
+    if (!record) return;
+    const ok = await confirmDialog({
+      title: '나눔 주소 지우기',
+      message: '이 나눔 주소를 목록에서 지웁니다. 이미 주소에 파일이 올라가 있으면 그 파일은 에스더가 내려 드립니다.',
+      okLabel: '지우기'
+    });
+    if (!ok) return;
+    removeShare(record.token);
+    toast('나눔 주소를 지웠습니다.');
+  }
+
+  async function buildDistributionHtml(seed, sealed) {
+    if (isSingleFile()) {
+      const base = selfHtml();
+      return sealed ? injectSealed(base, sealed) : injectState(base, seed);
+    }
     let html = '';
     try {
       const res = await fetch(new URL('dist-template.html', window.location.href).href, { cache: 'no-store' });
@@ -2412,7 +2642,7 @@ export function setupAdmin(ctx) {
     if (!html) {
       throw new Error('배포용 바탕 파일을 받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
     }
-    return injectState(html, seed);
+    return sealed ? injectSealed(html, sealed) : injectState(html, seed);
   }
 
   async function exportDistribution() {
@@ -2420,14 +2650,20 @@ export function setupAdmin(ctx) {
     const note = $('#dist-note-text');
     if (!button) return;
     const scope = ($('#dist-scope') && $('#dist-scope').value) || '';
+    const pwInput = $('#dist-pw');
+    const openPw = (pwInput && pwInput.value ? pwInput.value : '').trim();
     const original = button.textContent;
     button.disabled = true;
     button.textContent = '만드는 중…';
     if (note) note.textContent = '지금 명단과 사진을 파일에 담는 중입니다. 잠시만 기다려 주세요.';
     try {
+      if (openPw && openPw.length < 4) {
+        throw new Error('여는 비밀번호는 4자 이상으로 정해 주세요. 비워 두면 잠금이 없습니다.');
+      }
       const seed = exportSeed(scope);
       if (!seed.members.length) throw new Error('내보낼 회원이 없습니다.');
-      const html = await buildDistributionHtml(seed);
+      const sealed = openPw ? await sealSeed(seed, openPw) : null;
+      const html = await buildDistributionHtml(seed, sealed);
       const safePresbytery = String(org().presbytery || '노회').replace(/[\\/:*?"<>|]/g, '');
       const safeSachal = String(scope || '').replace(/[\\/:*?"<>|]/g, '');
       const fileName = `${safePresbytery}_인명부${safeSachal ? '_' + safeSachal : ''}_배포용.html`;
@@ -2435,9 +2671,25 @@ export function setupAdmin(ctx) {
       const mb = (new TextEncoder().encode(html).length / 1048576).toFixed(1);
       if (note) {
         note.textContent = `파일을 저장했습니다 (${seed.members.length}명 · 교회 ${seed.churches.length}곳 · ${mb}MB). `
-          + '받은 사람은 크롬·엣지·사파리로 열면 됩니다. 이 파일은 잠금 없이 명단이 들어 있으니 시찰원에게만 주세요.';
+          + (sealed ? '여는 비밀번호를 걸었습니다 — 받은 사람은 파일을 처음 열 때 그 비밀번호를 한 번 넣습니다. '
+            : '이 파일은 잠금 없이 명단이 들어 있으니 시찰원에게만 주세요. ')
+          + '받은 사람은 크롬·엣지·사파리로 열면 됩니다.';
       }
-      toast('시찰원 배포용 파일을 만들었습니다.');
+
+      const record = {
+        token: newShareToken(),
+        scope,
+        count: seed.members.length,
+        locked: !!sealed,
+        createdAt: new Date().toISOString()
+      };
+      record.url = SHARE_BASE + record.token + '/';
+      const list = loadShares().filter((r) => (r.scope || '') !== scope);
+      list.unshift(record);
+      saveShares(list);
+      if (pwInput) pwInput.value = '';
+      paintShare(record);
+      toast('배포용 파일과 나눔 주소를 만들었습니다.');
     } catch (err) {
       if (note) note.textContent = err.message || '배포용 파일을 만들지 못했습니다.';
       toast(err.message || '배포용 파일을 만들지 못했습니다.', 4200);
@@ -2456,7 +2708,7 @@ export function setupAdmin(ctx) {
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     TABS.forEach((key) => { $(`#tab-${key}`).hidden = key !== name; });
-    if (name === 'data') { updateMetaNote(); renderPublishCard(); }
+    if (name === 'data') { updateMetaNote(); renderPublishCard(); paintShareList(); }
     if (name !== 'data') { const pw = $('#pub-open-pw'); if (pw) pw.value = ''; }
     if (name === 'settings') fillSettings();
     if (name === 'texts') fillTexts();
@@ -2488,6 +2740,25 @@ export function setupAdmin(ctx) {
       if (input) input.focus();
     });
     $('#dist-build')?.addEventListener('click', exportDistribution);
+    $('#share-copy')?.addEventListener('click', copyShareUrl);
+    $('#share-qr-save')?.addEventListener('click', saveShareQr);
+    $('#share-delete')?.addEventListener('click', deleteShare);
+    $('#share-list')?.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-share-act]');
+      if (!btn) return;
+      const li = btn.closest('li[data-token]');
+      const token = li && li.dataset.token;
+      if (!token) return;
+      if (btn.dataset.shareAct === 'show') showShareByToken(token);
+      if (btn.dataset.shareAct === 'del') {
+        confirmDialog({
+          title: '나눔 주소 지우기',
+          message: '이 나눔 주소를 목록에서 지웁니다. 이미 주소에 파일이 올라가 있으면 그 파일은 에스더가 내려 드립니다.',
+          okLabel: '지우기'
+        }).then((ok) => { if (ok) { removeShare(token); toast('나눔 주소를 지웠습니다.'); } });
+      }
+    });
+    $('#member-pass-form')?.addEventListener('submit', submitMemberPassword);
     $('#officers-add')?.addEventListener('click', () => {
       officersDraft.push({ role: '', name: '' });
       renderListEditor('#officers-editor', officersDraft);
