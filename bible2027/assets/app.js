@@ -2965,8 +2965,9 @@
         .concat(sc.lateDeduct > 0 ? [['bd', '늦음 감점', -sc.lateDeduct, 0]] : [])
         .concat(isChallenge() ? [['bf', '완주 보너스', sc.bonus, FINISH_BONUS]] : []).map(function (b) {
         var neg = b[2] < 0;
+        var wpc = b[3] > 0 ? BQ.pct(Math.abs(b[2]), b[3]) : 0;      /* 감점 줄은 막대를 채우지 않는다 */
         return '<div class="sc-row ' + b[0] + (neg ? ' is-neg' : '') + '"><span class="sc-l">' + b[1] + (b[0] === 'bd' ? ' <em>' + sc.lateDays + '일</em>' : '') + '</span>' +
-          '<i><b style="width:' + BQ.pct(Math.abs(b[2]), b[3]).toFixed(1) + '%"></b></i>' +
+          '<i><b style="width:' + wpc.toFixed(1) + '%"></b></i>' +
           '<span class="sc-v">' + scoreText(b[2]) + '<em>/' + b[3] + '</em></span></div>';
       }).join('') + '</div>' +
       '<div class="sc-foot"><span>1독 ' + dc + '일</span>' +
@@ -4082,7 +4083,7 @@
         if (S.autoQuiz) { var aq = S.autoQuiz; S.autoQuiz = null; freeQuizStart(aq.mode, aq.n); }
       });
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=20270101btlread2').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=20270101btlread3').catch(function () {});
       }
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') heartbeatLastSeen();
