@@ -234,6 +234,12 @@ body.btl-skin .write .w-body textarea{color:#2B2620}
 body.btl-skin .write .w-body textarea::placeholder{color:#8C8371}
 body.btl-skin .write .w-count{color:#827866}
 body.btl-skin .write .w-meta{color:#6E6555}
+body.btl-skin .card.med-fold .med-fold-t{color:#14213D}
+body.btl-skin .card.med-fold .med-fold-pv{color:#6E6555}
+body.btl-skin .card.med-fold .med-fold-pub,
+body.btl-skin .card.med-fold .med-fold-go,
+body.btl-skin .card.med-fold .med-fold-ct{color:#8C6C2E}
+body.btl-skin .card.med-fold .med-fold-back{background:rgba(20,33,61,.05);border-color:rgba(20,33,61,.16);color:#6E6555}
 
 /* ---------- 공동체 스트립 ---------- */
 body.btl-skin .strip{background:linear-gradient(100deg,#FCF7EB 0%,#F4ECD8 100%);
@@ -1202,6 +1208,14 @@ body.btl-skin .today-bible .tb-done.is-locked svg{opacity:.78}
 /* 장 단추 — 그 장의 절을 다 채우면 작은 금빛 체크 */
 body.btl-skin .today-bible .tb-tab.is-full .tb-tab-no::after{content:'✓';font-size:10px;margin-left:2px;color:#B0872A;vertical-align:1px}
 body.btl-skin .today-bible .tb-tab.on.is-full .tb-tab-no::after{color:#F3D98F}
+/* 2027-01-01 목사님 지시 — 장 차례 잠금: 앞 장을 다 채우기 전엔 옅게 + 작은 자물쇠 */
+body.btl-skin .today-bible .tb-tab{position:relative}
+body.btl-skin .today-bible .tb-tab .tb-tab-lk{display:none;position:absolute;top:3px;right:4px;width:10px;height:10px;color:#8C6C2E;line-height:0;pointer-events:none}
+body.btl-skin .today-bible .tb-tab .tb-tab-lk svg{width:10px;height:10px;display:block}
+body.btl-skin .today-bible .tb-tab.is-locked{opacity:.55;background:linear-gradient(180deg,#F3EBD8 0%,#E9DEC4 100%);border-style:dashed}
+body.btl-skin .today-bible .tb-tab.is-locked .tb-tab-lk{display:block}
+/* 안내표 글 — 장 차례 잠금·퀴즈 잠금 */
+body.btl-skin .tb-lock-msg{font-family:var(--serif);font-size:15.5px;line-height:1.72;font-weight:700;color:#2B2620;letter-spacing:-.02em;word-break:keep-all}
 
 body.btl-skin .today-bible .tb-sub{
   display:flex;align-items:center;gap:9px;margin:15px 0 8px;text-align:center;
@@ -1314,3 +1328,84 @@ body.btl-skin .today-bible .tb-audio:active{opacity:.86}
   body.btl-skin .today-bible .tb-yt{order:0}
   body.btl-skin .today-bible .tb-head-t{order:0}
 }
+
+/* ============================================================
+   2027-01-01 목사님 지시 — 오늘 화면 개편
+   (표지 이름·진행·DAY, 함께 읽는 사람 한 줄, 내 순위, 좁은 폭, 나무 1,189잎, 조밀한 본문)
+   ============================================================ */
+/* 표지 — 「성경 일독 챌린지」 자리에 내 이름을 함께 */
+body.btl-skin .cover .cv-who{display:block;margin-top:1px;font-family:var(--serif);font-size:17px;font-weight:800;letter-spacing:.14em;
+  color:#F4DFA4;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 14px rgba(201,162,39,.35)}
+/* 표지 위줄 — 260일 안내(PLAN.note)와 읽은 장/1,189/퍼센트 */
+body.btl-skin .cover .cv-dday{margin-top:6px;gap:1px}
+body.btl-skin .cover .cv-dday .dd-note{display:block;margin-top:3px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#C9B27B;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+body.btl-skin .cover .cv-dday .dd-prog{display:inline-flex;align-items:baseline;gap:4px;margin-top:2px;padding:2px 9px;border-radius:999px;
+  background:rgba(8,14,26,.55);border:1px solid rgba(201,162,39,.4);font-size:10.5px;font-weight:750;color:#EAD9A8;letter-spacing:.01em}
+body.btl-skin .cover .cv-dday .dd-prog b{color:#FFF3CC;font-weight:800}
+body.btl-skin .cover{min-height:366px;padding-bottom:8px}
+/* 함께 읽는 사람 한 줄 (리더보드 보드 대신) */
+body.btl-skin .ch-people-line{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto;padding:5px 12px;border-radius:999px;
+  background:rgba(20,33,61,.5);border:1px solid rgba(201,162,39,.35);color:#EAD9A8;font-size:11.5px;font-weight:700;letter-spacing:.01em;width:fit-content;max-width:100%}
+body.btl-skin .ch-people-line svg{width:14px;height:14px;color:#D8B45A}
+body.btl-skin .ch-people-line b{color:#FFF3CC}
+/* 내 기록 — 내 순위 한 줄 */
+body.btl-skin .p-rank{margin-top:9px;padding-top:8px;border-top:1px solid rgba(201,162,39,.28);text-align:center;font-size:11.5px;font-weight:700;color:#D9C48C;letter-spacing:.01em}
+body.btl-skin .p-rank b{color:#FFF3CC;font-weight:800}
+/* 오늘 화면 가로 폭 — 나무 옆 제목 칸에 맞춰 좁힌다(장 단추·본문도 같은 폭) */
+body.btl-skin .view.is-today{padding-left:52px;padding-right:52px}
+body.btl-skin .view.is-today .cover{margin-left:-52px;margin-right:-52px}
+@media (max-width:360px){
+  body.btl-skin .view.is-today{padding-left:40px;padding-right:40px}
+  body.btl-skin .view.is-today .cover{margin-left:-40px;margin-right:-40px}
+}
+/* 나무 — 잎 1,189장이 촘촘히 앉게 잎을 작게, 나무 폭은 조금 줄임 */
+body.btl-skin .tb-tree{--tt-w:104px}
+body.btl-skin .tb-tree .tb-lf{width:5%}
+@media (max-width:360px){ body.btl-skin .tb-tree{--tt-w:84px} }
+/* 히어로 카드 — 날짜 줄을 표지로 옮겼으니 여백을 대폭 줄인다 */
+body.btl-skin .hero.btl-hero.tb-hero{padding:5px 5px 4px}
+body.btl-skin .today-bible .tb-hero .h-body{gap:4px}
+body.btl-skin .hero.btl-hero .reading{font-size:20.5px;line-height:1.06}
+body.btl-skin .hero.btl-hero .h-meta{font-size:10px}
+/* 본문 글씨 기본(소)을 줄이고 줄 간격·절 사이를 좁힌다 */
+body.btl-skin .today-bible{--tb-fs:13.4px;--tb-lh:calc(var(--tb-fs) * 1.62)}
+body.btl-skin .today-bible[data-tbfs="2"]{--tb-fs:16.2px}
+body.btl-skin .today-bible[data-tbfs="3"]{--tb-fs:19.6px}
+@media (min-width:1024px){
+  body.btl-skin .today-bible{--tb-fs:14.2px}
+  body.btl-skin .today-bible[data-tbfs="2"]{--tb-fs:17.2px}
+  body.btl-skin .today-bible[data-tbfs="3"]{--tb-fs:20.6px}
+}
+body.btl-skin .today-bible .tb-read{height:calc(var(--tb-lh) * 12)}
+body.btl-skin .today-bible .tb-p{line-height:1.62}
+body.btl-skin .today-bible .tb-n{font-size:8.6px;vertical-align:2px}
+body.btl-skin .today-bible .tb-ck{width:1.24em;height:1.24em;margin:0 .26em 0 .02em}
+body.btl-skin .today-bible .tb-ch{margin-top:8px}
+body.btl-skin .today-bible .tb-ch:first-child{margin-top:4px}
+body.btl-skin .today-bible .tb-ch.tb-newbook{margin-top:12px;padding-top:8px}
+body.btl-skin .today-bible .tb-ch-hd{margin-bottom:4px;padding-bottom:3px}
+body.btl-skin .today-bible .tb-ch-no,body.btl-skin .today-bible .tb-ch-bk{font-size:15px}
+body.btl-skin .today-bible .tb-ch-sub{font-size:12px}
+body.btl-skin .today-bible .tb-sub{margin:9px 0 4px;font-size:12.4px}
+body.btl-skin .today-bible .tb-body{padding:1px 8px 8px}
+body.btl-skin .today-bible .tb-tabs{padding:5px 8px}
+body.btl-skin .today-bible .tb-tab{height:34px;min-width:36px;flex:1 1 40px}
+body.btl-skin .today-bible .tb-tools{padding:5px 8px}
+body.btl-skin .today-bible .tb-pager{margin-top:6px}
+body.btl-skin .today-bible .tb-pg{height:34px;padding:0 11px;font-size:12.5px}
+body.btl-skin .today-bible .tb-foot{padding:9px 8px 10px}
+body.btl-skin .today-bible .tb-prog{margin:0 2px 8px}
+body.btl-skin .today-bible .tb-done{height:42px}
+body.btl-skin .today-bible .tb-later{height:42px}
+@media (max-width:360px){
+  body.btl-skin .hero.btl-hero .reading{font-size:18.5px}
+}
+/* 좁힌 폭에서도 「읽었어요 · 완료」가 한 줄에 */ 
+body.btl-skin .today-bible .tb-done{font-size:12.6px;gap:5px;padding:0 8px}
+body.btl-skin .today-bible .tb-done svg{width:16px;height:16px}
+body.btl-skin .today-bible .tb-later{font-size:12.6px;padding:0 11px}
+body.btl-skin .today-bible .tb-foot .h-stat{font-size:10.8px}
+body.btl-skin .today-bible .tb-done{font-size:12.2px;gap:4px;padding:0 6px}
+body.btl-skin .today-bible .tb-later{font-size:12.2px;padding:0 9px}
+body.btl-skin .today-bible .tb-foot .h-stat{font-size:10px}
+body.btl-skin .today-bible .tb-foot .h-stat svg{width:12px;height:12px}

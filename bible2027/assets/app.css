@@ -360,6 +360,21 @@ body::before{
 .write .w-meta{margin-left:auto;font-size:10.8px;color:var(--muted-2);font-weight:600;display:flex;align-items:center;gap:4px}
 .write .w-meta svg{width:12px;height:12px}
 
+/* ---------- 2027-01-01 목사님 지시 — 오늘의 묵상 접힌 한 줄 ---------- */
+.card.med-fold{padding:0}
+.med-fold-row{display:flex;align-items:center;gap:7px;width:100%;height:38px;padding:0 11px;border:0;background:transparent;
+  font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.med-fold-row:active{opacity:.82}
+.med-fold-t{flex:0 0 auto;font-family:var(--serif);font-size:12.8px;font-weight:700;color:var(--navy-ink);letter-spacing:-.02em;white-space:nowrap}
+.med-fold-pv{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.med-fold-pub{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;font-size:9.8px;font-weight:750;color:var(--gold-dp);white-space:nowrap}
+.med-fold-pub svg{width:10px;height:10px}
+.med-fold-go{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:750;color:var(--gold-dp);white-space:nowrap}
+.med-fold-ct{flex:0 0 auto;display:inline-flex;color:var(--gold-dp)}
+.med-fold-ct svg{width:13px;height:13px;display:block}
+.med-fold-back{flex:0 0 auto;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);
+  font-size:10.8px;font-weight:700;color:var(--muted);cursor:pointer}
+
 /* ---------- 공동체 스트립 ---------- */
 .strip{
   display:flex;align-items:center;gap:10px;padding:10px 12px;

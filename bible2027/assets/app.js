@@ -215,12 +215,27 @@
     if (isNaN(a) || isNaN(b)) return null;
     return Math.round((a - b) / 86400000);
   }
+  /* 2027-01-01 목사님 지시 — 표지의 D-day 자리
+     · 시작 전: 디데이(D-3) 크게 + 시작일
+     · 시작 뒤: 그 자리에 「DAY 48」 + 그날 날짜(2027년 3월 10일 수요일)
+     · 아래에 「260일」 안내(PLAN.note)와 읽은 장 수/전체 1,189장/퍼센트를 함께 */
   function ddayHTML() {
     var diff = ddayDiff();
-    if (diff == null || diff < 0) return '';
+    if (diff == null) return '';
     var p = String(START).split('-');
-    var dateTxt = (+p[0]) + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 시작';
-    return '<div class="cv-dday"><b class="dd-n">' + (diff > 0 ? 'D-' + diff : 'D-DAY') + '</b><span class="dd-s">' + dateTxt + '</span></div>';
+    var startTxt = (+p[0]) + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 시작';
+    var big, dateTxt;
+    if (diff > 0) { big = 'D-' + diff; dateTxt = startTxt; }
+    else if (diff === 0) { big = 'D-DAY'; dateTxt = startTxt; }
+    else { big = dayTag(curDay()); dateTxt = fmtDateLong(dateOfDay(curDay())); }
+    var ch = chaptersDone(), total = TOTAL_CH, pct = total ? Math.floor(ch / total * 100) : 0;
+    var totTxt = total.toLocaleString('en-US');
+    return '<div class="cv-dday">' +
+      '<b class="dd-n">' + esc(big) + '</b>' +
+      '<span class="dd-s">' + esc(dateTxt) + '</span>' +
+      '<span class="dd-note">' + esc(PLAN.note) + '</span>' +
+      '<span class="dd-prog">' + totTxt + '장 · <b id="ddCh">' + ch.toLocaleString('en-US') + '</b> / ' + totTxt + ' · <b id="ddPct">' + pct + '%</b></span>' +
+      '</div>';
   }
   /* 이름 옆 한 줄 — 챌린지 방은 직분 · 성별 · 나이대, 교회 방은 직분만 */
   function whoMeta(m) {
@@ -1093,11 +1108,25 @@
   function quizInCount(list) { return list.filter(function (x) { return x.t === 'in'; }).length; }
   function quizStart(day) {
     if (isBeforeStart()) { prelockShow(); return; }   /* 2026-12-28 — 오픈 전에는 문제를 풀 수 없다 */
+    /* 2027-01-01 목사님 지시 — 오늘의 본문(모든 절·첫 독)을 다 체크해 「읽었어요」까지 마쳐야 오늘의 퀴즈를 풀 수 있다 */
+    if (!quizUnlocked(day)) { quizLockNotice(day); return; }
     var list = quizListFor(day);
     if (!list.length) { toast('문제를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'); return; }
     S.quizRun = { day: day, mode: 'daily', list: list, idx: 0, ans: [], done: false };
     openSheet('<div id="qzRoot"></div>', { name: 'quiz' });
     quizSheetRender();
+  }
+  function quizUnlocked(day) { return !isReadDay(day) || !!S.done[day]; }
+  /* 퀴즈 잠금 안내표 — 장 차례 잠금 안내표와 같은 모양 */
+  function quizLockNotice(day) {
+    var hs = tbvStats(day);
+    var sub = hs.total > 0 ? ('오늘 본문 ' + hs.read + '/' + hs.total + '절') : '';
+    openSheet(
+      '<div class="sh-top"><div><h2>오늘의 퀴즈는 아직 잠겨 있어요</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' +
+      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
+      '<div class="sh-body"><div class="tb-lock-msg">오늘의 본문을 다 읽어야 문제를 푸실 수 있습니다.</div></div>' +
+      '<div class="sh-foot"><button class="btn btn-gold" data-act="sheet-close">확인</button></div>',
+      { name: 'quiz-lock' });
   }
   /* 문제은행 연습·시험 — 점수와 상관없이 들어 있는 문항을 그대로, 들어올 때마다 무작위 순서로 푼다. */
   function isFreeRun(r) { return !!(r && r.mode && r.mode !== 'daily'); }
@@ -1297,7 +1326,8 @@
     var max = BQ.P.PER_DAY_QUIZ * roundsOf(n);
     var pct = q && q.t ? Math.round(q.c / q.t * 100) : 0;
     var ring = q ? '<div class="qzn"><b>' + q.c + '</b><small>/' + q.t + '</small></div>' : '<div class="qzn"><b>' + list.length + '</b><small>문제</small></div>';
-    return '<section class="card quiz"><div class="card-hd"><h3>오늘의 성경 퀴즈</h3>' +
+    /* 2027-01-01 목사님 지시 — 제목은 「오늘의 퀴즈 문제 풀기」. 카드 아무 곳이나 눌러도 연다(잠겨 있으면 안내표) */
+    return '<section class="card quiz" data-quiz-day="' + n + '"><div class="card-hd"><h3>오늘의 퀴즈 문제 풀기</h3>' +
       '<div class="right">' + (inN ? '<span class="chip gold">본문 ' + inN + '</span>' : '') +
       (bk ? '<span class="chip navy">복습 ' + bk + '</span>' : '') + '</div></div>' +
       '<div class="qz-bar"><div class="qz-ico">' + ico('book', 17) + '</div>' +
@@ -1306,6 +1336,39 @@
       '<div class="qz-progl"><i style="width:' + (q ? pct : 0) + '%"></i></div>' +
       '<button class="btn ' + (q ? 'btn-line' : 'btn-gold') + '" style="width:100%;height:34px;margin-top:9px" data-act="quiz-open" data-day="' + n + '">' +
       (q ? '다시 풀기' : '퀴즈 풀기') + '</button></section>';
+  }
+  /* 2027-01-01 목사님 지시 — 오늘의 묵상 카드를 한 줄로 접어 둔다.
+     · 평소: 「오늘의 묵상」 + (쓰셨으면 첫 한 줄 미리보기·공개 표시) + 「쓰기」/화살표 한 줄(38px)
+     · 줄을 누르면(med-open) 펼쳐져 기존 textarea·공개/나만 보기·묵상 저장이 나오고, 저장하면 다시 한 줄로 접힌다
+     · 해시태그 줄은 뺐다(저장된 태그 값은 지우지 않는다) */
+  function medCardHTML(n, myMed, draft) {
+    var open = !!(draft && draft.open);
+    var chev = '<span class="med-fold-ct" aria-hidden="true">' + ico('right', 13) + '</span>';
+    if (!open) {
+      var txt = myMed ? String(myMed.text || '') : String((draft && draft.text) || '');
+      var one = txt.replace(/\s+/g, ' ').trim();
+      if (myMed) {
+        var pub = !!(myMed.public || isPublicRoom());
+        return '<section class="card med-fold is-done"><button type="button" class="med-fold-row" data-act="med-open" data-day="' + n + '" aria-label="오늘의 묵상 고쳐 쓰기">' +
+          '<span class="med-fold-t">오늘의 묵상</span>' +
+          '<span class="med-fold-pv">' + esc(one) + '</span>' +
+          (isPublicRoom() ? '' : '<span class="med-fold-pub' + (pub ? '' : ' priv') + '">' + (pub ? '공개' : ico('lock', 10) + '나만 보기') + '</span>') +
+          chev + '</button></section>';
+      }
+      return '<section class="card med-fold"><button type="button" class="med-fold-row" data-act="med-open" data-day="' + n + '" aria-label="오늘의 묵상 쓰기">' +
+        '<span class="med-fold-t">오늘의 묵상</span>' +
+        (one ? '<span class="med-fold-pv">' + esc(one) + '</span>' : '') +
+        '<span class="med-fold-go">' + (one ? '이어 쓰기' : '쓰기') + '</span>' + chev + '</button></section>';
+    }
+    var v = draft.text || '';
+    return '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
+      (isPublicRoom() ? '' : '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
+      '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div>') + '</div></div>' +
+      '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절을 적어 보세요." maxlength="300">' + esc(v) + '</textarea>' +
+      '<div class="w-count">' + v.length + '자</div></div>' +
+      '<div class="w-tools"><button type="button" class="med-fold-back" data-act="med-fold">접기</button>' +
+      (isPublicRoom() ? '' : '<span class="w-meta" style="margin-left:0">' + (draft.pub !== false ? '공동체 피드에 올라갑니다' : '나만 보기로 저장됩니다') + '</span>') +
+      '<button class="btn btn-gold btn-sm" style="margin-left:auto" data-act="save-med" data-day="' + n + '">묵상 저장</button></div></section>';
   }
 
   /* ---------------------------------------------------------------- 렌더 */
@@ -1465,6 +1528,7 @@
 
     renderAppbar(); renderTabbar(); renderRails();
     var v = $('#view');
+    v.classList.toggle('is-today', S.tab === 'today');      /* 2027-01-01 — 오늘 화면만 좁은 폭 */
     var scroll = v.scrollTop;
     var focus = document.activeElement;
     var focusId = focus && focus.dataset && focus.dataset.focus ? focus.dataset.focus : null;
@@ -1589,6 +1653,7 @@
     // 그 아래 빈 자리에 시작일까지 남은 날수(D-day) — 시작일이 지나면 영역째 숨긴다
     html += '<section class="cover btl-cover" aria-hidden="true"><div class="cv-title">' +
         '<img class="cv-ko" src="assets/bg/btl-title-ko.png" alt="" draggable="false">' +
+        (S.me.name ? '<div class="cv-who">' + esc(S.me.name) + '</div>' : '') +
         '<img class="cv-btl" src="assets/bg/btl-lettering-btl.png" alt="" draggable="false">' +
         '<img class="cv-tl" src="assets/bg/btl-lettering-timeline.png" alt="" draggable="false">' +
         '</div>' + ddayHTML() + '</section>';
@@ -1622,38 +1687,19 @@
         '<div class="wd-d">' + x.md + chk + '</div><div class="wd-l">' + label + '</div></' + close + '>';
     }).join('') + '</div>';
 
-    /* 성경 일독 챌린지 — 리더보드 상위 10명 */
-    if (isChallenge()) html += challengeBoardCardHTML(10);
+    /* 2027-01-01 목사님 지시 — 리더보드(상위 10명) 보드는 빼고, 함께 읽는 사람 수 한 줄만. 내 순위는 「내 기록」에 */
+    if (isChallenge()) html += '<div class="ch-people-line">' + ico('users', 14) + '<span>함께 읽는 사람 <b>' + memberList().length + '</b>명</span></div>';
 
     /* 2026-12-24 목사님 지시 — 맨 위 「성경 문제 풀기」(문제은행 연습·시험) 카드는 없앴다 */
 
     /* 2026-12-25 목사님 지시 — 오늘 화면의 「오늘의 말씀 한 줄」 카드는 없앤다 */
 
-    // 묵상 작성
-    if (myMed && !draft.open) {
-      html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        '<span class="chip ' + ((myMed.public || isPublicRoom()) ? 'gold' : '') + '">' + ((myMed.public || isPublicRoom()) ? '공개' : ico('lock', 11) + ' 나만 보기') + '</span></div></div>' +
-        '<div class="w-body" style="padding:10px 11px"><p style="font-size:12.8px;line-height:1.66;color:#E6DFD0;white-space:pre-wrap">' + esc(myMed.text) + '</p></div>' +
-        '<div class="w-tools">' + (myMed.tags || []).map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') +
-        '<span class="w-meta">' + fmtTime(myMed.at) + ' 저장됨</span></div></section>';
-      html += '<button class="btn btn-line" data-act="edit-med" data-day="' + n + '" style="width:100%;height:36px;margin-top:-2px">묵상 고쳐 쓰기</button>';
-    } else {
-      var v = draft.text || '';
-      html += '<section class="card write"><div class="card-hd"><h3>오늘의 묵상</h3><div class="right">' +
-        (isPublicRoom() ? '' : '<div class="seg"><button class="' + (draft.pub !== false ? 'on gold' : '') + '" data-act="draft-pub" data-val="1">공개</button>' +
-        '<button class="' + (draft.pub === false ? 'on' : '') + '" data-act="draft-pub" data-val="0">나만 보기</button></div>') + '</div></div>' +
-        '<div class="w-body"><textarea data-focus="med" data-act="draft-input" placeholder="오늘 읽은 본문에서 붙든 한 구절과, 나에게 하시는 말씀을 적어 보세요." maxlength="300">' + esc(v) + '</textarea>' +
-        '<div class="w-count">' + v.length + '자</div></div>' +
-        '<div class="tagrow">' + TAGS.map(function (t) {
-          var on = (draft.tags || []).indexOf(t) >= 0;
-          return '<button class="tag' + (on ? ' on' : '') + '" data-act="draft-tag" data-tag="' + esc(t) + '"># ' + esc(t) + '</button>';
-        }).join('') + '</div>' +
-        '<div class="w-tools"><span class="w-meta" style="margin-left:0">' + (isPublicRoom() || draft.pub !== false ? '공동체 피드에 올라갑니다' : '나만 보기로 저장됩니다') + '</span>' +
-        '<button class="btn btn-gold btn-sm" style="margin-left:auto" data-act="save-med" data-day="' + n + '">묵상 저장</button></div></section>';
-    }
-
-    /* 오늘의 성경 퀴즈 — 그날 본문 문제를 최대 10개 */
+    /* 2027-01-01 목사님 지시 — 오늘의 퀴즈 문제 풀기 카드를 오늘의 묵상 위로 올린다 */
     html += quizCardHTML(n);
+
+    /* 2027-01-01 목사님 지시 — 오늘의 묵상은 한 줄로 접어 둔다. 줄을 누르면 펼쳐지고 저장하면 다시 접힌다.
+       해시태그 줄은 없앤다(저장된 값은 그대로 두고 화면에만 보이지 않는다) */
+    html += medCardHTML(n, myMed, draft);
 
     html += '<div class="strip"><div class="stack">' + (readers.slice(0, 5).map(function (m, i) {
       return '<div class="av ' + avClass(m.id) + '"' + (i ? '' : '') + '>' + esc(firstName(m.name)) + '</div>';
@@ -1755,22 +1801,83 @@
     var tabs = sec.querySelectorAll('.tb-tab'), picked = null, i;
     for (i = 0; i < tabs.length; i++) if (tabs[i].getAttribute('data-key') === key) picked = tabs[i];
     if (!picked) return;
-    TB_SEL[n] = key;
-    var chs = sec.querySelectorAll('.tb-ch'), idx = -1;
+    var chs = sec.querySelectorAll('.tb-ch'), curIdx = -1, tgtIdx = -1;
     for (i = 0; i < chs.length; i++) {
-      var on = chs[i].getAttribute('data-tbkey') === key;
-      chs[i].hidden = !on;
-      if (on) idx = i;
+      if (!chs[i].hidden) curIdx = i;
+      if (chs[i].getAttribute('data-tbkey') === key) tgtIdx = i;
+    }
+    /* 2027-01-01 목사님 지시 — 장 차례 잠금: 앞 장들을 다 체크하지 않았으면 뒷장으로 넘어가지 않고 안내표를 보여 준다.
+       뒤로 가기(이전 장·앞선 장 보기)는 막지 않는다 */
+    if (curIdx >= 0 && tgtIdx > curIdx) {
+      var vb = tbvStats(n), order = tbLockOrder(sec), lk = tbLockMap(order, vb.byKey, !!S.done[n]);
+      if (lk[key]) {
+        var blockKey = '', j;
+        for (j = 0; j < order.length; j++) {
+          var stt = vb.byKey[order[j]];
+          if (!(stt && stt.full)) { blockKey = order[j]; break; }
+        }
+        tbLockNotice(n, key, blockKey || order[Math.max(0, tgtIdx - 1)]);
+        return;
+      }
+    }
+    TB_SEL[n] = key;
+    var chs0 = sec.querySelectorAll('.tb-ch');
+    for (i = 0; i < chs0.length; i++) {
+      var on = chs0[i].getAttribute('data-tbkey') === key;
+      chs0[i].hidden = !on;
     }
     for (i = 0; i < tabs.length; i++) {
       var t = (tabs[i] === picked);
       tabs[i].classList.toggle('on', t);
       tabs[i].setAttribute('aria-pressed', t ? 'true' : 'false');
     }
-    tbPagerPaint(sec, idx, chs.length);
+    tbPagerPaint(sec, tgtIdx, chs0.length);
     var read = sec.querySelector('.tb-read');
     if (read) { read.scrollTop = 0; tbReadEdge(read); }
     tbTabReveal(picked);
+  }
+  /* 장 차례 잠금 도우미 — 그날 본문 목록 순서에서 앞 장이 하나라도 덜 채워졌으면 그 뒤 장은 잠긴다.
+     앞 장을 다 채운 기록이 이 기기에 남아 있으면(byKey[k].full) 그 장은 바로 열린다(1독·2독·3독 차례 모두 같은 규칙). 1장은 늘 열림. */
+  function tbLockOrder(sec) {
+    var chs = sec ? sec.querySelectorAll('.tb-ch') : [], out = [];
+    for (var i = 0; i < chs.length; i++) out.push(chs[i].getAttribute('data-tbkey'));
+    return out;
+  }
+  function tbLockMap(order, byKey, done) {
+    var out = {}, ok = true;
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i], st = byKey[k];
+      out[k] = done ? false : !ok;      /* 그날 본문을 다 마친 날(읽었어요)은 잠기지 않는다 — 위아래로 자유롭게 본다 */
+      if (ok && !(st && st.full)) ok = false;
+    }
+    return out;
+  }
+  /* 지금 단계에서 「다 채움」을 재는 절 수 칸 — tbvStats 의 pick 과 같다 */
+  function tbvPickOf(hs) {
+    if (hs.phase === 1) return 'c1';
+    if (hs.phase === 4) return 'c3';
+    if (hs.phase === 3) return hs.n3 > 0 ? 'c3' : 'c2';
+    return hs.n2 > 0 ? 'c2' : 'c1';
+  }
+  function tbChapLabelOf(sec, key) {
+    var kp = String(key || '').split('|'), tabs = sec ? sec.querySelectorAll('.tb-tab[data-key]') : [], books = {}, i;
+    for (i = 0; i < tabs.length; i++) books[String(tabs[i].getAttribute('data-key')).split('|')[0]] = 1;
+    var multi = Object.keys(books).length > 1;
+    return (multi && kp[0] ? kp[0] + ' ' : '') + (kp[1] || '') + '장';
+  }
+  /* 막힌 장을 넘기려 할 때 안내표 — 목사님 문구 그대로, 작은 줄에 남은 절 수 */
+  function tbLockNotice(n, targetKey, blockKey) {
+    var sec = document.getElementById('todayBible');
+    var vb = tbvStats(n), pick = tbvPickOf(vb), bs = vb.byKey[blockKey] || { total: 0, c1: 0, c2: 0, c3: 0 };
+    var remain = Math.max(0, (bs.total || 0) - (bs[pick] || 0));
+    var tLab = tbChapLabelOf(sec, targetKey), bLab = tbChapLabelOf(sec, blockKey);
+    openSheet(
+      '<div class="sh-top"><div><h2>' + esc(tLab) + '은 아직 잠겨 있어요</h2>' +
+      (remain > 0 ? '<p>' + esc(bLab) + '의 남은 절 ' + remain + '개</p>' : '') + '</div>' +
+      '<button class="x" data-act="sheet-close" aria-label="닫기">' + ico('close', 15) + '</button></div>' +
+      '<div class="sh-body"><div class="tb-lock-msg">읽으신 절은 앞절에 체크하셔야 됩니다</div></div>' +
+      '<div class="sh-foot"><button class="btn btn-gold" data-act="sheet-close">확인</button></div>',
+      { name: 'tb-lock' });
   }
   /* 「이전 장」·「다음 장」 단추와 옆으로 밀기(스와이프) — 2027-01-01 목사님 지시 */
   function tbStep(n, dir) {
@@ -1951,9 +2058,13 @@
       prog.classList.toggle('is-all', !!hs.all);
     }
     var tabs = sec.querySelectorAll('.tb-tab[data-key]');
+    var lk = tbLockMap(tbLockOrder(sec), hs.byKey, !!hs.done);
     for (var i = 0; i < tabs.length; i++) {
       var k = tabs[i].getAttribute('data-key'), stt = hs.byKey[k];
       tabs[i].classList.toggle('is-full', !!(stt && stt.full));
+      var lked = !!lk[k];
+      tabs[i].classList.toggle('is-locked', lked);
+      if (lked) tabs[i].setAttribute('aria-disabled', 'true'); else tabs[i].removeAttribute('aria-disabled');
     }
     var btn = sec.querySelector('.tb-done');
     if (btn) {
@@ -2205,18 +2316,67 @@
       '<div class="sh-foot"><button class="btn btn-line" data-act="sheet-close">닫기</button></div>', { name: 'btl-bg' });
   }
   /* 복습일·주일 묵상일(본문 없음) — 예전 날짜 카드 그대로 */
-  /* 2027-01-01 목사님 지시 — 「읽었어요」를 누르면 잎 5장이 날아와 나무 아래 가지부터 차례로 붙는다.
+  /* 2027-01-01 목사님 지시 — 「읽었어요」를 누르면 그날 분량(보통 5장)의 잎이 날아와 나무 가지에 붙는다.
      · 나무: assets/tree/tree-bare.png (841×896, 금빛 나무만 누끼 딴 앙상한 가지)
-     · 잎: assets/tree/leaf-1..5.png (160×420) — 앉는 자리는 나무 그림 좌표 기준, 아래 가지 → 꼭대기 차례
-     · 완료된 날이면 오늘 몫 잎 5장이 가지에 붙은 채 남고, 날아오는 동작은 새로 「읽었어요」를 누를 때만 재생한다 */
+     · 잎 하나 = 성경 한 장 — 모두 1,189장. 다섯 가지 끝 자리(아래 왼→오른, 가운데, 꼭대기)를 중심으로
+       여러 겹(밀집 층)에 촘촘히 앉힌다. 완료한 날의 장 수만큼 잎이 붙어 있고(아래 가지부터), 「읽었어요」를 풀면 그 수만큼 사라진다.
+     · 나무에는 숫자·퍼센트를 쓰지 않는다 — 진행(1,189장 · 읽은 장 / 1,189 · %)은 표지 위줄에 있다 */
   var BTL_TREE_W = 841, BTL_TREE_H = 896;
-  var BTL_LEAVES = [
-    { n: 1, ax: 130, ay: 600, rot: -58, turn:  0.85, ph: 0.0 },
-    { n: 2, ax: 640, ay: 590, rot:  55, turn: -0.90, ph: 1.4 },
-    { n: 3, ax: 120, ay: 470, rot: -50, turn:  0.95, ph: 0.6 },
-    { n: 4, ax: 660, ay: 430, rot:  48, turn: -1.00, ph: 2.1 },
-    { n: 5, ax: 430, ay:  90, rot:   8, turn:  1.05, ph: 1.0 }
+  var BTL_TREE_LEAF_N = 1189;
+  var BTL_LEAF_CLUSTERS = [
+    { ax: 150, ay: 560, rx: 150, ry:  86, rot: -58, turn:  0.85, ph: 0.0 },
+    { ax: 660, ay: 555, rx: 150, ry:  86, rot:  55, turn: -0.90, ph: 1.4 },
+    { ax: 150, ay: 420, rx: 150, ry: 110, rot: -52, turn:  0.95, ph: 0.6 },
+    { ax: 670, ay: 420, rx: 150, ry: 110, rot:  50, turn: -1.00, ph: 2.1 },
+    { ax: 430, ay: 200, rx: 250, ry: 170, rot:   6, turn:  1.05, ph: 1.0 }
   ];
+  var BTL_LEAVES = (function () {
+    var out = [], C = BTL_LEAF_CLUSTERS, cn = C.length, per = Math.ceil(BTL_TREE_LEAF_N / cn);
+    var GA = Math.PI * (3 - Math.sqrt(5));      /* 황금각 — 한 겹씩 고르게 퍼지는 배열 */
+    for (var i = 0; i < BTL_TREE_LEAF_N; i++) {
+      var c = i % cn, m = Math.floor(i / cn), K = C[c];
+      var rr = Math.sqrt((m + 0.55) / per);
+      var th = m * GA + c * 1.7;
+      var dx = Math.cos(th) * K.rx * rr, dy = Math.sin(th) * K.ry * rr;
+      var ax = Math.max(16, Math.min(BTL_TREE_W - 16, K.ax + dx));
+      var ay = Math.max(18, Math.min(BTL_TREE_H - 40, K.ay + dy));
+      var outw = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      var rot = Math.round((K.rot * 0.42 + outw * 0.58 + Math.sin(m * 2.13 + c * 1.7) * 15) * 10) / 10;
+      out.push({ i: i, n: (i % 5) + 1, ax: ax, ay: ay, rot: rot, turn: K.turn, ph: K.ph });
+    }
+    return out;
+  })();
+  var BTL_DAY_START_CACHE = null;
+  /* 날짜별 첫 잎 번호 — 1일차는 0번부터, 그날 장 수만큼 이어서 */
+  function btlDayStarts() {
+    if (BTL_DAY_START_CACHE && BTL_DAY_START_CACHE.key === PLAN.key) return BTL_DAY_START_CACHE.arr;
+    var arr = [], acc = 0;
+    for (var d = 1; d <= TOTAL_DAYS; d++) { arr[d] = acc; var p = planOf(d); if (p && p.chapters) acc += p.chapters; }
+    BTL_DAY_START_CACHE = { key: PLAN.key, arr: arr };
+    return arr;
+  }
+  function btlDayLeafIdx(day) {
+    var p = planOf(day), cnt = (p && p.chapters) || 0, st = btlDayStarts()[day] || 0, out = [];
+    for (var i = 0; i < cnt && st + i < BTL_TREE_LEAF_N; i++) out.push(st + i);
+    return out;
+  }
+  /* 완료한 날의 장 수만큼 잎을 켠다 — 「읽었어요」를 풀면 그날 몫만 꺼진다 */
+  function btlLeafOnMap() {
+    var on = {}, starts = btlDayStarts();
+    for (var d = 1; d <= TOTAL_DAYS; d++) {
+      if (!S.done[d]) continue;
+      var p = planOf(d); if (!p || !p.chapters) continue;
+      for (var k = 0; k < p.chapters; k++) on[starts[d] + k] = 1;
+    }
+    return on;
+  }
+  function btlChPct(ch) { return TOTAL_CH ? Math.floor(ch / TOTAL_CH * 100) : 0; }
+  /* 표지 위줄의 「1,189장 · 읽은 장 / 1,189 · %」 숫자만 제자리에서 맞춘다 */
+  function btlDdPaint(ch, pct) {
+    var cEl = document.getElementById('ddCh'), pEl = document.getElementById('ddPct');
+    if (cEl) cEl.textContent = (ch == null ? chaptersDone() : ch).toLocaleString('en-US');
+    if (pEl) pEl.textContent = (pct == null ? btlChPct(chaptersDone()) : pct) + '%';
+  }
   function btlLeafHTML(L, on) {
     var st = 'left:' + (L.ax / BTL_TREE_W * 100).toFixed(3) + '%;top:' + (L.ay / BTL_TREE_H * 100).toFixed(3) + '%;' +
       'transform:translate(-50%,-8%) rotate(' + L.rot + 'deg)';
@@ -2224,19 +2384,17 @@
   }
   function btlTreeHTML(n) {
     var doneN = doneDays(), totalN = readDaysTotal();
-    var pct = totalN ? Math.round(doneN / totalN * 100) : 0;
-    var on = !!S.done[n];               /* 그날을 마쳤으면 오늘 몫 잎 5장이 가지에 붙어 있다 */
+    var on = !!S.done[n];
+    var onMap = btlLeafOnMap(), leaves = '';
+    for (var i = 0; i < BTL_LEAVES.length; i++) leaves += btlLeafHTML(BTL_LEAVES[i], !!onMap[i]);
     return '<div class="tb-tree' + (on ? ' is-on' : '') + '" role="img" aria-label="' + totalN + '일 중 ' + doneN + '일 읽음">' +
-      '<div class="tb-tree-w"><img class="tb-tree-img" src="assets/tree/tree-bare.png" alt="" draggable="false">' +
-      BTL_LEAVES.map(function (L) { return btlLeafHTML(L, on); }).join('') + '</div>' +
-      '<span class="tt-n"><span class="tt-nn">' + doneN + '</span><small>/' + totalN + '</small></span>' +
-      '<span class="tt-p">' + pct + '%</span></div>';
+      '<div class="tb-tree-w"><img class="tb-tree-img" src="assets/tree/tree-bare.png" alt="" draggable="false">' + leaves + '</div></div>';
   }
 
-  /* ---------- 「읽었어요」 → 잎 5장이 회오리쳐 날아와 붙는 연출 ----------
+  /* ---------- 「읽었어요」 → 그날 장 수만큼의 잎이 회오리쳐 날아와 붙는 연출 ----------
      render() 가 화면을 통째로 다시 그리므로 날아가는 잎은 document.body 의 fixed 층에 띄우고,
      착지 좌표는 렌더 직후 실제 나무 그림의 자리(getBoundingClientRect)로 잡는다. */
-  var BTL_FX = null;          /* 지금 날고 있는 잎 5장의 상태 */
+  var BTL_FX = null;          /* 지금 날고 있는 잎들의 상태 */
   var BTL_LEAF_FROM = null;   /* 방금 누른 「읽었어요」 단추 자리(화면 좌표) — setDone 직전에 잡아 둔다 */
   function btlReducedMotion() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
@@ -2248,17 +2406,12 @@
     if (fx.raf) cancelAnimationFrame(fx.raf);
     clearTimeout(fx.scrollT); clearTimeout(fx.endT);
     if (fx.overlay && fx.overlay.parentNode) fx.overlay.parentNode.removeChild(fx.overlay);
-    /* 화면에 남은 나무는 지금 상태 그대로 맞춰 둔다 — 완료면 잎 5장 붙음, 완료를 풀었으면 빈 가지 */
-    var on = !!S.done[fx.day];
+    /* 화면에 남은 나무는 지금 상태 그대로 맞춰 둔다 — 완료한 날의 잎만 켜짐, 완료를 풀었으면 그날 몫은 꺼짐 */
     var tr = document.querySelector('.tb-tree');
     if (tr) {
-      var ls = tr.querySelectorAll('.tb-lf');
-      for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('on', on);
-      var nn = tr.querySelector('.tt-nn'), pp = tr.querySelector('.tt-p'), tn = tr.querySelector('.tt-n');
-      var dn = doneDays(), tN = readDaysTotal(), pc = tN ? Math.round(dn / tN * 100) : 0;
-      if (nn) nn.textContent = String(dn);
-      if (pp) pp.textContent = pc + '%';
-      if (tn) tn.style.transform = '';
+      var ls = tr.querySelectorAll('.tb-lf'), onMap = btlLeafOnMap();
+      for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('on', !!onMap[i]);
+      btlDdPaint();
     }
   }
   function btlLeafAfterDone(day) {
@@ -2287,24 +2440,23 @@
   }
   function btlLeafPlay(day, from) {
     var totalN = readDaysTotal();
-    var newDone = doneDays();
-    var oldDone = Math.max(0, newDone - (isReadDay(day) ? 1 : 0));
-    var newPct = totalN ? Math.round(newDone / totalN * 100) : 0;
-    var oldPct = totalN ? Math.round(oldDone / totalN * 100) : 0;
+    var idxList = btlDayLeafIdx(day);
+    var newCh = chaptersDone(), oldCh = Math.max(0, newCh - idxList.length);
+    var newPct = btlChPct(newCh), oldPct = btlChPct(oldCh);
+    var newDone = doneDays(), oldDone = Math.max(0, newDone - (isReadDay(day) ? 1 : 0));
     btlLeavesCancel();
     var tree = document.querySelector('.tb-tree');
     if (!tree) return;
     var img = tree.querySelector('.tb-tree-img');
     var leafEls = [].slice.call(tree.querySelectorAll('.tb-lf'));
-    if (!img || leafEls.length !== BTL_LEAVES.length) return;
-    /* 5장이 다 붙을 때까지는 숫자를 누르기 전 값으로 두고, 다 붙으면 새 값으로 튀어오른다 */
-    leafEls.forEach(function (el) { el.classList.remove('on'); });
-    var nn = tree.querySelector('.tt-nn'), pp = tree.querySelector('.tt-p'), ttN = tree.querySelector('.tt-n');
-    if (nn) nn.textContent = String(oldDone);
-    if (pp) pp.textContent = oldPct + '%';
+    if (!img || !idxList.length || leafEls.length < BTL_TREE_LEAF_N) return;
+    /* 그날 몫 잎만 떼어 두고(다른 날 잎은 그대로), 다 붙으면 표지 위줄 숫자를 새 값으로 바꾼다 */
+    idxList.forEach(function (ix) { if (leafEls[ix]) leafEls[ix].classList.remove('on'); });
+    btlDdPaint(oldCh, oldPct);
     var fx = BTL_FX = {
       day: day, totalN: totalN, oldDone: oldDone, newDone: newDone, oldPct: oldPct, newPct: newPct,
-      tree: tree, leafEls: leafEls, nn: nn, pp: pp, ttN: ttN,
+      oldCh: oldCh, newCh: newCh, idxList: idxList,
+      tree: tree, leafEls: leafEls,
       overlay: null, raf: 0, scrollT: 0, endT: 0, landed: 0, numShown: false, t0: 0
     };
     /* 나무가 화면 밖으로 밀려나 있으면(「읽었어요」까지 내려온 자리) 나무가 보이게 살짝 올린 뒤 날린다 */
@@ -2315,8 +2467,7 @@
     fx.vh = vh; fx.tabH = tabH;
     var tr = tree.getBoundingClientRect();
     if (tr.top < 34 || tr.bottom > vh - tabH - 4) {
-      /* 나무를 감싼 카드(hero) 맨 위가 화면 위 테두리 아래에 오도록 올린다 — DAY·날짜 줄이 반쯤 잘리지 않게.
-         바로 위에 「유튜브 보기」 단추처럼 짧은 줄이 있으면 그 줄까지 함께 들어오게 맞춘다 */
+      /* 나무를 감싼 카드(hero) 맨 위가 화면 위 테두리 아래에 오도록 올린다 */
       var cardEl = tree.closest ? (tree.closest('.today-bible') || tree.closest('.hero') || tree.parentNode) : tree.parentNode;
       var alignEl = cardEl, prevEl = cardEl.previousElementSibling;
       if (prevEl) { var prc = prevEl.getBoundingClientRect(); if (prc.height > 4 && prc.height < 90) alignEl = prevEl; }
@@ -2342,17 +2493,20 @@
     var img = tree.querySelector('.tb-tree-img');
     if (!img) { btlLeavesCancel(); return; }
     var ir = img.getBoundingClientRect(), vw = window.innerWidth || 390, vh = fx.vh, tabH = fx.tabH;
-    var tw = ir.width || 120;
-    var LW = Math.max(8, tw * 0.066), LH = LW * 420 / 160;     /* 얄쌍한 잎 — 나무 크기에 비례 */
-    var FR = Math.max(5, tw * 7 / 148);                        /* 착지 반짝임 반지름 */
-    var SPK = 6;
-    /* 착지 자리 — 나무 그림 위의 가지 끝(화면 좌표)과 그 둘레 회오리 반지름 */
-    var H = BTL_LEAVES.map(function (L) {
-      var hx = ir.left + L.ax / BTL_TREE_W * ir.width, hy = ir.top + L.ay / BTL_TREE_H * ir.height;
-      var r0 = Math.max(26, Math.min(64, tw * 0.42));
-      r0 = Math.max(20, Math.min(r0, hx - 6, vw - hx - 6, hy - 28));
-      return { x: hx, y: hy, rot: L.rot, turn: L.turn, ph: L.ph, r0: r0 };
-    });
+    var tw = ir.width || 120, n = fx.idxList.length;
+    var LW = Math.max(6, tw * 0.05), LH = LW * 420 / 160;       /* 잎 하나 크기 — 나무 크기에 비례 */
+    var FR = Math.max(4, tw * 6 / 148);                         /* 착지 반짝임 반지름 */
+    var SPK = 5;
+    function landH(rect) {
+      return fx.idxList.map(function (ix) {
+        var L = BTL_LEAVES[ix];
+        var hx = rect.left + L.ax / BTL_TREE_W * rect.width, hy = rect.top + L.ay / BTL_TREE_H * rect.height;
+        var r0 = Math.max(26, Math.min(64, (rect.width || 120) * 0.42));
+        r0 = Math.max(20, Math.min(r0, hx - 6, vw - hx - 6, hy - 28));
+        return { x: hx, y: hy, rot: L.rot, turn: L.turn, ph: L.ph, r0: r0 };
+      });
+    }
+    var H = landH(ir);
     /* 출발 자리 — 지금 화면에 보이는 「읽었어요」 단추 자리. (자동으로 올라온 뒤라) 단추가 화면 밖이면 화면 아래쪽 */
     var bEl = document.querySelector('.tb-done');
     if (bEl) {
@@ -2364,15 +2518,15 @@
     var cx, cy, bw;
     if (from) { cx = from.left + from.width / 2; cy = from.top + from.height / 2; bw = from.width; }
     else { cx = vw / 2; cy = vh - 6; bw = 240; }
-    var S = BTL_LEAVES.map(function (L, k) {
-      return { x: cx + (k - 2) * Math.max(18, Math.min(26, bw * 0.15)), y: cy + (k % 2 ? -5 : 5) };
+    var S = fx.idxList.map(function (L, k) {
+      return { x: cx + (k - (n - 1) / 2) * Math.max(16, Math.min(24, bw * 0.15 / Math.max(1, n / 5))), y: cy + (k % 2 ? -5 : 5) };
     });
-    /* 화면 위 fixed 층 — 잎 5장 · 반짝이 꼬리 · 착지 섬광 */
+    /* 화면 위 fixed 층 — 그날 잎 · 반짝이 꼬리 · 착지 섬광 */
     var ov = document.createElement('div');
     ov.className = 'btl-fx';
     var html = '';
-    BTL_LEAVES.forEach(function (L) {
-      html += '<img class="btl-fx-lf" src="assets/tree/leaf-' + L.n + '.png" alt=""><div class="btl-fx-flash"></div>';
+    fx.idxList.forEach(function (ix) {
+      html += '<img class="btl-fx-lf" src="assets/tree/leaf-' + BTL_LEAVES[ix].n + '.png" alt=""><div class="btl-fx-flash"></div>';
       for (var j = 0; j < SPK; j++) html += '<div class="btl-fx-spark"></div>';
     });
     ov.innerHTML = html;
@@ -2383,24 +2537,17 @@
     var sps = [].slice.call(ov.querySelectorAll('.btl-fx-spark'));
     lfs.forEach(function (el) { el.style.width = LW.toFixed(2) + 'px'; el.style.height = LH.toFixed(2) + 'px'; });
     fls.forEach(function (el) { el.style.width = (FR * 2).toFixed(2) + 'px'; el.style.height = (FR * 2).toFixed(2) + 'px'; });
-    var T0 = 90, GAP = 400, DUR = 840;
-    var T_NUM = T0 + (BTL_LEAVES.length - 1) * GAP + DUR, T_END = T_NUM + 640;
+    var T0 = 90, GAP = n > 1 ? Math.min(400, Math.round(1700 / (n - 1))) : 0, DUR = 840;
+    var T_NUM = T0 + (n - 1) * GAP + DUR, T_END = T_NUM + 640;
     function repick() {
       var nt = document.querySelector('.tb-tree');
       if (!nt) return false;
       fx.tree = nt;
       fx.leafEls = [].slice.call(nt.querySelectorAll('.tb-lf'));
-      fx.nn = nt.querySelector('.tt-nn'); fx.pp = nt.querySelector('.tt-p'); fx.ttN = nt.querySelector('.tt-n');
-      for (var q = 0; q < fx.leafEls.length; q++) fx.leafEls[q].classList.toggle('on', q < fx.landed);
-      if (fx.nn) fx.nn.textContent = String(fx.numShown ? fx.newDone : fx.oldDone);
-      if (fx.pp) fx.pp.textContent = (fx.numShown ? fx.newPct : fx.oldPct) + '%';
+      for (var q = 0; q < fx.idxList.length; q++) if (fx.leafEls[fx.idxList[q]] && q < fx.landed) fx.leafEls[fx.idxList[q]].classList.add('on');
+      btlDdPaint(fx.numShown ? fx.newCh : fx.oldCh, fx.numShown ? fx.newPct : fx.oldPct);
       var ir2 = nt.querySelector('.tb-tree-img').getBoundingClientRect();
-      fx.H = BTL_LEAVES.map(function (L) {
-        var hx = ir2.left + L.ax / BTL_TREE_W * ir2.width, hy = ir2.top + L.ay / BTL_TREE_H * ir2.height;
-        var r0 = Math.max(26, Math.min(64, (ir2.width || 120) * 0.42));
-        r0 = Math.max(20, Math.min(r0, hx - 6, (window.innerWidth || 390) - hx - 6, hy - 28));
-        return { x: hx, y: hy, rot: L.rot, turn: L.turn, ph: L.ph, r0: r0 };
-      });
+      fx.H = landH(ir2);
       return true;
     }
     fx.t0 = performance.now();
@@ -2408,7 +2555,7 @@
       if (BTL_FX !== fx) return;
       var t = now - fx.t0;
       if (!fx.tree.isConnected && !repick()) { btlLeavesCancel(); return; }
-      for (var k = 0; k < BTL_LEAVES.length; k++) {
+      for (var k = 0; k < n; k++) {
         var h = fx.H[k], s0 = fx.S[k], el = lfs[k], fl = fls[k];
         var sp0 = k * SPK;
         var t0 = T0 + k * GAP, t1 = t0 + DUR;
@@ -2446,7 +2593,8 @@
             if (el.style.opacity !== '0') {
               el.style.opacity = '0';
               if (fx.landed < k + 1) fx.landed = k + 1;
-              if (fx.leafEls[k]) fx.leafEls[k].classList.add('on');
+              var lix = fx.idxList[k];
+              if (fx.leafEls[lix]) fx.leafEls[lix].classList.add('on');
             }
           }
           var fg = Math.min(1, tau / 0.46);
@@ -2457,17 +2605,11 @@
       }
       if (!fx.numShown && t >= T_NUM) {
         fx.numShown = true;
-        if (fx.nn) fx.nn.textContent = String(fx.newDone);
-        if (fx.pp) fx.pp.textContent = fx.newPct + '%';
-      }
-      if (fx.numShown && fx.ttN) {       /* 다 붙은 뒤 숫자가 살짝 튀어오른다 */
-        var bt = t - T_NUM;
-        fx.ttN.style.transform = bt < 360 ? 'scale(' + (1 + 0.16 * Math.sin(Math.PI * bt / 360)).toFixed(3) + ')' : '';
+        btlDdPaint(fx.newCh, fx.newPct);
       }
       if (t >= T_END) {
-        for (var q2 = 0; q2 < fx.leafEls.length; q2++) fx.leafEls[q2].classList.add('on');
+        for (var q2 = 0; q2 < fx.idxList.length; q2++) if (fx.leafEls[fx.idxList[q2]]) fx.leafEls[fx.idxList[q2]].classList.add('on');
         if (ov.parentNode) ov.parentNode.removeChild(ov);
-        if (fx.ttN) fx.ttN.style.transform = '';
         BTL_FX = null;
         return;
       }
@@ -2551,6 +2693,7 @@
     for (i = 0; i < list.length; i++) if (list[i].key === sel) found = true;
     if (!found) { sel = list.length ? list[0].key : ''; if (sel) TB_SEL[n] = sel; }
     var vb = tbvStats(n);        /* 절 체크 현황(그날 모든 장) */
+    var lockMap = tbLockMap(list.map(function (x) { return x.key; }), vb.byKey, done);   /* 장 차례 잠금 */
     var tabs = '', body = pending, pager = '';
     if (list.length) {
       var selIdx = 0;
@@ -2560,10 +2703,12 @@
       tabs = '<div class="tb-tabsw"><div class="tb-tabs" role="group" aria-label="오늘 본문 장 선택">' + bgBtn + list.map(function (x) {
         var on = (x.key === sel);
         var full = !!(vb.byKey[x.key] && vb.byKey[x.key].full);      /* 그 장의 절을 다 채웠으면 작은 금빛 체크 */
-        return '<button type="button" class="tb-tab' + (on ? ' on' : '') + (full ? ' is-full' : '') + '" data-act="tb-tab" data-day="' + n + '" data-key="' + esc(x.key) + '"' +
-          ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (multiBook ? ' aria-label="' + esc(x.b + ' ' + x.c + '장') + '"' : '') + '>' +
+        var locked = !!lockMap[x.key];                                /* 앞 장을 다 채우기 전엔 잠김 */
+        return '<button type="button" class="tb-tab' + (on ? ' on' : '') + (full ? ' is-full' : '') + (locked ? ' is-locked' : '') + '" data-act="tb-tab" data-day="' + n + '" data-key="' + esc(x.key) + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' aria-disabled="true"' : '') + (multiBook ? ' aria-label="' + esc(x.b + ' ' + x.c + '장') + '"' : '') + '>' +
           (multiBook ? '<span class="tb-tab-bk">' + esc(x.b) + '</span>' : '') +
-          '<span class="tb-tab-no">' + x.c + '장</span></button>';
+          '<span class="tb-tab-no">' + x.c + '장</span>' +
+          '<span class="tb-tab-lk" aria-hidden="true">' + ico('lock', 10) + '</span></button>';
       }).join('') + '</div></div>';
       pager = '<div class="tb-pager">' +
         '<button type="button" class="tb-pg tb-pg-prev" data-act="tb-step" data-day="' + n + '" data-step="-1" aria-label="이전 장"' + (selIdx <= 0 ? ' disabled' : '') + '>' +
@@ -2581,8 +2726,8 @@
     /* 2027-01-01 목사님 지시 — 본문 카드와 날짜 카드를 하나로 합친다.
        머리(DAY·날짜·제목·진행률 링) → 오늘 본문(듣기·유튜브) → 장 단추 줄 → 10줄 읽기 창 → 이전/다음 장 → 꼬리(읽었어요·나중에·연속·독수) */
     var later = !!S.later[n], readDay = isReadDay(n);
+    /* 2027-01-01 목사님 지시 — 「DAY N | 날짜」 줄은 표지 위줄로 옮겼다. 히어로 카드는 제목·나무만 얇게 */
     var heroTop = '<div class="hero btl-hero tb-hero' + (done ? ' done-hero' : '') + '">' +
-      '<div class="h-top"><span class="day-tag">' + dayTag(n) + '</span><span class="h-date">' + fmtDateLong(dateOfDay(n)) + '</span></div>' +
       '<div class="h-body"><div class="h-main"><div class="reading">' + heroReading(d) + '</div>' +
       '<div class="h-meta">' + heroMetaText(d) + ' <i></i> ' + esc(d.title) + '</div></div>' +
       btlTreeHTML(n) + '</div>' +
@@ -2795,7 +2940,7 @@
         '<span>' + esc(whoMeta(m)) + ' · ' + fmtTime(m.at) + '</span></div>' +
         '<span class="rngchip">' + esc(p ? p.label : '') + '</span></div>' +
         '<p>' + esc(m.text) + '</p>' +
-        ((m.tags || []).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap">' + m.tags.map(function (t) { return '<span class="tag on"># ' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+            /* 2027-01-01 목사님 지시 — 해시태그는 화면에 보이지 않는다(저장된 값은 그대로) */
         '<div class="fp"><button class="act' + (amen ? ' on' : '') + '" data-act="amen" data-med="' + m.id + '">' + ico('amen', 14) + '아멘 ' + cnt + '</button>' +
         '<button class="act" data-act="cmt-toggle" data-med="' + m.id + '">' + ico('cmt', 14) + cmts.length + '</button></div>';
 
@@ -2911,6 +3056,13 @@
       return b.total - a.total || lastDoneAt(a) - lastDoneAt(b) || b.days - a.days || String(a.name).localeCompare(String(b.name));
     });
     return list.slice(0, limit || 10);
+  }
+  /* 2027-01-01 목사님 지시 — 남의 순위 목록은 빼고, 내 기록에 내 순위만 한 줄로 */
+  function myRankHTML() {
+    var all = challengeBoard(Math.max(1, memberList().length)), rk = 0;
+    for (var i = 0; i < all.length; i++) if (all[i].me) { rk = i + 1; break; }
+    if (!rk) return '';
+    return '<div class="p-rank">내 순위 <b>' + rk + '위</b> · 함께 읽는 사람 ' + all.length + '명 중</div>';
   }
   /* 2026-12-25 목사님 지시 — 함께 탭은 리더보드가 아니라 함께 걷는 사람들 소개.
      순위 번호·총점 없이 이름과 소개, 읽기·묵상·나눔·퀴즈·응원, 이모지 응원 버튼만 보여 준다. */
@@ -3341,7 +3493,8 @@
       '<div class="pstat"><b>' + dc + '<small>일</small></b><span>완료</span></div>' +
       '<div class="pstat"><b>' + st + '<small>일</small></b><span>연속</span></div>' +
       '<div class="pstat"><b>' + chs + '<small>장</small></b><span>읽음</span></div>' +
-      '<div class="pstat"><b>' + meds.length + '<small>편</small></b><span>묵상</span></div></div></section>';
+      '<div class="pstat"><b>' + meds.length + '<small>편</small></b><span>묵상</span></div></div>' +
+      myRankHTML() + '</section>';
 
     /* 점수 · 독수 */
     var sc = myScores();
@@ -4091,6 +4244,9 @@
     var t = e.target.closest('[data-act]');
     if (!t) {
       if (e.target.id === 'sheetDim') closeSheet();
+      /* 2027-01-01 목사님 지시 — 오늘의 퀴즈 카드를 눌러도 연다(잠겨 있으면 안내표) */
+      var qc = e.target.closest ? e.target.closest('.card.quiz[data-quiz-day]') : null;
+      if (qc) quizStart(+qc.getAttribute('data-quiz-day') || curDay());
       return;
     }
     var act = t.getAttribute('data-act');
@@ -4248,11 +4404,17 @@
       render(); return;
     }
     if (act === 'save-med') { saveMeditation(day, S.draft.text, S.draft.pub !== false, S.draft.tags || []); return; }
-    if (act === 'edit-med') {
+    if (act === 'edit-med' || act === 'med-open') {
       var mm = myMedForDay(day);
-      if (mm) { S.draft = { day: day, text: mm.text, open: true, pub: isPublicRoom() ? true : mm.public !== false, tags: mm.tags || [] }; }
+      if (mm) S.draft = { day: day, text: mm.text, open: true, pub: isPublicRoom() ? true : mm.public !== false, tags: mm.tags || [] };
+      else S.draft = { day: day, text: (S.draft && S.draft.day === day) ? (S.draft.text || '') : '', open: true, pub: true, tags: [] };
       render();
       var ta = $('[data-focus="med"]'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      return;
+    }
+    if (act === 'med-fold') {
+      if (S.draft) S.draft.open = false;
+      render();
       return;
     }
     if (act === 'missed') { sheetMissed(); return; }
