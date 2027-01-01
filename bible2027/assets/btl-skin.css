@@ -1130,12 +1130,8 @@ body.btl-skin .today-bible .tb-ck{
 }
 /* 손가락 터치 영역 — 동그라미 둘레와 절 번호 쪽까지 넉넉히 */
 body.btl-skin .today-bible .tb-ck::before{content:'';position:absolute;inset:-12px -15px -12px -12px}
-/* 남색 체크 */
-body.btl-skin .today-bible .tb-ck::after{
-  content:'';position:absolute;left:50%;top:46%;width:.22em;height:.44em;
-  border-right:.14em solid #16294A;border-bottom:.14em solid #16294A;
-  transform:translate(-50%,-58%) rotate(42deg);opacity:0;transition:opacity .12s;
-}
+/* 숫자 — 읽은 횟수를 동그라미 안에 크게: 1독 「1」(남색) · 2독 「2」 · 3독 「3」(크림) — 체크 표시 없음 */
+body.btl-skin .today-bible .tb-ck::after{content:none;display:none}
 body.btl-skin .today-bible .tb-ck:active{transform:scale(.93)}
 body.btl-skin .today-bible .tb-ck[disabled]{cursor:default}
 body.btl-skin .today-bible .tb-ck[disabled]:active{transform:none}
@@ -1144,7 +1140,6 @@ body.btl-skin .today-bible .tb-ck.on{
   border-color:#D3B04A;
   box-shadow:0 2px 5px -2px rgba(140,110,20,.45),inset 0 1px 0 rgba(255,253,240,.8);
 }
-body.btl-skin .today-bible .tb-ck.on::after{opacity:1}
 body.btl-skin .today-bible .tb-ck.on.l2{
   background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 58%),var(--tb-check-2);
   border-color:#A9791A;
@@ -1155,19 +1150,16 @@ body.btl-skin .today-bible .tb-ck.on.l3{
   border-color:#6E4A08;
   box-shadow:0 0 0 2px rgba(156,107,18,.85),0 0 0 3.4px rgba(110,74,8,.28),0 2px 6px -2px rgba(80,52,4,.65),inset 0 1px 0 rgba(255,236,180,.45);
 }
-body.btl-skin .today-bible .tb-ck.on.l3::after{border-right-color:#FFF6DC;border-bottom-color:#FFF6DC}
-/* 작은 숫자 — 읽은 횟수: 1독 「1」(남색) · 2독 「2」(짙은 남색) · 3독 「3」(검은 갈색) */
 body.btl-skin .today-bible .tb-ck .tb-ckn{
-  display:none;font-style:normal;position:absolute;right:-.34em;bottom:-.26em;
-  min-width:1.42em;height:1.42em;padding:0 .2em;box-sizing:border-box;border-radius:999px;
-  background:#16294A;color:#F6E3A8;border:1px solid #E9C875;
-  font-family:var(--sans);font-size:.6em;font-weight:800;line-height:1;letter-spacing:0;
+  display:none;font-style:normal;position:absolute;inset:0;
   align-items:center;justify-content:center;pointer-events:none;
+  font-family:var(--sans);font-size:.86em;font-weight:900;line-height:1;letter-spacing:0;
+  color:#16294A;text-shadow:0 1px 0 rgba(255,252,232,.55);
 }
 body.btl-skin .today-bible .tb-ck.on .tb-ckn{display:inline-flex}
 body.btl-skin .today-bible .tb-ck .tb-ckn::before{content:attr(data-lv)}
-body.btl-skin .today-bible .tb-ck.on.l2 .tb-ckn{background:#0F2142;border-color:#E2BC5E;color:#FFF1C2}
-body.btl-skin .today-bible .tb-ck.on.l3 .tb-ckn{background:#3A2707;border-color:#E2B84C;color:#FFF0C6}
+body.btl-skin .today-bible .tb-ck.on.l2 .tb-ckn{color:#1B1405}
+body.btl-skin .today-bible .tb-ck.on.l3 .tb-ckn{color:#FFF3D2;text-shadow:0 1px 1px rgba(40,24,0,.6)}
 /* 읽은 절은 그 단계의 색으로 물든다 — 줄이 바뀌어도 줄마다 물든다 */
 body.btl-skin .today-bible .tb-pv.on{
   border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
