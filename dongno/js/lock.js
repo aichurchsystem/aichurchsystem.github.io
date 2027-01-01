@@ -567,7 +567,7 @@
   // 설치·오프라인용 서비스 워커(웹 주소로 열었을 때만).
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker
-      .register(new URL('../sw.js', SELF).href, { scope: new URL('../', SELF).href })
+      .register(new URL('../sw.js', SELF).href, { scope: new URL('../', SELF).href, updateViaCache: 'none' })
       .catch((err) => console.warn('서비스 워커 등록 실패', err));
   }
 })();
