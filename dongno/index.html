@@ -50,6 +50,33 @@
 .lock-submit { width: 100%; margin-top: 12px; }
 .lock-progress { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
 #lock .auth-sub { margin-bottom: 16px; }
+/* 기억해 둔 세션을 서버에 확인하는 동안 — 비밀번호 칸 대신 로고 둘레로 불빛이 도는 화면 */
+#lock.is-checking #lock-form,
+#lock.is-checking #lock-change,
+#lock.is-checking #lock-sub { display: none !important; }
+#lock.is-checking .auth-emblem img { width: 104px; animation: lock-breathe 1.8s ease-in-out infinite; }
+#lock.is-checking .auth-emblem::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 136px;
+  height: 136px;
+  margin: -68px 0 0 -68px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(201, 169, 109, 0) 0deg, rgba(201, 169, 109, 0) 220deg, rgba(201, 169, 109, .55) 310deg, rgba(255, 238, 196, .98) 358deg, rgba(201, 169, 109, 0) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation: lock-orbit 1.35s linear infinite;
+  pointer-events: none;
+}
+#lock.is-checking .lock-progress { margin-top: 14px; font-size: 13.5px; letter-spacing: .02em; }
+@keyframes lock-orbit { to { transform: rotate(360deg); } }
+@keyframes lock-breathe { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #lock.is-checking .auth-emblem img,
+  #lock.is-checking .auth-emblem::after { animation: none; }
+}
 #install-app {
   position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
   transform: translateX(-50%); z-index: 60;

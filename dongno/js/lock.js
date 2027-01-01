@@ -73,6 +73,11 @@
     if (lock) lock.classList.toggle('is-opening', busy);
   }
 
+  /* 기억해 둔 세션을 서버에 확인하는 동안 — 비밀번호 칸을 숨기고 로고 둘레 불빛만 보인다. */
+  function setChecking(checking) {
+    if (lock) lock.classList.toggle('is-checking', checking);
+  }
+
   function setChangeBusy(busy) {
     if (!changeSubmit) return;
     changeSubmit.disabled = busy || !changeNew.value.trim() || !changeNew2.value.trim();
@@ -509,6 +514,7 @@
 
     // 이 기기에 남은 세션으로 먼저 열어 본다.
     if (currentSession && currentSession.sid) {
+      setChecking(true);
       setBusy(true, '명단을 불러오는 중입니다…');
       try {
         const mod = await server();
@@ -531,6 +537,7 @@
             return;
           } catch (err2) { /* 아래에서 로그인 화면 */ }
         }
+        setChecking(false);
         setBusy(false, '');
       }
     }
