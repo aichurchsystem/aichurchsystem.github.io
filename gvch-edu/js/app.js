@@ -3012,6 +3012,7 @@ function offeringBody() {
   days.forEach(function (d) { var y = String((d && d.date) || '').slice(0, 4); if (y && years.indexOf(y) < 0) years.push(y); });
   years.sort(function (a, b) { return a < b ? 1 : -1; });
   if (!state.offeringYear) state.offeringYear = years[0] || 'all';
+  if (state.offeringYear !== 'all' && years.indexOf(state.offeringYear) < 0) state.offeringYear = years[0] || 'all';
   var yv = state.offeringYear;
   var list = days.filter(function (d) { return yv === 'all' || String((d && d.date) || '').slice(0, 4) === yv; });
   var curD = offeringDayByDate(state.offeringSel);
