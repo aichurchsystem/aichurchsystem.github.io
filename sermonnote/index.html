@@ -24,7 +24,7 @@
   --serif:'Hahmlet',serif; --sans:'Pretendard',sans-serif;
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.37 0 0 0 0 0.24 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --pad:clamp(16px,4.6vw,38px);
-  --railw:112px;
+  --railw:124px;
   --leather:url("leather.jpg");
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -96,6 +96,10 @@ body.msopen{overflow:hidden;}
   #tabGang.on{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:26px;align-items:start;}
 }
 #tabJuje.on,#tabGangyi.on,#tabJuyil.on{display:block;}
+#tabSeongchan.on{display:block;}
+.panel.biglist .entry{padding:18px 14px;}
+.panel.biglist .tt{font-size:18px;}
+.panel.biglist .rf{font-size:13px;}
 #tabGangyi{padding:28px var(--pad);}
 .layout .col-l,.layout .col-r{display:flex;flex-direction:column;min-width:0;}
 
@@ -569,18 +573,18 @@ span.mn{cursor:pointer;border-bottom:2px dotted #bf9445;background:rgba(224,189,
 
 /* ================= v8: 왼쪽 레일 · 노트 목록 패널 · 오른쪽 노트 패널 ================= */
 #rail{position:fixed;left:0;top:0;bottom:0;width:var(--railw);z-index:44;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1b2b3f,#0d1725);border-right:1px solid rgba(224,189,118,.25);overflow-y:auto;}
-.rail-btn{width:calc(var(--railw) - 16px);padding:14px 0 12px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#cfd8e2;}
-.rail-btn span{font-size:clamp(28px,2.64vw,38px);line-height:1;color:#e0bd76;font-family:var(--serif);}
-.rail-btn i{font-style:normal;font-size:clamp(16px,1.46vw,21px);letter-spacing:.01em;color:#9fb0c4;font-weight:600;white-space:nowrap;}
-.rail-btn.on{background:rgba(224,189,118,.18);}
-.rail-btn.on i{color:#f0e3c1;}
+.rail-btn{width:calc(var(--railw) - 14px);padding:12px 0 10px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#f4efe2;}
+.rail-btn span{font-size:clamp(32px,3vw,42px);line-height:1;color:#e8c67c;font-family:var(--serif);}
+.rail-btn i{font-style:normal;font-size:clamp(22px,1.8vw,26px);letter-spacing:.01em;color:#f4efe2;font-weight:700;white-space:nowrap;}
+.rail-btn.on{background:rgba(224,189,118,.22);}
+.rail-btn.on i{color:#ffd98a;}
 #railToggle{display:none;position:fixed;left:8px;top:8px;z-index:46;width:44px;height:44px;border-radius:12px;background:rgba(19,31,47,.9);color:#e0bd76;font-size:21px;border:1px solid rgba(224,189,118,.35);}
 body.oncover #rail, body.oncover #railToggle{display:none;}
 @media (min-width:761px) and (max-width:960px){
-  :root{--railw:88px;}
-  .rail-btn{padding:12px 0 10px;}
-  .rail-btn span{font-size:30px;}
-  .rail-btn i{font-size:16px;}
+  :root{--railw:96px;}
+  .rail-btn{padding:10px 0 8px;}
+  .rail-btn span{font-size:32px;}
+  .rail-btn i{font-size:20px;}
 }
 @media (min-width:761px){
   #app{padding-left:var(--railw);}
@@ -589,8 +593,8 @@ body.oncover #rail, body.oncover #railToggle{display:none;}
 }
 @media (max-width:760px){
   #rail{transform:translateX(-110%);transition:transform .2s ease;}
-  .rail-btn span{font-size:38px;}
-  .rail-btn i{font-size:21px;}
+  .rail-btn span{font-size:42px;}
+  .rail-btn i{font-size:24px;}
   #railToggle{display:flex;align-items:center;justify-content:center;}
   body.spOpen #rail{transform:none !important;}
 }
@@ -602,6 +606,14 @@ body.spOpen #rail{transform:none !important;display:flex !important;}
 #spClose{font-size:16px;padding:4px 8px;color:#8a8f9c;}
 .sp-new{width:100%;margin:10px 0 2px;padding:8px 12px;font-size:13.5px;border-radius:10px;box-shadow:none;background:#f7eed8;color:#3d4a5c;border:1px solid var(--line2);}
 body.subview #railToggle{display:none !important;}
+/* 전체화면: 레일 숨기고 왼쪽 가장자리 손잡이로 들어오게 */
+#fsRailTab{display:none;}
+body.msfull #rail{transform:translateX(-110%) !important;visibility:hidden;transition:transform .2s ease;z-index:62;}
+body.msfull.fsrailopen #rail{transform:translateX(0) !important;visibility:visible;box-shadow:8px 0 30px rgba(10,18,30,.35);}
+body.msfull #app, body.msfull #v-ms.on, body.msfull #nav{padding-left:0 !important;left:0 !important;}
+body.msfull #fsRailTab{display:flex;align-items:center;justify-content:center;position:fixed;left:0;top:50%;transform:translateY(-50%);width:24px;height:70px;z-index:63;border:1px solid rgba(224,189,118,.55);border-left:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#e8c67c,#bf9445);color:#1b2433;font-size:15px;padding:0;cursor:pointer;box-shadow:2px 0 10px rgba(10,18,30,.25);}
+body.msfull.fsrailopen #fsRailTab{background:#1b2b3f;color:#e8c67c;}
+@media (max-width:760px){ body.msfull #rail{transition:transform .2s ease;} }
 #spRecent{overflow-y:auto;}
 .sp-sec{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin:10px 2px 4px;}
 #spMine,#spNotes{overflow-y:auto;}
@@ -679,6 +691,58 @@ i.em{font-style:italic;}
 .dawnlist div{font-size:12.5px;color:#48536b;line-height:1.55;}
 .dawnlist b{display:inline-block;width:36px;color:#8a8f9c;font-weight:600;}
 
+/* ===== 2027-01-02: 선택 글자 서식·블록 옮기기·붙여넣기 탭·드래그 낱말 ===== */
+.hlno,.fsbtn{padding:6px 9px;}
+.q.ind,.sub.ind,.subh.ind,p.ind{text-indent:1em;}
+.addbar{background:#f6f0e0;border-bottom:1px solid var(--line);padding:6px var(--pad) 8px;flex:none;}
+.addtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
+.addtab{flex:none;border:1px solid var(--line2);background:#fffdf8;color:#3d4a5c;border-radius:999px;padding:8px 13px;font:600 13.5px/1.2 var(--sans);white-space:nowrap;cursor:pointer;}
+.addtab.on{background:#1e2c3c;color:#f0e3c1;border-color:#1e2c3c;}
+.addtab.all{background:linear-gradient(180deg,#f0e3c1,#e2cf9f);color:#1c2a3a;border-color:#e0c78f;font-family:var(--serif);font-weight:700;}
+.addpane{margin-top:8px;background:#fffdf8;border:1px solid var(--line2);border-radius:12px;padding:8px 10px 10px;}
+.aph{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+.aph b{font-family:var(--serif);font-size:15px;color:#16212e;}
+.aph span{font-size:12px;color:#8a8f9c;}
+.aph .apx{margin-left:auto;border:0;background:transparent;font-size:16px;color:#8a8f9c;padding:2px 6px;}
+#addText{width:100%;min-height:110px;border:1px solid var(--line2);border-radius:10px;background:#fbf7ec;padding:10px 12px;font:15px/1.65 var(--serif);color:#1d2735;resize:vertical;outline:none;}
+.apacts{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.apinfo{font-size:12px;color:#8a8f9c;flex:1;}
+.apgo{margin-left:auto;padding:10px 18px;border-radius:11px;background:#1e2c3c;color:#f0e3c1;font-weight:700;font-size:14px;}
+.pam{width:100%;min-height:220px;border:1px solid var(--line2);border-radius:11px;background:#fbf7ec;padding:10px 12px;font:14.5px/1.65 var(--serif);color:#1d2735;resize:vertical;outline:none;}
+.paopt{display:flex;gap:18px;margin:10px 2px 4px;font-size:13.5px;color:#3d4a5c;}
+.paopt label{display:flex;align-items:center;gap:6px;}
+.blkctl{display:inline-flex;align-items:center;gap:3px;margin-right:4px;vertical-align:middle;}
+.hdl{position:static;width:30px;height:30px;border:1px solid var(--line2);border-radius:8px;background:#fffdf8;color:#8a6a27;font-size:15px;flex:none;opacity:.9;cursor:grab;touch-action:none;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.hdl::before{content:"⠿";}
+.bmv{width:30px;height:30px;border:1px solid var(--line2);border-radius:8px;background:#fffdf8;color:#3d4a5c;font-size:11px;flex:none;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.bmv.up::before{content:"▲";}
+.bmv.dn::before{content:"▼";}
+.blkctl button:active,.blkctl button:hover{background:#f6e7c2;border-color:#d9b467;}
+.blk:hover .hdl{opacity:1;color:#8a6a27;}
+.emptyhint{padding:30px 10px;text-align:center;color:#8a8f9c;font:14px/1.7 var(--sans);}
+.np-word{flex:none;border-top:1px solid var(--line2);margin-top:8px;padding-top:6px;}
+.nw-h{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.nw-h b{font-family:var(--serif);font-size:13.5px;color:#16212e;}
+.nw-h .nw-toggle{margin-left:auto;border:0;background:transparent;color:#8a6a27;font-size:13px;padding:2px 6px;}
+.nw-body{max-height:34vh;overflow-y:auto;background:#fbf7ec;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;color:#2c3848;}
+.np-word.collapsed .nw-body{display:none;}
+.nw-empty{color:#8a8f9c;font-size:12.5px;}
+.nw-word{font-family:var(--serif);font-size:17px;font-weight:800;color:#141d2c;}
+.nw-mine{margin-top:4px;padding:5px 8px;border-radius:8px;background:#f7eed8;color:#5b4514;font-size:12.5px;}
+.nw-item{padding:5px 0;border-top:1px dashed #e3d8c0;}
+.nw-item:first-of-type{border-top:0;}
+.nw-k{font-weight:700;color:#16212e;}
+.nw-orig{color:#8a6a27;font-size:12.5px;}
+.nw-m{color:#48536b;font-size:12.5px;}
+.nw-ds{color:#9aa0ad;font-size:11px;margin-top:1px;}
+@media (max-width:760px){ .hdl,.bmv{width:36px;height:36px;} .bmv{font-size:12px;} .addtab{padding:9px 14px;font-size:14px;} }
+#nwFloat{display:none;}
+@media (max-width:759px){
+  #nwFloat.open{display:block;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;background:#fffdf8;border:1px solid var(--line2);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:10px 12px;max-height:42vh;overflow:auto;}
+  .nwf-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-family:var(--serif);font-size:14px;color:#16212e;}
+  .nwf-h button{border:0;background:transparent;font-size:16px;color:#8a8f9c;padding:2px 6px;}
+}
+
 /* ===== 2027-01-02: 주일 설교 이번 주 카드 · 숏컷 한 목록 보기 ===== */
 #tabGang.single .col-l{display:none;}
 @media (min-width:980px){ #tabGang.single{grid-template-columns:1fr !important;} }
@@ -731,8 +795,9 @@ i.em{font-style:italic;}
 
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="juyil">주일 설교<small>주일 11시 예배</small></button>
+    <button class="tab" data-tab="seongchan">성찬 예배<small>매월 마지막 주일</small></button>
     <button class="tab" data-tab="ganghae">강해 설교<small>책별 · 5권</small></button>
-    <button class="tab" data-tab="juje">주제 설교<small>절기 · 성찬</small></button>
+    <button class="tab" data-tab="juje">주제 설교<small>절기</small></button>
     <button class="tab" data-tab="gangyi">강의<small>특강 · 강의</small></button>
   </div>
 
@@ -779,6 +844,8 @@ i.em{font-style:italic;}
     </div>
   </div>
 
+  <div id="tabSeongchan" class="tabpage"></div>
+
   <div class="foot"><span>ΛΟΓΟΣ · SERMON NOTE</span><span>박재용 목사</span></div>
 </section>
 
@@ -790,13 +857,12 @@ i.em{font-style:italic;}
       <button class="back" id="seasonBack">← 설교 노트</button>
       <div class="ser">절기 설교</div>
       <h1>절기 예배 설교</h1>
-      <div class="ref">절기 예배 · 성찬 예배</div>
+      <div class="ref">절기 예배</div>
     </div>
   </header>
   <main class="season">
-    <div class="stabs" id="stabs">
+    <div class="stabs" id="stabs" style="display:none">
       <button class="stab on" data-st="절기 예배">절기 예배</button>
-      <button class="stab" data-st="성찬 예배">성찬 예배</button>
     </div>
     <div id="seasonList"></div>
     <div class="note">카드를 누르면 원고가 열립니다. 원고는 옆으로 밀거나 이전·다음 단추로 책장처럼 넘깁니다.</div>
@@ -870,6 +936,7 @@ i.em{font-style:italic;}
         <button type="button" class="sw hlc" data-hl="b" style="--c:#8ed1ff" aria-label="하늘 형광펜" title="하늘 형광펜"></button>
         <button type="button" class="sw hlc" data-hl="o" style="--c:#ffb26b" aria-label="주황 형광펜" title="주황 형광펜"></button>
       </div>
+      <button type="button" class="pen lbl hlno" id="btnHlNone" title="선택한 글의 형광펜을 지웁니다">없음</button>
       <span class="glab" id="lbTc">글자색</span>
       <div class="sws" role="group" aria-label="글자색">
         <button type="button" class="sw txc" data-tc="r" style="--c:#d32f2f" aria-label="빨강 글자색" title="빨강 글자색"><i>가</i></button>
@@ -879,11 +946,16 @@ i.em{font-style:italic;}
         <button type="button" class="sw txc" data-tc="o" style="--c:#c25e00" aria-label="주황 글자색" title="주황 글자색"><i>가</i></button>
       </div>
       <span class="tdiv"></span>
+      <span class="glab">선택 글자 크기</span>
+      <button type="button" class="pen lbl fsbtn" id="btnFsDown" title="선택한 글만 작게">가－</button>
+      <button type="button" class="pen lbl fsbtn" id="btnFsUp" title="선택한 글만 크게">가＋</button>
+      <span class="tdiv"></span>
       <button type="button" class="pen lbl" data-tool="b" title="굵게">굵게</button>
       <button type="button" class="pen lbl" data-tool="u" title="밑줄">밑줄</button>
       <button type="button" class="pen lbl" data-tool="i" title="기울임">기울임</button>
-      <button type="button" class="pen lbl rd" data-tool="rd" title="원어 표시">원어</button>
-      <button type="button" class="pen lbl" data-tool="er" title="표시 해제">지우개</button>
+      <button type="button" class="pen lbl" data-tool="rd" title="원어 표시">원어</button>
+      <button type="button" class="pen lbl" data-tool="ind" title="선택한 문단의 첫줄 들여쓰기">들여쓰기</button>
+      <button type="button" class="pen lbl rd" data-tool="er" title="선택한 글의 서식(형광펜·색·크기·굵게)을 모두 지웁니다">서식 지우기</button>
       <button type="button" class="pen lbl" id="btnDef" title="고른 낱말에 내 뜻 붙이기">뜻 붙이기</button>
     </div>
     <div class="mrow mrow3" id="mclip">
@@ -895,6 +967,23 @@ i.em{font-style:italic;}
       <button type="button" class="pen lbl" id="cRedo" title="다시하기">다시하기</button>
       <button type="button" class="pen lbl" id="cBullet" title="글머리 목록">• 목록</button>
       <button type="button" class="pen lbl" id="cNum" title="번호 목록">1. 목록</button>
+    </div>
+  </div>
+  <div class="addbar" id="addBar">
+    <div class="addtabs" id="addTabs">
+      <button type="button" class="addtab" data-add="예화">예화</button>
+      <button type="button" class="addtab" data-add="본문">본문</button>
+      <button type="button" class="addtab" data-add="도입문">도입문</button>
+      <button type="button" class="addtab" data-add="본문 관찰">본문 관찰</button>
+      <button type="button" class="addtab" data-add="해석">해석</button>
+      <button type="button" class="addtab" data-add="적용">적용</button>
+      <button type="button" class="addtab" data-add="결단 · 기도">결단 · 기도</button>
+      <button type="button" class="addtab all" id="btnPasteAll">통으로 붙여넣기</button>
+    </div>
+    <div class="addpane" id="addPane" hidden>
+      <div class="aph"><b id="addPaneTitle"></b><span id="addPaneHint"></span><button type="button" class="apx" id="addCancel" aria-label="닫기">✕</button></div>
+      <textarea id="addText" placeholder="여기에 붙여넣으세요. 빈 줄이나 줄바꿈으로 문단이 나뉩니다."></textarea>
+      <div class="apacts"><span class="apinfo" id="addInfo"></span><button type="button" class="apgo" id="addGo">노트에 넣기</button></div>
     </div>
   </div>
   <div class="findbar" id="findBar" hidden>
@@ -914,8 +1003,17 @@ i.em{font-style:italic;}
     <div class="np-h"><b>노트</b><span id="npTitle"></span><button type="button" id="npFull" title="노트 전체 화면으로 키우기" aria-label="노트 전체 화면">⤢</button><button type="button" id="npClose" title="노트 닫기" aria-label="노트 닫기">✕</button></div>
     <textarea id="npText" placeholder="이 설교를 준비하며 적는 내 메모 — 자동 저장됩니다."></textarea>
     <div class="np-f"><span id="npState">자동 저장</span></div>
+    <div class="np-word" id="npWord">
+      <div class="nw-h"><b>드래그한 낱말</b><button type="button" class="nw-toggle" id="nwToggle" aria-label="낱말 칸 접기·펼치기">접기 ▾</button></div>
+      <div class="nw-body" id="nwBody"><div class="nw-empty">원고에서 낱말을 드래그하면 여기에 그 뜻과 원어 풀이가 뜹니다.</div></div>
+    </div>
   </aside>
-  <div class="sheet" id="noteSheet">
+  <div id="nwFloat" aria-label="드래그한 낱말">
+  <div class="nwf-h"><b>드래그한 낱말</b><button type="button" id="nwfClose" aria-label="닫기">✕</button></div>
+  <div class="nwf-body" id="nwFloatBody"></div>
+</div>
+
+<div class="sheet" id="noteSheet">
 
     <div class="sheet-h">메모 <span id="noteTitle"></span></div>
     <textarea id="noteText" rows="4" placeholder="이 설교에 남길 메모를 적어 두세요. 다른 기기에도 그대로 열립니다."></textarea>
@@ -925,6 +1023,7 @@ i.em{font-style:italic;}
 </section>
 
 <nav id="rail" aria-label="빠른 메뉴">
+  <button type="button" class="rail-btn" data-rail="juyil" title="주일 설교"><span>✝</span><i>주일</i></button>
   <button type="button" class="rail-btn" data-rail="home" title="홈 (메인)"><span>⌂</span><i>홈</i></button>
   <button type="button" class="rail-btn" data-rail="notes" title="노트 목록"><span>≣</span><i>노트</i></button>
   <button type="button" class="rail-btn" data-rail="search" title="찾기"><span>⌕</span><i>찾기</i></button>
@@ -933,6 +1032,7 @@ i.em{font-style:italic;}
   <button type="button" class="rail-btn" data-rail="dict" title="원어 낱말 사전"><span>Λ</span><i>낱말</i></button>
 </nav>
 <button type="button" id="railToggle" aria-label="노트 목록 열기">☰</button>
+<button type="button" id="fsRailTab" aria-label="레일 열기·닫기" title="레일 열기·닫기">≣</button>
 <div id="spBg"></div>
 <aside id="sidePanel" aria-label="노트 목록">
   <div class="sp-h"><b>노트</b><button type="button" id="spClose" aria-label="닫기">✕</button></div>
@@ -966,6 +1066,7 @@ i.em{font-style:italic;}
         <select id="nmTab">
           <option value="ganghae">강해 설교</option>
           <option value="juyil">주일 설교</option>
+          <option value="seongchan">성찬 예배</option>
           <option value="juje">주제 설교</option>
           <option value="gangyi">강의</option>
         </select>
@@ -987,6 +1088,22 @@ i.em{font-style:italic;}
     <div class="nm-acts">
       <button type="button" id="nmCancel">취소</button>
       <button type="button" id="nmCreate">노트 만들기</button>
+    </div>
+  </div>
+</div>
+
+<div id="pasteAllModal" class="modal" aria-hidden="true">
+  <div class="modal-bg" id="paBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="통으로 붙여넣기">
+    <div class="nm-h"><div class="nm-k">통으로 붙여넣기</div><h2>원고를 통째로 넣습니다</h2></div>
+    <textarea id="paText" class="pam" placeholder="[본문]&#10;1 에브라임 산지…&#10;2 …&#10;&#10;[도입문]&#10;…&#10;&#10;[본문 관찰]&#10;…&#10;&#10;[해석]&#10;…&#10;&#10;[예화 · 적용]&#10;…&#10;&#10;[결단 · 기도]&#10;…"></textarea>
+    <div class="paopt">
+      <label><input type="radio" name="pamode" value="append" checked> 뒤에 이어 붙이기</label>
+      <label><input type="radio" name="pamode" value="replace"> 새로 덮어쓰기</label>
+    </div>
+    <div class="nm-acts">
+      <button type="button" id="paCancel">취소</button>
+      <button type="button" id="paGo">노트로 넣기</button>
     </div>
   </div>
 </div>
@@ -1043,7 +1160,7 @@ var byId = {}, serById = {};
 DB.sermons.forEach(function(s){ byId[s.id] = s; });
 DB.series.forEach(function(x){ serById[x.id] = x; });
 var SC2SER = {'주일 11시 예배': 'john', '수요 예배': 'eph', '금요 철야': 'heb'};
-var TABVER = '2027-01-02-juyil';
+var TABVER = '2027-01-02-seongchan';
 
 var S = {tab: 'juyil', series: 'sa', pill: null, worship: null, single: false, stab: '절기 예배'};
 var VIEW = 'cover';
@@ -1051,7 +1168,7 @@ var VIEW = 'cover';
 function loadPrefs(){
   var tv = LS.get('pref.tabver');
   var t = LS.get('pref.tab');
-  if(tv === TABVER && (t === 'ganghae' || t === 'juje' || t === 'gangyi' || t === 'juyil')) S.tab = t;
+  if(tv === TABVER && (t === 'ganghae' || t === 'juje' || t === 'gangyi' || t === 'juyil' || t === 'seongchan')) S.tab = t;
   else { S.tab = 'juyil'; LS.set('pref.tabver', TABVER); }
   var sr = LS.get('pref.series'); if(sr && serById[sr]) S.series = sr;
   var w = LS.get('pref.worship'); S.worship = (w === null || w === 'null' || w === '') ? null : w;
@@ -1085,6 +1202,8 @@ function show(v){
   document.body.classList.toggle('msopen', v === 'ms');
   document.body.classList.toggle('oncover', v === 'cover');
   document.body.classList.toggle('subview', !(v === 'main' || v === 'cover'));
+  if(v !== 'ms'){ document.body.classList.remove('msfull', 'fsrailopen'); }
+  var jrb0 = document.querySelector('#rail [data-rail="juyil"]'); if(jrb0 && v !== 'main') jrb0.classList.remove('on');
   window.scrollTo(0, 0);
 }
 
@@ -1120,7 +1239,7 @@ function initCustom(){
     var bk = (m.ser && serById[m.ser]) ? serById[m.ser].book : '';
     var sl = bk ? bk + ' 강해 노트' : m.cat + ' 설교 노트';
     if(!MSS[m.id]) MSS[m.id] = {ser: h.ser || sl, title: h.title || '', ref: h.ref || '', back: '← 설교 노트',
-      blocks: [{lab: '', small: '', units: ['<div class="man"><p><br></p></div>']}]};
+      blocks: []};
     if(!byId[m.id]){
       var s = {id: m.id, ser: 'mine', no: '', ord: 0, title: h.title || '', ref: h.ref || '', worship: m.cat, date: m.date || '', grp: m.cat, st: '원고', ms: true, sl: sl};
       DB.sermons.push(s); byId[m.id] = s;
@@ -1135,9 +1254,9 @@ function patchHd(id, h){
   if(mm){ if(h.title != null) mm.title = h.title; if(h.ref != null) mm.ref = h.ref; saveMine(); }
   PLAIN[id] = null; HAY = null;
 }
-var TAB_CATS = {ganghae: ['강해'], juje: ['주제', '절기', '성찬'], juyil: ['주일'], gangyi: ['강의']};
-var TAB_LABEL = {ganghae: '내 강해 설교', juje: '내 주제·절기 설교', juyil: '내 주일 설교', gangyi: '내 강의 노트'};
-var TAB_DEFCAT = {ganghae: '강해', juje: '주제', juyil: '주일', gangyi: '강의'};
+var TAB_CATS = {ganghae: ['강해'], juje: ['주제', '절기'], juyil: ['주일'], seongchan: ['성찬'], gangyi: ['강의']};
+var TAB_LABEL = {ganghae: '내 강해 설교', juje: '내 주제·절기 설교', juyil: '내 주일 설교', seongchan: '내 성찬 설교', gangyi: '내 강의 노트'};
+var TAB_DEFCAT = {ganghae: '강해', juje: '주제', juyil: '주일', seongchan: '성찬', gangyi: '강의'};
 
 function mineFor(cats){
   return MINE.filter(function(m){ return cats.indexOf(m.cat) >= 0; }).slice().sort(function(a, b){
@@ -1210,7 +1329,9 @@ function createFromModal(){
   if(tab === 'ganghae'){ cat = '강해'; serObj = serById[$('#nmSer').value] || null; }
   else if(tab === 'juyil'){ cat = '주일'; serObj = serById[$('#nmSer').value] || sundaySeries(); }
   else if(tab === 'juje'){ cat = $('#nmKind').value || '주제'; }
+  else if(tab === 'seongchan'){ cat = '성찬'; }
   else { cat = '강의'; }
+  var destTab = (cat === '성찬') ? 'seongchan' : tab;
   var id = 'my-' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
   var m = {id: id, cat: cat, date: date, created: Date.now(), tab: tab, ser: serObj ? serObj.id : null};
   MINE.push(m); saveMine();
@@ -1218,12 +1339,12 @@ function createFromModal(){
   var ser = label + ' · ' + date;
   patchHd(id, {ser: ser, title: title, ref: ref});
   MSS[id] = {ser: ser, title: title, ref: ref, back: '← 설교 노트',
-    blocks: [{lab: '', small: '', units: ['<div class="man"><p><br></p></div>']}]};
+    blocks: []};
   var s = {id: id, ser: 'mine', no: '', ord: 0, title: title, ref: ref, worship: cat, date: date, grp: cat, st: '원고', ms: true, sl: label};
   DB.sermons.push(s); byId[id] = s;
   PLAIN[id] = null; HAY = null;
   closeNewModal();
-  if(S.tab !== tab){ S.tab = tab; savePrefs(); }
+  if(S.tab !== destTab){ S.tab = destTab; savePrefs(); }
   renderMain();
   openMs(id);
   toast('「' + title + '」 노트를 만들었습니다. 빈 쪽에 바로 쓰시면 됩니다.');
@@ -1352,21 +1473,28 @@ function renderPanel(){
 }
 
 function renderJuje(){
-  var ss = DB.sermons.filter(function(s){ return s.ser === 'season'; });
-  var jl = ss.filter(function(s){ return s.grp === '절기'; });
-  var sung = ss.filter(function(s){ return s.grp === '성찬'; });
+  var jl = DB.sermons.filter(function(s){ return s.ser === 'season' && s.grp === '절기'; });
   var withMs = jl.filter(function(s){ return s.ms; });
   $('#tabJuje').innerHTML =
     '<div class="juje">' +
-    '<div class="label">절기 설교<span class="hint">절기 예배 ' + jl.length + ' · 성찬 예배 ' + sung.length + '</span></div>' +
-    '<button class="feat" id="goSeason"><div class="seal">Λ</div><div class="ftx"><div class="t1">절기 설교</div><div class="t2">절기 예배 · 성찬 예배</div>' +
-    '<div class="t3">절기 예배 ' + jl.length + '편 · 성찬 예배 ' + sung.length + '편 — 원고 ' + withMs.length + '편(송구 · 영신 · 신년 첫 주일)</div></div>' +
+    '<div class="label">절기 설교<span class="hint">절기 예배 ' + jl.length + ' · 원고 ' + withMs.length + '편</span></div>' +
+    '<button class="feat" id="goSeason"><div class="seal">Λ</div><div class="ftx"><div class="t1">절기 설교</div><div class="t2">절기 예배</div>' +
+    '<div class="t3">절기 예배 ' + jl.length + '편 — 원고 ' + withMs.length + '편(송구 · 영신 · 신년 첫 주일)</div></div>' +
     '<div class="pill">절기 탭 열기 ›</div></button>' +
     '<div class="label" style="margin-top:24px">절기 설교 원고<span class="hint">원고 ' + withMs.length + '편</span></div>' +
     '<div class="panel">' + withMs.map(entryHtml).join('') + '</div>' +
-    '<div class="label" style="margin-top:24px">주제 설교<span class="hint">말씀 · 절기 · 인물</span></div>' +
+    '<div class="label" style="margin-top:24px">주제 설교<span class="hint">말씀 · 인물</span></div>' +
     '<div class="panel"><div class="empty"><b>주제 설교 원고는 아직 없습니다</b>「＋ 새 설교」로 구분을 「주제」로 골라 새 노트를 만들면 이 탭 위에 모입니다.</div></div>' +
     '</div>';
+}
+function renderSeongchan(){
+  var el = $('#tabSeongchan'); if(!el) return;
+  var list = DB.sermons.filter(function(s){ return s.ser === 'season' && s.grp === '성찬'; });
+  list.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)) || String(a.no).localeCompare(String(b.no)); });
+  var withMs = list.filter(function(s){ return s.ms; }).length;
+  el.innerHTML = '<div class="juje">' +
+    '<div class="label">성찬 예배<span class="hint">매월 마지막 주일 · 성찬 ' + list.length + '편 · 원고 ' + withMs + '편</span></div>' +
+    '<div class="panel biglist">' + list.map(entryHtml).join('') + '</div></div>';
 }
 
 function sundaySeries(){
@@ -1499,17 +1627,20 @@ function renderGangyi(){
 function renderMain(){
   $$('#tabs .tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab === S.tab); });
   $$('#shortcuts .sc-btn').forEach(function(b){ b.classList.toggle('on', S.worship === b.dataset.sc); });
-  var tg = $('#tabGang'), tj = $('#tabJuje'), ty = $('#tabGangyi'), tu = $('#tabJuyil');
+  var tg = $('#tabGang'), tj = $('#tabJuje'), ty = $('#tabGangyi'), tu = $('#tabJuyil'), tsc = $('#tabSeongchan');
   tg.classList.toggle('on', S.tab === 'ganghae');
   tg.classList.toggle('single', !!S.single);
   tj.classList.toggle('on', S.tab === 'juje');
   ty.classList.toggle('on', S.tab === 'gangyi');
   if(tu) tu.classList.toggle('on', S.tab === 'juyil');
+  if(tsc) tsc.classList.toggle('on', S.tab === 'seongchan');
   if(S.tab === 'ganghae'){ renderSeries(); renderPanel(); }
   if(S.tab === 'juje') renderJuje();
   if(S.tab === 'juyil') renderSunday();
+  if(S.tab === 'seongchan') renderSeongchan();
   if(S.tab === 'gangyi') renderGangyi();
   renderMine();
+  var jrb = $('#rail [data-rail="juyil"]'); if(jrb) jrb.classList.toggle('on', S.tab === 'juyil');
 }
 
 function seriesContinue(id){
@@ -1629,9 +1760,8 @@ function seasonCard(s){
     '</button>';
 }
 function renderSeason(){
-  $$('#stabs .stab').forEach(function(b){ b.classList.toggle('on', b.dataset.st === S.stab); });
-  var grp = S.stab === '성찬 예배' ? '성찬' : '절기';
-  var list = DB.sermons.filter(function(s){ return s.ser === 'season' && s.grp === grp; });
+  var sb = $('#stabs'); if(sb) sb.style.display = 'none';
+  var list = DB.sermons.filter(function(s){ return s.ser === 'season' && s.grp === '절기'; });
   list.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)) || String(a.no).localeCompare(String(b.no)); });
   $('#seasonList').innerHTML = list.map(seasonCard).join('');
 }
@@ -1838,7 +1968,7 @@ function manSaveNow(){
 }
 function readWrap(wrap){
   var c = wrap.cloneNode(true);
-  Array.prototype.forEach.call(c.querySelectorAll('.hdl'), function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+  Array.prototype.forEach.call(c.querySelectorAll('.blkctl, .hdl, .bmv'), function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
   var lab = c.querySelector('.lab');
   if(lab){
     var bi = +wrap.getAttribute('data-b');
@@ -1860,7 +1990,7 @@ function syncWrap(wrap){
 }
 
 /* ---------------- manuscript: paginate ---------------- */
-function HNDL_HTML(){ return '<button type="button" class="hdl" contenteditable="false" aria-label="문단 옮기기" title="문단을 끌어 옮기기">⠿</button>'; }
+function HNDL_HTML(){ return '<span class="blkctl" contenteditable="false"><button type="button" class="hdl" aria-label="블록 끌어 옮기기" title="블록을 끌어 옮기기"></button><button type="button" class="bmv up" data-mv="-1" aria-label="블록 위로" title="블록 위로"></button><button type="button" class="bmv dn" data-mv="1" aria-label="블록 아래로" title="블록 아래로"></button></span>'; }
 function mkPage(){
   var p = document.createElement('div'); p.className = 'page'; p.style.display = 'block';
   p.innerHTML = '<div class="curl"></div>';
@@ -1882,19 +2012,24 @@ function paginate(startIdx){
   pages = [mkPage()];
   var p = pages[0];
   p.classList.add('scrollpage');
+  if(!MANBL.length){
+    var hint = document.createElement('div'); hint.className = 'emptyhint';
+    hint.innerHTML = '위의 탭에서 <b>예화 · 본문 · 도입문 · 본문 관찰 · 해석 · 적용 · 결단 · 기도</b> 중 하나를 눌러 붙여넣으세요.';
+    p.appendChild(hint);
+  }
   MANBL.forEach(function(b, bi){
-    (b.units || []).forEach(function(u, i){
+    var units = (b.units && b.units.length) ? b.units : ['<div class="man"><p><br></p></div>'];
+    units.forEach(function(u, i){
       var wrap = document.createElement('div');
       wrap.className = i === 0 ? 'blk' : 'blk cont';
       wrap.setAttribute('data-b', bi); wrap.setAttribute('data-u', i);
       if(i === 0){
-        var labHtml = (b.lab || b.small) ? '<div class="lab">' + (b.lab || '') + (b.small ? '<small>' + b.small + '</small>' : '') + '</div>' : '';
+        var labHtml = '<div class="lab">' + HNDL_HTML() + (b.lab || '') + (b.small ? '<small>' + b.small + '</small>' : '') + '</div>';
         wrap.innerHTML = labHtml + u;
       } else {
         wrap.innerHTML = u;
         Array.prototype.forEach.call(wrap.querySelectorAll('.man p'), function(pp){ pp.classList.remove('ind'); });
       }
-      wrap.insertAdjacentHTML('afterbegin', HNDL_HTML());
       p.appendChild(wrap);
     });
   });
@@ -2064,8 +2199,8 @@ var HL_HEX = {y: '#ffe066', p: '#ff9ecb', g: '#96e08a', b: '#8ed1ff', o: '#ffb26
 var HL_NAME = {y: '노랑', p: '분홍', g: '초록', b: '하늘', o: '주황'};
 var TC_HEX = {r: '#d32f2f', b: '#1d5fc4', g: '#1c7a3d', p: '#6b3fa0', o: '#c25e00'};
 var TC_NAME = {r: '빨강', b: '파랑', g: '초록', p: '보라', o: '주황'};
-var CAT_SEL = {hl: 'mark.hl', tc: 'span.tc', b: 'b.bd', u: 'u.ul', i: 'i.em', rd: 'span.rd'};
-var CATS_ALL = 'mark.hl, span.tc, b.bd, u.ul, i.em, span.rd';
+var CAT_SEL = {hl: 'mark.hl', tc: 'span.tc', b: 'b.bd', u: 'u.ul', i: 'i.em', rd: 'span.rd', fs: 'span.fz'};
+var CATS_ALL = 'mark.hl, span.tc, b.bd, u.ul, i.em, span.rd, span.fz';
 
 function toolKey(t){ return t ? (t.t + (t.c ? ':' + t.c : '')) : ''; }
 function toolLabel(t){
@@ -2076,7 +2211,8 @@ function toolLabel(t){
   if(t.t === 'u') return '밑줄';
   if(t.t === 'i') return '기울임';
   if(t.t === 'rd') return '원어 표시';
-  if(t.t === 'er') return '지우개';
+  if(t.t === 'er') return t.c === 'hl' ? '형광펜 지우기' : '서식 지우기';
+  if(t.t === 'ind') return '들여쓰기';
   return '';
 }
 function setTool(t){
@@ -2088,6 +2224,7 @@ function setTool(t){
   var lbHl = $('#lbHl'), lbTc = $('#lbTc');
   if(lbHl){ lbHl.textContent = (t && t.t === 'hl') ? ('형광펜 ' + HL_NAME[t.c]) : '형광펜'; lbHl.classList.toggle('on', !!(t && t.t === 'hl')); }
   if(lbTc){ lbTc.textContent = (t && t.t === 'tc') ? ('글자색 ' + TC_NAME[t.c]) : '글자색'; lbTc.classList.toggle('on', !!(t && t.t === 'tc')); }
+  var hln = $('#btnHlNone'); if(hln){ var hon = !!(t && t.t === 'er' && t.c === 'hl'); hln.classList.toggle('on', hon); hln.setAttribute('aria-pressed', hon ? 'true' : 'false'); }
 }
 
 function editHostOf(node){
@@ -2185,9 +2322,10 @@ function applyToolToRange(range, tool){
   var selTxt = '';
   try{ selTxt = range.toString(); }catch(e){}
   if(tool.t === 'er'){
-    var eEl = ancMatch(startEl, host, CATS_ALL);
+    var erSel = tool.c ? CAT_SEL[tool.c] : CATS_ALL;
+    var eEl = ancMatch(startEl, host, erSel);
     if(eEl && eEl.contains(range.endContainer) && eEl.textContent === selTxt){
-      unwrapEl(eEl); afterFormat(host, '표시를 지웠습니다.'); return;
+      unwrapEl(eEl); afterFormat(host, tool.c === 'hl' ? '형광펜을 지웠습니다.' : '표시를 지웠습니다.'); return;
     }
   } else {
     var wEl = ancMatch(startEl, host, CAT_SEL[tool.t]);
@@ -2209,9 +2347,9 @@ function applyToolToRange(range, tool){
   var frag;
   try{ frag = range.extractContents(); }catch(e){ toast('표시할 수 없어요.'); return; }
   if(tool.t === 'er'){
-    stripSelector(frag, CATS_ALL);
+    stripSelector(frag, tool.c ? CAT_SEL[tool.c] : CATS_ALL);
     range.insertNode(frag);
-    afterFormat(host, '표시를 지웠습니다.');
+    afterFormat(host, tool.c === 'hl' ? '형광펜을 지웠습니다.' : '표시를 지웠습니다.');
     return;
   }
   stripSelector(frag, CAT_SEL[tool.t]);
@@ -2234,6 +2372,61 @@ function afterFormat(host, msg){
   hlLast = null;
   try{ var s = window.getSelection(); if(s) s.removeAllRanges(); }catch(e){}
   toast(msg);
+}
+
+/* ---- 선택한 글자만 크기 (가－/가＋) · 들여쓰기 ---- */
+var FS_LADDER = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.4];
+function fszScale(el, host){
+  var v = 1, n = el;
+  while(n && n !== host && n !== document.body){
+    if(n.nodeType === 1 && n.classList && n.classList.contains('fz')){ var x = parseFloat(n.getAttribute('data-fs')); if(x > 0) v *= x; }
+    n = n.parentNode;
+  }
+  return v;
+}
+function nearestFs(v){ var bi = 0, bd = 1e9; for(var i = 0; i < FS_LADDER.length; i++){ var d = Math.abs(FS_LADDER[i] - v); if(d < bd){ bd = d; bi = i; } } return bi; }
+function setFzStyle(el, rel){ var r = Math.round(rel * 1000) / 1000; el.setAttribute('data-fs', String(r)); el.style.fontSize = r + 'em'; }
+function applySizeSel(dir){
+  var r = currentRange();
+  if(!r || r.collapsed){ toast('먼저 크기를 바꿀 글을 드래그해 선택해 주세요.'); return; }
+  var host = editHostOf(r.startContainer), host2 = editHostOf(r.endContainer);
+  if(!host || !host2 || host !== host2){ toast('한 문단 안에서만 크기를 바꿀 수 있어요.'); return; }
+  var startEl = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+  var cur = fszScale(startEl, host);
+  var idx = nearestFs(cur);
+  var nv = FS_LADDER[Math.max(0, Math.min(FS_LADDER.length - 1, idx + dir))];
+  var selTxt = ''; try{ selTxt = r.toString(); }catch(e){}
+  var anc = ancMatch(startEl, host, 'span.fz');
+  if(anc && anc.contains(r.endContainer) && anc.textContent === selTxt){
+    var par = fszScale(anc.parentElement, host);
+    var rel = nv / par;
+    if(Math.abs(rel - 1) < 0.001) unwrapEl(anc); else setFzStyle(anc, rel);
+    afterFormat(host, '선택한 글 크기를 ' + Math.round(nv * 100) + '%로 바꿨습니다.');
+    return;
+  }
+  var parentScale = cur;
+  var frag; try{ frag = r.extractContents(); }catch(e){ toast('크기를 바꿀 수 없어요.'); return; }
+  stripSelector(frag, 'span.fz');
+  var rel2 = nv / parentScale;
+  if(Math.abs(rel2 - 1) < 0.001){
+    r.insertNode(frag);
+  } else {
+    var rr = Math.round(rel2 * 1000) / 1000;
+    insertWrapped(r, frag, 'span', 'fz', {'data-fs': String(rr), 'style': 'font-size:' + rr + 'em'});
+  }
+  afterFormat(host, '선택한 글 크기를 ' + Math.round(nv * 100) + '%로 바꿨습니다.');
+}
+function toggleIndentSel(){
+  var r = currentRange();
+  if(!r || r.collapsed){ toast('먼저 들여쓰기를 바꿀 문단을 골라 주세요.'); return; }
+  var host = editHostOf(r.startContainer), host2 = editHostOf(r.endContainer);
+  if(!host || host !== host2){ toast('한 문단 안에서만 들여쓰기를 바꿀 수 있어요.'); return; }
+  var ps = $$('p, .q, .subh, .sub', host).filter(function(p){ try{ return r.intersectsNode(p); }catch(e){ return false; } });
+  if(!ps.length){ var p0 = ancMatch(r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement, host, 'p, .q, .subh, .sub'); if(p0) ps = [p0]; }
+  if(!ps.length){ toast('문단 안에서 골라 주세요.'); return; }
+  var anyOff = ps.some(function(p){ return !p.classList.contains('ind'); });
+  ps.forEach(function(p){ p.classList.toggle('ind', anyOff); });
+  syncWrap(host); afterFormat(host, anyOff ? '들여쓰기를 넣었습니다.' : '들여쓰기를 뺐습니다.');
 }
 
 var hlLast = null, autoT = null, findSelecting = false;
@@ -2267,16 +2460,18 @@ function pickTool(t){
 }
 var lastPointerType = 'mouse';
 
-/* ---------------- manuscript: paragraph move ---------------- */
+/* ---------------- manuscript: block move (블록 손잡이·▲▼) ---------------- */
 var dragD = null;
+function blkName(bi){ var b = MANBL && MANBL[bi]; var t = b ? rawText(b.lab || '') : ''; return t || '블록'; }
 function onHdlDown(e){
   if(VIEW !== 'ms') return;
+  if(e.target.closest && e.target.closest('.bmv')) return;
   var h = e.target.closest ? e.target.closest('.hdl') : null; if(!h) return;
   e.preventDefault();
   var wrap = h.closest('[data-b]'); if(!wrap) return;
   var line = document.createElement('div'); line.className = 'dropline';
   document.body.appendChild(line);
-  dragD = {wrap: wrap, b: +wrap.getAttribute('data-b'), u: +wrap.getAttribute('data-u'), line: line, target: null, after: false};
+  dragD = {wrap: wrap, b: +wrap.getAttribute('data-b'), line: line, target: null, after: false};
   wrap.classList.add('dragging');
   document.addEventListener('pointermove', onHdlMove);
   document.addEventListener('pointerup', onHdlUp);
@@ -2287,16 +2482,22 @@ function onHdlMove(e){
   if(!dragD) return;
   if(e.cancelable) e.preventDefault();
   var y = e.clientY;
+  var sr = stageEl.getBoundingClientRect();
+  if(y < sr.top + 80) stageEl.scrollTop -= 18;
+  else if(y > sr.bottom - 80) stageEl.scrollTop += 18;
   var el = document.elementFromPoint(e.clientX, y);
   var tgt = el && el.closest ? el.closest('.page [data-b]') : null;
   if(!tgt || !stageEl.contains(tgt)){ dragD.line.style.display = 'none'; dragD.target = null; return; }
-  var r = tgt.getBoundingClientRect();
-  var after = y > (r.top + r.height / 2);
-  dragD.target = tgt; dragD.after = after;
+  var tb = +tgt.getAttribute('data-b');
+  var ws = stageEl.querySelectorAll('.page [data-b="' + tb + '"]');
+  if(!ws.length) return;
+  var r0 = ws[0].getBoundingClientRect(), r1 = ws[ws.length - 1].getBoundingClientRect();
+  var after = y > (r0.top + r1.bottom) / 2;
+  dragD.target = {b: tb}; dragD.after = after;
   dragD.line.style.display = 'block';
-  dragD.line.style.left = r.left + 'px';
-  dragD.line.style.width = r.width + 'px';
-  dragD.line.style.top = (after ? r.bottom : r.top) + 'px';
+  dragD.line.style.left = r0.left + 'px';
+  dragD.line.style.width = r0.width + 'px';
+  dragD.line.style.top = (after ? r1.bottom : r0.top) + 'px';
 }
 function onHdlUp(e){
   if(!dragD) return;
@@ -2307,32 +2508,31 @@ function onHdlUp(e){
   d.wrap.classList.remove('dragging');
   if(d.line && d.line.parentNode) d.line.parentNode.removeChild(d.line);
   if(!d.target) return;
-  var tb = +d.target.getAttribute('data-b'), tu = +d.target.getAttribute('data-u');
-  if(tb === d.b && tu === d.u) return;
-  moveUnit(d.b, d.u, tb, tu, d.after);
+  moveBlockTo(d.b, d.target.b, d.after);
 }
-function moveUnit(sb, su, tb, tu, after){
-  if(!MANBL) return;
-  var sbk = MANBL[sb], tbk = MANBL[tb]; if(!sbk || !tbk) return;
-  var unit = sbk.units.splice(su, 1)[0];
-  if(unit == null) return;
-  var ins = tu + (after ? 1 : 0);
-  var nb, nu;
-  if(sb === tb){
-    if(ins > su) ins--;
-    sbk.units.splice(ins, 0, unit); nb = sb; nu = ins;
-  } else {
-    tbk.units.splice(ins, 0, unit); nb = tb; nu = ins;
-    if(sbk.units.length === 0){
-      var ri = MANBL.indexOf(sbk); MANBL.splice(ri, 1);
-      if(ri < nb) nb--;
-    }
-  }
-  manSaveNow();
-  paginate(idx);
-  var w = stageEl.querySelector('.page [data-b="' + nb + '"][data-u="' + nu + '"]');
+function syncAllWraps(){
+  if(!stageEl || !MANBL) return;
+  $$('.page [data-b]', stageEl).forEach(function(w){ syncWrap(w); });
+  clearTimeout(manT);
+}
+function moveBlockTo(sb, tb, after){
+  if(!MANBL || !MANBL.length || sb === tb) return;
+  if(sb < 0 || sb >= MANBL.length || tb < 0 || tb >= MANBL.length) return;
+  syncAllWraps();
+  var ins = tb + (after ? 1 : 0);
+  if(ins > sb) ins--;
+  if(ins === sb) return;
+  var blk = MANBL.splice(sb, 1)[0];
+  MANBL.splice(ins, 0, blk);
+  manSaveNow(); paginate(idx);
+  var w = stageEl.querySelector('.page [data-b="' + ins + '"]');
   if(w) scrollToWrap(w);
-  toast('문단을 옮겼습니다. 자동 저장했습니다.');
+  toast('「' + blkName(ins) + '」 블록을 옮겼습니다. 자동 저장했습니다.');
+}
+function moveBlockDir(bi, dir){
+  var nb = bi + dir;
+  if(!MANBL || nb < 0 || nb >= MANBL.length){ toast(dir < 0 ? '맨 위 블록입니다.' : '맨 아래 블록입니다.'); return; }
+  moveBlockTo(bi, nb, dir > 0);
 }
 
 /* ---------------- manuscript: find in this sermon ---------------- */
@@ -2817,6 +3017,7 @@ function openMs(id){
   updateBm(); updateNoteDot(); closeNote(); closeFind(true); closeDefCard();
   show('ms');
   msApp.classList.remove('full');
+  document.body.classList.remove('msfull', 'fsrailopen');
   msApp.classList.remove('editing');
   var _bem = $('#btnEditMode'); if(_bem) _bem.classList.remove('on');
   applyFs(LS.get('fs') || 19, true);
@@ -2824,6 +3025,9 @@ function openMs(id){
   paginate(saved);
   unReset();
   npLoad();
+  NW_WORD = '';
+  var nwf = $('#nwFloat'); if(nwf) nwf.classList.remove('open');
+  var nwb = $('#nwBody'); if(nwb) nwb.innerHTML = '<div class="nw-empty">원고에서 낱말을 드래그하면 여기에 그 뜻과 원어 풀이가 뜹니다.</div>';
   try{ stageEl.scrollTop = 0; }catch(e){}
   hlLast = null;
   setTool(null);
@@ -2921,6 +3125,220 @@ function saveMsHd(){
 }
 
 /* ---------------- events ---------------- */
+/* ---------------- 2027-01-02: 상단 붙여넣기 탭 · 통으로 붙여넣기 · 드래그 낱말 칸 ---------------- */
+var ADD_HINTS = {'예화': '도입문 블록 안에 예화 문단이 먼저 들어갑니다.', '도입문': '도입문 블록에 들어갑니다(예화 뒤).', '본문': '절 번호(1, 2 …)로 절마다 나눠 본문 블록으로 들어갑니다.', '본문 관찰': '본문 관찰 블록으로 들어갑니다.', '해석': '해석 블록으로 들어갑니다.', '적용': '적용 블록으로 들어갑니다.', '결단 · 기도': '결단 · 기도 블록으로 들어갑니다.'};
+var ADDTAB = null;
+function textLines(t){ return String(t || '').replace(/\r\n?/g, '\n').split('\n').map(function(x){ return x.replace(/^\s+|\s+$/g, ''); }).filter(function(x){ return x.length; }); }
+function phEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function paraUnit(t){ return '<div class="man"><p class="ind">' + phEsc(t) + '</p></div>'; }
+function wonUnit(t){ return '<div class="won">└ ' + phEsc(String(t).replace(/^└\s*/, '')) + '</div>'; }
+function verseUnit(n, t){ return '<div class="man v"><strong><span class="vn">' + phEsc(n) + '</span>' + phEsc(t) + '</strong></div>'; }
+function parseUnits(text, kind){
+  var lines = textLines(text), out = [];
+  if(kind === '본문'){
+    var curN = null, curT = [];
+    function flushV(){ if(curN !== null){ out.push(verseUnit(curN, curT.join(' ').trim())); } else if(curT.length){ out.push(paraUnit(curT.join(' ').trim())); } curN = null; curT = []; }
+    lines.forEach(function(ln){
+      if(/^└/.test(ln)){ flushV(); out.push(wonUnit(ln)); return; }
+      var m = ln.match(/^(\d{1,3})\s*[\.\)]\s*(.+)$/) || ln.match(/^(\d{1,3})\s+(.+)$/) || ln.match(/^(\d{1,3})절\s*(.+)$/);
+      if(m){ flushV(); curN = m[1]; curT = [m[2]]; }
+      else { curT.push(ln); }
+    });
+    flushV();
+    return out;
+  }
+  lines.forEach(function(ln){ out.push(/^└/.test(ln) ? wonUnit(ln) : paraUnit(ln)); });
+  return out;
+}
+function labOfLine(ln){
+  var s = String(ln || '').replace(/^\s+|\s+$/g, '').replace(/[\[\]【】()<>《》#*]/g, '').replace(/\s+/g, '').replace(/[·ㆍ.,]/g, '·');
+  var M = {'본문': '본문', '본문관찰': '본문 관찰', '관찰': '본문 관찰', '도입문': '도입문', '도입': '도입문', '해석': '해석', '예화': '도입문', '적용': '적용', '예화·적용': '적용', '결단·기도': '결단 · 기도', '결단': '결단 · 기도', '기도': '결단 · 기도'};
+  return M[s] || null;
+}
+function smallForLab(lab, ref){ if(lab === '본문') return '개역개정' + (ref ? ' · ' + ref : ''); if(lab === '도입문') return '수사학적 질문'; return ''; }
+function parseSermonBlocks(text, defLab){
+  var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  var hasLab = lines.some(function(l){ return !!labOfLine(l); });
+  if(!hasLab){
+    var k = defLab || (lines.some(function(l){ return /^\s*\d{1,3}\s*[\.\)]\s*\S/.test(l); }) ? '본문' : '도입문');
+    var u = parseUnits(text, k === '본문' ? '본문' : '일반');
+    if(!u.length) return [];
+    return [{lab: k, small: '', units: u}];
+  }
+  var blocks = [], cur = defLab || null, buf = [];
+  function flushCur(){
+    if(!cur){ buf = []; return; }
+    var kk = cur;
+    var uu = parseUnits(buf.join('\n'), kk === '본문' ? '본문' : '일반');
+    if(uu.length) blocks.push({lab: kk, small: '', units: uu});
+    buf = [];
+  }
+  lines.forEach(function(ln){
+    var lab = labOfLine(ln);
+    if(lab){ flushCur(); cur = lab; return; }
+    buf.push(ln);
+  });
+  flushCur();
+  var merged = [];
+  blocks.forEach(function(b){
+    var last = merged[merged.length - 1];
+    if(last && last.lab === '도입문' && b.lab === '도입문'){ last.units = last.units.concat(b.units); }
+    else merged.push(b);
+  });
+  return merged;
+}
+function addBlocks(blocks, mode){
+  if(!curId || !MANBL || !blocks || !blocks.length) return 0;
+  var ref = (byId[curId] || {}).ref || '';
+  blocks.forEach(function(b){ if(!b.small) b.small = smallForLab(b.lab, ref); });
+  if(mode === 'replace'){ MANBL = blocks; }
+  else { blocks.forEach(function(b){ MANBL.push(b); }); }
+  manSaveNow(); paginate(idx);
+  return blocks.length;
+}
+function addFromTab(kind, text){
+  if(!MANBL) MANBL = [];
+  var ref = (byId[curId] || {}).ref || '';
+  if(kind === '예화' || kind === '도입문'){
+    var units = parseUnits(text, '일반');
+    if(!units.length) return 0;
+    var di = -1;
+    for(var i = 0; i < MANBL.length; i++){ if(MANBL[i].lab === '도입문'){ di = i; break; } }
+    if(di >= 0){
+      if(kind === '예화') MANBL[di].units = units.concat(MANBL[di].units || []);
+      else MANBL[di].units = (MANBL[di].units || []).concat(units);
+    } else {
+      MANBL.push({lab: '도입문', small: '수사학적 질문', units: units});
+    }
+    manSaveNow(); paginate(idx);
+    return 1;
+  }
+  var blocks = parseSermonBlocks(text, kind);
+  blocks.forEach(function(b){ if(!b.small) b.small = smallForLab(b.lab || kind, ref); });
+  return addBlocks(blocks, 'append');
+}
+function openAddPane(kind){
+  var pane = $('#addPane'); if(!pane) return;
+  ADDTAB = kind;
+  $$('#addTabs .addtab').forEach(function(b){ b.classList.toggle('on', b.dataset.add === kind); });
+  $('#addPaneTitle').textContent = kind;
+  $('#addPaneHint').textContent = ADD_HINTS[kind] || '';
+  $('#addText').value = '';
+  pane.hidden = false;
+  updateAddInfo();
+  setTimeout(function(){ try{ $('#addText').focus(); }catch(e){} }, 60);
+}
+function closeAddPane(){ var p = $('#addPane'); if(p) p.hidden = true; ADDTAB = null; $$('#addTabs .addtab').forEach(function(b){ b.classList.remove('on'); }); }
+function updateAddInfo(){ var t = $('#addText'), info = $('#addInfo'); if(!t || !info) return; var v = t.value.trim(); info.textContent = v ? (textLines(v).length + '줄') : ''; }
+function addFromPaneGo(){
+  var kind = ADDTAB; var txt = ($('#addText').value || '').trim();
+  if(!kind) return;
+  if(!txt){ toast('붙여넣을 글을 넣어 주세요.'); return; }
+  if(!curId){ toast('원고를 먼저 여세요.'); return; }
+  syncAllWraps();
+  var before = MANBL.length;
+  var n = addFromTab(kind, txt);
+  if(!n){ toast('넣을 글이 없습니다.'); return; }
+  closeAddPane();
+  var w = stageEl.querySelector('.page [data-b="' + Math.max(0, MANBL.length - 1) + '"]');
+  if(w) scrollToWrap(w);
+  toast('「' + kind + '」 글을 ' + n + '블록으로 노트에 넣었습니다. 자동 저장했습니다.');
+}
+function openPasteAll(){
+  var m = $('#pasteAllModal'); if(!m) return;
+  $('#paText').value = '';
+  var r = document.querySelector('#pasteAllModal input[name="pamode"][value="append"]'); if(r) r.checked = true;
+  m.classList.add('open'); m.removeAttribute('aria-hidden');
+  setTimeout(function(){ try{ $('#paText').focus(); }catch(e){} }, 80);
+}
+function closePasteAll(){ var m = $('#pasteAllModal'); if(!m) return; m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+function pasteAllGo(){
+  var txt = ($('#paText').value || '').trim();
+  if(!txt){ toast('붙여넣을 글을 넣어 주세요.'); return; }
+  if(!curId || !MANBL){ toast('원고를 먼저 여세요.'); closePasteAll(); return; }
+  syncAllWraps();
+  var mode = (document.querySelector('#pasteAllModal input[name="pamode"]:checked') || {}).value || 'append';
+  var blocks = parseSermonBlocks(txt, null);
+  if(!blocks.length){ toast('나눌 글이 없습니다.'); return; }
+  addBlocks(blocks, mode);
+  closePasteAll();
+  toast('통으로 붙여넣기: ' + blocks.length + '블록(' + blocks.map(function(b){ return b.lab; }).join(' → ') + ')' );
+  if(mode === 'replace' && stageEl){ var w0 = stageEl.querySelector('.page [data-b="0"]'); if(w0) scrollToWrap(w0); }
+}
+function onStagePaste(e){
+  if(!curId || !MANBL) return;
+  var cd = e.clipboardData || window.clipboardData; if(!cd) return;
+  var text = cd.getData('text/plain') || '';
+  if(!text.trim()) return;
+  e.preventDefault();
+  syncAllWraps();
+  var sel = window.getSelection();
+  var host = null; try{ host = (sel && sel.rangeCount) ? editHostOf(sel.getRangeAt(0).startContainer) : null; }catch(ex){}
+  if(!host || !host.hasAttribute('data-b')){ var te = e.target && e.target.closest ? e.target.closest('.page [data-b]') : null; host = te; }
+  if(!host) return;
+  var bi = +host.getAttribute('data-b'), ui = +host.getAttribute('data-u');
+  var blk = MANBL[bi]; if(!blk) return;
+  var isBody = /본문/.test(blk.lab || '') && !/관찰/.test(blk.lab || '');
+  var selTxt = ''; try{ selTxt = sel && sel.rangeCount ? sel.getRangeAt(0).toString() : ''; }catch(ex){}
+  var blkText = ''; (blk.units || []).forEach(function(u){ blkText += rawText(u); });
+  if(selTxt && norm(selTxt).length >= norm(blkText).length * 0.5){
+    var nu = parseUnits(text, isBody ? '본문' : '일반');
+    if(nu.length){ blk.units = nu; manSaveNow(); paginate(idx); toast('붙여넣은 글을 ' + nu.length + '문단으로 나눠 다시 넣었습니다.'); return; }
+  }
+  if(isBody){
+    var vu = parseUnits(text, '본문');
+    if(vu.length > 1 || /class="man v"/.test(vu[0] || '')){
+      Array.prototype.splice.apply(blk.units, [ui, 1].concat(vu));
+      manSaveNow(); paginate(idx); toast('본문을 절 단위로 나눠 넣었습니다.'); return;
+    }
+  }
+  var pu = parseUnits(text, '일반');
+  if(pu.length > 1){
+    Array.prototype.splice.apply(blk.units, [ui, 1].concat(pu));
+    manSaveNow(); paginate(idx); toast('붙여넣은 글을 ' + pu.length + '문단으로 나눠 넣었습니다.'); return;
+  }
+  try{ document.execCommand('insertText', false, text); }catch(ex){}
+  setTimeout(function(){ var w2 = stageEl.querySelector('.page [data-b="' + bi + '"][data-u="' + ui + '"]'); if(w2){ syncWrap(w2); scheduleOverflow(); } }, 40);
+}
+var NW_WORD = '';
+function updateWordPanel(){
+  if(VIEW !== 'ms') return;
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount || sel.isCollapsed) return;
+  var t = ''; try{ t = sel.toString(); }catch(e){}
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if(!t) return;
+  var node = sel.getRangeAt(0).startContainer; var el = node.nodeType === 1 ? node : node.parentElement;
+  if(!el || !stageEl || !stageEl.contains(el)) return;
+  if(t.length > 30) t = t.slice(0, 30);
+  if(t === NW_WORD) return;
+  NW_WORD = t;
+  renderWordPanel(t);
+}
+function renderWordPanel(word){
+  var body = $('#nwBody'); if(!body) return;
+  var w = String(word || '').trim();
+  var h = '<div class="nw-word">' + esc(w) + '</div>';
+  var mine = DEFS.filter(function(d){ return d && String(d.w || '').trim() === w; });
+  if(mine.length){ h += '<div class="nw-mine"><b>내 뜻</b> · ' + mine.map(function(d){ return esc(d.d || ''); }).join(' / ') + '</div>'; }
+  var res = [];
+  try{ res = dictSearch(w) || []; }catch(e){ res = []; }
+  if(res.length){
+    res.slice(0, 4).forEach(function(e){
+      h += '<div class="nw-item"><div><span class="nw-k">' + esc(e.k) + '</span> ' + (e.h ? '<span class="nw-orig">' + esc(e.h) + (e.b ? ' (' + esc(e.b) + ')' : '') + '</span>' : '') + '</div>' +
+        (e.mean ? '<div class="nw-m">' + esc(e.mean) + '</div>' : '') +
+        (e.note ? '<div class="nw-m">' + esc(e.note) + '</div>' : '') +
+        '<div class="nw-ds">' + esc(e.src || '') + (e.sid ? ' · ' + esc(e.sid) : '') + '</div></div>';
+    });
+  } else {
+    h += '<div class="nw-empty">' + (LEX_BUSY ? '사전을 불러오는 중입니다…' : (LEX_ERR ? '사전에 없음 (확장 사전을 불러오지 못했습니다)' : '사전에 없음')) + '</div>';
+  }
+  body.innerHTML = h;
+  var fb = $('#nwFloatBody'), fl = $('#nwFloat');
+  if(fb){ fb.innerHTML = h; }
+  if(fl && window.innerWidth < 760){ fl.classList.add('open'); }
+}
+
 function bind(){
   $('#cvBook').onclick = cvGo;
   if($('#cvResume')) $('#cvResume').onclick = cvGo;
@@ -3051,8 +3469,29 @@ function bind(){
     b.onclick = function(){ pickTool({t: 'tc', c: b.dataset.tc}); };
   });
   $$('#mtools [data-tool]').forEach(function(b){
-    b.onclick = function(){ pickTool({t: b.dataset.tool}); };
+    b.onclick = function(){ var tt = b.dataset.tool; if(tt === 'ind'){ toggleIndentSel(); return; } pickTool({t: tt}); };
   });
+  var hlnBtn = $('#btnHlNone'); if(hlnBtn) hlnBtn.onclick = function(){ pickTool({t: 'er', c: 'hl'}); };
+  var fsu = $('#btnFsUp'), fsd = $('#btnFsDown');
+  if(fsu) fsu.onclick = function(){ applySizeSel(1); };
+  if(fsd) fsd.onclick = function(){ applySizeSel(-1); };
+  var addTabs = $('#addTabs');
+  if(addTabs) addTabs.addEventListener('click', function(e){
+    var b = e.target.closest('[data-add]'); if(b){ openAddPane(b.dataset.add); return; }
+    var pa = e.target.closest('#btnPasteAll'); if(pa){ openPasteAll(); return; }
+  });
+  var addGo = $('#addGo'); if(addGo) addGo.onclick = addFromPaneGo;
+  var addCan = $('#addCancel'); if(addCan) addCan.onclick = closeAddPane;
+  var addTxt = $('#addText'); if(addTxt) addTxt.addEventListener('input', updateAddInfo);
+  var paGo = $('#paGo'); if(paGo) paGo.onclick = pasteAllGo;
+  var paCan = $('#paCancel'); if(paCan) paCan.onclick = closePasteAll;
+  var paBg = $('#paBg'); if(paBg) paBg.onclick = closePasteAll;
+  var nwt = $('#nwToggle'); if(nwt) nwt.onclick = function(){
+    var p = $('#npWord'); if(!p) return;
+    var c = p.classList.toggle('collapsed');
+    nwt.textContent = c ? '펼치기 ▸' : '접기 ▾';
+  };
+  var nwfc = $('#nwfClose'); if(nwfc) nwfc.onclick = function(){ var f = $('#nwFloat'); if(f) f.classList.remove('open'); };
   var bem = $('#btnEditMode');
   if(bem) bem.onclick = function(){
     var on = !msApp.classList.contains('editing');
@@ -3175,6 +3614,8 @@ function bind(){
     }
   });
   stageEl.addEventListener('click', function(e){
+    var mv = e.target.closest ? e.target.closest('[data-mv]') : null;
+    if(mv){ e.preventDefault(); var hw = mv.closest('[data-b]'); if(hw && !findSelecting) moveBlockDir(+hw.getAttribute('data-b'), +mv.getAttribute('data-mv')); return; }
     if(findSelecting) return;
     var sel = window.getSelection();
     if(sel && !sel.isCollapsed) return;
@@ -3200,6 +3641,7 @@ function bind(){
   stageEl.addEventListener('mouseup', function(){ setTimeout(tryAutoApply, 40); });
   stageEl.addEventListener('touchend', function(){ setTimeout(tryAutoApply, 80); });
   stageEl.addEventListener('pointerdown', function(e){ findSelecting = false; lastPointerType = e.pointerType || 'mouse'; onHdlDown(e); }, true);
+  stageEl.addEventListener('paste', onStagePaste);
 
   document.addEventListener('selectionchange', function(){
     try{
@@ -3212,6 +3654,7 @@ function bind(){
         if(inStage || inStudy){
           hlLast = s.getRangeAt(0).cloneRange();
           if(!findSelecting) scheduleAuto();
+          if(inStage) updateWordPanel();
         }
       }
     }catch(e){}
@@ -3219,8 +3662,12 @@ function bind(){
 
   $('#btnFs').onclick = function(){
     msApp.classList.toggle('full');
+    var on = msApp.classList.contains('full');
+    document.body.classList.toggle('msfull', on);
+    document.body.classList.remove('fsrailopen');
     var keep = idx; paginate(keep);
   };
+  var frt = $('#fsRailTab'); if(frt) frt.onclick = function(){ document.body.classList.toggle('fsrailopen'); };
   $('#btnBm').onclick = function(){
     if(!curId) return;
     if(LS.get('bm.' + curId) === '1') LS.del('bm.' + curId); else LS.set('bm.' + curId, '1');
@@ -3247,6 +3694,13 @@ function bind(){
   if(rail) rail.addEventListener('click', function(e){
     var b = e.target.closest('[data-rail]'); if(!b) return;
     var a = b.dataset.rail;
+    if(a === 'juyil'){
+      try{ manSaveNow(); hdFlush(); }catch(e){}
+      S.tab = 'juyil'; S.single = false; S.pill = null; S.worship = '주일 11시 예배';
+      var sjs = sundaySeries(); S.series = sjs ? sjs.id : 'john';
+      savePrefs(); renderMain(); show('main');
+      return;
+    }
     if(a === 'home'){ manSaveNow(); hdFlush(); goMain(); }
     else if(a === 'notes'){ openSide(); }
     else if(a === 'search'){ goSearch(); }

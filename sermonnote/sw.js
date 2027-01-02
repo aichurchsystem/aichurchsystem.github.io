@@ -1,5 +1,5 @@
-/* 설교 노트 — 오프라인 캐시 (2027-01-02 · 2027 설교 계획 카드·노트 최근 설교 5개) */
-var CACHE = 'sermonnote-v15';
+/* 설교 노트 — 오프라인 캐시 (2027-01-02 · 성찬 예배 탭·레일 글씨 크게·주일 단추·전체화면 레일·편집 도구) */
+var CACHE = 'sermonnote-v16';
 var FILES = ['./', './index.html', './cover.jpg', './leather.jpg', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './sync.js', './lexicon.json'];
 
