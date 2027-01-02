@@ -37,7 +37,8 @@ window.REEDS_CONFIG = {
    · body 는 넣지 않습니다(열람 화면에서는 '예시 사연이라 본문이 없어요'로 표시).
    · 배열은 최신이 앞 — 목록도 이 순서대로 보입니다(연번은 오래된 것이 1번). */
 window.REEDS_SAMPLES = [
-  { id: 'auto-20261228', title: '새 학기 반 배정이 벌써부터 떨려요', nickname: '구름양말', gender: '남', school: '중', createdAt: '2026-12-28T04:29:00+09:00', answered: false },
+  { id: 'auto-20270102', title: '겨울방학인데 만날 친구가 없어요', nickname: '붕어빵', gender: '남', school: '고', createdAt: '2027-01-02T20:00:00+09:00', answered: false },
+  { id: 'auto-20261228', title: '새 학기 반 배정이 벌써부터 떨려요', nickname: '구름양말', gender: '남', school: '중', createdAt: '2026-12-28T04:29:00+09:00', answered: true, answer: '새 반이 낯설어 떨리는 마음은 자연스러워요. 먼저 짝에게 이름을 한 번 물어보는 작은 인사부터 시작해 보면 좋겠어요.' },
   { id: 'auto-20261220', title: '연말인데 나만 아무것도 안 한 것 같아요', nickname: '겨울귤', gender: '여', school: '고', createdAt: '2026-12-20T18:59:10+09:00', answered: true, answer: '연말에는 유독 남들 것만 커 보이기 쉬워요. 올해 버텨 온 하루하루도 분명 쌓여 있으니, 작은 것 하나만 스스로 칭찬해 주세요.' },
   /* 12월 (5) */
   { id: 's01', title: '친구랑 싸웠는데 먼저 말 못 걸겠어요', nickname: '연필심',      gender: '여', school: '중', createdAt: '2026-12-16T20:00:00+09:00', answered: true, answer: '먼저 말을 거는 건 지는 게 아니에요. 용기가 필요한 쪽이 먼저 하는 거예요. 하루만 마음 편히 두고 인사 한마디부터 해 보세요.' },
