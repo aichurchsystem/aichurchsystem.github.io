@@ -1485,32 +1485,38 @@ function vStaff() {
 }
 
 /* =====================================================================
-   담임 목사 목회 스케줄
+   담임 목사 목회 스케줄 — 2027-목회스케줄.json (2027 목회 스케줄)에서 달별로 (2027-01-02 목사님 지시)
    ===================================================================== */
 function scheduleBody() {
-  var list = gcalItems();
-  var groups = {}; var order = [];
-  list.forEach(function (g) { var d = g.s.slice(0, 10); if (!groups[d]) { groups[d] = []; order.push(d); } groups[d].push(g); });
-  order.sort();
+  var ym = state.month; var m = +ym.slice(5, 7);
+  var list = calMonthEvents(ym);
   var html = '';
-  html += '<div class="card">';
-  order.forEach(function (d, idx) {
-    var wd = wdOf(d);
-    html += '<div class="sch-day"' + (idx === order.length - 1 ? ' style="border-bottom:0"' : '') + '><div class="sch-date' + (wd === 0 ? ' sun' : '') + '"><b>' + (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)) + '</b><span>' + WD_KO[wd] + '</span></div><div class="sch-items">';
-    groups[d].forEach(function (g) {
-      var tm = g.ad ? '종일' : time12(g.s.slice(11, 16));
-      var span = '';
-      if (g.ad && g.e && g.e.slice(0, 10) !== g.s.slice(0, 10)) {
-        var ed = parseISO(g.e); ed.setDate(ed.getDate() - 1);
-        span = ' <span class="chip line">~ ' + (ed.getMonth() + 1) + '.' + ed.getDate() + '</span>';
-      }
-      html += '<div class="sch-item"><span class="si-time">' + esc(tm) + '</span><span class="si-t">' + esc(g.t) + span + (g.loc ? ' <span style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:700">' + esc(g.loc) + '</span>' : '') + '</span></div>';
+  html += mobar('담임 목사 스케줄 · 월별');
+  if (!list.length) {
+    html += '<div class="empty"><b>이 달 담임 목사 스케줄이 없습니다</b>2027-목회스케줄.json에는 2027년 1월~12월 일정이 들어 있습니다.</div>';
+  } else {
+    var groups = {}; var order = [];
+    list.forEach(function (g) { var d = g.date; if (!groups[d]) { groups[d] = []; order.push(d); } groups[d].push(g); });
+    order.sort();
+    html += '<div class="card">';
+    order.forEach(function (d, idx) {
+      var wd = wdOf(d);
+      html += '<div class="sch-day"' + (idx === order.length - 1 ? ' style="border-bottom:0"' : '') + '><div class="sch-date' + (wd === 0 ? ' sun' : '') + '"><b>' + (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)) + '</b><span>' + WD_KO[wd] + '</span></div><div class="sch-items">';
+      groups[d].forEach(function (g) {
+        var tm = calTimeLabel(g.time || '');
+        html += '<div class="sch-item' + (g.hl === 'meet' ? ' meet' : '') + '"><span class="si-time">' + esc(tm) + '</span><span class="si-t">' + esc(g.title)
+          + (g.cat ? ' <span class="chip line">' + esc(g.cat) + '</span>' : '')
+          + (g.nc ? ' <span class="chip line">확인 필요</span>' : '')
+          + (g.loc ? ' <span style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:700">' + esc(g.loc) + '</span>' : '')
+          + (g.note ? ' <span style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:600">' + esc(g.note) + '</span>' : '')
+          + '</span></div>';
+      });
+      html += '</div></div>';
     });
-    html += '</div></div>';
-  });
-  html += '</div>';
+    html += '</div>';
+  }
   html += '<button type="button" class="btn line block" data-go="search">지난 스케줄 찾기 →</button>';
-  html += '<p class="note">구글 캘린더(pjy53283683@gmail.com)에서 2026-12-27 ~ 2027-01-27 한 달치를 가져왔습니다. <b>총회 · 강도사고시(조직신학 교육·강도사고시) · 전도 세미나 · 줌 새벽 예배 · GV청소년선교회 사역 예배 · 노회 신년하례 예배 · 성시화 회의</b>처럼 정기·공식 사역 일정만 예배·일정 제목과 시간만(장소·설명 없이) 실었고, 개인·운영 일정(운동 · 송년회 · 홈페이지 브리핑 등)과 매일 반복 항목은 뺐습니다.</p>';
+  html += '<p class="note">2027-목회스케줄.json (2027 목회 스케줄 — 구글 캘린더 · 주보 · 목사님 지시)에서 그 달 몫을 그대로 옮겼습니다. 「교회 일정」 탭 옆에도 같은 스케줄이 그 달 몫으로 보입니다.</p>';
   return html;
 }
 
@@ -1650,59 +1656,251 @@ function monthSchedule(ym) {
   return out;
 }
 
-/* 교회 일정 — 「특별 일정」만 보이는 한 달 달력 격자 (2026-12-27 08:47~08:57 지시)
-   · 반복 예배·자동 생성 예배·정기 콘텐츠 업로드 일은 달력에 넣지 않습니다.
-   · 달력에는 db.events(목사님이 넣고 고치는 특별 일정)만 보입니다. */
-function calEventsFor(date) {
-  return (Store.get().events || []).filter(function (e) { return e.date === date; })
-    .sort(function (a, b) { return String(a.time || '') < String(b.time || '') ? -1 : 1; });
+/* =====================================================================
+   교회 일정 — 교회력 절기 · 정기 예배 · 설교 본문 · 2027 목회 스케줄 (2027-01-02 목사님 지시)
+   · 달력 격자: 절기 · 주일·꿈이있는·수요·금요 철야·새벽 예배 · 교회 일정 · 특별 일정
+   · 「이 달의 예배와 설교 본문」: 날짜별로 예배 시간 · 제목 · 본문을 그대로 보여 줌
+   · 옆에 「담임 목사 스케줄」: 2027-목회스케줄.json (2027 목회 스케줄)에서 그 달 몫
+   · 매월 마지막 주 토요일 「사역자 회의 (교육자 회의)」 — 오렌지 음영 (hl='meet')
+   · 자료: js/cal2027.js (build_calendar_2027.py ← plan-2027.json · 2027-목회스케줄.json)
+   · 2027년 이전(2026년 12월)은 예전처럼 db.events(특별 일정)만 보입니다. */
+var CAL2027 = window.EDU_CAL2027 || { feasts: {}, zoom: [], events: [], rec: [] };
+function calData() { return CAL2027; }
+var CAL_SVC = {
+  '새벽': { n: '새벽예배', s: '새벽', t: '05:30', c: 'dawn' },
+  '주일': { n: '주일예배', s: '주일', t: '10:45', c: 'sun' },
+  '꿈이있는예배': { n: '꿈이있는 예배', s: '꿈이있는', t: '14:00', c: 'dream' },
+  '수요': { n: '수요예배', s: '수요', t: '19:00', c: 'wed' },
+  '철야': { n: '금요 철야예배', s: '철야', t: '20:00', c: 'fri' }
+};
+function calTimeLabel(t) {
+  if (!t) return '';
+  var m = /^(\d{2}:\d{2})\s*[–~]\s*(\d{2}:\d{2})$/.exec(t);
+  if (m) {
+    var a = time12(m[1]), b = time12(m[2]);
+    return a + '–' + (a.slice(0, 2) === b.slice(0, 2) ? b.slice(3) : b);
+  }
+  if (/^\d{2}:\d{2}$/.test(t)) return time12(t);
+  return t;
+}
+function calFeasts(ds) { return (calData().feasts || {})[ds] || []; }
+function calZoomOn(ds) { return (calData().zoom || []).indexOf(ds) >= 0; }
+function calEventsOn(ds) {
+  return (calData().events || []).filter(function (e) { var end = e.endDate || e.date; return e.date <= ds && ds <= end; });
+}
+function calWorshipOn(ds) {
+  var wd = wdOf(ds); var out = [];
+  var order = { '새벽': 0, '주일': 1, '꿈이있는예배': 2, '수요': 3, '철야': 4 };
+  (PLAN2027.entries || []).forEach(function (e) {
+    if (e['날짜'] !== ds) return;
+    var k = e['예배종류']; if (!CAL_SVC[k]) return;
+    if (k === '새벽' && wd === 6) return;              /* 새벽예배는 주일~금 (토요일 없음) */
+    if (e['상태'] === '없음') return;
+    out.push(e);
+  });
+  out.sort(function (a, b) { return order[a['예배종류']] - order[b['예배종류']]; });
+  return out;
+}
+/* 그 날의 모든 항목 — 절기 · 예배 · 정기 · 2027 목회 스케줄 일정 · 특별 일정(db.events) */
+function calDayItems(ds) {
+  var out = [];
+  calFeasts(ds).forEach(function (f) { out.push({ t: 'feast', k: 'feast', cls: 'feast', name: f, short: f, time: '' }); });
+  calWorshipOn(ds).forEach(function (e) {
+    var k = e['예배종류']; var meta = CAL_SVC[k];
+    out.push({
+      t: 'svc', k: k, cls: meta.c, name: meta.n, short: meta.s, time: meta.t,
+      zoom: (k === '새벽' && calZoomOn(ds)),
+      title: e['제목'] || '', ref: e['본문'] || '', series: e['강해'] || '', note: e['비고'] || '',
+      status: e['상태'] || '', communion: !!e['성찬여부'], cm: e['성찬의미'] || '', who: e['담당'] || ''
+    });
+  });
+  if (wdOf(ds) === 5) out.push({ t: 'reg', k: 'reg', cls: 'reg', name: '금요 노방 전도', short: '노방전도', time: '14:00–16:00', note: '매주 금요일 오후 2시~4시' });
+  calEventsOn(ds).forEach(function (e) {
+    out.push({
+      t: 'ev', k: (e.hl === 'meet' ? 'meet' : 'ev'), cls: (e.hl === 'meet' ? 'meet' : 'ev'), name: e.title,
+      short: e.title, time: e.time || '', loc: e.loc || '', note: e.note || '', cat: e.cat || '', nc: !!e.nc,
+      id: e.id, sdate: e.date, edate: e.endDate || ''
+    });
+  });
+  (Store.get().events || []).filter(function (e) { return e.date === ds; }).forEach(function (e) {
+    out.push({ t: 'sp', k: 'sp', cls: 'sp', name: e.title, short: e.title, time: e.time || '', note: e.note || '', id: e.id });
+  });
+  return out;
+}
+function calChipOrder(it) {
+  if (it.t === 'feast') return 0;
+  if (it.t === 'ev') return it.k === 'meet' ? 1 : 3;
+  if (it.t === 'svc') return it.k === '주일' ? 4 : it.k === '꿈이있는예배' ? 5 : it.k === '수요' ? 6 : it.k === '철야' ? 7 : 8;
+  if (it.t === 'reg') return 9;
+  return 10;
+}
+function calGridItems(ds) {
+  var items = calDayItems(ds).slice();
+  items.sort(function (a, b) { return calChipOrder(a) - calChipOrder(b); });
+  return items;
+}
+function calSpanLabel(it) {
+  if (!it.edate || it.edate === it.sdate) return '';
+  return mdLabel(it.sdate) + '~' + mdLabel(it.edate);
+}
+/* 이 달의 예배 · 절기 · 일정 수 (머리 요약) */
+function calMonthCounts(ym) {
+  var c = { svc: 0, feast: 0, ev: 0 };
+  var n = daysInMonth(ym);
+  for (var d = 1; d <= n; d++) {
+    var ds = ym + '-' + pad2(d);
+    calFeasts(ds).forEach(function () { c.feast++; });
+    calWorshipOn(ds).forEach(function () { c.svc++; });
+    calEventsOn(ds).forEach(function (e) { if (e.date === ds) c.ev++; });
+  }
+  (Store.get().events || []).forEach(function (e) { if (String(e.date || '').slice(0, 7) === ym) c.ev++; });
+  return c;
+}
+function calMonthEvents(ym) {
+  return (calData().events || []).filter(function (e) { return String(e.date || '').slice(0, 7) === ym; })
+    .sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      var ta = String(a.time || ''), tb = String(b.time || '');
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return 0;
+    });
 }
 function calendarBody() {
-  var ym = state.month;
-  var html = '';
-  html += mobar('특별 일정 달력 · 일~토');
-  if (isAdmin()) html += '<button type="button" class="btn teal block" data-act="add-event">+ 특별 일정 추가</button>';
-  else html += '<p class="note">달력에는 <b>특별 일정</b>만 보입니다 — 특별 일정은 <b>관리자(목사님)만</b> 넣고 고칩니다. 지금은 보기만 됩니다.</p>';
-  html += '<div class="cal-head" aria-hidden="true">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<span' + (i === 0 ? ' class="sun"' : '') + '>' + w + '</span>'; }).join('') + '</div>';
-  html += '<div class="cal-grid" role="grid" aria-label="' + ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월 특별 일정 달력">';
+  var ym = state.month; var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+  var is27 = (y === 2027);
+  var main = '';
+  main += mobar(is27 ? '절기 · 예배 · 설교 본문 · 교회 일정' : '특별 일정 달력 · 일~토');
+  if (isAdmin()) main += '<button type="button" class="btn teal block" data-act="add-event">+ 특별 일정 추가</button>';
+  else if (!is27) main += '<p class="note">달력에는 <b>특별 일정</b>만 보입니다 — 특별 일정은 <b>관리자(목사님)만</b> 넣고 고칩니다. 지금은 보기만 됩니다.</p>';
+  main += '<div class="cal-legend" aria-label="달력 색 안내">'
+    + '<span class="cl feast"><i></i>절기·기념일</span>'
+    + '<span class="cl sun"><i></i>주일·꿈이있는</span>'
+    + '<span class="cl wed"><i></i>수요·철야</span>'
+    + '<span class="cl dawn"><i></i>새벽</span>'
+    + '<span class="cl ev"><i></i>일정</span>'
+    + '<span class="cl meet"><i></i>사역자 회의</span>'
+    + '</div>';
+  main += '<div class="cal-head" aria-hidden="true">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<span' + (i === 0 ? ' class="sun"' : '') + '>' + w + '</span>'; }).join('') + '</div>';
+  main += '<div class="cal-grid" role="grid" aria-label="' + y + '년 ' + m + '월 교회 일정 달력">';
   var startDow = wdOf(ym + '-01');
   var n = daysInMonth(ym);
-  for (var i = 0; i < startDow; i++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
+  for (var i = 0; i < startDow; i++) main += '<div class="cal-cell blank" aria-hidden="true"></div>';
   for (var d = 1; d <= n; d++) {
-    var ds = ym + '-' + pad2(d); var wd = wdOf(ds); var evs = calEventsFor(ds);
+    var ds = ym + '-' + pad2(d); var wd = wdOf(ds);
+    var items = calGridItems(ds);
+    var hasMeet = items.some(function (x) { return x.k === 'meet'; });
+    var hasFeast = items.some(function (x) { return x.k === 'feast'; });
     var inner = '<span class="cal-d">' + d + '</span>';
-    if (evs.length) {
-      var show = evs.slice(0, 2);
-      inner += '<span class="cal-evs">' + show.map(function (e) { return '<span class="cal-ev">' + esc(e.title) + '</span>'; }).join('')
-        + (evs.length > 2 ? '<span class="cal-more">+' + (evs.length - 2) + '</span>' : '') + '</span>';
+    if (items.length) {
+      var show = items.slice(0, 5);
+      inner += '<span class="cal-evs">' + show.map(function (it) {
+        return '<span class="cal-ev ' + it.cls + '">' + esc(it.short + (it.zoom ? ' ZOOM' : '')) + '</span>';
+      }).join('') + (items.length > 5 ? '<span class="cal-more">+' + (items.length - 5) + '</span>' : '') + '</span>';
     }
-    html += '<button type="button" class="cal-cell' + (wd === 0 ? ' sun' : '') + (evs.length ? ' has' : '') + '" role="gridcell" data-act="cal-day" data-date="' + ds + '" aria-label="' + esc(mdLabel(ds)) + ' ' + (evs.length ? esc(evs.map(function (e) { return e.title; }).join(', ')) : '특별 일정 없음') + '">' + inner + '</button>';
+    main += '<button type="button" class="cal-cell' + (wd === 0 ? ' sun' : '') + (items.length ? ' has' : '')
+      + (hasFeast ? ' feasty' : '') + (hasMeet ? ' meet' : '') + '" role="gridcell" data-act="cal-day" data-date="' + ds + '" aria-label="'
+      + esc(mdLabel(ds) + ' ' + (items.length ? items.map(function (x) { return x.name; }).join(', ') : (is27 ? '일정 없음' : '특별 일정 없음'))) + '">' + inner + '</button>';
   }
   var tail = (7 - ((startDow + n) % 7)) % 7;
-  for (var t = 0; t < tail; t++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
-  html += '</div>';
-  html += '<p class="note">달력에는 <b>특별 일정</b>만 보입니다 — 예배·정기 콘텐츠 업로드 일은 달력에 넣지 않습니다. 날짜 칸을 누르면 그날 특별 일정을 보고(관리자는 추가·고치기·삭제) 할 수 있습니다.</p>';
+  for (var t = 0; t < tail; t++) main += '<div class="cal-cell blank" aria-hidden="true"></div>';
+  main += '</div>';
+  main += '<p class="note">날짜 칸을 누르면 그날의 절기·예배(시간·제목·본문)·일정을 봅니다. <b>특별 일정</b>은 관리자(목사님)가 그 자리에서 더하고 고치고 지웁니다.'
+    + (is27 ? '' : ' 2027년 1월부터는 2027 설교 계획의 예배·본문과 2027 목회 스케줄이 달력에 자동으로 채워집니다.') + '</p>';
+
+  /* 옆에 — 담임 목사 스케줄 (같은 달) */
+  var mev = calMonthEvents(ym);
+  var side = '<div class="card cal-side-card"><div class="cal-side-h"><div class="pray-cat">담임 목사 스케줄 <span>' + m + '월</span></div>'
+    + '<button type="button" class="cal-side-go" data-go="schedule">월별 전체 보기 →</button></div>';
+  if (!mev.length) side += '<p class="note">이 달 담임 목사 스케줄이 없습니다.</p>';
+  mev.forEach(function (e) {
+    side += '<div class="cal-side-row' + (e.hl === 'meet' ? ' meet' : '') + '"><span class="csr-date">' + mdLabel(e.date) + ' <i>' + WD_S[wdOf(e.date)] + '</i></span>'
+      + '<span class="csr-time">' + esc(calTimeLabel(e.time || '')) + '</span>'
+      + '<span class="csr-t">' + esc(e.title) + (e.nc ? ' <span class="chip line csr-nc">확인 필요</span>' : '') + '</span></div>';
+  });
+  side += '<p class="note">2027-목회스케줄.json (2027 목회 스케줄)에서 그 달 몫을 옮겼습니다.</p></div>';
+
+  var html = '<div class="cal-layout"><div class="cal-main">' + main + '</div><aside class="cal-side">' + side + '</aside></div>';
+
+  /* 이 달의 예배와 설교 본문 — 날짜별로 시간·제목·본문 */
+  if (is27) {
+    var cnt = calMonthCounts(ym);
+    html += '<div class="card cal-agenda-card"><div class="pray-cat">' + m + '월의 예배와 설교 본문 <span class="ca-sum">예배 ' + cnt.svc + ' · 절기 ' + cnt.feast + ' · 일정 ' + cnt.ev + '</span></div>';
+    for (var a = 1; a <= n; a++) html += calAgendaDay(ym + '-' + pad2(a));
+    if (!cnt.svc) html += '<p class="note">이 달 설교 계획이 아직 없습니다.</p>';
+    html += '</div>';
+  }
+
   html += '<div class="card"><div class="pray-cat">정기 일정</div>'
     + kvRow('매주 화 · 목 00:00', '웹툰 『빛을 삼킨 소년』')
     + kvRow('2027-01-04부터 매일 05:00', 'BTL 바이블 타임라인')
     + kvRow('매주 월요일 07:30', '청소년 나라')
-    + kvRow('매월 첫째 주 05:30', 'ZOOM 새벽 예배')
     + kvRow('매주 토요일', '웨스트민스터 107문 영상 업로드')
-    + kvRow('매월 첫째 주 금요일 17:00–18:30', '현천식품 사업장 예배 — 현천식품 (포천)')
     + '</div>';
   html += '<button type="button" class="btn line block" data-go="search">지난 일정 · 기록 찾기 →</button>';
   return html;
 }
-/* 날짜 칸을 누르면 그날 특별 일정 시트 — 관리자는 이 날 추가·고치기·삭제 */
+/* 「이 달의 예배와 설교 본문」 한 날 */
+function calAgendaDay(ds) {
+  var svcs = calWorshipOn(ds);
+  if (!svcs.length) return '';
+  var feasts = calFeasts(ds);
+  var wd = wdOf(ds);
+  var html = '<div class="ca-day">';
+  html += '<div class="ca-date' + (wd === 0 ? ' sun' : '') + '"><b>' + (+ds.slice(5, 7)) + '.' + (+ds.slice(8, 10)) + '</b><span>' + WD_S[wd] + '</span></div>';
+  html += '<div class="ca-items">';
+  if (feasts.length) html += '<div class="ca-feasts">' + feasts.map(function (f) { return '<span class="chip gold">' + esc(f) + '</span>'; }).join('') + '</div>';
+  svcs.forEach(function (e) {
+    var k = e['예배종류']; var meta = CAL_SVC[k];
+    var zoom = (k === '새벽' && calZoomOn(ds));
+    html += '<div class="ca-item svc-' + meta.c + '">'
+      + '<span class="ca-time">' + esc(calTimeLabel(meta.t)) + '</span>'
+      + '<div class="ca-main">'
+      + '<div class="ca-top"><span class="ca-svc ' + meta.c + '">' + esc(meta.n) + '</span>'
+      + (zoom ? '<span class="ca-zoom">ZOOM</span>' : '')
+      + (e['제목'] ? '<b class="ca-title">「' + esc(e['제목']) + '」</b>' : '')
+      + (e['성찬여부'] ? '<span class="chip gold">성찬' + (e['성찬의미'] ? ' · ' + esc(e['성찬의미']) : '') + '</span>' : '')
+      + '</div>'
+      + (e['본문'] ? '<div class="ca-ref">' + esc(e['본문']) + '</div>' : '')
+      + ((e['강해'] || e['담당'] || e['상태'] === '휴무' || e['상태'] === '미정') ? '<div class="ca-meta">'
+        + [e['강해'], e['담당'], (e['상태'] === '휴무' ? '휴무' : (e['상태'] === '미정' ? '미정' : ''))].filter(Boolean).map(esc).join(' · ') + '</div>' : '')
+      + '</div></div>';
+  });
+  html += '</div></div>';
+  return html;
+}
+/* 날짜 칸을 누르면 그날의 절기·예배·설교 본문·일정 시트 — 관리자는 특별 일정 추가·고치기·삭제 */
 function openCalDaySheet(ds) {
-  var evs = calEventsFor(ds);
+  var items = calDayItems(ds);
   var can = isAdmin();
   var html = '';
-  if (!evs.length) html += '<p class="note">이 날은 특별 일정이 없습니다.</p>';
-  evs.forEach(function (e) {
-    html += '<div class="cal-sheet-ev"><div class="cse-top"><b>' + esc(e.title) + '</b>' + (e.time ? '<span>' + esc(time12(e.time)) + '</span>' : '') + '</div>'
-      + (e.note ? '<div class="cse-note">' + esc(e.note) + '</div>' : '')
-      + (can ? '<div class="di-act"><button type="button" data-act="edit-event" data-id="' + e.id + '">고치기</button><button type="button" data-act="del-event" data-id="' + e.id + '">삭제</button></div>' : '')
+  if (!items.length) html += '<p class="note">이 날은 절기·예배·일정이 없습니다.</p>';
+  items.forEach(function (it) {
+    if (it.t === 'feast') {
+      html += '<div class="cal-sheet-feast"><span class="chip gold">' + esc(it.name) + '</span></div>'; return;
+    }
+    if (it.t === 'svc') {
+      html += '<div class="cal-sheet-ev svc"><div class="cse-top"><b>' + esc(it.name) + '</b><span>' + esc(calTimeLabel(it.time)) + '</span></div>'
+        + (it.title ? '<div class="cse-title">「' + esc(it.title) + '」</div>' : '')
+        + (it.ref ? '<div class="cse-ref">' + esc(it.ref) + '</div>' : '')
+        + ((it.series || it.who || it.status === '휴무' || it.status === '미정') ? '<div class="cse-note">' + [it.series, it.who, (it.status === '휴무' ? '휴무' : (it.status === '미정' ? '미정' : ''))].filter(Boolean).map(esc).join(' · ') + '</div>' : '')
+        + (it.communion ? '<div class="cse-note">성찬 예배' + (it.cm ? ' · ' + esc(it.cm) : '') + '</div>' : '')
+        + (it.note ? '<div class="cse-note">' + esc(it.note) + '</div>' : '')
+        + (it.zoom ? '<div class="cse-note">매월 첫째 주 ZOOM 새벽예배 (오전 5:30)</div>' : '')
+        + '</div>';
+      return;
+    }
+    if (it.t === 'sp') {
+      html += '<div class="cal-sheet-ev special"><div class="cse-top"><b>' + esc(it.name) + '</b>' + (it.time ? '<span>' + esc(time12(it.time)) + '</span>' : '') + '</div>'
+        + (it.note ? '<div class="cse-note">' + esc(it.note) + '</div>' : '')
+        + (can ? '<div class="di-act"><button type="button" data-act="edit-event" data-id="' + it.id + '">고치기</button><button type="button" data-act="del-event" data-id="' + it.id + '">삭제</button></div>' : '')
+        + '</div>';
+      return;
+    }
+    /* 2027 목회 스케줄 일정 · 정기 */
+    html += '<div class="cal-sheet-ev ' + it.cls + '"><div class="cse-top"><b>' + esc(it.name) + '</b>' + (it.time ? '<span>' + esc(calTimeLabel(it.time)) + '</span>' : '') + '</div>'
+      + ((it.cat || calSpanLabel(it)) ? '<div class="cse-note">' + [it.cat, calSpanLabel(it)].filter(Boolean).map(esc).join(' · ') + '</div>' : '')
+      + (it.loc ? '<div class="cse-note">' + esc(it.loc) + '</div>' : '')
+      + (it.note ? '<div class="cse-note">' + esc(it.note) + '</div>' : '')
       + '</div>';
   });
   if (can) html += '<button type="button" class="btn teal block" style="margin-top:10px" data-act="add-event" data-date="' + ds + '">+ 이 날 특별 일정 추가</button>';
@@ -2790,7 +2988,11 @@ function searchAll(q, date) {
   Object.keys(db.studies || {}).forEach(function (k) {
     var s = db.studies[k]; add('주간 바이블 스터디', k, s.chapter || '주간 바이블 스터디', [s.chapterSum, s.questions, s.summary].join(' '), 'study');
   });
-  (SEED.gcal || []).forEach(function (g) { add('목회 스케줄', g.s.slice(0, 10), g.t, '', 'schedule'); });
+  (calData().events || []).forEach(function (e) { add('담임 목사 스케줄', e.date, e.title, (e.time || '') + ' ' + (e.loc || ''), 'schedule'); });
+  (PLAN2027.entries || []).forEach(function (e) {
+    if (e['예배종류'] === '새벽' || !e['제목']) return;
+    add('2027 설교 계획 · ' + e['예배종류'], e['날짜'], e['제목'], [e['본문'], e['강해']].filter(Boolean).join(' '), 'calendar');
+  });
   if (isAdmin()) Object.keys(db.plan || {}).forEach(function (k) {
     var p = db.plan[k] || {};
     [['sunTheme', '주일 주제'], ['sunTitle', '주일 제목'], ['sunScripture', '주일 본문'], ['wedScripture', '수요 강해 본문'], ['wedTitle', '수요 강해 제목'], ['friScripture', '금요 강해 본문'], ['friTitle', '금요 강해 제목']].forEach(function (f) {
@@ -3131,8 +3333,8 @@ function vMeetingTab() {
 function vCalendarTab() {
   var isSch = state.route === 'schedule';
   var html = '<section class="page">' + (isSch
-    ? pageHead('CHURCH CALENDAR · 담임 목사 목회 스케줄', '담임 목사 목회 스케줄', '2026년 12월 27일 ~ 2027년 1월 27일 · 구글 캘린더에서 가져온 한 달치입니다.')
-    : pageHead('CHURCH CALENDAR · 교회 일정', '교회 일정', '이 달의 특별 일정 달력입니다 — 목사님이 넣는 특별 일정만 달력에 보이고, 정기 예배·콘텐츠는 아래 「정기 일정」에 있습니다.'));
+    ? pageHead('CHURCH CALENDAR · 담임 목사 목회 스케줄', '담임 목사 목회 스케줄', '2027년 담임 목사 목회 스케줄 — 2027-목회스케줄.json에서 달별로 봅니다. 「교회 일정」 탭과 같은 달을 보여 줍니다.')
+    : pageHead('CHURCH CALENDAR · 교회 일정', '교회 일정', '교회력 절기와 주일·꿈이있는·수요·금요 철야·새벽 예배, 설교 본문, 교회 일정을 2027 설교 계획과 2027 목회 스케줄에서 달력에 채워 보여 줍니다. 옆에 담임 목사 스케줄이 함께 있습니다.'));
   html += '<div class="page-body">';
   html += segBar('교회 일정 안 메뉴', [
     { go: 'calendar', t: '교회 일정', on: !isSch },

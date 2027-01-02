@@ -959,26 +959,95 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
 .seg.wrap{flex-wrap:wrap;}
 .seg.wrap button{flex:0 0 auto; padding:8px 12px; font-size:13.5px;}
 
-/* 교회 일정 — 특별 일정만 보이는 한 달 달력 격자 (2026-12-27 08:47~08:57 지시) */
+/* 교회 일정 — 절기·예배·설교 본문·2027 목회 스케줄 달력 (2027-01-02 목사님 지시) */
+.cal-layout{display:flex; flex-direction:column; gap:14px;}
+.cal-main{display:flex; flex-direction:column; gap:10px; min-width:0;}
+.cal-side{min-width:0;}
+.cal-legend{display:flex; flex-wrap:wrap; gap:4px 10px; padding:0 1px;}
+.cal-legend .cl{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; color:var(--ink-3);}
+.cal-legend .cl i{width:9px; height:9px; border-radius:3px; display:inline-block;}
+.cal-legend .cl.feast i{background:#d9a441;}
+.cal-legend .cl.sun i{background:#2b4a7a;}
+.cal-legend .cl.wed i{background:#2a8f9c;}
+.cal-legend .cl.dawn i{background:#9aa7b7;}
+.cal-legend .cl.ev i{background:#e2714f;}
+.cal-legend .cl.meet i{background:#e9721c; box-shadow:0 0 0 2px #fde3c4;}
 .cal-head{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:0 1px;}
 .cal-head span{text-align:center; font-size:11.5px; font-weight:800; color:var(--ink-3); padding:2px 0;}
 .cal-head span.sun{color:#c8452c;}
 .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
-.cal-cell{position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:1px; min-height:52px; padding:3px 2px 2px; border:1px solid var(--line); border-radius:9px; background:var(--card); text-align:left; cursor:pointer; overflow:hidden; box-shadow:0 1px 4px rgba(26,38,68,.05);}
+.cal-cell{position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:1px; min-height:56px; padding:3px 2px 2px; border:1px solid var(--line); border-radius:9px; background:var(--card); text-align:left; cursor:pointer; overflow:hidden; box-shadow:0 1px 4px rgba(26,38,68,.05);}
 .cal-cell.blank{border:0; background:transparent; box-shadow:none; cursor:default;}
 .cal-cell.sun .cal-d{color:#c8452c;}
 .cal-cell.has{border-color:#e8cf9e; background:linear-gradient(160deg,#fffaf0,#fbf0d8);}
+.cal-cell.feasty{border-color:#e3c27a;}
+.cal-cell.meet{border-color:#e9721c !important; border-width:1.5px !important; background:linear-gradient(160deg,#fff3e4,#ffdfbc) !important; box-shadow:0 2px 9px rgba(226,113,40,.28) !important;}
 .cal-cell:active{background:var(--gold-soft);}
 .cal-d{font-size:12.5px; font-weight:800; color:var(--navy); line-height:1.1;}
 .cal-evs{display:flex; flex-direction:column; gap:1px; min-width:0;}
-.cal-ev{font-size:9.5px; line-height:1.15; font-weight:800; color:#7a5314; word-break:keep-all; overflow-wrap:anywhere;}
+.cal-ev{font-size:9.5px; line-height:1.15; font-weight:800; color:#7a5314; word-break:keep-all; overflow-wrap:anywhere; border-radius:3px;}
+.cal-ev.feast{color:#8a5a0a;}
+.cal-ev.sun{color:#22386b;}
+.cal-ev.dream{color:#2c5f8a;}
+.cal-ev.wed, .cal-ev.fri{color:#1d6f79;}
+.cal-ev.dawn{color:#5c6a7d; font-weight:700;}
+.cal-ev.ev{color:#b0492a;}
+.cal-ev.reg{color:#7a8496; font-weight:700;}
+.cal-ev.sp{color:#7a5314; background:#fbe7c9; padding:0 1px;}
+.cal-ev.meet{color:#fff; background:#e9721c; padding:0 2px; font-weight:800;}
 .cal-more{font-size:9px; font-weight:800; color:#b8492b;}
 .cal-sheet-ev{padding:10px 0; border-top:1px dashed var(--line);}
 .cal-sheet-ev:first-child{border-top:0; padding-top:2px;}
+.cal-sheet-feast{padding-top:6px;}
 .cse-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
 .cse-top b{font-size:16.5px; font-weight:800; color:var(--ink);}
 .cse-top span{font-size:12.5px; font-weight:800; color:var(--ink-3);}
+.cse-title{font-size:15.5px; font-weight:800; color:var(--ink); margin-top:3px;}
+.cse-ref{font-size:14.5px; font-weight:800; color:#7a5314; margin-top:1px;}
 .cse-note{font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.5;}
+.cal-sheet-ev.meet{background:#fff1e0; border:1px solid #f4b06a; border-radius:12px; padding:9px 11px; margin-top:8px;}
+.cal-sheet-ev.meet .cse-top b{color:#9a4708;}
+/* 옆 칸 — 담임 목사 스케줄 */
+.cal-side-h{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.cal-side-go{border:0; background:transparent; font-size:12.5px; font-weight:800; color:var(--teal); white-space:nowrap; padding:2px 0;}
+.cal-side-row{display:flex; gap:7px; align-items:baseline; padding:7px 0; border-top:1px dashed var(--line);}
+.cal-side-row.meet{background:#fff1e0; border:1px solid #f4b06a; border-radius:9px; padding:7px 8px; margin:2px 0;}
+.csr-date{flex:0 0 42px; font-size:13px; font-weight:800; color:var(--navy); white-space:nowrap;}
+.csr-date i{font-style:normal; color:var(--ink-3); font-size:11.5px;}
+.csr-time{flex:0 0 64px; font-size:11.5px; font-weight:800; color:var(--teal); white-space:nowrap;}
+.csr-t{flex:1; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.4;}
+.csr-nc{font-size:10.5px;}
+/* 이 달의 예배와 설교 본문 */
+.cal-agenda-card{padding:12px 14px 8px;}
+.ca-sum{float:right; font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:0; margin-top:2px;}
+.ca-day{display:flex; gap:10px; padding:10px 0; border-top:1px dashed var(--line);}
+.ca-date{flex:0 0 38px;}
+.ca-date b{display:block; font-size:16px; font-weight:800; color:var(--navy); line-height:1.15;}
+.ca-date span{font-size:11.5px; font-weight:800; color:var(--ink-3);}
+.ca-date.sun b{color:#c8452c;}
+.ca-items{flex:1; min-width:0;}
+.ca-feasts{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:3px;}
+.ca-item{display:flex; gap:8px; align-items:flex-start; padding:3px 0;}
+.ca-time{flex:0 0 68px; font-size:11.5px; font-weight:800; color:var(--teal); white-space:nowrap; line-height:1.6;}
+.ca-main{flex:1; min-width:0;}
+.ca-top{display:flex; flex-wrap:wrap; align-items:baseline; gap:5px;}
+.ca-svc{font-size:12.5px; font-weight:800; color:#fff; background:var(--navy); border-radius:6px; padding:1px 6px; white-space:nowrap;}
+.ca-svc.dawn{background:#8b98a8;}
+.ca-svc.sun{background:#2b4a7a;}
+.ca-svc.dream{background:#3d7aa6;}
+.ca-svc.wed, .ca-svc.fri{background:#2a8f9c;}
+.ca-zoom{font-size:11px; font-weight:800; color:#0b6f8a; background:#dff4fb; border-radius:5px; padding:1px 5px;}
+.ca-title{font-size:15.5px; font-weight:800; color:var(--ink); line-height:1.35;}
+.ca-ref{font-size:14px; font-weight:800; color:#7a5314; margin-top:1px;}
+.ca-meta{font-size:12.5px; font-weight:700; color:var(--ink-3); margin-top:1px;}
+.sch-item.meet{background:#fff1e0; border-radius:8px; padding:4px 6px; margin:2px 0;}
+@media (min-width:900px){
+  .cal-layout{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,.82fr); gap:18px; align-items:start;}
+  .cal-side-card{position:sticky; top:64px;}
+  .cal-cell{min-height:66px;}
+  .cal-ev{font-size:10px;}
+  .ca-title{font-size:16.5px;}
+}
 
 /* 주간 바이블 스터디 — 교재 표지 (2026-12-27 09:16 지시) */
 .study-book{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow);}
