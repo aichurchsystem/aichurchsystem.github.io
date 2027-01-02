@@ -953,7 +953,7 @@ function worshipBody() {
   html += '<div class="wo-monthsel"><label for="woMonthSel">달 선택</label><select id="woMonthSel" data-wo-month aria-label="달 선택">'
     + WO_MONTHS.map(function (x) { return '<option value="' + x + '"' + (x === ym ? ' selected' : '') + '>' + x.slice(0, 4) + '년 ' + (+x.slice(5, 7)) + '월</option>'; }).join('')
     + '</select></div>';
-  html += '<div class="card wo-card"><div class="wo-table" data-wo-month="' + ym + '" style="grid-template-columns:66px repeat(' + suns.length + ',minmax(0,1fr))">';
+  html += '<div class="card wo-card"><div class="wo-table" data-wo-month="' + ym + '" style="grid-template-columns:var(--wo-lw,66px) repeat(' + suns.length + ',minmax(0,1fr))">';
   html += '<div class="wo-hl">담당</div>';
   suns.forEach(function (w, i) {
     html += '<div class="wo-h" data-wo-week="' + w + '"><b>' + (i + 1) + '주</b><small>' + (+w.slice(5, 7)) + '/' + (+w.slice(8, 10)) + '</small></div>';

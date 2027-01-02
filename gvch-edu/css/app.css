@@ -845,6 +845,41 @@ body.route-cover .tab.on .tab-ic{color:#F7C243;}
   body.route-cover .cover-plan .chip.gold{font-size:12.5px;}
 }
 
+/* ============================ 태블릿 — 표지 말고 다른 탭 화면도 화면 너비를 채워 확대 (2027-01-02 목사님 지시) ============================ */
+@media (min-width:700px){
+  body:not(.route-cover) .app{max-width:none; padding-bottom:96px;}
+  body:not(.route-cover) .topbar{height:64px; padding:0 30px;}
+  body:not(.route-cover) .tb-sym{width:40px; height:40px;}
+  body:not(.route-cover) .tb-name{font-size:21px;}
+  body:not(.route-cover) .tb-me{font-size:15.5px; padding:7px 14px; max-width:280px;}
+  body:not(.route-cover) .tabbar{max-width:none; left:0; transform:none; padding:7px 8px calc(7px + env(safe-area-inset-bottom)); justify-content:center;}
+  body:not(.route-cover) .tab{max-width:220px; flex-direction:row; justify-content:center; gap:8px; font-size:15px; padding:8px 6px;}
+  body:not(.route-cover) .tab-ic{width:28px; height:28px;}
+  body:not(.route-cover) .tab-ic svg{width:25px; height:25px;}
+  body:not(.route-cover) .page-head{padding:26px 34px 30px; border-radius:0 0 30px 30px;}
+  body:not(.route-cover) .page-kicker{font-size:13px;}
+  body:not(.route-cover) .page-head h1{font-size:34px;}
+  body:not(.route-cover) .page-lead{font-size:17px;}
+  body:not(.route-cover) .page-body{max-width:1180px; width:100%; margin:0 auto; padding:22px 30px 0; gap:18px;}
+  body:not(.route-cover) .sec-h h2{font-size:23px;}
+  body:not(.route-cover) .card{padding:20px 22px 22px; border-radius:22px;}
+  body:not(.route-cover) .wk-mid b{font-size:20px;}
+  body:not(.route-cover) .wk-mid span{font-size:14px;}
+  body:not(.route-cover) .wk-btn{width:46px; height:46px; font-size:18px;}
+  body:not(.route-cover) .wo-card{padding:14px 14px 16px;}
+  body:not(.route-cover) .wo-table{--wo-lw:96px; column-gap:10px;}
+  body:not(.route-cover) .wo-hl{font-size:14px;}
+  body:not(.route-cover) .wo-h b{font-size:18px;}
+  body:not(.route-cover) .wo-h small{font-size:13px;}
+  body:not(.route-cover) .wo-rl{font-size:15px; padding:9px 4px 9px 6px;}
+  body:not(.route-cover) .wo-c{padding:7px 2px;}
+  body:not(.route-cover) .wo-c input{font-size:16px; padding:9px 6px; border-radius:10px;}
+  body:not(.route-cover) .wo-v{font-size:16px;}
+  body:not(.route-cover) .wo-hint{font-size:12.5px;}
+  body:not(.route-cover) .wo-nv{font-size:15px;}
+  body:not(.route-cover) .sheet{max-width:640px;}
+}
+
 /* ============================ 예배 설교자 다이어리 (2026-12-27 추가) ============================ */
 .bd-weeknav{display:flex; align-items:center; justify-content:space-between; gap:8px;}
 .bd-weeknav b{flex:1; text-align:center; font-size:13.5px; font-weight:800; color:var(--ink-2);}
