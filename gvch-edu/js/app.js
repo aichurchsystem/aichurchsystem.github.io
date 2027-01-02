@@ -23,6 +23,14 @@ var ADMIN_ID = 'church';
 var ADMIN_PW = '0000';
 var MASTER_KEY = 'church0515';   /* 대소문자 무관 */
 
+/* ---------- 주일 헌금 명단 — 홈페이지 서버(api.gvchurch.kr · data:offerings)와 바로 연동 (2027-01-02 목사님 지시) ----------
+ * · 「예배」 화면 안의 「헌금 명단」 서브탭 — 박재용 목사 · 전자옥 전도사(관리자 포함)만 본다
+ * · 저장소는 홈페이지 서버 하나뿐 — 이 앱의 Firestore(gd27/gvch-edu-state)에는 남기지 않는다
+ * · 로그인한 코드로 offeringAppLogin 을 불러 받은 offering_only 토큰을 sessionStorage 에만 잠시 둔다 (로그아웃 때 지움) */
+var OFFERING_API = 'https://api.gvchurch.kr/api';
+var OFFERING_TOKEN_KEY = 'gvch-edu-offering-token-v1';
+var OFFERING_BAND_DEFAULT = '향기로운 예물';
+
 /* ---------- 다섯 교역자 + 간사(교육자) — 미리 만들어 둔 4자리 코드 (관리자 화면에서 바꿈) ---------- */
 /* 2027-01-02 목사님 지시 — 간사도 들어와서 예배 설교자 화면을 본다. 이름·역할 모두 「간사」, 코드 5193. */
 var EDUCATORS = [
@@ -210,7 +218,11 @@ var state = {
   coverPlanDawn: false,
   q: '',
   qDate: '',
-  pendingLink: null
+  pendingLink: null,
+  offeringYear: '',
+  offeringSel: '',
+  offeringEdit: '',      /* '' 닫힘 | 'new' 새로 올리기 | 'YYYY-MM-DD' 고치기 */
+  offeringForm: null
 };
 
 /* ---------- 웹주보 · UUPG 실시간 자료 ---------- */
@@ -408,6 +420,8 @@ function canCheck() { return isAdmin() || myId() === 'shin' || myId() === 'park'
 function canBoardEdit() { return isAdmin() || myId() === 'jeonok' || myId() === 'park'; }
 /* 방문 카드 · 새신자 등록 — 입력·수정·삭제는 전자옥 전도사 · 박재용 목사 (관리자 · 마스터키 포함, 2026-12-27 08:27 · 14:24 지시) */
 function canNewcomer() { return isAdmin() || myId() === 'jeonok' || myId() === 'park'; }
+/* 예배 「헌금 명단」 — 박재용 목사 · 전자옥 전도사(관리자 포함)만 보이고 열림 (2027-01-02 목사님 지시) */
+function canOffering() { return isAdmin() || myId() === 'park' || myId() === 'jeonok'; }
 function displayName() { var s = session(); if (!s) return '손님'; return s.kind === 'admin' ? '관리자' : s.name; }
 function eduById(id) {
   var db = Store.get();
@@ -449,6 +463,7 @@ function loginEducator(id, code) {
   if (String(ed.code) !== String(code || '').trim()) return '코드가 맞지 않습니다. 다시 확인해 주세요.';
   state.pendingLink = null;
   Store.setSession({ kind: 'edu', id: ed.id, name: ed.name, role: ed.role, at: Store.nowISO() });
+  if (ed.id === 'park' || ed.id === 'jeonok') offeringAppSignIn(ed.id, String(code || '').trim());
   enterApp();
   return '';
 }
@@ -458,6 +473,7 @@ function loginAdmin(id, pw) {
   if (master || (i === ADMIN_ID && p === ADMIN_PW)) {
     state.pendingLink = null;
     Store.setSession({ kind: 'admin', id: 'admin', name: '관리자', at: Store.nowISO() });
+    offeringAppSignIn('admin', p || i);
     enterApp();
     return '';
   }
@@ -489,6 +505,9 @@ function routeFromHash() {
 }
 function logout() {
   Store.clearSession();
+  offeringTokenClear();
+  OFF = { token: '', loaded: false, loading: false, err: '', days: [], updated: '', busy: false };
+  state.offeringYear = ''; state.offeringSel = ''; state.offeringEdit = ''; state.offeringForm = null;
   state.ready = false; state.route = 'cover'; state.visitWho = null; state.pendingLink = null;
   state.reportOpen = '';
   if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
@@ -516,6 +535,7 @@ function tryPendingLink() {
   if (!ed || String(ed.code) !== String(pl.c).trim()) return false;
   state.pendingLink = null; state.linkErr = '';
   Store.setSession({ kind: 'edu', id: ed.id, name: ed.name, role: ed.role, at: Store.nowISO() });
+  if (ed.id === 'park' || ed.id === 'jeonok') offeringAppSignIn(ed.id, String(pl.c).trim());
   return true;
 }
 
@@ -2819,26 +2839,252 @@ function segBar(label, items) {
   }).join('') + '</div>';
 }
 
+/* =====================================================================
+   주일 헌금 명단 — 홈페이지 서버(gvchurch.kr · data:offerings)와 바로 연동 (2027-01-02 목사님 지시)
+   · 이 화면은 박재용 목사 · 전자옥 전도사(관리자 포함)만 본다 (canOffering)
+   · 저장소는 홈페이지 서버 하나뿐 — Firestore(gd27/gvch-edu-state)에는 남기지 않는다
+   · 앱 로그인 코드로 offeringAppLogin 을 불러 받은 offering_only 토큰을 sessionStorage 에만 잠시 둔다
+   ===================================================================== */
+var OFF = { token: '', loaded: false, loading: false, err: '', days: [], updated: '', busy: false };
+
+function offeringTokenGet() {
+  try {
+    var o = JSON.parse(sessionStorage.getItem(OFFERING_TOKEN_KEY) || 'null');
+    if (o && o.token && (!o.expiresAt || o.expiresAt > Date.now())) return o;
+  } catch (e) {}
+  return null;
+}
+function offeringTokenSet(o) { try { sessionStorage.setItem(OFFERING_TOKEN_KEY, JSON.stringify(o)); } catch (e) {} }
+function offeringTokenClear() { try { sessionStorage.removeItem(OFFERING_TOKEN_KEY); } catch (e) {} }
+function offeringApi(action, payload) {
+  var body = {};
+  for (var k in (payload || {})) body[k] = payload[k];
+  body.action = action;
+  return fetch(OFFERING_API, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); });
+}
+/* 로그인한 코드로 제한 토큰(offering_only)을 미리 받아 둔다 — 코드는 어디에도 남기지 않는다 */
+function offeringAppSignIn(who, code) {
+  if (!who || !code) return;
+  offeringApi('offeringAppLogin', { who: who, code: code }).then(function (r) {
+    if (r && r.ok && r.token) {
+      offeringTokenSet({ token: r.token, who: r.who, name: r.name, expiresAt: r.expiresAt || 0 });
+      OFF.token = r.token; OFF.err = '';
+      if (state.ready && state.route === 'offering' && !state.offeringEdit) offeringLoad(true);
+    }
+  }).catch(function () {});
+}
+function offeringLoad(force) {
+  var tk = offeringTokenGet();
+  if (!tk) { OFF.token = ''; OFF.loaded = false; OFF.loading = false; return; }
+  if (OFF.loading) return;
+  if (!force && OFF.loaded && OFF.token === tk.token) return;
+  OFF.token = tk.token; OFF.loading = true; OFF.err = '';
+  offeringApi('offering', { token: tk.token }).then(function (r) {
+    OFF.loading = false;
+    if (!r || !r.ok) {
+      if (r && r.code === 'auth') { offeringTokenClear(); OFF.token = ''; OFF.loaded = false; OFF.err = '확인이 풀렸어요. 코드를 다시 넣어 주세요.'; }
+      else if (r && r.code === 'forbidden') { offeringTokenClear(); OFF.token = ''; OFF.loaded = false; OFF.err = r.message || '이 계정으로는 헌금 명단을 열 수 없습니다.'; }
+      else { OFF.err = (r && r.message) || '헌금 명단을 불러오지 못했습니다.'; }
+    } else {
+      OFF.days = r.days || []; OFF.updated = r.updated || ''; OFF.loaded = true; OFF.err = '';
+    }
+    if (state.ready && state.route === 'offering') render();
+  }).catch(function () {
+    OFF.loading = false;
+    OFF.err = '서버에 연결하지 못했습니다. 전화가 인터넷에 연결돼 있는지 확인해 주세요.';
+    if (state.ready && state.route === 'offering') render();
+  });
+}
+function offeringDotLabel(iso) {
+  var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? (m[1] + '. ' + (+m[2]) + '. ' + (+m[3])) : '';
+}
+function offeringTitleOf(d) {
+  var lb = String((d && d.label) || '').trim() || offeringDotLabel(d && d.date);
+  return /주일\s*헌금\s*$/.test(lb) ? lb : (lb + ' 주일 헌금');
+}
+function offeringLabelFromTitle(title, date) {
+  var t = String(title || '').trim().replace(/\s*주일\s*헌금\s*$/, '').trim();
+  return t || offeringDotLabel(date);
+}
+function offeringDefaultTitle(date) { return dateLabelKr(date) + ' 주일 헌금'; }
+function offeringWhen(v) {
+  if (typeof v === 'number') { try { return fmtWhen(new Date(v).toISOString()); } catch (e) { return ''; } }
+  return fmtWhen(v);
+}
+function offeringNameTokens(names) {
+  var out = [];
+  (names || []).forEach(function (s) {
+    var m = String(s).match(/^([^()]+)\(([^()]+)\)\s*$/);
+    if (m) { out.push(m[1].trim()); out.push(m[2].trim()); }
+    else out.push(String(s).trim());
+  });
+  return out.filter(Boolean);
+}
+function offeringStats(d) {
+  var total = 0, uniq = {};
+  (d.groups || []).forEach(function (g) { (g.names || []).forEach(function () { total++; }); offeringNameTokens(g.names).forEach(function (t) { uniq[t] = 1; }); });
+  return { groups: (d.groups || []).length, total: total, uniq: Object.keys(uniq).length };
+}
+/* 「구분: 이름, 이름」 한 줄씩 — 홈페이지 관리자 화면과 같은 규칙 */
+function parseOfferingText(txt) {
+  var lines = String(txt || '').split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  return lines.map(function (l) {
+    var i = l.search(/[:：]/);
+    var k = i >= 0 ? l.slice(0, i).trim() : l.trim();
+    var rest = i >= 0 ? l.slice(i + 1) : '';
+    return { k: k, names: rest.split(/[,\u00b7]/).map(function (s) { return s.trim(); }).filter(Boolean) };
+  }).filter(function (g) { return g.k && g.names.length; });
+}
+function offeringTextOf(d) {
+  return ((d && d.groups) || []).map(function (g) { return g.k + ': ' + (g.names || []).join(', '); }).join('\n');
+}
+/* 새 명단의 기본 날짜 — 직전 주일(오늘이 주일이면 오늘), 이미 올렸으면 다음 주일 */
+function offeringDefaultDate() {
+  var s = addDays(todayISO(), -wdOf(todayISO()));
+  var has = (OFF.days || []).some(function (d) { return d && d.date === s; });
+  return has ? addDays(s, 7) : s;
+}
+function offeringDayByDate(date) {
+  var l = OFF.days || [];
+  for (var i = 0; i < l.length; i++) if (l[i] && l[i].date === date) return l[i];
+  return null;
+}
+function offeringFormErr(msg) { var el = document.getElementById('ofErr'); if (el) el.textContent = msg || ''; }
+function offeringOpenForm(mode, date) {
+  if (mode === 'new') {
+    var dd = date || offeringDefaultDate();
+    state.offeringEdit = 'new';
+    state.offeringForm = { date: dd, title: offeringDefaultTitle(dd), band: OFFERING_BAND_DEFAULT, text: '' };
+  } else {
+    var d = offeringDayByDate(date);
+    if (!d) return;
+    state.offeringEdit = date;
+    state.offeringForm = { date: d.date, title: offeringTitleOf(d), band: d.band || OFFERING_BAND_DEFAULT, text: offeringTextOf(d) };
+  }
+  render();
+  var f = document.getElementById('ofForm');
+  if (f && f.scrollIntoView) window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + window.scrollY - 70));
+}
+
+function offeringUnlockHTML() {
+  var isAdm = isAdmin();
+  return '<section class="card of-unlock">'
+    + '<h3>헌금 명단 열기</h3>'
+    + '<p>' + (isAdm ? '관리자 비밀번호를' : '내 코드를') + ' 한 번 넣어 주세요. 홈페이지 교회 자료실 「주일 헌금 내역」과 같은 명단입니다.</p>'
+    + (OFF.err ? '<p class="of-err" role="alert">' + esc(OFF.err) + '</p>' : '')
+    + '<div class="form-row"><label for="ofCode">' + (isAdm ? '관리자 비밀번호' : '내 코드') + '</label>'
+    + '<input type="password" id="ofCode" class="of-code" inputmode="numeric" maxlength="12" placeholder="' + (isAdm ? '비밀번호' : '코드') + '" autocomplete="off"></div>'
+    + '<div class="sheet-actions"><button type="button" class="btn teal" data-act="of-unlock">열기</button></div>'
+    + '</section>';
+}
+function offeringFormHTML() {
+  var f = state.offeringForm || {};
+  var isNew = state.offeringEdit === 'new';
+  return '<section class="card of-form" id="ofForm">'
+    + '<div class="of-form-head"><h3>' + (isNew ? '새 헌금 명단 올리기' : '헌금 명단 고치기') + '</h3>'
+    + '<p>저장하면 홈페이지 교회 자료실 「주일 헌금 내역」에 바로 올라갑니다. <b>금액은 적지 않고 구분과 성명만</b> 적습니다.</p></div>'
+    + '<div class="form-row"><label for="ofDate">주일 날짜</label><input type="date" id="ofDate" value="' + esc(f.date || '') + '"></div>'
+    + '<div class="form-row"><label for="ofTitle">제목</label><input type="text" id="ofTitle" value="' + esc(f.title || '') + '" placeholder="예: 2027년 1월 3일 주일 헌금"></div>'
+    + '<div class="form-row"><label for="ofBand">띠 문구</label><input type="text" id="ofBand" value="' + esc(f.band || OFFERING_BAND_DEFAULT) + '" placeholder="' + OFFERING_BAND_DEFAULT + '"></div>'
+    + '<div class="form-row"><label for="ofText">헌금 구분 · 성명 <span class="of-hint">한 줄에 「구분: 이름, 이름」</span></label>'
+    + '<textarea id="ofText" rows="8" placeholder="주일헌금: 박재용, 전자옥, 김성미&#10;십일조: 박재용(전자옥)&#10;감사헌금: 박재용">' + esc(f.text || '') + '</textarea></div>'
+    + '<div class="sheet-actions of-form-acts"><button type="button" class="btn line" data-act="of-cancel">취소</button><button type="button" class="btn teal" data-act="of-save">저장</button></div>'
+    + '<p class="of-err" id="ofErr" role="alert"></p>'
+    + '</section>';
+}
+function offeringBody() {
+  if (!canOffering()) return '';
+  var tk = offeringTokenGet();
+  if (!tk) return offeringUnlockHTML();
+  if (!OFF.loaded || OFF.token !== tk.token) {
+    if (OFF.err && !OFF.loading) {
+      return '<section class="card of-unlock"><h3>헌금 명단</h3><p class="of-err" role="alert">' + esc(OFF.err) + '</p>'
+        + '<div class="sheet-actions"><button type="button" class="btn teal" data-act="of-retry">다시 불러오기</button></div></section>';
+    }
+    offeringLoad();
+    return '<section class="card of-unlock"><p class="of-loading">헌금 명단을 불러오는 중…</p></section>';
+  }
+  var days = OFF.days || [];
+  var years = [];
+  days.forEach(function (d) { var y = String((d && d.date) || '').slice(0, 4); if (y && years.indexOf(y) < 0) years.push(y); });
+  years.sort(function (a, b) { return a < b ? 1 : -1; });
+  if (!state.offeringYear) state.offeringYear = years[0] || 'all';
+  var yv = state.offeringYear;
+  var list = days.filter(function (d) { return yv === 'all' || String((d && d.date) || '').slice(0, 4) === yv; });
+  var curD = offeringDayByDate(state.offeringSel);
+  if (!curD) curD = list[0] || days[0] || null;
+  if (curD) state.offeringSel = curD.date;
+
+  var html = '';
+  if (state.offeringEdit) html += offeringFormHTML();
+
+  html += '<div class="of-tools"><div class="chiprow of-years" role="tablist" aria-label="연도">'
+    + '<button type="button" class="chip line of-chip' + (yv === 'all' ? ' on' : '') + '" data-act="of-year" data-id="all">전체</button>'
+    + years.map(function (y) { return '<button type="button" class="chip line of-chip' + (yv === y ? ' on' : '') + '" data-act="of-year" data-id="' + esc(y) + '">' + esc(y) + '년</button>'; }).join('')
+    + '</div><button type="button" class="btn teal sm of-new" data-act="of-new">+ 새 헌금 명단 올리기</button></div>';
+
+  html += '<div class="card of-list" aria-label="주일 헌금 명단 목록">';
+  if (!list.length) {
+    html += '<p class="empty"><b>이 해에는 올린 헌금 명단이 없습니다.</b>「새 헌금 명단 올리기」를 눌러 주일 명단을 적어 주세요.</p>';
+  } else {
+    html += list.map(function (d) {
+      var st = offeringStats(d);
+      var dd = String(d.date || '').slice(5).replace('-', '/');
+      return '<button type="button" class="of-row' + (curD && d.date === curD.date ? ' on' : '') + '" data-act="of-sel" data-id="' + esc(d.date) + '">'
+        + '<span class="of-row-date"><b>' + esc(dd.split('/')[1] || dd) + '</b><small>' + esc((+String(d.date).slice(5, 7)) + '월') + '</small></span>'
+        + '<span class="of-row-main"><b>' + esc(offeringTitleOf(d)) + '</b><small>헌금 구분 ' + st.groups + ' · 이름 ' + st.total + '명' + (d.by ? ' · ' + esc(d.by) : '') + '</small></span>'
+        + '<span class="of-row-go" aria-hidden="true">›</span></button>';
+    }).join('');
+  }
+  html += '</div>';
+
+  if (curD) {
+    var st2 = offeringStats(curD);
+    html += '<section class="card of-detail" aria-live="polite">'
+      + '<p class="of-band">' + esc(curD.band || OFFERING_BAND_DEFAULT) + '</p>'
+      + '<h3 class="of-title">' + esc(offeringTitleOf(curD)) + '</h3>'
+      + '<p class="of-sub">헌금 구분 ' + st2.groups + ' · 이름(연인원) ' + st2.total + ' · 중복 제외 ' + st2.uniq + '</p>'
+      + '<div class="of-stats"><div class="of-stat"><b>' + st2.groups + '</b><span>헌금 구분</span></div><div class="of-stat"><b>' + st2.total + '</b><span>이름 수(연인원)</span></div><div class="of-stat"><b>' + st2.uniq + '</b><span>중복 제외</span></div></div>'
+      + '<ul class="of-groups">' + (curD.groups || []).map(function (g) {
+        return '<li class="of-g"><h4>' + esc(g.k) + '<small>' + (g.names || []).length + '명</small></h4>'
+          + '<p class="of-names">' + (g.names || []).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</p></li>';
+      }).join('') + '</ul>'
+      + (curD.by || curD.updatedAt ? '<p class="of-meta">입력 — ' + esc(curD.by || '') + (curD.updatedAt ? ' · ' + esc(offeringWhen(curD.updatedAt)) : '') + '</p>' : '')
+      + '<div class="btnrow of-acts"><button type="button" class="btn line sm" data-act="of-edit" data-id="' + esc(curD.date) + '">수정</button><button type="button" class="btn danger sm" data-act="of-del" data-id="' + esc(curD.date) + '">삭제</button></div>'
+      + '<p class="note of-note">※ 주보 「향기로운 예물」에는 금액 없이 성명만 적힙니다. 합계·인원수는 적힌 이름을 세어 계산한 값입니다. 여기서 저장하면 홈페이지 교회 자료실 「주일 헌금 내역」에 바로 올라갑니다.</p>'
+      + '</section>';
+  }
+  html += '<p class="note">최신 주일 — ' + esc(OFF.updated ? offeringDotLabel(OFF.updated) : '') + ' · 홈페이지(gvchurch.kr) 「주일 헌금 내역」과 같은 내용입니다.</p>';
+  return html;
+}
+
 function vWorshipTab() {
   var r = state.route;
-  var view = r === 'check' ? 'check' : (r === 'assign' ? 'assign' : 'worship');
+  var view = r === 'check' ? 'check' : (r === 'assign' ? 'assign' : (r === 'offering' ? 'offering' : 'worship'));
+  if (view === 'offering' && !canOffering()) { state.route = 'cover'; return vCover(); }
   var bm = boardMonthCur();
   var wm = woMonthCur();
   var bmTitle = (+bm.slice(5, 7)) + '월 예배 설교자';
   var wmTitle = (+wm.slice(5, 7)) + '월 예배 담당';
-  var kick = view === 'assign' ? 'WORSHIP · 예배 설교자' : (view === 'worship' ? 'WORSHIP · 예배 담당자' : 'WORSHIP · 예배');
-  var title = view === 'assign' ? bmTitle : (view === 'worship' ? wmTitle : '예배');
-  var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사 · 신창목 전도사가 함께 씁니다.'
+  var kick = view === 'offering' ? 'WORSHIP · 헌금 명단' : (view === 'assign' ? 'WORSHIP · 예배 설교자' : (view === 'worship' ? 'WORSHIP · 예배 담당자' : 'WORSHIP · 예배'));
+  var title = view === 'offering' ? '헌금 명단' : (view === 'assign' ? bmTitle : (view === 'worship' ? wmTitle : '예배'));
+  var lead = view === 'offering' ? '주일 헌금 명단을 홈페이지 「주일 헌금 내역」과 같은 형식으로 적습니다. 저장하면 gvchurch.kr 교회 자료실에 바로 올라갑니다. 금액은 적지 않고 구분과 성명만 적습니다.'
+    : view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사 · 신창목 전도사가 함께 씁니다.'
     : view === 'assign' ? '월별 다이어리 — 주일 예배 · 꿈이있는 예배 · 새벽 예배의 설교를 한 달 주차별로 봅니다. 주일 예배 아래에는 그 주 주보의 예배 순서를, 맨 뒤에는 새벽 예배를 보여 줍니다. 설교 제목 · 본문 · 설교자는 2027 설교 계획에서 날짜로 자동으로 채워집니다.'
     : '한 달(4주 · 5주 있는 달은 5주) 주차별 표 — 주일 예배의 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소를 한눈에 봅니다.';
   var html = '<section class="page">' + pageHead(kick, title, lead);
   html += '<div class="page-body">';
-  html += segBar('예배 안 메뉴', [
+  var segs = [
     { go: 'worship', t: '예배 담당자', on: view === 'worship' },
     { go: 'check', t: '예배 준비', on: view === 'check' },
     { go: 'assign', t: '예배 설교자', on: view === 'assign' }
-  ]);
-  html += view === 'check' ? checkBody() : (view === 'assign' ? assignBody() : worshipBody());
+  ];
+  if (canOffering()) segs.push({ go: 'offering', t: '헌금 명단', on: view === 'offering' });
+  html += segBar('예배 안 메뉴', segs);
+  html += view === 'check' ? checkBody() : (view === 'assign' ? assignBody() : (view === 'offering' ? offeringBody() : worshipBody()));
   html += '</div></section>';
   return html;
 }
@@ -2901,7 +3147,7 @@ function vCalendarTab() {
    ===================================================================== */
 var VIEWS = {
   cover: vCover,
-  worship: vWorshipTab, check: vWorshipTab, assign: vWorshipTab,
+  worship: vWorshipTab, check: vWorshipTab, assign: vWorshipTab, offering: vWorshipTab,
   report: vMinistryTab, visit: vMinistryTab, newcomer: vMinistryTab, newreg: vMinistryTab,
   minutes: vMeetingTab, prayer: vMeetingTab,
   calendar: vCalendarTab, schedule: vCalendarTab,
@@ -2913,6 +3159,8 @@ function render() {
   var s = session();
   var nm = document.getElementById('tbMeName');
   if (nm) nm.textContent = s.kind === 'admin' ? '관리자' : s.name;
+  /* 헌금 명단은 박재용 목사 · 전자옥 전도사(관리자 포함)만 — 해시로 바로 들어와도 열리지 않는다 */
+  if (state.route === 'offering' && !canOffering()) state.route = 'cover';
   var fn = VIEWS[state.route] || vCover;
   main.innerHTML = fn();
   /* 사역 다이어리 탭은 관리자에게만 보임 (2026-12-27 09:06 지시) */
@@ -2920,7 +3168,7 @@ function render() {
   if (dTab) dTab.hidden = !isAdmin();
   var active = state.route;
   document.body.classList.toggle('route-cover', active === 'cover');
-  var tabOf = { cover: 'cover', worship: 'worship', check: 'worship', assign: 'worship',
+  var tabOf = { cover: 'cover', worship: 'worship', check: 'worship', assign: 'worship', offering: 'worship',
     diary: 'diary', visit: 'visit', report: 'visit', newcomer: 'visit', newreg: 'visit' };
   var tab = tabOf[active] || 'more';
   document.querySelectorAll('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === tab); });
@@ -3183,6 +3431,95 @@ function onClick(ev) {
   }
   if (a === 'export-json') { openExportSheet(); return; }
   if (a === 'import-json') { pickImport(); return; }
+  /* ---------- 주일 헌금 명단 — 홈페이지 서버(data:offerings)와 바로 연동 ---------- */
+  if (a === 'of-unlock') {
+    if (!canOffering()) return;
+    var ofInp = document.getElementById('ofCode');
+    var ofCode = ofInp ? String(ofInp.value || '').trim() : '';
+    if (!ofCode) { toast('코드를 넣어 주세요'); if (ofInp) ofInp.focus(); return; }
+    var ofWho = isAdmin() ? 'admin' : myId();
+    offeringApi('offeringAppLogin', { who: ofWho, code: ofCode }).then(function (r) {
+      if (!r || !r.ok) {
+        OFF.err = (r && r.message) || '맞지 않습니다. 다시 확인해 주세요.';
+        if (state.ready && state.route === 'offering') render();
+        return;
+      }
+      offeringTokenSet({ token: r.token, who: r.who, name: r.name, expiresAt: r.expiresAt || 0 });
+      OFF.token = r.token; OFF.err = ''; OFF.loaded = false;
+      if (state.ready && state.route === 'offering') offeringLoad(true);
+    }).catch(function () {
+      OFF.err = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      if (state.ready && state.route === 'offering') render();
+    });
+    return;
+  }
+  if (a === 'of-retry') { OFF.err = ''; offeringLoad(true); render(); return; }
+  if (a === 'of-year') { state.offeringYear = id || 'all'; state.offeringSel = ''; state.offeringEdit = ''; render(); return; }
+  if (a === 'of-sel') { state.offeringSel = id; state.offeringEdit = ''; state.offeringForm = null; render(); return; }
+  if (a === 'of-new') { state.offeringEdit = 'new'; offeringOpenForm('new'); return; }
+  if (a === 'of-edit') { offeringOpenForm('edit', id); return; }
+  if (a === 'of-cancel') { state.offeringEdit = ''; state.offeringForm = null; render(); return; }
+  if (a === 'of-save') {
+    if (!canOffering()) return;
+    var ofTk = offeringTokenGet();
+    if (!ofTk) { OFF.err = '확인이 풀렸어요. 코드를 다시 넣어 주세요.'; state.offeringEdit = ''; render(); return; }
+    var ofDate = (document.getElementById('ofDate') || {}).value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ofDate)) { offeringFormErr('주일 날짜를 넣어 주세요.'); return; }
+    var ofTitle = (document.getElementById('ofTitle') || {}).value || '';
+    var ofBand = ((document.getElementById('ofBand') || {}).value || '').trim() || OFFERING_BAND_DEFAULT;
+    var ofGroups = parseOfferingText((document.getElementById('ofText') || {}).value || '');
+    if (!ofGroups.length) { offeringFormErr('「구분: 이름, 이름」 꼴로 한 줄 이상 적어 주세요.'); return; }
+    if (OFF.busy) return;
+    var ofOld = offeringDayByDate(ofDate);
+    var ofDay = { date: ofDate, label: offeringLabelFromTitle(ofTitle, ofDate), band: ofBand, printed: (ofOld && ofOld.printed) || '', groups: ofGroups, src: 'edu-app' };
+    OFF.busy = true;
+    var ofBtn = act; if (ofBtn) ofBtn.disabled = true;
+    offeringApi('offeringDaySave', { token: ofTk.token, day: ofDay }).then(function (r) {
+      OFF.busy = false; if (ofBtn) ofBtn.disabled = false;
+      if (!r || !r.ok) {
+        if (r && r.code === 'auth') { offeringTokenClear(); OFF.token = ''; OFF.loaded = false; OFF.err = '확인이 풀렸어요. 코드를 다시 넣어 주세요.'; state.offeringEdit = ''; render(); return; }
+        offeringFormErr((r && r.message) || '저장하지 못했습니다.'); return;
+      }
+      var saved = r.day || ofDay;
+      var found = false;
+      OFF.days = (OFF.days || []).map(function (d) { if (d && d.date === saved.date) { found = true; return Object.assign({}, d, saved); } return d; });
+      if (!found) OFF.days.push(Object.assign({}, saved));
+      OFF.days.sort(function (x, y) { return String(x.date) < String(y.date) ? 1 : -1; });
+      OFF.updated = r.updated || OFF.updated; OFF.loaded = true;
+      state.offeringSel = saved.date; state.offeringYear = saved.date.slice(0, 4);
+      state.offeringEdit = ''; state.offeringForm = null;
+      render(); window.scrollTo(0, 0);
+      toast('헌금 명단을 홈페이지에 올렸어요');
+      offeringLoad(true);
+    }).catch(function () {
+      OFF.busy = false; if (ofBtn) ofBtn.disabled = false;
+      offeringFormErr('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+    return;
+  }
+  if (a === 'of-del') {
+    if (!canOffering()) return;
+    var derTk = offeringTokenGet();
+    if (!derTk) { OFF.loaded = false; render(); return; }
+    var delDate = id;
+    if (!delDate) return;
+    if (!window.confirm(dateLabelKr(delDate) + ' 주일 헌금 명단을 지울까요?\n홈페이지 교회 자료실 「주일 헌금 내역」에서도 함께 지워집니다.')) return;
+    offeringApi('offeringDayDelete', { token: derTk.token, date: delDate }).then(function (r) {
+      if (!r || !r.ok) {
+        if (r && r.code === 'auth') { offeringTokenClear(); OFF.token = ''; OFF.loaded = false; OFF.err = '확인이 풀렸어요. 코드를 다시 넣어 주세요.'; render(); return; }
+        toast((r && r.message) || '지우지 못했습니다.'); return;
+      }
+      OFF.days = (OFF.days || []).filter(function (d) { return d && d.date !== delDate; });
+      OFF.updated = r.updated || '';
+      if (state.offeringSel === delDate) state.offeringSel = '';
+      state.offeringEdit = ''; state.offeringForm = null;
+      render();
+      toast('헌금 명단을 지웠어요');
+      offeringLoad(true);
+    }).catch(function () { toast('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'); });
+    return;
+  }
+  if (a === 'export-json') { openExportSheet(); return; }
   if (a === 'reset-db') {
     if (!isAdmin()) return;
     if (!window.confirm('처음 상태로 되돌릴까요? 적어 둔 내용이 모두 지워집니다. 공유 저장에 연결되어 있으면 다른 기기에도 함께 적용됩니다. (먼저 JSON으로 내보내 두세요)')) return;
@@ -3217,6 +3554,15 @@ function onChange(ev) {
       var mt = rr.note ? chkNoteMeta(rr) : '';
       metaEl.textContent = mt;
       if (mt) metaEl.removeAttribute('hidden'); else metaEl.setAttribute('hidden', '');
+    }
+    return;
+  }
+  /* 헌금 명단 — 주일 날짜를 바꾸면 제목도 따라 바꾼다(제목을 손대지 않았거나 날짜 꼴 그대로일 때만) */
+  if (t && t.id === 'ofDate') {
+    var ofT = document.getElementById('ofTitle');
+    if (ofT && t.value) {
+      var curT = String(ofT.value || '').trim();
+      if (!curT || /^\d{4}년 \d{1,2}월 \d{1,2}일 주일 헌금$/.test(curT) || /^\d{4}\. \d{1,2}\. \d{1,2} 주일 헌금$/.test(curT)) ofT.value = offeringDefaultTitle(t.value);
     }
     return;
   }
