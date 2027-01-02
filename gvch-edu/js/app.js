@@ -1714,7 +1714,7 @@ function calDayItems(ds) {
       status: e['상태'] || '', communion: !!e['성찬여부'], cm: e['성찬의미'] || '', who: e['담당'] || ''
     });
   });
-  if (wdOf(ds) === 5) out.push({ t: 'reg', k: 'reg', cls: 'reg', name: '금요 노방 전도', short: '노방전도', time: '14:00–16:00', note: '매주 금요일 오후 2시~4시' });
+  if (wdOf(ds) === 5 && ds >= '2027-01-01' && ds <= '2027-12-31') out.push({ t: 'reg', k: 'reg', cls: 'reg', name: '금요 노방 전도', short: '노방전도', time: '14:00–16:00', note: '매주 금요일 오후 2시~4시' });
   calEventsOn(ds).forEach(function (e) {
     out.push({
       t: 'ev', k: (e.hl === 'meet' ? 'meet' : 'ev'), cls: (e.hl === 'meet' ? 'meet' : 'ev'), name: e.title,
