@@ -1,5 +1,5 @@
-/* 설교 노트 — 오프라인 캐시 (2027-01-01 · 확장 원어사전 lexicon.json 4,285낱말 포함) */
-var CACHE = 'sermonnote-v12';
+/* 설교 노트 — 오프라인 캐시 (2027-01-02 · 주일 설교 탭 요한복음 연결) */
+var CACHE = 'sermonnote-v13';
 var FILES = ['./', './index.html', './cover.jpg', './leather.jpg', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './sync.js', './lexicon.json'];
 
