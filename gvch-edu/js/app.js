@@ -23,13 +23,15 @@ var ADMIN_ID = 'church';
 var ADMIN_PW = '0000';
 var MASTER_KEY = 'church0515';   /* 대소문자 무관 */
 
-/* ---------- 다섯 교역자(교육자) — 미리 만들어 둔 4자리 코드 (관리자 화면에서 바꿈) ---------- */
+/* ---------- 다섯 교역자 + 간사(교육자) — 미리 만들어 둔 4자리 코드 (관리자 화면에서 바꿈) ---------- */
+/* 2027-01-02 목사님 지시 — 간사도 들어와서 예배 설교자 화면을 본다. 이름·역할 모두 「간사」, 코드 5193. */
 var EDUCATORS = [
   { id: 'park',   name: '박재용 목사', role: '담임목사', code: '7352' },
   { id: 'kim',    name: '김성미 목사', role: '부목사',   code: '4821' },
   { id: 'jeonmy', name: '전미영 강도사', role: '강도사', code: '6094' },
   { id: 'jeonok', name: '전자옥 전도사', role: '전도사', code: '8357' },
-  { id: 'shin',   name: '신창목 전도사', role: '전도사', code: '2469' }
+  { id: 'shin',   name: '신창목 전도사', role: '전도사', code: '2469' },
+  { id: 'gansa',  name: '간사', role: '간사', code: '5193' }
 ];
 
 /* ---------- 예배 준비 체크리스트 ---------- */
@@ -207,7 +209,8 @@ var state = {
   coverPlanOpen: false,
   coverPlanDawn: false,
   q: '',
-  qDate: ''
+  qDate: '',
+  pendingLink: null
 };
 
 /* ---------- 웹주보 · UUPG 실시간 자료 ---------- */
@@ -412,6 +415,9 @@ function eduById(id) {
   return null;
 }
 
+function whoGridSig(list) {
+  return (list || []).map(function (e) { return [e.id, e.name, e.role].join(':'); }).join('|');
+}
 function buildWhoGrid() {
   var db = Store.get();
   var grid = document.getElementById('whoGrid');
@@ -419,11 +425,18 @@ function buildWhoGrid() {
   grid.innerHTML = db.educators.map(function (e) {
     return '<button type="button" class="who" data-who="' + esc(e.id) + '" role="radio" aria-checked="false">' + esc(e.name) + '<small>' + esc(e.role) + '</small></button>';
   }).join('');
+  grid.setAttribute('data-sig', whoGridSig(db.educators));
   grid.querySelectorAll('.who').forEach(function (b) {
     b.addEventListener('click', function () {
       grid.querySelectorAll('.who').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
     });
   });
+}
+/* 다른 기기의 공유 저장이 이름 목록을 바꿨을 때(예: 간사 추가)만 로그인 이름 단추를 다시 그린다 */
+function refreshWhoGridIfChanged() {
+  var grid = document.getElementById('whoGrid');
+  if (!grid) return;
+  if (grid.getAttribute('data-sig') !== whoGridSig(Store.get().educators)) buildWhoGrid();
 }
 function selectedWho() {
   var el = document.querySelector('#whoGrid .who.on');
@@ -434,6 +447,7 @@ function loginEducator(id, code) {
   var ed = eduById(id);
   if (!ed) return '이름을 골라 주세요.';
   if (String(ed.code) !== String(code || '').trim()) return '코드가 맞지 않습니다. 다시 확인해 주세요.';
+  state.pendingLink = null;
   Store.setSession({ kind: 'edu', id: ed.id, name: ed.name, role: ed.role, at: Store.nowISO() });
   enterApp();
   return '';
@@ -442,6 +456,7 @@ function loginAdmin(id, pw) {
   var i = String(id || '').trim().toLowerCase(), p = String(pw || '').trim();
   var master = (p.toLowerCase() === MASTER_KEY) || (i === MASTER_KEY);
   if (master || (i === ADMIN_ID && p === ADMIN_PW)) {
+    state.pendingLink = null;
     Store.setSession({ kind: 'admin', id: 'admin', name: '관리자', at: Store.nowISO() });
     enterApp();
     return '';
@@ -474,7 +489,7 @@ function routeFromHash() {
 }
 function logout() {
   Store.clearSession();
-  state.ready = false; state.route = 'cover'; state.visitWho = null;
+  state.ready = false; state.route = 'cover'; state.visitWho = null; state.pendingLink = null;
   state.reportOpen = '';
   if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
   showLogin();
@@ -485,15 +500,23 @@ function handleLinkLogin() {
   try { q = new URLSearchParams(location.search); } catch (e) { return; }
   var u = q.get('u'), c = q.get('c');
   if (!u && !c) return;
-  var ed = null;
-  if (u) { var list = Store.get().educators; for (var i = 0; i < list.length; i++) if (list[i].id === u.toLowerCase()) ed = list[i]; }
-  if (ed && c && String(ed.code) === String(c).trim()) {
-    Store.setSession({ kind: 'edu', id: ed.id, name: ed.name, role: ed.role, at: Store.nowISO() });
-  } else {
+  state.pendingLink = { u: u, c: c };
+  if (!tryPendingLink()) {
     state.linkErr = '전용 링크가 맞지 않습니다(코드가 바뀌었을 수 있습니다). 이름과 코드로 들어와 주세요.';
   }
   /* 주소창에서 코드를 지움 */
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+}
+/* 이 기기에 예전 이름 목록(간사 없음)이 남아 있어도, 공유 저장을 받아 이름 목록이 갖춰지면 링크로 들어간다 */
+function tryPendingLink() {
+  var pl = state.pendingLink;
+  if (!pl || !pl.u || !pl.c) { state.pendingLink = null; return false; }
+  var ed = null, list = Store.get().educators || [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === String(pl.u).toLowerCase()) ed = list[i];
+  if (!ed || String(ed.code) !== String(pl.c).trim()) return false;
+  state.pendingLink = null; state.linkErr = '';
+  Store.setSession({ kind: 'edu', id: ed.id, name: ed.name, role: ed.role, at: Store.nowISO() });
+  return true;
 }
 
 /* =====================================================================
@@ -3281,7 +3304,11 @@ function updateSyncLine() {
   });
 }
 function onRemoteUpdate() {
-  if (!state.ready) return;
+  if (!state.ready) {
+    refreshWhoGridIfChanged();
+    if (!session() && state.pendingLink && tryPendingLink()) enterApp();
+    return;
+  }
   var ae = document.activeElement;
   if (ae && main && main.contains(ae) && ae.matches && ae.matches('input, textarea, select')) { state.remotePending = true; return; }
   render();
