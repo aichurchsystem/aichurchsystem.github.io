@@ -1,5 +1,5 @@
 /* 글로벌비전교회 교육자 사역 앱 — 서비스워커 (앱 껍데기만 캐시, 자료는 네트워크 우선) */
-var CACHE = 'gvch-edu-v14';
+var CACHE = 'gvch-edu-v15';
 var SHELL = [
   './', './index.html', './css/app.css', './js/seed.js', './js/plan2027.js', './js/store.js', './js/app.js', './js/firebase-config.js', './data/plan-2027.json',
   './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js',

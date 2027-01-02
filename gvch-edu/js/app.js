@@ -60,8 +60,8 @@ var CHECK_ALL = CHECK_MAIN.concat(CHECK_EXTRA);
 var SVC = {
   /* 2026-12-27 09:05~ 목사님 지시 — 빠진 담당 칸을 다 넣음: 설거지 담당(dishes)·강단 물(water)·주방 담당(kitchen),
      주일 성찬(성찬·분잔·분병 담당), 수요·철야에도 예배 인도·기도 */
-  sunday: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'water', 'kitchen', 'dishes'] },
-  sunday_last: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'communion', 'cup', 'bread', 'water', 'kitchen', 'dishes'] },
+  sunday: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'water', 'kitchen', 'dishes', 'clean'] },
+  sunday_last: { name: '주일 예배', time: '오전 11:00', kind: '주제', fields: ['lead', 'prayer', 'uupg', 'offering', 'title', 'scripture', 'preach', 'communion', 'cup', 'bread', 'water', 'kitchen', 'dishes', 'clean'] },
   dream: { name: '꿈이있는 예배', time: '오후 2:00', kind: '', fields: ['lead', 'prayer', 'title', 'scripture', 'preach'] },
   hc: { name: '현천식품 준비 예배', time: '오후 2:00', kind: '', fields: [] },
   site: { name: '현천식품 사업장 예배', time: '오후 5:00', kind: '', fields: [] },
@@ -71,7 +71,7 @@ var SVC = {
 var FLABEL = {
   lead: '예배 인도', prayer: '기도', uupg: 'UUPG', offering: '헌금 위원', preach: '설교',
   communion: '성찬 담당자', cup: '분잔 담당자', bread: '분병 담당자',
-  water: '강단 물', kitchen: '주방 담당', dishes: '설거지 담당',
+  water: '강단 물', kitchen: '주방 담당', dishes: '설거지 담당', clean: '청소 담당',
   title: '설교 제목', scripture: '설교 본문', series: '강해 시리즈'
 };
 var VTYPE = { call: '전화', face: '대면', msg: '문자·카톡' };
@@ -896,9 +896,9 @@ function coverPlanHTML() {
 
 /* =====================================================================
    예배 담당자 — 한 달(4주 · 5주 있는 달은 5주) 주차별 표 (2026-12-27 14:15~14:21 목사님 지시)
-   · 행 6줄: 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지
+   · 행 7줄: 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소 (2027-01-02 「청소」 칸 추가)
    · 설교(제목 · 본문 · 설교자) · 예배 인도 · 성찬은 이 표에 넣지 않는다 (설교는 「예배 설교자」 쪽)
-   · 저장: db.roster['W:' + 그 주 주일 날짜 + ':sunday'] 에 { prayer, uupg, offering, water, kitchen, dishes }
+   · 저장: db.roster['W:' + 그 주 주일 날짜 + ':sunday'] 에 { prayer, uupg, offering, water, kitchen, dishes, clean }
    · 입력 · 수정은 전자옥 전도사 · 박재용 목사(관리자 · 마스터키 포함), 나머지는 보기만.
    ===================================================================== */
 var WO_MONTHS = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'];
@@ -908,7 +908,8 @@ var WO_ROWS = [
   { f: 'offering', label: '헌금 위원' },
   { f: 'water', label: '강단물' },
   { f: 'kitchen', label: '주방 담당' },
-  { f: 'dishes', label: '설거지' }
+  { f: 'dishes', label: '설거지' },
+  { f: 'clean', label: '청소' }
 ];
 function woMonthCur() {
   if (WO_MONTHS.indexOf(state.woMonth) >= 0) return state.woMonth;
@@ -1805,7 +1806,7 @@ function reportRow(w, edId) {
   return { ed: eduById(edId), assigned: mine.length, done: done, pending: mine.length - done, members: mine, sub: sub };
 }
 function rosterEmptyCount(w) {
-  /* 예배 담당자 표 — 그 주 주일의 여섯 칸(기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지) (2026-12-27 14:15 지시) */
+  /* 예배 담당자 표 — 그 주 주일의 일곱 칸(기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소) (2026-12-27 14:15 · 2027-01-02 청소 추가) */
   var empty = 0;
   var rk = 'W:' + w + ':sunday';
   WO_ROWS.forEach(function (row) { if (!rosterVal(rk, row.f)) empty++; });
@@ -1834,7 +1835,7 @@ function weekAlerts(w) {
   });
   if (noSub.length) out.push({ ic: 'doc', t: '사역자 주간 보고 미제출 ' + noSub.length + '명', s: noSub.map(function (e) { return e.name; }).join(' · '), go: 'report' });
   var emp = rosterEmptyCount(w);
-  if (emp) out.push({ ic: 'book', t: '예배 담당 빈칸 ' + emp + '곳', s: '주일 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지', go: 'worship' });
+  if (emp) out.push({ ic: 'book', t: '예배 담당 빈칸 ' + emp + '곳', s: '주일 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소', go: 'worship' });
   var ck = db.checklist[todayISO()] || {};
   var done = CHECK_MAIN.filter(function (i) { return chkDone(ck[i.id]); }).length;
   if (done < CHECK_MAIN.length) out.push({ ic: 'check', t: '오늘 예배 준비 체크 ' + done + ' / ' + CHECK_MAIN.length, s: '아직 ' + (CHECK_MAIN.length - done) + '개 확인 전', go: 'check' });
@@ -2829,7 +2830,7 @@ function vWorshipTab() {
   var title = view === 'assign' ? bmTitle : (view === 'worship' ? wmTitle : '예배');
   var lead = view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사 · 신창목 전도사가 함께 씁니다.'
     : view === 'assign' ? '월별 다이어리 — 주일 예배 · 꿈이있는 예배 · 새벽 예배의 설교를 한 달 주차별로 봅니다. 주일 예배 아래에는 그 주 주보의 예배 순서를, 맨 뒤에는 새벽 예배를 보여 줍니다. 설교 제목 · 본문 · 설교자는 2027 설교 계획에서 날짜로 자동으로 채워집니다.'
-    : '한 달(4주 · 5주 있는 달은 5주) 주차별 표 — 주일 예배의 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지를 한눈에 봅니다.';
+    : '한 달(4주 · 5주 있는 달은 5주) 주차별 표 — 주일 예배의 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소를 한눈에 봅니다.';
   var html = '<section class="page">' + pageHead(kick, title, lead);
   html += '<div class="page-body">';
   html += segBar('예배 안 메뉴', [
