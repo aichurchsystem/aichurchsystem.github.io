@@ -1,5 +1,5 @@
-/* 설교 노트 — 오프라인 캐시 (2027-01-02 · 주일 설교 이번 주 카드·요한복음 1:1-18·숏컷 예배별 보기) */
-var CACHE = 'sermonnote-v14';
+/* 설교 노트 — 오프라인 캐시 (2027-01-02 · 2027 설교 계획 카드·노트 최근 설교 5개) */
+var CACHE = 'sermonnote-v15';
 var FILES = ['./', './index.html', './cover.jpg', './leather.jpg', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './sync.js', './lexicon.json'];
 
