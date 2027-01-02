@@ -26,6 +26,21 @@ window.EduStore = (function () {
 
   var SYNC_DOC = 'gd27/gvch-edu-state';    // 공유 저장 문서 (교회 Firestore · gd27-checkin)
 
+  /* 2027-01-02 목사님 지시 — 사임한 전도사(주보 2027-01-03 공지)의 출입을 막는다.
+     · 교역자 목록 · 기기에 남은 로그인 세션 · 공유 저장(서버)에 남은 옛 이름을 모두 걸러 낸다.
+       (id 'shin' · 코드 '2469' — 서버에서 되돌아와도 다시 걸러 내고, 걸러 낸 목록을 서버로 올린다) */
+  var BLOCKED_EDU_ID = { shin: 1 };
+  var BLOCKED_EDU_CODE = { '2469': 1 };
+  function eduBlocked(e) { return !!(e && (BLOCKED_EDU_ID[e.id] || BLOCKED_EDU_CODE[String(e.code || '').trim()])); }
+  /* 교역자 목록에서 막을 사람을 뺀다 — 뺀 것이 있으면 true */
+  function scrubEducators(d) {
+    if (!d || !Array.isArray(d.educators)) return false;
+    var kept = d.educators.filter(function (e) { return !eduBlocked(e); });
+    if (kept.length === d.educators.length) return false;
+    d.educators = kept;
+    return true;
+  }
+
   var db = null;
   var shadow = null;                  // 서버와 맞춘 상태 (없으면 첫 연결)
   var remoteFns = [];                 // 다른 기기의 변화로 db가 바뀌었을 때 알림
@@ -317,13 +332,14 @@ window.EduStore = (function () {
     }
     var hasS = isPlain(shadow);
     var merged = mergeDB(db, raw, hasS ? shadow : null);
+    var scrubbed = scrubEducators(merged);           /* 사임한 전도사 — 서버에 남아 있어도 다시 뺀다 */
     var changed = stable(merged) !== stable(db);
-    if (changed) { db = merged; localSave(db); }
+    if (changed || scrubbed) { db = merged; localSave(db); }
     shadow = clone(raw); saveShadow(shadow);
     FB.ready = true;
     setSync('live', '공유 저장 연결됨');
     if (changed) fireRemote();
-    /* 이 기기 쪽이 더 새로운 항목이 있으면 올린다 */
+    /* 이 기기 쪽이 더 새로운 항목이 있으면 올린다 (걸러 낸 교역자 목록도 서버로 올려 정리) */
     if (stable(merged) !== stable(raw)) schedulePush(60);
   }
 
@@ -382,6 +398,7 @@ window.EduStore = (function () {
       });
     }
     db = loaded;
+    if (scrubEducators(db)) localSave(db);
     shadow = loadShadow();
     startShared();
     return db;
@@ -393,7 +410,14 @@ window.EduStore = (function () {
   function reset(makeDefault) { db = makeDefault(); localSave(db); schedulePush(0); return db; }
 
   /* ---------- 세션 (로그인한 사람) ---------- */
-  function session() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+  function session() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      /* 사임한 전도사로 남은 세션은 무효 — 지우고 로그인 화면으로 */
+      if (s && s.kind === 'edu' && eduBlocked({ id: s.id })) { localStorage.removeItem(SESSION_KEY); return null; }
+      return s;
+    } catch (e) { return null; }
+  }
   function setSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
   function clearSession() { localStorage.removeItem(SESSION_KEY); }
 

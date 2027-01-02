@@ -31,14 +31,14 @@ var OFFERING_API = 'https://api.gvchurch.kr/api';
 var OFFERING_TOKEN_KEY = 'gvch-edu-offering-token-v1';
 var OFFERING_BAND_DEFAULT = '향기로운 예물';
 
-/* ---------- 다섯 교역자 + 간사(교육자) — 미리 만들어 둔 4자리 코드 (관리자 화면에서 바꿈) ---------- */
-/* 2027-01-02 목사님 지시 — 간사도 들어와서 예배 설교자 화면을 본다. 이름·역할 모두 「간사」, 코드 5193. */
+/* ---------- 네 교역자 + 간사(교육자) — 미리 만들어 둔 4자리 코드 (관리자 화면에서 바꿈) ---------- */
+/* 2027-01-02 목사님 지시 — 간사도 들어와서 예배 설교자 화면을 본다. 이름·역할 모두 「간사」, 코드 5193.
+   2027-01-02 지시 — 사임한 전도사(주보 1/3)는 교역자 목록에서 빼고 그 코드로는 들어오지 못한다 (store.js BLOCKED_EDU_*) */
 var EDUCATORS = [
   { id: 'park',   name: '박재용 목사', role: '담임목사', code: '7352' },
   { id: 'kim',    name: '김성미 목사', role: '부목사',   code: '4821' },
   { id: 'jeonmy', name: '전미영 강도사', role: '강도사', code: '6094' },
   { id: 'jeonok', name: '전자옥 전도사', role: '전도사', code: '8357' },
-  { id: 'shin',   name: '신창목 전도사', role: '전도사', code: '2469' },
   { id: 'gansa',  name: '간사', role: '간사', code: '5193' }
 ];
 
@@ -85,7 +85,7 @@ var FLABEL = {
 var VTYPE = { call: '전화', face: '대면', msg: '문자·카톡' };
 var VTYPE_ORDER = ['call', 'face', 'msg'];
 
-/* ---------- 사역자 소개 (사진: 박재용 목사만 있음 / 나머지 네 분은 이름 머리글) ---------- */
+/* ---------- 사역자 소개 (사진: 박재용 목사만 있음 / 나머지 세 분은 이름 머리글) ---------- */
 var STAFF = [
   {
     id: 'park', name: '박재용 목사', role: '담임목사', photo: 'assets/pastor-official.jpg',
@@ -114,10 +114,6 @@ var STAFF = [
   {
     id: 'jeonok', name: '전자옥 전도사', role: '전도사', initial: '전자옥', color: 'navy',
     lines: ['글로벌비전교회 전임전도사', '안내 섬김 담당']
-  },
-  {
-    id: 'shin', name: '신창목 전도사', role: '전도사', initial: '신창목', color: 'orange',
-    lines: ['글로벌비전교회 전도사', '2026. 6. 14 부임']
   }
 ];
 
@@ -157,6 +153,15 @@ function addMonths(ym, n) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 
 function daysInMonth(ym) { return new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(); }
 function lastSundayOfMonth(ym) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0); d.setDate(d.getDate() - d.getDay()); return isoOf(d); }
 function isLastSunday(s) { return wdOf(s) === 0 && s === lastSundayOfMonth(s.slice(0, 7)); }
+/* 꿈이있는 예배가 있는 주일인가 — 2027 설교 계획(편성/없음)이 기준.
+   2027-01-02 목사님 순환 재편성: 3월~12월 첫째~넷째 주 편성 · 다섯째 주 없는 달(5·8·10월)의 다섯째 주와 1/31·2/28만 없음.
+   (설교 계획이 없는 2026년 날짜는 예전대로 마지막 주일만 없음) */
+function hasDreamService(s) {
+  if (wdOf(s) !== 0) return false;
+  var e = planEntryFor('꿈이있는예배', s);
+  if (e) return planIsPinned(e);
+  return s < '2027-01-01' ? !isLastSunday(s) : false;
+}
 function firstFridayOfMonth(ym) {
   var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1);
   d.setDate(1 + ((5 - d.getDay() + 7) % 7));
@@ -414,8 +419,8 @@ var loginView, appView, main, sheetWrap, sheetTitle, sheetBody, toastEl;
 function session() { return Store.session(); }
 function isAdmin() { var s = session(); return !!(s && s.kind === 'admin'); }
 function myId() { var s = session(); return (s && s.kind === 'edu') ? s.id : null; }
-/* 예배 준비 체크리스트 — 박재용 목사(관리자 · 마스터키 포함) · 신창목 전도사만 체크 (2026-12-27 07:47 지시) */
-function canCheck() { return isAdmin() || myId() === 'shin' || myId() === 'park'; }
+/* 예배 준비 체크리스트 — 박재용 목사(관리자 · 마스터키 포함)만 체크 (2026-12-27 07:47 지시 · 2027-01-02 사임한 전도사 제외) */
+function canCheck() { return isAdmin() || myId() === 'park'; }
 /* 예배 담당자 · 예배 설교자(주일) — 입력·수정은 전자옥 전도사 · 박재용 목사(관리자 · 마스터키 포함), 나머지는 보기만 (2026-12-27 07:48~07:59 · 14:24 지시) */
 function canBoardEdit() { return isAdmin() || myId() === 'jeonok' || myId() === 'park'; }
 /* 방문 카드 · 새신자 등록 — 입력·수정·삭제는 전자옥 전도사 · 박재용 목사 (관리자 · 마스터키 포함, 2026-12-27 08:27 · 14:24 지시) */
@@ -675,11 +680,11 @@ function servicesOn(date) {
     var sunScr = rosterVal('W:' + w + ':sunday', 'scripture') || rosterDefault('sunday', 'scripture', w);
     var det = sunTitle ? ('「' + sunTitle + '」 ' + sunScr + (sunPreach ? ' · ' + sunPreach : '')) : (sunPreach || '설교 미정');
     out.push({ time: '11:00', name: '주일 예배', detail: det, tags: isLastSunday(w) ? ['성찬 예배'] : [] });
-    if (isLastSunday(w)) out.push({ time: '14:00', name: '현천식품 준비 예배', detail: '꿈이있는 예배 대신', tags: [] });
-    else {
+    if (hasDreamService(w)) {
       var dp = rosterVal('W:' + w + ':dream', 'preach') || rosterDefault('dream', 'preach', w);
       out.push({ time: '14:00', name: '꿈이있는 예배', detail: dp ? ('설교 ' + dp) : '설교 · 기도 (예배 담당자에서 적습니다)', tags: [] });
     }
+    if (isLastSunday(w)) out.push({ time: '14:00', name: '현천식품 준비 예배', detail: hasDreamService(w) ? '매월 마지막 주일' : '꿈이있는 예배 대신', tags: [] });
   } else if (d === 3) {
     var wp = rosterVal('D:' + date + ':wed', 'preach') || rosterDefault('wed', 'preach', w);
     var wt = planEntryFor('수요', date);
@@ -1198,11 +1203,11 @@ function boardWeekHTML(w, idx, cur) {
   html += boardSvcBlock(w, 'sunday', '주일 예배', '주일 오전 11:00', sunTag, boardPlanNote('sunday', w));
   /* 주일 예배 순서 — 그 주 주보 (읽기 전용) */
   html += boardOrderHTML(w);
-  /* 주일 오후 — 꿈이있는 예배 (매월 마지막 주일은 성찬 예배 · 꿈이있는 예배 없음) */
-  if (last) {
+  /* 주일 오후 — 꿈이있는 예배 (2027 설교 계획: 편성/없음 — 없음은 다섯째 주가 있는 달의 다섯째 주 · 성찬 예배) */
+  if (!hasDreamService(w)) {
     html += '<div class="bd-svc off" data-bd-svc="dream" data-bd-off="1">'
       + '<div class="bd-svc-h"><b>꿈이있는 예배</b><small>주일 오후 2:00</small><span class="bd-tag gold">성찬 예배 · 꿈이있는 예배 없음</span></div>'
-      + '<div class="bd-note">매월 마지막 주일은 성찬 예배로 드려 꿈이있는 예배가 없습니다.</div></div>';
+      + '<div class="bd-note">이 주는 성찬 예배로 드려 꿈이있는 예배가 없습니다.</div></div>';
   } else {
     html += boardSvcBlock(w, 'dream', '꿈이있는 예배', '주일 오후 2:00', '<span class="bd-tag free">교육자 모두 입력</span>', boardPlanNote('dream', w));
   }
@@ -1374,7 +1379,7 @@ function checkBody() {
   html += '<div class="chiprow" style="padding:0 2px">' + svcsDay.map(function (x) { return '<span class="chip navy">' + x.time + ' ' + esc(x.name) + (x.tags && x.tags.length ? ' · ' + esc(x.tags[0]) : '') + '</span>'; }).join('') + '</div>';
   html += '<div class="progress"><div class="progress-num">' + mainDone + '<small> / ' + CHECK_MAIN.length + '</small></div>'
     + '<div style="flex:1"><div class="progress-bar"><i style="width:' + pct + '%"></i></div><div class="progress-label" style="margin-top:5px">' + (mainDone === CHECK_MAIN.length ? '모두 확인했습니다' : (CHECK_MAIN.length - mainDone) + '개 남았습니다') + '</div></div></div>';
-  html += '<p class="note chk-permit">예배 준비 체크와 비고는 <b>박재용 목사 · 신창목 전도사</b>가 함께 씁니다.' + (can ? ' 누가 언제 확인·기록했는지 남습니다.' : ' 지금은 보기만 됩니다.') + '</p>';
+  html += '<p class="note chk-permit">예배 준비 체크와 비고는 <b>박재용 목사</b>가 맡습니다.' + (can ? ' 누가 언제 확인·기록했는지 남습니다.' : ' 지금은 보기만 됩니다.') + '</p>';
   html += syncLineHTML();
   html += '<p class="note chk-guide">항목 옆 <b>비고</b> 칸에는 이상이 있을 때 메모를 적습니다. 체크하지 않은 항목에도 쓸 수 있고, 함께 보는 분에게 바로 보입니다.</p>';
 
@@ -1461,7 +1466,7 @@ function vStaff() {
       + '<div class="page-body"><div class="empty"><b>관리자(담임 목사님)만 보는 화면입니다</b>사역자 소개는 관리자 계정(Church / 0000 또는 마스터키)으로 들어왔을 때만 보입니다.</div></div></section>';
   }
   var html = '<section class="page">' + pageHead('STAFF · 사역자 소개', '사역자 소개',
-    '글로벌비전교회를 섬기는 다섯 교역자입니다. 담임목사 · 부목사 · 강도사 · 전도사.');
+    '글로벌비전교회를 섬기는 네 교역자입니다. 담임목사 · 부목사 · 강도사 · 전도사.');
   html += '<div class="page-body">';
   var p = STAFF[0];
   html += '<div class="staff-hero"><figure class="staff-photo"><img src="' + esc(p.photo) + '" alt="박재용 목사 정면 공식 사진">'
@@ -1479,7 +1484,7 @@ function vStaff() {
       + '<div class="staff-info"><b>' + esc(s.name) + '</b><span class="si-role">' + esc(s.role) + '</span>'
       + s.lines.map(function (l) { return '<div class="si-line">' + esc(l) + '</div>'; }).join('') + '</div></div>';
   }
-  html += '<p class="note">김성미 · 전미영 · 전자옥 · 신창목 네 분의 사진은 교회 홈과 드라이브에서 찾지 못해 이름 머리글로 대신했습니다. 사진이 준비되면 그 자리에 넣습니다.</p>';
+  html += '<p class="note">김성미 · 전미영 · 전자옥 세 분의 사진은 교회 홈과 드라이브에서 찾지 못해 이름 머리글로 대신했습니다. 사진이 준비되면 그 자리에 넣습니다.</p>';
   html += '</div></section>';
   return html;
 }
@@ -1643,7 +1648,8 @@ function monthSchedule(ym) {
       if (isLastSunday(ds)) {
         items.push({ t: '성찬 예배', tag: 'gold' });
         items.push({ tm: '14:00', t: '현천식품 준비 예배', tag: 'gold' });
-      } else items.push({ tm: '14:00', t: '꿈이있는 예배' });
+      }
+      if (hasDreamService(ds)) items.push({ tm: '14:00', t: '꿈이있는 예배' });
     }
     if (wd === 3) items.push({ tm: '19:00', t: '수요 예배' });
     if (wd === 5) {
@@ -1983,7 +1989,7 @@ function vMore() {
   ];
   menu.push({ go: 'search', ic: 'clip', t: '지난 기록 찾기', s: '날짜 · 검색어로 과거 기록 검색' });
   if (isAdmin()) menu.push({ go: 'diary', ic: 'calendar', t: '사역 다이어리', s: '관리자 전용 · 월별 사역 · 분류별 집계' });
-  if (isAdmin()) menu.push({ go: 'staff', ic: 'people', t: '사역자 소개', s: '관리자 전용 · 다섯 교역자' });
+  if (isAdmin()) menu.push({ go: 'staff', ic: 'people', t: '사역자 소개', s: '관리자 전용 · 네 교역자' });
   if (isAdmin()) menu.push({ go: 'plan', ic: 'doc', t: '2027 설교 계획', s: '관리자 전용 · 주일 주제 · 수요·금요 강해' });
   if (isAdmin()) menu.push({ go: 'admin', ic: 'gear', t: '관리자', s: '교역자 코드·전용 링크 · 성도 배정 · 내보내기' });
   var html = '<section class="page">' + pageHead('ALL MENU · 전체', '전체 메뉴', '교육자 사역 앱의 모든 화면입니다.');
@@ -3275,7 +3281,7 @@ function vWorshipTab() {
   var kick = view === 'offering' ? 'WORSHIP · 헌금 명단' : (view === 'assign' ? 'WORSHIP · 예배 설교자' : (view === 'worship' ? 'WORSHIP · 예배 담당자' : 'WORSHIP · 예배'));
   var title = view === 'offering' ? '헌금 명단' : (view === 'assign' ? bmTitle : (view === 'worship' ? wmTitle : '예배'));
   var lead = view === 'offering' ? '주일 헌금 명단을 홈페이지 「주일 헌금 내역」과 같은 형식으로 적습니다. 저장하면 gvchurch.kr 교회 자료실에 바로 올라갑니다. 금액은 적지 않고 구분과 성명만 적습니다.'
-    : view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사 · 신창목 전도사가 함께 씁니다.'
+    : view === 'check' ? '예배 전에 항목을 하나씩 확인하고 눌러 두면, 누가 언제 확인했는지 남습니다. 체크와 비고는 박재용 목사가 맡습니다.'
     : view === 'assign' ? '월별 다이어리 — 주일 예배 · 꿈이있는 예배 · 새벽 예배의 설교를 한 달 주차별로 봅니다. 주일 예배 아래에는 그 주 주보의 예배 순서를, 맨 뒤에는 새벽 예배를 보여 줍니다. 설교 제목 · 본문 · 설교자는 2027 설교 계획에서 날짜로 자동으로 채워집니다.'
     : '한 달(4주 · 5주 있는 달은 5주) 주차별 표 — 주일 예배의 기도 · UUPG · 헌금 위원 · 강단물 · 주방 담당 · 설거지 · 청소를 한눈에 봅니다.';
   var html = '<section class="page">' + pageHead(kick, title, lead);
@@ -3471,7 +3477,7 @@ function onClick(ev) {
   }
 
   if (a === 'chk') {
-    if (!canCheck()) { toast('예배 준비 체크는 박재용 목사 · 신창목 전도사만 할 수 있습니다'); return; }
+    if (!canCheck()) { toast('예배 준비 체크는 박재용 목사만 할 수 있습니다'); return; }
     var d = state.checkDate;
     db.checklist[d] = db.checklist[d] || {};
     var cur = db.checklist[d][id] || {};
@@ -3736,7 +3742,7 @@ function onChange(ev) {
   var t = ev.target;
   /* 예배 준비 비고 — change(blur) 때 저장. 입력 중 화면을 통째로 다시 그리지 않는다(포커스를 잃지 않게) */
   if (t.hasAttribute && t.hasAttribute('data-chk-note')) {
-    if (!canCheck()) { toast('비고는 박재용 목사 · 신창목 전도사만 쓸 수 있습니다'); render(); return; }
+    if (!canCheck()) { toast('비고는 박재용 목사만 쓸 수 있습니다'); render(); return; }
     var cid = t.getAttribute('data-chk-note');
     var cd = state.checkDate;
     var val = String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
